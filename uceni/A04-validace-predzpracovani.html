@@ -84,7 +84,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p class="say" id="cvsay" aria-live="polite"></p>
 <p class="small">30 studentů, z nich 6 zkoušku neudělalo (oranžová). Rámeček = v tomhle kole se na nich zkouší. Vypni a zapni stratifikaci a sleduj počty oranžových v jednotlivých foldech.</p></div>
 <ul><li><b>Větší k</b> = víc trénování (dražší), ale každý model má víc dat: n·(k − 1)/k. <b>Menší k</b> naopak.</li>
-<li><b>k = n</b> je <b>leave-one-out</b> (vynechám vždy jeden vzorek): drahé a odhad má velký rozptyl. Obvyklé je k = 5 nebo 10.</li>
+<li><b>k = n</b> je <b>leave-one-out</b> (vynechám vždy jeden vzorek): odhad je skoro nezkreslený, ale je to drahé a odhad má velký rozptyl. Obvyklé je k = 5 nebo 10.</li>
 <li>Testovací sada zůstává stranou. U malých dat se ale CV dá použít i pro testování.</li>
 <li>Škálování i vzorkování se dělá <b>uvnitř každého foldu</b>.</li></ul>
 
@@ -234,7 +234,7 @@ const box=(x,y,w,h,fill,op=.16,stroke=fill,sw=2)=>`<rect x="${x}" y="${y}" width
 (()=>{let h=box(10,10,500,44,'--ink2',.08)+T(260,38,'všechna data')+AR(260,58,260,82);
  for(const[x,w,c,a,b]of[[10,300,'--var','trénovací','učí se'],[314,96,'--noise','valid.','ladím'],[414,96,'--bias','test','jednou']])h+=box(x,86,w,70,c,.2)+T(x+w/2,116,a,'middle','class="b"')+T(x+w/2,142,b,'middle','class="t2"');$('split').innerHTML=h})();
 /* --- dve optimalizace --- */
-(()=>{let h=box(10,8,500,224,'--noise',.07)+T(260,34,'vnější: vyber postup 𝒫 (validační data)','middle','class="b"')+box(90,56,340,110,'--var',.12)+T(260,82,'vnitřní: trénování (train)','middle','class="b"')+T(260,118,'θ ← θ − η · gradient')+T(260,148,'mnoho kroků','middle','class="t2"')+AR(30,110,86,110)+AR(434,110,490,110)+T(48,98,'𝒫')+T(470,98,'R̂val')+P_('M470 122V200H48V128','--bias',2.5)+AR(48,160,48,122,'--bias')+T(260,222,'zkus další 𝒫 (desítky pokusů)');$('nest').innerHTML=h})();
+(()=>{let h=box(10,8,500,224,'--noise',.07)+T(260,34,'vnější: vyber postup 𝒫 (validační data)','middle','class="b"')+box(90,56,340,110,'--var',.12)+T(260,82,'vnitřní: trénování (train)','middle','class="b"')+T(260,118,'θ ← θ − η · gradient')+T(260,148,'mnoho kroků','middle','class="t2"')+AR(30,110,86,110)+AR(434,110,490,110)+T(48,98,'𝒫')+T(466,98,'chyba val')+P_('M470 122V200H48V128','--bias',2.5)+AR(48,160,48,122,'--bias')+T(260,222,'zkus další 𝒫 (desítky pokusů)');$('nest').innerHTML=h})();
 /* --- k-fold --- */
 const N=30,YS=Array.from({length:N},(_,i)=>[2,3,5,13,17,19].includes(i)?1:0);
 let order=Array.from({length:N},(_,i)=>i),stratOn=false,seedc=1;
@@ -320,7 +320,7 @@ quiz([['Nejdřív standardizuju celý dataset, pak ho rozdělím na trénink a t
   [t(195,126,'čísla pro předzpracování + parametry','class="t2"')+AR(195,136,195,170)+b(120,174,150,50,'--var')+t(195,205,'model'),'Na trénovací se spočítá předzpracování a natrénuje model.'],
   [AR(395,100,395,190)+AR(395,199,274,199)+P_('M120 199H40V100','--noise',2.5)+AR(40,130,40,100,'--noise')+t(395,240,'vyhodnoť')+t(70,160,'laď'),'Na validační vyhodnotím, upravím a zkusím znovu. Tohle kolo se opakuje.'],
   [AR(465,100,465,290)+b(330,294,170,48,'--bias',.2)+t(415,324,'jednou na konci'),'Testovací použiju jednou, pro odhad na neviděných datech.']],
- [[b(60,20,326,32,'--var',.25)+t(223,42,'data bez testu'),'Vezmu data bez testovací části.'],
+ [[b(60,20,326,32,'--var',.25)+t(446,42,'data bez testu'),'Vezmu data bez testovací části.'],
   [[1,2,3,4].map(c=>L(60+c*66-2,14,60+c*66-2,58,'--ink','style="stroke-width:3"')).join(''),'Rozdělím na k = 5 stejných dílů.'],
   [folds5[0]+t(440,92,'→ skóre 1'),'1. kolo: první díl je validační (tmavý), na zbytku trénuju.'],
   [folds5.slice(1).join('')+[2,3,4,5].map(i=>t(440,48+i*44,'→ skóre '+i)).join(''),'Dalších 4 kola, validační díl se posouvá. Každý vzorek je validační právě jednou.'],

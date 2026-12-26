@@ -111,6 +111,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <tr><td>y</td><td>„ypsilon“</td><td>co ukázal teploměr (i s jeho chybou)</td></tr></table></div>
 <p><b>Pruh nad písmenem znamená průměr.</b> Proto <span class="o">h</span> je průměrná křivka. A ȳ je taky průměr: kdybys ve stejnou hodinu měřil tisíckrát, chyby teploměru by se vyrušily a vyšla by skutečná teplota.</p>
 <p>Přesněji: ȳ je nejlepší možná předpověď, jakou jde pro dané x udělat.</p>
+<details><summary>Navíc: totéž zapsané jako na snímku 4 (umět přečíst)</summary>
+<p>Integrál ∫ tu znamená jen <b>průměr přes všechny možnosti</b>: každou hodnotu vynásobím tím, jak je pravděpodobná, a sečtu.</p>
+<ul><li><b>T ~ P<sup>n</sup></b>: trénovací sada je n nezávislých měření (x, y) z téhož neznámého rozdělení P. „i.i.d.“ = nezávislá a stejně rozdělená.</li>
+<li><b>h<sub>T</sub> = 𝒜(T)</b>: trénovací algoritmus 𝒜 (způsob kreslení) udělá z dat T křivku h<sub>T</sub>.</li>
+<li><b>ȳ(x) = E[Y | x] = ∫ y · P(y | x) dy</b>: průměr všech y, která se můžou objevit při daném x.</li>
+<li><b><span class="o">h</span> = E<sub>T</sub>[h<sub>T</sub>] = ∫ h<sub>T</sub> · P(T) dT</b>: průměr křivek přes všechny možné trénovací sady.</li>
+<li><b>E[(h<sub>T</sub>(x) − y)²] = ∬ (h<sub>T</sub>(x) − y)² · P(x, y) dy dx</b>: testovací chyba <b>jedné</b> křivky, průměr přes nová měření. Snímek 5 přidá třetí integrál přes T, tedy ještě průměr přes spolužáky. Teprve tahle chyba se rozkládá na tři členy.</li></ul></details>
 
 <h3>Krok 2: cesta od křivky k měření</h3>
 <p>Je 16:00. Spolužák Petr podle své křivky tvrdí 21 °C. Teploměr ukázal 17,5 °C. Petr se spletl o 3,5 °C. Kde se ta chyba vzala?</p>
@@ -248,9 +255,9 @@ function drawFit(){const K=models.length,mean=GX.map((_,i)=>models.reduce((s,m)=
  models.forEach(m=>h+=`<circle clip-path="url(#pc)" cx="${x0}" cy="${FY(m[xi])}" r="4" fill="var(--var)" stroke="var(--card)"/>`);
  $('fit').innerHTML=h;$('degv').textContent=D();
  const r=dec[D()-1];$('fitsay').textContent=K<5?`Zatím ${K==1?'měřil 1 spolužák':'měřili '+K+' spolužáci'}. Přidej další, ať je vidět, jak moc se jejich křivky liší. Sleduj modré tečky na svislé čáře v 16:00.`:
- r.b>1.5*r.v?`${K} spolužáků: křivky jsou si podobné, ale oranžový průměr míjí pravdu. Převažuje bias.`:r.v>1.5*r.b?`${K} spolužáků: křivky se od sebe hodně liší, a právě to dělá většinu chyby. Převažuje variance.`:`${K} spolužáků: bias a variance jsou tu zhruba vyrovnané.`}
+ r.b+r.v<.5*r.n?`${K} spolužáků: křivky drží u sebe a jejich průměr sedí skoro na pravdě. Bias i variance jsou malé, většinu chyby dělá šum teploměru.`:r.b>1.5*r.v?`${K} spolužáků: křivky jsou si podobné, ale oranžový průměr míjí pravdu. Převažuje bias.`:r.v>1.5*r.b?`${K} spolužáků: křivky se od sebe liší a přidává to víc chyby než bias. Převažuje variance.`:`${K} spolužáků: bias a variance jsou tu zhruba vyrovnané.`}
 function drawU(){const X=d=>70+(d-1)*82,mx=Math.max(...dec.map(r=>Math.min(r.t,3*dec.reduce((a,c)=>Math.min(a,c.t),1e9))))*1.08,Y=v=>290-Math.min(v/mx,3)*265;let h='';
- for(let k=0;k<=4;k++){const v=mx*k/4;h+=`<line x1="60" x2="735" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t2" x="52" y="${Y(v)+5}" text-anchor="end">${cz(v,1)}</text>`}
+ for(let k=0;k<=4;k++){const v=mx*k/4;h+=`<line x1="60" x2="735" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t2" x="46" y="${Y(v)+5}" text-anchor="end">${cz(v,1)}</text>`}
  h+=`<clipPath id="cl"><rect x="55" y="22" width="690" height="272"/></clipPath><rect x="${X(D())-20}" y="20" width="40" height="270" fill="var(--soft)"/>`;
  for(const[k,c,w]of[['n','--noise',2],['b','--bias',2.5],['v','--var',2.5],['t','--ink',3]]){h+=`<path d="${dec.map((r,i)=>(i?'L':'M')+X(r.d)+' '+Y(r[k])).join('')}" clip-path="url(#cl)" fill="none" stroke="var(${c})" stroke-width="${w}"/>`;dec.forEach(r=>{if(r[k]>mx){if(k=='t')h+=`<text class="t2" x="${X(r.d)}" y="16" text-anchor="middle">↑ ${cz(r.t,1)}</text>`}else h+=`<circle cx="${X(r.d)}" cy="${Y(r[k])}" r="4" fill="var(${c})" stroke="var(--card)"/>`})}
  for(let d=1;d<=9;d++)h+=`<text class="t2" x="${X(d)}" y="310" text-anchor="middle">${d}</text><rect data-d="${d}" x="${X(d)-41}" y="10" width="82" height="300" fill="transparent" style="cursor:pointer"/>`;

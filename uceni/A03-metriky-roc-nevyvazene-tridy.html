@@ -83,7 +83,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 
 <h2 id="s3">3 · Práh: jak citlivý hlásič chceš</h2>
 <p>Model obvykle nevydá rovnou „ano/ne“, ale <b>skóre</b>. Třídu z něj udělá až <b>práh</b> t: skóre nad t = pozitivní. Posunutím prahu dostaneš z <b>jednoho modelu</b> jiné chyby.</p>
-<p class="small">Kde se skóre bere: logistická regrese a neuronová síť = výstup sigmoidy nebo softmaxu (číslo 0 až 1) · random forest = podíl stromů pro třídu · k-NN = podíl sousedů · SVM = vzdálenost od hranice · naive Bayes = posteriorní pravděpodobnost.</p>
+<p class="small">Kde se skóre bere: logistická regrese a neuronová síť = výstup sigmoidy nebo softmaxu (číslo 0 až 1) · random forest = podíl stromů pro třídu · k-NN = podíl sousedů · SVM = vzdálenost od hranice se znaménkem (na které straně bod leží) · naive Bayes = posteriorní pravděpodobnost.</p>
 <h3>Zkus si to</h3>
 <ol><li>Táhni práh t doprava a doleva. Sleduj, jak se mění TP, FP, FN, TN a jak se bod hýbe po křivce vpravo (tu rozebereme v části 4).</li>
 <li>Nech prevalenci <b>5 %</b> a klikni na tři tlačítka. Všimni si, že „nejvyšší accuracy“ najde jen čtvrtinu požárů.</li>
@@ -216,7 +216,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <h2 id="s12">12 · Kde se dá uklouznout</h2>
 <ul>
 <li><b>Řádky × sloupce.</b> Ve Slides jsou řádky skutečnost a sloupce predikce, některé knihy to mají obráceně. Vždy si osy popiš.</li>
-<li><b>Precision × recall:</b> precision se dělí tím, co <b>řekl model</b> (sloupec), recall tím, co je <b>doopravdy</b> (řádek).</li>
+<li><b>Precision × recall:</b> precision se dělí tím, co <b>řekl model</b> (sloupec), recall tím, co je <b>doopravdy</b> (řádek). Česky se „přesnost“ říká accuracy i precision, proto u zkoušky používej anglické názvy.</li>
 <li><b>ROC nezávisí na prevalenci, precision a accuracy ano.</b> Proto pěkná ROC nezaručí použitelný model na vzácnou třídu.</li>
 <li><b>Macro × weighted při nevyváženosti:</b> snímek 24 doporučuje weighted jako „good default“, ale velké třídy v něm převáží. Chceš-li hlídat vzácnou třídu, řekni macro.</li>
 <li><b>Práh se neladí na testu.</b></li>
@@ -310,7 +310,7 @@ $('d1').onclick=()=>draws(1);$('d100').onclick=()=>draws(100);$('d0').onclick=()
  $('cal').innerHTML=h})();
 /* --- tresty --- */
 (()=>{const X=v=>260+v*90,Y=v=>215-v*44;let h=L(40,215,480,215)+L(260,215,260,20,'--line');for(const v of[-2,-1,0,1,2])h+=T(X(v),236,v,'middle','class="t2"');for(const v of[1,4])h+=T(252,Y(v)+5,v,'end','class="t2"')+L(256,Y(v),264,Y(v));
- h+=P_(PATH(Array.from({length:101},(_,i)=>{const e=-2.1+i*.042;return[X(e),Y(e*e)]})),'--bias',3.5)+P_(PATH([[X(-2.1),Y(2.1)],[X(0),Y(0)],[X(2.1),Y(2.1)]]),'--var',3.5)+T(X(-2.1),Y(4.41)+40,'e² (MSE)','start','style="fill:var(--bias)"')+T(X(2.15),Y(2.2)-10,'|e| (MAE)','end','style="fill:var(--var)"')+T(260,256,'chyba e','middle','class="t2"');$('pen').innerHTML=h})();
+ h+=P_(PATH(Array.from({length:101},(_,i)=>{const e=-2.1+i*.042;return[X(e),Y(e*e)]})),'--bias',3.5)+P_(PATH([[X(-2.1),Y(2.1)],[X(0),Y(0)],[X(2.1),Y(2.1)]]),'--var',3.5)+T(X(-1.72),Y(4.41)+40,'e² (MSE)','start','style="fill:var(--bias)"')+T(X(2.15),Y(.8),'|e| (MAE)','end','style="fill:var(--var)"')+T(260,256,'chyba e','middle','class="t2"');$('pen').innerHTML=h})();
 /* --- R2 --- */
 (()=>{const r=rng(12);let h='';for(const[off,s,cap]of[[0,.5,'málo šumu'],[265,2.2,'hodně šumu']]){const pts=Array.from({length:30},(_,i)=>{const x=i/3+.2;return[x,.8*x+1+s*gauss(r)]}),n=pts.length,mx=pts.reduce((a,p)=>a+p[0],0)/n,my=pts.reduce((a,p)=>a+p[1],0)/n,b=pts.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/pts.reduce((a,p)=>a+(p[0]-mx)**2,0),a0=my-b*mx,sse=pts.reduce((a,p)=>a+(p[1]-a0-b*p[0])**2,0),sst=pts.reduce((a,p)=>a+(p[1]-my)**2,0);
   const X=v=>off+15+v*23,Y=v=>175-v*12.5;h+=L(off+12,190,off+250,190)+L(X(0),Y(my),X(10),Y(my),'--ink2','stroke-dasharray="6 5"')+L(X(0),Y(a0),X(10),Y(a0+b*10),'--var','style="stroke-width:3"')+pts.map(p=>C_(X(p[0]),Math.max(30,Math.min(186,Y(p[1]))),3.6,'--ink2')).join('')+T(off+125,20,`${cap}: R² = ${cz(1-sse/sst,2)}`,'middle','class="b"')}
@@ -358,9 +358,9 @@ quiz([['Screening zhoubného nádoru: přehlédnutí je mnohem horší než zbyt
   [hill(0,'--var')+t(130,100,'negativní','style="fill:var(--var)"'),'Kopec skóre negativních vzorků.'],
   [hill(D,'--bias')+t(400,100,'pozitivní','style="fill:var(--bias)"'),'Kopec skóre pozitivních, posunutý doprava. Kopce se překrývají, proto vznikají chyby.'],
   [L(tx,50,tx,306,'--ink','style="stroke-width:3"')+t(tx,40,'práh t'),'Práh: napravo hlásím pozitivní.'],
-  [t(310,286,'FP','class="b"')+t(232,286,'FN','class="b"')+t(440,270,'TP')+t(120,270,'TN')+t(260,352,'t doprava: méně FP, víc FN'),'Pozitivní vlevo od prahu jsou FN, negativní vpravo FP. Posunem prahu vyměňuju jedny za druhé.']],
+  [t(310,286,'FP','class="b"')+t(232,286,'FN','class="b"')+t(375,240,'TP')+t(120,270,'TN')+t(260,352,'t doprava: méně FP, víc FN'),'Pozitivní vlevo od prahu jsou FN, negativní vpravo FP. Posunem prahu vyměňuju jedny za druhé.']],
  [[L(100,310,380,310)+L(100,310,100,40)+t(240,345,'FPR')+t(62,180,'TPR')+t(100,330,'0')+t(380,330,'1')+t(84,46,'1'),'Osy: vodorovně FPR (plané poplachy), svisle TPR (zachycené).'],
-  [L(100,310,380,40,'--ink2','stroke-dasharray="7 6"')+t(342,110,'náhoda'),'Úhlopříčka: náhodné hádání, AUC 0,5.'],
+  [L(100,310,380,40,'--ink2','stroke-dasharray="7 6"')+t(352,122,'náhoda'),'Úhlopříčka: náhodné hádání, AUC 0,5.'],
   [P_(PATH(Array.from({length:81},(_,i)=>{const s=6-i*.12;return[RX2(fpr(s)),RY2(tpr(s))]})),'--focus',3.5),'Křivka modelu: čím víc se vyboulí k levému hornímu rohu, tím lépe.'],
   [C_(100,40,8,'--noise')+t(150,32,'ideál (0, 1)')+C_(RX2(fpr(.9)),RY2(tpr(.9)),8,'--bias')+t(RX2(fpr(.9))+60,RY2(tpr(.9))+22,'jeden práh'),'Levý horní roh je dokonalý model. Jeden bod křivky = jeden práh.'],
   [`<path d="M100 310${PATH(Array.from({length:81},(_,i)=>{const s=6-i*.12;return[RX2(fpr(s)),RY2(tpr(s))]})).replace('M','L')}L380 310Z" fill="var(--focus)" opacity=".18"/>`+t(280,250,'AUC = Pr(s+ > s−)','class="b"'),'Plocha pod křivkou = pravděpodobnost, že pozitivní dostane vyšší skóre než negativní.']],
