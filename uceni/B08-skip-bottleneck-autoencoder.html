@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B8 · Skip connections, bottleneck, autoencoder</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.mem{grid-template-columns:1fr}}
+@media(max-width:560px){.nums{grid-template-columns:1fr 1fr}body{font-size:16px}}
+svg.fig{margin:0 auto}figure{margin:0}.fig2{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start}.fig2>svg{flex:1 1 250px;max-width:340px}
+.cell{cursor:pointer}pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.93em}
+.story{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--focus);border-radius:10px;padding:4px 16px;margin:14px 0}
+.terms dt{font-weight:600;margin-top:8px}.terms dd{margin:0 0 2px;max-width:68ch}
+.formula{font-size:19px;text-align:center;padding:8px 0;overflow-x:auto}.formula math{font-size:1.15em}
+a{color:var(--var)}h3 .tag{font-size:13px;color:var(--ink2);font-weight:400;margin-left:8px}
+.sizes td:nth-child(n+2){white-space:nowrap}
+input[type=number]{font:inherit;width:70px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+select{font:inherit;font-size:15px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
+@media(max-width:560px){td,th{padding:6px 5px}table{font-size:14.5px}.formula{font-size:16px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast B (Chmelík) · přednáška 9, snímky 3–19, 25–31, 47 (attention 48–53 jen krátce)</p>
+<h1>Skip connections, bottleneck a autoencoder</h1>
+<p class="lead">Čtyři „stavební kostky“ pro konvoluční sítě: zkratka, která přeskočí vrstvy, levná konvoluce 1 × 1, zúžení (hrdlo láhve) a síť, která se učí zmenšit a zase obnovit obrázek.</p>
+<p class="toc">Jak číst: části 1 a 2 popořadě, bez vzorců. V části 3 si kostky vyzkoušíš, vzorce přijdou v části 4. Části 5–9 jsou trénink na zkoušku.</p>
+
+<div class="card terms"><p style="margin:0"><b>Než začneš: co bude potřeba z otázky B7</b></p>
+<dl style="margin:0">
+<dt>Aktivační mapa W × H × D</dt><dd>Obrázek uvnitř sítě: šířka, výška a <b>hloubka</b> (počet „listů“ na sobě, také kanálů nebo příznaků). Vstupní barevná fotka má hloubku 3, uvnitř sítě i stovky.</dd>
+<dt>Konvoluce 3 × 3</dt><dd>Malé okénko vah se posouvá po mapě; v každém místě vynásobí a sečte. Filtr sahá přes celou hloubku. <b>K filtrů = výstup hloubky K.</b></dd>
+<dt>Parametry (váhy)</dt><dd>Čísla, která se síť učí. Konvoluce jich má F·F·D·K + K (F je strana okénka, D hloubka vstupu).</dd>
+<dt>Gradient</dt><dd>Zpráva, která při učení putuje od konce sítě k začátku a každé váze říká, kterým směrem se má pohnout (otázka B5). Když cestou slábne k nule, říká se tomu <b>mizející gradient</b>.</dd>
+</dl></div>
+
+<h2 id="s1">1 · Příběh: kresba, kterou vylepšuje řada lidí</h2>
+<p>Máš nakreslený domek a třicet lidí ho má po řadě vylepšit.</p>
+<p><b>Způsob 1:</b> každý vezme kresbu od předchozího a <b>celou ji překreslí na nový papír</b>. I kdyby nechtěl nic měnit, překresluje, a pokaždé se něco pokazí. Po třiceti lidech z domku moc nezbyde a ten první už nedostane zpětnou vazbu, co udělal špatně.</p>
+<p><b>Způsob 2:</b> každý na kresbu položí <b>průsvitku</b> a dokreslí jen to, co chce přidat (slunce, komín). Kdo nemá co dodat, nechá průsvitku prázdnou. Původní domek je pořád vidět.</p>
+<div class="card"><svg id="p1" class="fig" viewBox="0 0 420 290" style="max-width:620px" role="img" aria-label="Překreslování celé kresby proti přidávání průsvitek"></svg></div>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>jeden člověk v řadě</td><td><b>blok vrstev</b></td></tr>
+<tr><td>překresli všechno</td><td><b>obyčejná (plain) síť</b></td></tr>
+<tr><td>původní kresba, kterou průsvitka jen doplní</td><td><b>skip connection</b> (identita)</td></tr>
+<tr><td>to, co je na průsvitce</td><td><b>reziduum F(x)</b>, naučená oprava</td></tr>
+<tr><td>prázdná průsvitka</td><td>váhy nulové: blok nic nemění</td></tr>
+<tr><td>sešiju papíry za sebe (nic nepřepíšu, ale složka tloustne)</td><td><b>konkatenace</b></td></tr>
+<tr><td>dokreslím do stejného obrázku (složka netloustne)</td><td><b>sčítání</b></td></tr>
+<tr><td>z 512 listů poznámek udělám 64 shrnutí, nad nimi pracuje drahý expert, pak je zase rozepíšu</td><td><b>bottleneck</b> (1 × 1 → 3 × 3 → 1 × 1)</td></tr>
+<tr><td>popíšeš obrázek kamarádovi po telefonu třemi čísly a on ho nakreslí</td><td><b>autoencoder</b></td></tr>
+<tr><td>k popisu navíc pošleš kurýrem detailní předlohu</td><td><b>U-Net</b> (dlouhé zkratky)</td></tr></table></div>
+<p><b>Nejdůležitější myšlenka:</b> udělat „nic“ je s průsvitkou triviální, s překreslováním skoro nemožné. Proto se reziduální sítě dají trénovat i hodně hluboké.</p>
+<p class="small"><b>Kde příběh přestává platit:</b> lidé vidí celý obrázek a vědí, co dělají. Vrstvy sítě pracují s čísly a váhy si nevymýšlejí, najde je gradient.</p>
+
+<h2 id="s2">2 · Pojmy po jednom</h2>
+
+<h3 id="s21">2.1 Hlubší síť nemusí být lepší</h3>
+<p>Víc vrstev by mělo pomoct: hlubší síť přece může v prvních vrstvách dělat totéž co mělká a ostatní nechat „nic nedělat“. V praxi to ale tak nefunguje. Tady jsou tři sítě z přednášky na stejných datech (dva do sebe zapadající půlměsíce).</p>
+<div class="card"><svg id="deg" class="fig" viewBox="0 0 420 170" style="max-width:600px" role="img" aria-label="Trénovací chyba tří sítí: 3 vrstvy 0,049; 30 obyčejných vrstev 0,40; 30 reziduálních vrstev 0,018"></svg>
+<p class="small">Trénovací chyba (loss) po 500 průchodech dat, menší je lepší. Přesnost 97,5 %, 86 % a 99,25 %.</p></div>
+<p>Hluboká obyčejná síť je horší i na datech, na kterých se učila. Není to tedy přeučení (to by trénovací chyba byla naopak malá). Je to <b>selhání učení</b>: správné váhy existují, ale gradientní sestup je nenajde. Říká se tomu <b>degradation problem</b> (problém degradace).</p>
+<p class="small">Pomůcka: <i>hlubší ≠ lepší, dokud má síť všechno „překreslovat“</i>.</p>
+<details class="ask"><summary>Zkus si: jak poznáš, že hluboká síť není jen přeučená?</summary><p>Má horší chybu i na trénovacích datech. Přeučená síť by je měla naopak zvládat výborně.</p></details>
+
+<h3 id="s22">2.2 Skip connection: zkratka</h3>
+<p>Výstup jedné vrstvy pošleš nejen do další, ale i <b>rovnou dál, přes několik vrstev</b>.</p>
+<div class="card"><svg id="skip" class="fig" viewBox="0 0 420 190" style="max-width:640px" role="img" aria-label="Krátká a dlouhá zkratka mezi aktivačními mapami A1 až A4"></svg></div>
+<p><b>Skip connection</b> (přeskakující spojení) = spojení, které data pošle kolem vrstev. <b>Krátká</b> přeskočí jeden blok, <b>dlouhá</b> jde přes velkou část sítě. K čemu:</p>
+<ul><li><b>Tok informací:</b> detailní mapy z prvních vrstev se dostanou i hluboko.</li><li><b>Tok gradientu:</b> zpětná zpráva má kratší cestu, takže tolik neslábne.</li></ul>
+<p class="small">Pomůcka: <i>objížďka kolem zácpy</i>. Zbývá otázka, jak dvě cesty na konci spojit. Jsou dva způsoby.</p>
+
+<h3 id="s23">2.3 Sčítání proti konkatenaci</h3>
+<div class="card"><svg id="join" class="fig" viewBox="0 0 420 250" style="max-width:660px" role="img" aria-label="Sčítání dvou map 32 kanálů dá 32, konkatenace 32 a 16 dá 48"></svg></div>
+<div class="scroll"><table><tr><th></th><th>Sčítání (addition)</th><th>Konkatenace (concatenation)</th></tr>
+<tr><td><b>Co dělá</b></td><td>sečte políčko s políčkem</td><td>naskládá mapy za sebe do hloubky</td></tr>
+<tr><td><b>Co musí sedět</b></td><td>W, H i <b>hloubka</b></td><td>jen W a H</td></tr>
+<tr><td><b>Výstupní hloubka</b></td><td>stejná jako vstup</td><td>součet hloubek</td></tr>
+<tr><td><b>Výhoda</b></td><td>žádná paměť navíc, bloky jdou řetězit</td><td>nic se neztratí, síť si sama vybere, co použije</td></tr>
+<tr><td><b>Cena</b></td><td>oboje se míchá v jednom prostoru</td><td>víc paměti a vah v další konvoluci</td></tr>
+<tr><td><b>Kdo to tak dělá</b></td><td><b>ResNet sčítá</b></td><td><b>U-Net konkatenuje</b></td></tr></table></div>
+<p>Když u sčítání nesedí hloubka, na zkratku se dá konvoluce 1 × 1, která ji dorovná (část 2.6). Když nesedí šířka a výška, použije se padding, pooling nebo zvětšení (B9).</p>
+<p class="small">Pomůcka: <i>sčítání = dokreslím, konkatenace = sešiju</i>.</p>
+<details class="ask"><summary>Zkus si: mapy 64×64×32 a 64×64×16. Můžeš je sečíst? A spojit konkatenací?</summary><p>Sečíst ne, hloubky se liší. Konkatenací ano, vyjde 64×64×48.</p></details>
+
+<h3 id="s24">2.4 Reziduální blok</h3>
+<p>Tohle je skip connection se sčítáním kolem dvou konvolucí. Je to nejslavnější kostka, z ní je <b>ResNet</b> (residual network).</p>
+<div class="card"><svg id="res" class="fig" viewBox="0 0 420 320" style="max-width:520px" role="img" aria-label="Reziduální blok: x jde do dvou konvolucí a zároveň kolem, výstup je F(x) plus x"></svg></div>
+<p>Konvoluce se neučí celý výsledek H(x), ale jen <b>rozdíl proti vstupu</b>: F(x) = H(x) − x. Blok pak vrátí F(x) + x. Když je nejlepší „nedělat nic“, stačí stáhnout váhy k nule, a to gradientní sestup umí.</p>
+<p><b>Reziduální blok</b> = větev s konvolucemi + zkratka (identita) + sečtení. Zkratka nemá žádné parametry, učí se jen větev.</p>
+<p class="small">Pomůcka: <i>blok se učí jen opravu</i>.</p>
+<details><summary>Navíc: varianty bloku (snímek 11)</summary>
+<p>Liší se v tom, kde je ReLU a batch normalization (BN, srovnání čísel v kanálu). Původní ResNet (varianta a) má ReLU <b>až po sečtení</b>, takže zkratka není úplně čistá. Nejlépe vyšla varianta (e) „full pre-activation“: BN a ReLU před konvolucemi a zkratka zůstane nedotčená (chyba 6,37 % proti 6,61 % u ResNet-110 na CIFAR-10). Varianta, kde větev končí ReLU, je horší, protože může přidávat jen nezáporné opravy. Když se hloubky liší, dá se na zkratku konvoluce 1 × 1.</p></details>
+<details class="ask"><summary>Zkus si: co blok vrátí, když jsou všechny váhy ve větvi nula?</summary><p>Přesně x. Blok se chová jako identita.</p></details>
+
+<h3 id="s25">2.5 Proč zkratka pomáhá gradientu</h3>
+<p>Gradient se cestou zpátky v každé vrstvě něčím <b>vynásobí</b>. Když je to číslo menší než 1, po mnoha vrstvách zbude skoro nic. Zkratka k tomu číslu přičte 1.</p>
+<div class="card"><svg id="chain" class="fig" viewBox="0 0 420 170" style="max-width:600px" role="img" aria-label="Deset vrstev: 0,1 na desátou proti 1,1 na desátou"></svg></div>
+<p>Jedna vrstva mění gradient například 0,1×. Po deseti vrstvách je to 0,1<sup>10</sup> = 0,0000000001. Se zkratkou je to (1 + 0,1) = 1,1× a po deseti vrstvách 1,1<sup>10</sup> ≈ 2,6. Gradient <b>nezmizí</b>.</p>
+<p class="small">V přednášce na 30 vrstvách s tanh: u obyčejné sítě je gradient u první vrstvy 3,3× menší než u poslední, u reziduální naopak 35,5× větší. Proto se vrstvy v praxi kombinují s normalizací.</p>
+
+<h3 id="s26">2.6 Konvoluce 1 × 1</h3>
+<p>Okénko o velikosti jediného pixelu vypadá k ničemu. Ale pozor, <b>sahá přes celou hloubku</b>. Na každém pixelu vezme všechna jeho čísla (jedno z každého listu) a namíchá z nich nová čísla podle naučených vah.</p>
+<div class="card"><svg id="one" class="fig" viewBox="0 0 420 250" style="max-width:620px" role="img" aria-label="Na jednom pixelu se 8 čísel převede maticí 5 krát 8 na 5 čísel"></svg></div>
+<p><b>Konvoluce 1 × 1</b> (pointwise) = míchá příznaky v hloubce, ne v prostoru. Šířka a výška se nemění, hloubka bude tolik, kolik je filtrů. Sousední pixely nevidí, hranu tedy nenajde.</p>
+<p>K čemu: nové kombinace příznaků, <b>zmenšení nebo zvětšení hloubky</b>, zrychlení, součást MobileNet (depthwise separable konvoluce: nejdřív 3 × 3 zvlášť v každém kanálu, pak 1 × 1 je smíchá). A plně propojená vrstva nad mapou 1 × 1 × D je přesně totéž jako konvoluce 1 × 1.</p>
+<p class="small">Pomůcka: <i>míchačka listů pixel po pixelu</i>.</p>
+<details class="ask"><summary>Zkus si: konvoluce 1 × 1 mění W × H × 16 na W × H × 4. Kolik má vah a biasů?</summary><p>1 · 1 · 16 · 4 = 64 vah a 4 biasy.</p></details>
+
+<h3 id="s27">2.7 Bottleneck: zúžit, zpracovat, rozšířit</h3>
+<p>Konvoluce 3 × 3 na hluboké mapě je drahá, protože váhy rostou s <b>hloubkou vstupu krát počtem filtrů</b>. Trik: nejdřív hloubku zúžit konvolucí 1 × 1, pak teprve 3 × 3, a nakonec 1 × 1 hloubku vrátit.</p>
+<div class="card"><svg id="bn" class="fig" viewBox="0 0 420 340" style="max-width:620px" role="img" aria-label="Bottleneck 512 na 64 na 64 na 512 se 102 400 váhami proti přímé konvoluci se 2 359 296 váhami"></svg></div>
+<p><b>Bottleneck</b> (hrdlo láhve) = úzké místo, kterým musí všechno projít. Tady: <b>23× méně vah i počítání</b> při stejných rozměrech vstupu i výstupu. Používá ho ResNet-50 a hlubší (spolu se zkratkou kolem). ResNet-18 a 34 ho nemají.</p>
+<p>Cena: 64 kombinací unese méně než 512 příznaků, síť se musí naučit, které si nechat.</p>
+<p class="small">Pomůcka: <i>vakuový pytel na peřinu: stlač, přenes, nafoukni</i>.</p>
+<details class="ask"><summary>Zkus si: proč vlastně bottleneck ušetří, když samotné 1 × 1 vrstvy také něco stojí?</summary><p>Ušetří se v drahé 3 × 3: pracuje s 64 kanály místo 512, takže místo 2,36 milionu vah má 36 864. Obě 1 × 1 dohromady jen 65 536.</p></details>
+
+<h3 id="s28">2.8 Tři druhy zúžení a autoencoder</h3>
+<p>Zúžit se dá <b>hloubka</b> (právě teď), <b>prostor</b> (zmenšit šířku a výšku poolingem nebo stride: 256 × 256 × 8 → 32 × 32 × 8 je 64× méně čísel), nebo <b>počet čísel v plně propojené síti</b>. To poslední je autoencoder.</p>
+<div class="card"><svg id="ae" class="fig" viewBox="0 0 420 240" style="max-width:600px" role="img" aria-label="Autoencoder: 6 vstupů, hrdlo se 3 neurony, 6 výstupů"></svg></div>
+<p><b>Autoencoder</b> = síť, která má na výstupu co nejpřesněji zopakovat vstup, ale musí ho protlačit úzkým hrdlem. Část před hrdlem je <b>encoder</b> (kóduje), za ním <b>decoder</b> (obnovuje). <b>Učí se bez popisků</b>: správnou odpovědí je sám vstup (učení bez učitele).</p>
+<p>Bez hrdla by stačilo vstup zkopírovat a síť by se nic nenaučila. Hrdlo ji nutí najít, co je v datech podstatné. Použití: zmenšení počtu příznaků, tvar encoder–decoder pro segmentaci, předstupeň dalších metod.</p>
+<p class="small">Pomůcka: <i>malý kufr nutí zabalit jen to důležité</i>.</p>
+<details class="ask"><summary>Zkus si: k čemu by byl autoencoder s hrdlem stejně širokým jako vstup?</summary><p>K ničemu, mohl by jen kopírovat.</p></details>
+
+<h3 id="s29">2.9 Autoencoder a PCA</h3>
+<p><b>PCA</b> (analýza hlavních komponent, otázka A7) je klasický způsob, jak zmenšit počet čísel: najde směry, ve kterých se data nejvíc liší, a promítne na ně. PCA je <b>nejlepší lineární</b> komprese na daný počet čísel (podle čtvercové chyby na datech, na kterých se spočítala).</p>
+<p>Autoencoder s <b>lineárními</b> vrstvami a čtvercovou chybou se naučí nanejvýš to samé co PCA. Aby mohl PCA porazit, potřebuje nelinearitu. Ale pozor na data: v přednášce s obličeji (300 trénovacích fotek) vyšlo takhle (MSE, menší je lepší):</p>
+<div class="scroll"><table><tr><th>Model</th><th class="num">trénovací</th><th class="num">noví lidé</th></tr>
+<tr><td>průměrný obličej</td><td class="num">0,0179</td><td class="num">0,0245</td></tr>
+<tr><td>PCA se 3 čísly</td><td class="num">0,0100</td><td class="num">0,0129</td></tr>
+<tr><td>PCA s 9 čísly</td><td class="num">0,0065</td><td class="num">0,0096</td></tr>
+<tr><td>velký autoencoder (3 čísla)</td><td class="num">0,0051</td><td class="num">0,0313</td></tr>
+<tr><td>malý regularizovaný autoencoder (3 čísla)</td><td class="num">0,0104</td><td class="num">0,0140</td></tr></table></div>
+<p>Velký autoencoder trénovací fotky překonává PCA, ale na nových lidech je horší i než prostý průměrný obličej: <b>naučil se je nazpaměť</b>. Hrdlo samo <b>nechrání před přeučením</b>. Po omezení (menší síť, weight decay, early stopping) je mnohem lepší, ale ani tak PCA-3 neporazil.</p>
+
+<h3 id="s210">2.10 U-Net: zúžit, rozšířit a přidat zkratky</h3>
+<p>Segmentace chce ke každému pixelu vstupu říct, co to je. Síť proto mapu nejdřív zmenší (encoder) a pak zase zvětší (decoder). Jenže při zmenšování se ztratí přesná poloha hran.</p>
+<div class="card"><svg id="unet" class="fig" viewBox="0 0 420 260" style="max-width:640px" role="img" aria-label="U-Net: encoder, decoder a dlouhé zkratky s konkatenací"></svg></div>
+<p><b>U-Net</b> = encoder–decoder s <b>dlouhými zkratkami</b>: každá mapa encoderu se <b>konkatenuje</b> k mapě decoderu stejné velikosti. Spodek říká <b>co</b> na obrázku je, zkratky říkají <b>kde</b>. Zkratky hrdlo obcházejí, takže tady nejde o kompresi.</p>
+<p class="small">Pomůcka: <i>spodek ví co, zkratky vědí kde</i>. Jak se zvětšuje zpátky, je v otázce B9.</p>
+
+<details id="att"><summary>Navíc: attention moduly (snímky 48–53, v otázkách výslovně nejsou)</summary>
+<p><b>Attention</b> = naučená mapa vah od 0 do 1, kterou se vynásobí aktivace. Říká, na co se soustředit, a počítá se z obsahu vstupu. <b>Kanálová</b> attention (squeeze-and-excitation) spočítá z každého kanálu jedno číslo (průměr), malou sítí z nich udělá váhy, např. 0,82; 0,18; 0,50, a kanály jimi vynásobí. <b>Prostorová</b> udělá totéž pro místa na obrázku. <b>CBAM</b> dělá nejdřív kanálovou a pak prostorovou. Je to levné. Drahá je self-attention z transformerů (otázka B11).</p></details>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--var)"><b>Zkratka</b><span>Sčítání (ResNet) nebo konkatenace (U-Net).</span></div><div style="--c:var(--bias)"><b>Průsvitka</b><span>Reziduální blok: F(x) + x, učí se jen oprava.</span></div><div style="--c:var(--noise)"><b>Hrdlo</b><span>1 × 1 zúží, 3 × 3 pracuje, 1 × 1 rozšíří.</span></div></div>
+
+<h2 id="s3">3 · Teď si to vyzkoušej</h2>
+
+<h3 id="d1">A · Gradient přes řadu vrstev</h3>
+<p>Řetízek vrstev po jednom čísle: obyčejná počítá <i>h ← tanh(w·h)</i>, reziduální <i>h ← h + tanh(w·h)</i>. Graf ukazuje, kolikrát se gradient vynásobil po 1, 2, … vrstvách (svisle logaritmicky).</p>
+<ol><li>Nastav <b>w = 0,1</b> a vstup <b>0</b>: po 10 vrstvách přesně 0,1<sup>10</sup> proti 1,1<sup>10</sup>.</li><li>Zvedni počet vrstev na 30: obyčejná zmizí úplně.</li><li>Dej <b>w = 1,5</b> a vstup 0: obyčejná teď taky roste. Když dáš vstup 1,5, tanh se zahltí a zase padá.</li></ol>
+<div class="card">
+ <div class="ctl"><label>váha w <input type="range" id="gw" min="0.05" max="1.5" step="0.05" value="0.1"><b id="gwv"></b></label><label>vstup <input type="range" id="gx" min="0" max="2" step="0.1" value="0"><b id="gxv"></b></label><label>vrstev <input type="range" id="gn" min="2" max="30" value="10"><b id="gnv"></b></label></div>
+ <svg id="gr" class="fig" viewBox="0 0 440 280" style="max-width:700px" role="img" aria-label="Graf gradientu obyčejné a reziduální sítě"></svg>
+ <div class="key"><span><i style="border-color:var(--var)"></i>obyčejná</span><span><i style="border-color:var(--bias)"></i>reziduální</span></div>
+ <p class="say" id="gsay" aria-live="polite"></p>
+</div>
+
+<h3 id="d2">B · Sčítat, nebo lepit?</h3>
+<p>Dvě mapy 32 × 32 různé hloubky a za nimi konvoluce 3 × 3. Vyzkoušej sčítání s různými hloubkami (nejde) a porovnej, jak konkatenace zdraží další vrstvu.</p>
+<div class="card">
+ <div class="ctl"><label>hloubka A <select id="ja"><option>16</option><option selected>32</option><option>64</option></select></label><label>hloubka B <select id="jb"><option selected>16</option><option>32</option><option>64</option></select></label><label>filtrů další konvoluce <select id="jk"><option>16</option><option selected>32</option><option>64</option></select></label></div>
+ <div class="ctl"><button id="jadd">Sčítání</button><button id="jcat" class="on">Konkatenace</button></div>
+ <p class="say" id="jsay" aria-live="polite"></p>
+</div>
+
+<h3 id="d3">C · Konvoluce 1 × 1 pixel po pixelu</h3>
+<p>Mapa 3 × 3 se čtyřmi kanály, dva filtry 1 × 1. <b>Klikni na pixel</b> v kterémkoli kanálu a sleduj, jak vzniknou dvě výstupní čísla. Klik na váhu ji přičte o 1.</p>
+<div class="card">
+ <div class="ctl"><button id="wreset">Obnovit váhy</button><label><input type="checkbox" id="wminus"> klik odečítá</label></div>
+ <svg id="px" class="fig" viewBox="0 0 440 330" style="max-width:700px" role="img" aria-label="Interaktivní konvoluce 1 na 1"></svg>
+ <p class="say" id="pxsay" aria-live="polite"></p>
+</div>
+
+<h3 id="d4">D · Kolik bottleneck ušetří</h3>
+<p>Výchozí hodnoty jsou z přednášky (512 → 64 na mapě 300 × 300). Stiskni „ResNet-50“: úspora klesne na 8,47×. Stiskni „D′ = D“: bez zúžení je bottleneck <b>dražší</b> než přímá konvoluce. Posuň velikost mapy: počítání roste, poměr se nemění.</p>
+<div class="card">
+ <div class="ctl"><label>hloubka D <select id="bd"><option>128</option><option>256</option><option selected>512</option><option>1024</option></select></label><label>hrdlo D′ <select id="bdp"><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option><option>512</option><option>1024</option></select></label><label>mapa W = H <select id="bw"><option>28</option><option>56</option><option selected>300</option></select></label></div>
+ <div class="ctl"><button id="bp1">512 → 64 (přednáška)</button><button id="bp2">ResNet-50: 256 → 64</button><button id="bp3">D′ = D</button></div>
+ <div class="scroll"><table id="btab"></table></div>
+ <p class="say" id="bsay" aria-live="polite"></p>
+</div>
+
+<h3 id="d5">E · Autoencoder s jedním číslem a PCA</h3>
+<p>Body mají dvě souřadnice a hrdlo má jediné číslo. Encoder bod promítne na přímku (spočítá, jak daleko po ní leží), decoder ho z toho čísla obnoví zpátky na přímce. Oranžové úsečky jsou <b>chyba rekonstrukce</b>.</p>
+<ol><li>Otáčej přímkou a sleduj číslo chyby.</li><li>Najdi ručně nejmenší chybu, pak stiskni „Najdi nejlepší (PCA)“.</li></ol>
+<div class="card">
+ <div class="ctl"><label>směr přímky <input type="range" id="ang" min="0" max="179" value="100"><b id="angv"></b></label><button id="pca">Najdi nejlepší (PCA)</button><button id="newpts">Nová data</button></div>
+ <svg id="lae" class="fig" viewBox="0 0 440 346" style="max-width:600px" role="img" aria-label="Body promítané na přímku"></svg>
+ <p class="say" id="laesay" aria-live="polite"></p>
+</div>
+
+<h2 id="s4">4 · Vzorce po kouscích</h2>
+
+<h3 id="s41">4.1 Reziduální blok</h3>
+<div class="formula"><math display="block"><mi>ℱ</mi><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>=</mo><mi>ℋ</mi><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>−</mo><mi mathvariant="bold">x</mi><mspace width="2em"/><mtext>výstup</mtext><mo>=</mo><mi>ℱ</mi><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>+</mo><mi mathvariant="bold">x</mi></math></div>
+<div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>V příběhu</th></tr>
+<tr><td><b>x</b></td><td>vstup bloku</td><td>kresba, jak přišla</td></tr>
+<tr><td>ℋ(<b>x</b>)</td><td>co by měl blok celkem udělat</td><td>výsledný obrázek</td></tr>
+<tr><td>ℱ(<b>x</b>)</td><td>co se učí větev s konvolucemi</td><td>to, co je na průsvitce</td></tr></table></div>
+<p>Vodorovná pomlčka: ℱ (psací F) je funkce větve, není to velikost okénka F z B7.</p>
+
+<h3 id="s42">4.2 Proč gradient nezmizí</h3>
+<p>Jedna reziduální vrstva: <math><msub><mi mathvariant="bold">h</mi><mi>l</mi></msub><mo>=</mo><msub><mi mathvariant="bold">h</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>f</mi><mo>(</mo><msub><mi>W</mi><mi>l</mi></msub><msub><mi mathvariant="bold">h</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi mathvariant="bold">b</mi><mi>l</mi></msub><mo>)</mo></math>. Kolikrát se při zpětném průchodu změní gradient (klikni na kusy):</p>
+<div class="card"><div class="eq" id="eqj">
+<button data-k="j" style="--c:var(--ink)"><math><mfrac><mrow><mo>∂</mo><msub><mi mathvariant="bold">h</mi><mi>l</mi></msub></mrow><mrow><mo>∂</mo><msub><mi mathvariant="bold">h</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></mfrac></math><small>změna</small></button>=
+<button data-k="i" style="--c:var(--bias)"><math><mi>I</mi></math><small>zkratka</small></button>+
+<button data-k="d" style="--c:var(--noise)"><math><mi>diag</mi><mo>(</mo><mi>f</mi><mo>′</mo><mo>(</mo><msub><mi mathvariant="bold">z</mi><mi>l</mi></msub><mo>)</mo><mo>)</mo></math><small>aktivace</small></button>
+<button data-k="w" style="--c:var(--var)"><math><msub><mi>W</mi><mi>l</mi></msub></math><small>váhy</small></button></div>
+<p class="say" id="eqjsay" aria-live="polite"></p></div>
+<p>Gradient celé sítě je <b>součin</b> takových činitelů přes všechny vrstvy. S <b>I</b> (jedničkou) v každém z nich součin neklesá k nule jen proto, že jsou váhy malé. S čísly: y = tanh(w·x) má v x = 0 derivaci w = 0,1; y = x + tanh(w·x) má 1 + w = 1,1. Deset vrstev: 0,1<sup>10</sup> = 10<sup>−10</sup> proti 1,1<sup>10</sup> ≈ 2,6.</p>
+
+<h3 id="s43">4.3 Konvoluce 1 × 1 a bottleneck</h3>
+<p>Na každém pixelu: <math><mi mathvariant="bold">z</mi><mo>=</mo><mi>W</mi><mi mathvariant="bold">x</mi><mo>+</mo><mi mathvariant="bold">b</mi></math>, kde <b>x</b> má D čísel (jedno z každého kanálu), W je tabulka K × D a <b>z</b> má K čísel. Parametrů je <b>K · D + K</b>.</p>
+<p>Ruční výpočet ze Slides, hloubka 512, hrdlo 64 (bez biasů):</p>
+<div class="scroll"><table><tr><th>Vrstva</th><th>Váhy</th><th class="num">MAC na mapě 300×300</th></tr>
+<tr><td>přímá 3×3, 512 filtrů</td><td>3·3·512·512 = 2 359 296</td><td class="num">2,12 · 10<sup>11</sup></td></tr>
+<tr><td>1×1, 64 filtrů</td><td>512·64 = 32 768</td><td class="num">2,95 · 10<sup>9</sup></td></tr>
+<tr><td>3×3, 64 filtrů</td><td>3·3·64·64 = 36 864</td><td class="num">3,32 · 10<sup>9</sup></td></tr>
+<tr><td>1×1, 512 filtrů</td><td>64·512 = 32 768</td><td class="num">2,95 · 10<sup>9</sup></td></tr>
+<tr><td><b>bottleneck celkem</b></td><td><b>102 400</b></td><td class="num"><b>9,22 · 10<sup>9</sup></b></td></tr></table></div>
+<p>2 359 296 / 102 400 ≈ <b>23×</b>. <b>MAC</b> (multiply–accumulate) = jedno vynásobení a přičtení, spočítá se jako váhy krát počet pixelů výstupu.</p>
+<details><summary>Navíc: obecný poměr</summary><p>Přímá: 9D². Bottleneck: D·D′ + 9D′² + D′·D = 2DD′ + 9D′². S r = D / D′ je úspora 9r² / (2r + 9). Pro r = 8 vyjde 576 / 25 = 23,04, pro r = 4 vyjde 144 / 17 ≈ 8,47, pro r = 1 je 9 / 11, tedy zdražení.</p></details>
+
+<h3 id="s44">4.4 Autoencoder</h3>
+<div class="formula"><math display="block"><mover><mi mathvariant="bold">w</mi><mo>^</mo></mover><mo>=</mo><mi>arg</mi><munder><mi>min</mi><mi mathvariant="bold">w</mi></munder><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mrow><mo>‖</mo><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi mathvariant="bold">x</mi><mo>^</mo></mover><mi>i</mi></msub><mo>(</mo><mi mathvariant="bold">w</mi><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math></div>
+<p>Čti: „najdi váhy w (<b>arg min</b> = ta hodnota w, pro kterou je to nejmenší), při nichž je součet čtverců rozdílů mezi vstupem <b>x</b><sub>i</sub> a jeho rekonstrukcí x̂<sub>i</sub> co nejmenší, přes všech n příkladů“. ‖…‖² = sečti druhé mocniny všech rozdílů. Popisky y tam nejsou. Hledá se <b>přes váhy</b>, ne přes data.</p>
+
+<div class="card" id="rozmery"><h3 style="margin-top:0">Rozměry na jednom místě <span class="tag">stejný tahák je na B7, B8 i B9</span></h3>
+<div class="formula"><math display="block"><msub><mi>W</mi><mtext>out</mtext></msub><mo>=</mo><mo>⌊</mo><mfrac><mrow><mi>W</mi><mo>−</mo><msub><mi>F</mi><mtext>eff</mtext></msub><mo>+</mo><mn>2</mn><mi>P</mi></mrow><mi>S</mi></mfrac><mo>⌋</mo><mo>+</mo><mn>1</mn><mo>,</mo><mspace width="1em"/><msub><mi>F</mi><mtext>eff</mtext></msub><mo>=</mo><mo>(</mo><mi>F</mi><mo>−</mo><mn>1</mn><mo>)</mo><mi>δ</mi><mo>+</mo><mn>1</mn><mo>,</mo><mspace width="1em"/><msub><mi>D</mi><mtext>out</mtext></msub><mo>=</mo><mi>K</mi></math></div>
+<p class="small"><b>W</b> šířka vstupu (výška se počítá stejně), <b>F</b> strana filtru, <b>P</b> počet vrstev nul na okraji, <b>S</b> krok, <b>K</b> počet filtrů, <b>δ</b> dilatace (rozestup vah, viz B9; u obyčejné konvoluce δ = 1, takže F<sub>eff</sub> = F). ⌊ ⌋ = zaokrouhli dolů. Parametry konvoluce: <b>F · F · D · K + K</b>, kde D je hloubka vstupu.</p>
+<div class="scroll"><table class="sizes"><tr><th>Vrstva</th><th>Vstup</th><th>Výstup</th><th class="num">Parametry</th></tr>
+<tr><td>konvoluce 3×3, S=1, P=1, K=16</td><td>32×32×3</td><td>32×32×16</td><td class="num">448</td></tr>
+<tr><td>max pooling 2×2, S=2</td><td>32×32×16</td><td>16×16×16</td><td class="num">0</td></tr>
+<tr><td>konvoluce 1×1, K=4</td><td>32×32×16</td><td>32×32×4</td><td class="num">68</td></tr>
+<tr><td>dilatovaná 3×3, δ=2, P=2, K=16</td><td>32×32×16</td><td>32×32×16</td><td class="num">2 320</td></tr>
+<tr><td>transponovaná 3×3, S=2, P=1, +1, K=16</td><td>16×16×16</td><td>32×32×16</td><td class="num">2 320</td></tr></table></div>
+<p class="small">Transponovaná konvoluce (zvětšuje, viz B9) má jiný vzorec: <b>(W − 1) · S − 2P + F + přídavek</b>, tady (16 − 1) · 2 − 2 + 3 + 1 = 32. „+1“ je ten přídavek (v PyTorch <code>output_padding</code>): jeden řádek a sloupec navíc.</p></div>
+
+
+<h2 id="s5">5 · Jak to poznáš v praxi</h2>
+<ul><li><b>Hlubší síť má horší i trénovací chybu:</b> potřebuje zkratky (a normalizaci), ne víc dat.</li>
+<li><b>Autoencoder vypadá skvěle na trénovacích datech:</b> zkontroluj chybu na nových. Hrdlo před přeučením nechrání.</li>
+<li><b>U-Net dochází paměť:</b> konkatenace zvětšuje hloubku.</li>
+<li><b>Síť s hlubokými mapami je pomalá:</b> vlož bottleneck.</li></ul>
+<h3>Jak to vypadá v PyTorch</h3>
+<pre><code>f = nn.Sequential(nn.Conv2d(64, 64, 3, padding=1), nn.BatchNorm2d(64), nn.ReLU(),
+                  nn.Conv2d(64, 64, 3, padding=1), nn.BatchNorm2d(64))
+y = torch.relu(f(x) + x)          # reziduální blok: + x je zkratka
+torch.cat([a, b], dim=1)          # konkatenace (dim=1 je hloubka)
+nn.Conv2d(256, 64, 1)             # konvoluce 1×1: 16 448 parametrů</code></pre>
+<p class="small">U bottlenecku 256 → 64 → 64 → 256 je 69 632 vah (bez biasů).</p>
+<h3>Spočítej</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2 id="s6">6 · Obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň a říkej větu pod obrázkem nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0" class="on">A · Reziduální blok</button><button data-d="1">B · Bottleneck</button><button data-d="2">C · Autoencoder</button><button data-d="3">D · U-Net</button></div>
+<div class="card"><svg id="draw" class="fig" viewBox="0 0 420 330" style="max-width:620px" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2 id="s7">7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<ol class="oral">
+<li><b>Problém.</b><p class="say2">Hlubší obyčejná síť může být horší i na trénovacích datech. Správné váhy existují, ale optimalizace je nenajde a gradient po cestě slábne.</p></li>
+<li><b>Skip connection.</b><p class="say2">Pošlu aktivaci dál přes několik vrstev. Krátké skáčou přes blok, dlouhé přes celou síť. Spojím je sčítáním (stejné rozměry) nebo konkatenací (roste hloubka).</p></li>
+<li><b>Reziduální blok.</b> Kreslím obrázek A.<p class="say2">Větev se učí jen F(x) = H(x) − x, výstup je F(x) + x. Identita znamená nulové váhy. V derivaci přibude jednotková matice, takže gradient nezmizí.</p></li>
+<li><b>Konvoluce 1 × 1.</b><p class="say2">Na každém pixelu lineární kombinace kanálů. Mění jen hloubku, K·D + K parametrů.</p></li>
+<li><b>Bottleneck.</b> Kreslím obrázek B a počítám.<p class="say2">512 → 64 → 64 → 512 má 102 400 vah místo 2,36 milionu, asi 23× méně. Používá ho ResNet-50.</p></li>
+<li><b>Autoencoder.</b> Kreslím obrázek C.<p class="say2">Encoder, hrdlo, decoder. Učí se bez popisků zrekonstruovat vstup. S lineárními vrstvami se naučí nanejvýš to co PCA. Před přeučením hrdlo nechrání.</p></li>
+<li><b>U-Net.</b> Kreslím obrázek D.<p class="say2">Zmenšení a zvětšení s dlouhými zkratkami a konkatenací. Spodek říká co, zkratky kde.</p></li></ol>
+
+<h2 id="s8">8 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2 id="s9">9 · Kde se dá uklouznout</h2>
+<ul>
+<li><b>Zkratka pomáhá proti mizejícímu gradientu, ne proti explodujícímu.</b> Ten krotí normalizace a inicializace. U reziduální sítě v přednášce gradient dokonce roste.</li>
+<li><b>Obyčejná hluboká síť nestojí jen kvůli malému gradientu:</b> přednáška říká, že jde hlavně o tvar úlohy pro optimalizaci, podobný jev ukázali i při zdravých gradientech.</li>
+<li><b>Sčítání potřebuje i stejnou hloubku,</b> konkatenace jen stejnou šířku a výšku.</li>
+<li><b>1 × 1 není „nic nedělá“:</b> sahá přes celou hloubku, ale nevidí sousedy.</li>
+<li><b>Bottleneck ≠ autoencoder:</b> stejná myšlenka (zúžit), jiné použití. U-Net má tvar encoder–decoder, ale učí se s popisky a zkratky hrdlo obcházejí.</li>
+<li><b>ResNet ve variantě (a)</b> má ReLU po sečtení, takže zkratka není čistá identita.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 9 (Slides). Příběh s kresbou a ukázky A, C, E jsou vlastní; výsledky tří sítí, tabulka rekonstrukce obličejů a čísla bottlenecku jsou z přednášky.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s);
+const nf=(v,d=0)=>{const [a,b]=Math.abs(v).toFixed(d).split('.');return (v<0&&(+a||+b)?'−':'')+a.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+(b?','+b:'')};
+const num=v=>nf(v,Number.isInteger(v)?0:(Math.abs(v*10-Math.round(v*10))<1e-9?1:2));
+const R=(x,y,w,h,f='none',s='var(--line)',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${s}" ${o}/>`;
+const T=(x,y,t,a='middle',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const L=(x1,y1,x2,y2,c='var(--ink)',w=2,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${o}/>`;
+const AR=(x1,y1,x2,y2,c='var(--ink)',w=2)=>{const a=Math.atan2(y2-y1,x2-x1),p=(d,s)=>`${x2-d*Math.cos(a+s)} ${y2-d*Math.sin(a+s)}`;return L(x1,y1,x2-4*Math.cos(a),y2-4*Math.sin(a),c,w)+`<path d="M${x2} ${y2}L${p(10,.45)}L${p(10,-.45)}z" fill="${c}"/>`};
+/* mřížka čísel: heat = maximum pro podbarvení, hl = funkce (r,c) -> barva rámečku, data = atribut */
+function grid(m,x,y,s,o={}){let h='',fr='';m.forEach((row,r)=>row.forEach((v,c)=>{const X=x+c*s,Y=y+r*s;
+ const f=o.fill?o.fill(r,c,v):(o.heat&&typeof v=='number'&&v?(v>0?'var(--var)':'var(--bias)'):'var(--card)');
+ const op=o.heat&&!o.fill&&typeof v=='number'&&v?` fill-opacity="${(.12+.5*Math.min(1,Math.abs(v)/o.heat)).toFixed(2)}"`:(o.op?` fill-opacity="${o.op(r,c,v)}"`:'');
+ h+=R(X,Y,s,s,f,'var(--line)',op+(o.data?` data-${o.data}="${r},${c}" class="cell"`:''));
+ if(v!==''&&v!=null&&!o.notext)h+=T(X+s/2,Y+s/2+5,typeof v=='number'?num(v):v,'middle',(o.fs?`style="font-size:${o.fs}px"`:'')+' pointer-events="none"');
+ const k=o.hl&&o.hl(r,c);if(k)fr+=R(X+1.5,Y+1.5,s-3,s-3,'none',k,'stroke-width="3" pointer-events="none"')}));return h+fr}
+/* kreslení po tazích */
+function stepper(DR){let di=0,ds=1;const dr=()=>{const a=DR[di];$('draw').setAttribute('viewBox','0 0 420 '+(a.h||330));$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+ $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr()}
+/* otázky s hodnocením */
+function cards(C,KEY){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ const N=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: <a href="#${c[3]}">${c[2]}</a></p><div class="rate" data-i="${i}">${N.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=N.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`};
+ $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+/* poznávací kvíz: Q = [zadání, [možnosti], index správné, vysvětlení] */
+function quiz(Q){let i=0;const show=()=>{const q=Q[i];$('qz').innerHTML=q[0];$('qzb').innerHTML=q[1].map((o,j)=>`<button data-a="${j}">${o}</button>`).join('')+'<button id="qzn">Další případ</button>';$('qzs').textContent='Vyber odpověď.'};
+ $('qzb').onclick=e=>{if(e.target.id=='qzn'){i=(i+1)%Q.length;show()}else if(e.target.dataset.a!=null)$('qzs').innerHTML=(+e.target.dataset.a==Q[i][2]?'Správně. ':'Ne. ')+Q[i][3]};show()}
+/* klikací vzorec */
+function eqbar(id,say,E,first){const f=k=>{document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));$(say).innerHTML=E[k]};$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset.k)};f(first)}
+
+const box=(x,y,w,h,c,t,op=.28)=>R(x,y,w,h,c,'var(--ink2)',`fill-opacity="${op}" rx="4"`)+(t?T(x+w/2,y+h/2+5,t):'');
+const P=(d,c='var(--ink)',w=2,o='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${o}/>`;
+const plus=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`+L(x-7,y,x+7,y)+L(x,y-7,x,y+7);
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* --- příběh --- */
+(()=>{const rn=rng(5),house=(x,y,j)=>{const p=a=>a.map(([u,v])=>[x+u+(rn()-.5)*j,y+v+(rn()-.5)*j]),d=(a,z)=>'M'+p(a).map(q=>q.map(n=>n.toFixed(1)).join(' ')).join('L')+(z?'Z':'');
+  return P(d([[20,48],[20,90],[70,90],[70,48]],1),'var(--ink)',2)+P(d([[14,50],[45,18],[76,50]]),'var(--ink)',2)+P(d([[38,90],[38,68],[52,68],[52,90]]),'var(--ink)',2)};
+ let h=T(4,16,'1 · pokaždé překreslit všechno','start','font-weight="600"')+T(4,160,'2 · jen přidat na průsvitku','start','font-weight="600"');
+ [0,7,15,26].forEach((j,i)=>{const x=4+i*106;h+=R(x,26,92,108,'none')+house(x,30,j);if(i<3)h+=AR(x+93,80,x+105,80,'var(--var)',2)});
+ const add=[(x,y)=>'',(x,y)=>`<circle cx="${x+76}" cy="${y+20}" r="9" fill="none" stroke="var(--bias)" stroke-width="3"/>`,(x,y)=>P(`M${x+58} ${y+32}V${y+18}H${x+67}V${y+41}`,'var(--bias)',3),(x,y)=>P(`M${x+8} ${y+90}V${y+70}`,'var(--bias)',3)+`<circle cx="${x+8}" cy="${y+65}" r="7" fill="none" stroke="var(--bias)" stroke-width="3"/>`];
+ for(let i=0;i<4;i++){const x=4+i*106,y=174;h+=R(x,170,92,108,'none')+house(x,y,0);for(let k=0;k<=i;k++)h+=add[k](x,y);if(i<3)h+=AR(x+93,224,x+105,224,'var(--bias)',2)}
+ $('p1').innerHTML=h})();
+/* --- degradace --- */
+(()=>{let h='';[['3 vrstvy',.049,'--var'],['30 obyčejných',.40,'--bias'],['30 se zkratkami',.018,'--noise']].forEach(([n,v,c],i)=>{const y=14+i*48;h+=T(132,y+22,n,'end')+R(140,y,v*540,32,`var(${c})`,'none')+T(146+v*540,y+22,nf(v,3),'start','font-weight="600"')});$('deg').innerHTML=h})();
+/* --- skip --- */
+(()=>{const X=[8,116,224,332];let h='';X.forEach((x,i)=>{h+=box(x,80,44,60,'var(--bias)','A'+(i+1),.35);if(i<3)h+=AR(x+44,110,x+56,110)+box(x+56,92,40,36,'var(--noise)','konv',.35)+AR(x+96,110,x+108,110)});
+ h+=P('M30 80C30 40 138 40 138 76','var(--var)',3)+AR(138,70,138,80,'var(--var)',3)+T(84,40,'krátká');
+ h+=P('M30 140C30 196 354 196 354 144','var(--focus)',3)+AR(354,150,354,140,'var(--focus)',3)+T(192,174,'dlouhá');$('skip').innerHTML=h})();
+/* --- spojení --- */
+(()=>{const sl=(x,y,d,c)=>{let s='';const w=d*1.25;s+=R(x,y,w,64,c,'var(--ink2)','fill-opacity=".4"');for(let i=8;i<d;i+=8)s+=L(x+i*1.25,y,x+i*1.25,y+64,'var(--ink2)',.7);return s+T(x+w/2,y+82,d+' kanálů','middle','style="font-size:13px"')};
+ let h=T(4,16,'sčítání','start','font-weight="600"')+sl(10,30,32,'var(--var)')+T(72,68,'+')+sl(96,30,32,'var(--bias)')+AR(152,62,200,62)+sl(214,30,32,'var(--focus)');
+ h+=T(4,142,'konkatenace','start','font-weight="600"')+sl(10,156,32,'var(--var)')+T(72,194,'&amp;')+sl(96,156,16,'var(--bias)')+AR(130,188,200,188)+R(214,156,40,64,'var(--var)','var(--ink2)','fill-opacity=".4"')+R(254,156,20,64,'var(--bias)','var(--ink2)','fill-opacity=".4"')+T(244,238,'48 kanálů','middle','style="font-size:13px"')+T(300,194,'32 + 16','start','class="t2"');
+ h+=T(300,68,'W a H stejné','start','class="t2"');$('join').innerHTML=h})();
+/* --- reziduální blok --- */
+const resParts=(dy=0)=>[
+ T(150,20+dy,'x','middle','font-weight="600"')+`<circle cx="150" cy="${32+dy}" r="4" fill="var(--ink)"/>`+AR(150,32+dy,150,62+dy)+box(90,62+dy,120,34,'var(--noise)','konv 3×3'),
+ AR(150,96+dy,150,112+dy)+box(110,112+dy,80,28,'var(--var)','ReLU')+AR(150,140+dy,150,156+dy)+box(90,156+dy,120,34,'var(--noise)','konv 3×3')+AR(150,190+dy,150,226+dy),
+ P(`M150 ${42+dy}H300V${240+dy}H172`,'var(--bias)',3.5)+AR(190,240+dy,165,240+dy,'var(--bias)',3.5)+T(312,144+dy,'x (zkratka)','start'),
+ plus(150,240+dy)+AR(150,253+dy,150,283+dy)+T(150,303+dy,'F(x) + x','middle','font-weight="600"')+T(80,150+dy,'F(x)','end','font-weight="600"')+P(`M92 ${62+dy}H84V${190+dy}H92`,'var(--ink2)',1.5)];
+$('res').innerHTML=resParts().join('');
+/* --- řetěz gradientu --- */
+(()=>{const sup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');let h=T(4,18,'obyčejná: každá vrstva ×0,1','start')+T(4,100,'se zkratkou: každá vrstva ×1,1','start');
+ for(let k=1;k<=10;k++){const x=28+(k-1)*40.5;h+=`<circle cx="${x}" cy="44" r="13" fill="var(--var)" fill-opacity="${Math.max(0,1-k*.33).toFixed(2)}" stroke="var(--ink2)"/>`+T(x,76,'10⁻'+sup(k),'middle','style="font-size:12px"')+`<circle cx="${x}" cy="126" r="13" fill="var(--bias)" fill-opacity="${(.4+k*.055).toFixed(2)}" stroke="var(--ink2)"/>`+T(x,158,nf(1.1**k,1),'middle','style="font-size:12px"')}
+ $('chain').innerHTML=h})();
+/* --- 1×1 pixel --- */
+(()=>{const x=[2,0,1,3,1,0,2,1],W=[[1,0,0,1,0,0,-1,0],[0,1,0,0,1,0,0,1],[0,0,1,0,0,-1,0,0],[1,-1,0,0,0,0,1,0],[0,0,0,1,-1,0,0,1]],z=W.map(r=>r.reduce((s,w,i)=>s+w*x[i],0));
+ let h=T(34,16,'x (8)')+grid(x.map(v=>[v]),22,28,24,{heat:3})+T(188,16,'W (5×8 = 40 vah)')+grid(W,92,60,24,{heat:1})+T(372,16,'z (5)')+grid(z.map(v=>[v]),360,60,24,{heat:5});
+ h+=AR(52,120,84,120,'var(--bias)',3)+AR(292,120,352,120,'var(--bias)',3)+T(188,208,'1. řádek W = 1. filtr:','middle','class="t2"')+T(188,232,`1·2 + 1·3 − 1·2 = ${z[0]}`,'middle','font-weight="600"');$('one').innerHTML=h})();
+/* --- bottleneck obrázek --- */
+(()=>{const b=(cx,y,w,t,c)=>box(cx-w/2,y,w,30,c,'',.35)+T(cx,y+20,t,'middle','style="font-size:13px"');
+ let h=T(105,16,'s bottleneckem','middle','font-weight="600"')+T(325,16,'přímo','middle','font-weight="600"');
+ h+=b(105,30,190,'výstup: hloubka 512','var(--bias)')+AR(105,88,105,62)+b(105,88,160,'1×1, 512 filtrů','var(--noise)')+AR(105,146,105,120)+b(105,146,108,'3×3, 64 filtrů','var(--noise)')+AR(105,204,105,178)+b(105,204,108,'1×1, 64 filtrů','var(--noise)')+AR(105,262,105,236)+b(105,262,190,'vstup: hloubka 512','var(--bias)');
+ h+=b(325,30,180,'výstup: hloubka 512','var(--bias)')+AR(325,146,325,62)+b(325,146,180,'3×3, 512 filtrů','var(--noise)')+AR(325,262,325,178)+b(325,262,180,'vstup: hloubka 512','var(--bias)');
+ h+=T(105,322,'102 400 vah','middle','font-weight="600" style="fill:var(--noise)"')+T(325,322,'2 359 296 vah','middle','font-weight="600" style="fill:var(--bias)"');$('bn').innerHTML=h})();
+/* --- autoencoder --- */
+const aeNodes=(x,n,c,r=11)=>Array.from({length:n},(_,i)=>`<circle cx="${x}" cy="${120+(i-(n-1)/2)*34}" r="${r}" fill="var(--card)" stroke="${c}" stroke-width="2.5"/>`).join('');
+(()=>{let h='';for(let i=0;i<6;i++)for(let j=0;j<3;j++){h+=L(70,35+i*34,210,86+j*34,'var(--line)',1.2)+L(210,86+j*34,350,35+i*34,'var(--line)',1.2)}
+ h+=aeNodes(70,6,'var(--var)')+aeNodes(210,3,'var(--bias)')+aeNodes(350,6,'var(--var)')+T(70,16,'vstup x')+T(210,56,'hrdlo')+T(350,16,'výstup x̂')+T(132,232,'encoder')+T(288,232,'decoder');$('ae').innerHTML=h})();
+/* --- U-Net --- */
+const unetParts=()=>{const E=[[20,30,14,90],[64,80,22,66],[112,130,32,46]],D=[[276,130,32,46],[334,80,22,66],[386,30,14,90]];
+ const bx=([x,y,w,h],c)=>box(x,y,w,h,c,'',.45);
+ return [E.map(e=>bx(e,'var(--var)')).join('')+AR(34,100,64,110,'var(--ink)')+AR(86,140,112,150,'var(--ink)')+T(30,204,'encoder','start'),
+  bx([186,188,48,32],'var(--focus)')+AR(130,176,186,202)+T(210,244,'spodek (hrdlo)'),
+  D.map(e=>bx(e,'var(--noise)')).join('')+AR(234,202,292,178)+AR(308,150,334,140)+AR(356,110,386,100)+T(390,204,'decoder','end'),
+  AR(34,44,386,44,'var(--bias)',3)+AR(86,92,334,92,'var(--bias)',3)+AR(144,142,276,142,'var(--bias)',3)+T(210,34,'konkatenace','middle','style="fill:var(--bias)"')]};
+$('unet').innerHTML=unetParts().join('');
+/* --- ukázka A: gradient --- */
+function grad(){const w=+$('gw').value,x=+$('gx').value,n=+$('gn').value;$('gwv').textContent=nf(w,2);$('gxv').textContent=nf(x,1);$('gnv').textContent=n;
+ let hp=x,hr=x,dp=0,dr=0;const A=[0],B=[0];for(let l=0;l<n;l++){const tp=Math.tanh(w*hp),tr=Math.tanh(w*hr);dp+=Math.log10(w*(1-tp*tp));dr+=Math.log10(1+w*(1-tr*tr));hp=tp;hr+=tr;A.push(dp);B.push(dr)}
+ let lo=Math.floor(Math.min(0,...A,...B)),hi=Math.ceil(Math.max(1,...A,...B));const step=Math.max(1,Math.ceil((hi-lo)/6));lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+ const X=l=>62+l/n*360,Y=v=>20+(hi-v)/(hi-lo)*215,sup=v=>String(v).split('').map(c=>c=='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');let h='';
+ for(let v=lo;v<=hi;v+=step)h+=L(62,Y(v),422,Y(v),v?'var(--line)':'var(--ink2)',1)+T(54,Y(v)+5,v?'10'+sup(v):'1','end','class="t2"');
+ for(let l=0;l<=n;l+=Math.max(1,Math.round(n/6)))h+=T(X(l),254,l,'middle','class="t2"');
+ h+=T(242,274,'počet vrstev','middle','class="t2"');
+ for(const[a,c]of[[A,'var(--var)'],[B,'var(--bias)']])h+=P(a.map((v,l)=>(l?'L':'M')+X(l).toFixed(1)+' '+Y(v).toFixed(1)).join(''),c,3)+`<circle cx="${X(n)}" cy="${Y(a[n])}" r="5" fill="${c}"/>`;
+ $('gr').innerHTML=h;
+ const fmt=lg=>{if(lg>-3&&lg<4){const v=10**lg;return nf(v,v<.01?4:v<10?3:1)}const e=Math.floor(lg),m=10**(lg-e);return nf(m,1)+' · 10'+sup(e)};
+ $('gsay').innerHTML=`Po ${n} vrstvách: obyčejná <b>${fmt(dp)}</b>, reziduální <b>${fmt(dr)}</b>.`}
+['gw','gx','gn'].forEach(i=>$(i).oninput=grad);grad();
+/* --- ukázka B: spojení --- */
+let cat=true;function join(){const a=+$('ja').value,b=+$('jb').value,k=+$('jk').value;$('jadd').classList.toggle('on',!cat);$('jcat').classList.toggle('on',cat);
+ if(!cat&&a!=b){$('jsay').innerHTML=`<b>Nejde to.</b> Sčítat lze jen stejné tvary a hloubky ${a} a ${b} se liší. Řešení: na B pustit konvoluci 1×1 s ${a} filtry (${b}·${a} + ${a} = <b>${nf(b*a+a)}</b> parametrů) a pak sečíst.`;return}
+ const d=cat?a+b:a;$('jsay').innerHTML=`${cat?'Konkatenace':'Sčítání'}: 32×32×${a} a 32×32×${b} → <b>32×32×${d}</b>. Další konvoluce 3×3 s ${k} filtry má 3·3·${d}·${k} + ${k} = <b>${nf(9*d*k+k)}</b> parametrů.`}
+['ja','jb','jk'].forEach(i=>$(i).onchange=join);$('jadd').onclick=()=>{cat=false;join()};$('jcat').onclick=()=>{cat=true;join()};join();
+/* --- ukázka C: 1×1 --- */
+const CH=[[[1,2,0],[0,3,1],[2,1,1]],[[0,1,2],[1,0,2],[3,0,1]],[[2,0,1],[1,1,0],[0,2,3]],[[1,1,1],[2,0,3],[1,2,0]]],W0=[[1,0,-1,1],[0,1,1,-1]];let WW=W0.map(r=>r.slice()),px=[1,1];
+function pix(){const[i,j]=px,Z=WW.map(w=>[0,1,2].map(r=>[0,1,2].map(c=>w.reduce((s,v,d)=>s+v*CH[d][r][c],0))));let h='';
+ const mark=(r,c)=>r==i&&c==j?'var(--bias)':0;
+ CH.forEach((m,d)=>{const x=14+d*108;h+=T(x+42,16,'kanál '+(d+1))+grid(m,x,26,28,{data:'p',hl:mark,heat:5})});
+ h+=T(14,142,'váhy W: řádek = jeden filtr 1×1 (2 filtry × 4 kanály)','start')+grid(WW,14,152,32,{data:'w',heat:3});
+ h+=AR(160,184,196,184,'var(--bias)',3)+T(212,174,'z₁ = '+num(Z[0][i][j]),'start','font-weight="600"')+T(212,204,'z₂ = '+num(Z[1][i][j]),'start','font-weight="600"');
+ Z.forEach((m,k)=>{const x=14+k*120;h+=T(x+42,244,'výstup '+(k+1))+grid(m,x,252,26,{hl:mark,heat:Math.max(1,...Z.flat(2).map(Math.abs))})});
+ h+=T(270,292,'3×3×4 → 3×3×2','start','class="t2"');$('px').innerHTML=h;
+ $('pxsay').innerHTML=`Pixel (řádek ${i+1}, sloupec ${j+1}): x = (${CH.map(m=>m[i][j]).join('; ')}).<br>`+WW.map((w,k)=>`z<sub>${k+1}</sub> = ${w.map((v,d)=>`${v<0?'('+num(v)+')':v}·${CH[d][i][j]}`).join(' + ')} = <b>${num(Z[k][i][j])}</b>`).join('<br>')+`<br><span class="small">Sousední pixely do výpočtu vůbec nevstupují.</span>`}
+$('px').onclick=e=>{const d=e.target.dataset;if(d.p)px=d.p.split(',').map(Number);else if(d.w){const[r,c]=d.w.split(',').map(Number);WW[r][c]+=$('wminus').checked||e.shiftKey?-1:1}else return;pix()};$('wreset').onclick=()=>{WW=W0.map(r=>r.slice());pix()};pix();
+/* --- ukázka D: bottleneck --- */
+function bot(){const D=+$('bd').value,d=+$('bdp').value,W=+$('bw').value,a=9*D*D,p=[D*d,9*d*d,d*D],b=p[0]+p[1]+p[2],sci=v=>{const e=Math.floor(Math.log10(v));return nf(v/10**e,2)+' · 10'+String(e).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')};
+ const row=(n,w,bold)=>`<tr><td>${bold?'<b>'+n+'</b>':n}</td><td class="num">${nf(w)}</td><td class="num">${sci(w*W*W)}</td></tr>`;
+ $('btab').innerHTML='<tr><th>vrstva</th><th class="num">váhy</th><th class="num">MAC</th></tr>'+row('přímá 3×3, D → D',a,1)+row(`1×1, ${D} → ${d}`,p[0])+row(`3×3, ${d} → ${d}`,p[1])+row(`1×1, ${d} → ${D}`,p[2])+row('bottleneck celkem',b,1);
+ $('bsay').innerHTML=b<a?`Bottleneck má <b>${nf(a/b,2)}×</b> méně vah i počítání.`:`Bottleneck je <b>${nf(b/a,2)}× dražší</b> než přímá konvoluce: bez zúžení se jen platí dvě vrstvy navíc.`}
+['bd','bdp','bw'].forEach(i=>$(i).onchange=bot);const setB=(D,d)=>{$('bd').value=D;$('bdp').value=d;bot()};
+$('bp1').onclick=()=>{$('bw').value=300;setB(512,64)};$('bp2').onclick=()=>setB(256,64);$('bp3').onclick=()=>setB(+$('bd').value,+$('bd').value);bot();
+/* --- ukázka E: lineární autoencoder --- */
+let seed=3,pts=[];
+function gen(){const r=rng(seed++),g=()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r()),a=.2+r()*1.2;
+ pts=Array.from({length:30},()=>{const t=g()*1.5,n=g()*.45;return[t*Math.cos(a)-n*Math.sin(a),t*Math.sin(a)+n*Math.cos(a)]});
+ const mx=pts.reduce((s,p)=>s+p[0],0)/30,my=pts.reduce((s,p)=>s+p[1],0)/30;pts=pts.map(p=>[p[0]-mx,p[1]-my])}
+const mse=deg=>{const c=Math.cos(deg*Math.PI/180),s=Math.sin(deg*Math.PI/180);return pts.reduce((a,[x,y])=>{const z=x*c+y*s;return a+(x-z*c)**2+(y-z*s)**2},0)/pts.length};
+const best=()=>{let xx=0,yy=0,xy=0;for(const[x,y]of pts){xx+=x*x;yy+=y*y;xy+=x*y}return((.5*Math.atan2(2*xy,xx-yy))*180/Math.PI+180)%180};
+function lae(){const deg=+$('ang').value,c=Math.cos(deg*Math.PI/180),s=Math.sin(deg*Math.PI/180),ext=Math.max(...pts.map(p=>Math.hypot(...p))),k=112/ext,X=x=>220+x*k,Y=y=>125-y*k;
+ let h=L(30,125,410,125,'var(--line)')+L(220,8,220,242,'var(--line)')+L(X(-ext*c),Y(-ext*s),X(ext*c),Y(ext*s),'var(--focus)',2.5);
+ for(const[x,y]of pts){const z=x*c+y*s;h+=L(X(x),Y(y),X(z*c),Y(z*s),'var(--bias)',1.8)+`<circle cx="${X(x)}" cy="${Y(y)}" r="4.5" fill="var(--ink)"/><circle cx="${X(z*c)}" cy="${Y(z*s)}" r="3" fill="var(--focus)"/>`}
+ const E=Array.from({length:181},(_,i)=>mse(i%180)),m=Math.max(...E),EX=d=>30+d/180*380,EY=v=>325-v/m*58;
+ h+=T(30,262,'chyba podle směru','start','class="t2"')+L(30,325,410,325,'var(--line)')+P(E.map((v,i)=>(i?'L':'M')+EX(i)+' '+EY(v)).join(''),'var(--ink2)',2)+`<circle cx="${EX(deg)}" cy="${EY(mse(deg))}" r="6" fill="var(--bias)"/>`+T(30,339,'0°','middle','class="t2" style="font-size:12px"')+T(410,339,'180°','middle','class="t2" style="font-size:12px"');
+ $('lae').innerHTML=h;$('angv').textContent=deg+'°';const e=mse(deg),b=mse(best());
+ $('laesay').innerHTML=`Chyba rekonstrukce (MSE) = <b>${nf(e,2)}</b>. Nejmenší možná je ${nf(b,2)}.`+(e-b<.005?' Jsi v minimu: tohle je první hlavní komponenta z PCA.':'')}
+$('ang').oninput=lae;$('pca').onclick=()=>{$('ang').value=Math.round(best())%180;lae()};$('newpts').onclick=()=>{gen();lae()};gen();lae();
+/* --- vzorec --- */
+eqbar('eqj','eqjsay',{j:'Jakobián vrstvy: o kolik se změní výstup vrstvy, když pohnu jejím vstupem. Tímhle se při zpětném průchodu násobí gradient.',i:'Jednotková matice, tedy „jednička“. Přidala ji zkratka: část gradientu projde beze změny.',d:'Derivace aktivační funkce v bodě z (na diagonále matice). U tanh je nejvýš 1, u sigmoidy nejvýš ¼.',w:'Váhy vrstvy. Když jsou malé, obyčejná síť gradient zmenšuje.'},'i');
+/* --- kvíz --- */
+quiz([['Mapy <b>64×64×32</b> a <b>64×64×16</b> chci spojit. Co vyjde konkatenací?',['64×64×48','64×64×32','nejde to'],0,'Konkatenace sčítá hloubky. Sčítání by nešlo, hloubky se liší.'],
+ ['Konvoluce 1×1 mění <b>W×H×16</b> na <b>W×H×4</b>. Parametry?',['64','68','580'],1,'1·1·16·4 = 64 vah a 4 biasy, celkem 68.'],
+ ['Autoencoder: trénovací chyba 0,005, na nových datech 0,031. Co se děje?',['Hrdlo je moc úzké','Přeučení','Chybí popisky'],1,'Velká mezera mezi trénovacími a novými daty. Pomůže menší model, weight decay, early stopping, víc dat.'],
+ ['Síť s 30 obyčejnými vrstvami má <b>trénovací</b> chybu horší než se 3 vrstvami. Co to je?',['Přeučení','Degradation problem','Šum v datech'],1,'Horší i trénovací chyba: selhává učení, ne zobecnění. Pomůžou zkratky.'],
+ ['Bottleneck <b>256 → 64 → 64 → 256</b> proti přímé 3×3 z 256 na 256. Kolikrát méně vah?',['2×','8,47×','23×'],1,'589 824 proti 69 632 vahám. 23× vyjde pro 512 → 64.']]);
+/* --- kreslení --- */
+const rp=resParts(0),up=unetParts(),bx=(x,y,w,t,c)=>box(x-w/2,y,w,34,c,t,.3);
+stepper([
+ [[rp[0],'Vstup x a první konvoluce.'],[rp[1],'ReLU a druhá konvoluce. Tahle větev počítá F(x).'],[rp[2],'Teď zkratka: x obejde obě vrstvy a nic se s ním nestane.'],[rp[3],'Sečtu. Výstup je F(x) + x. Řekni: učí se jen rozdíl F(x) = H(x) − x, identita znamená nulové váhy.']],
+ [[bx(150,270,220,'vstup, hloubka 512','var(--bias)'),'Široký kvádr: 512 kanálů.'],[AR(150,270,150,234)+bx(150,200,110,'1×1, 64','var(--noise)'),'Konvoluce 1 × 1 zúží na 64. Váhy 512 · 64 = 32 768.'],[AR(150,200,150,164)+bx(150,130,110,'3×3, 64','var(--noise)'),'Drahá 3 × 3 teď pracuje jen se 64 kanály: 36 864 vah.'],[AR(150,130,150,94)+bx(150,60,220,'1×1, 512','var(--noise)'),'Druhá 1 × 1 rozšíří zpět na 512: 32 768 vah.'],[T(280,152,'102 400 vah','start','font-weight="600"')+T(280,174,'místo','start')+T(280,196,'2 359 296','start','font-weight="600"'),'Dohromady 102 400 místo 2 359 296, asi 23× méně. Stejný tvar vstupu i výstupu.']],
+ [[`<path d="M30 40L150 120V200L30 280Z" fill="var(--var)" fill-opacity=".2" stroke="var(--ink2)"/>`+T(80,166,'encoder'),'Encoder: z mnoha čísel udělá málo.'],[box(160,135,60,50,'var(--bias)','kód',.45),'Hrdlo: pár čísel, kterými musí všechno projít.'],[`<path d="M230 120L350 40V280L230 200Z" fill="var(--noise)" fill-opacity=".2" stroke="var(--ink2)"/>`+T(300,166,'decoder'),'Decoder: z kódu obnoví vstup.'],[T(16,30,'x','start','font-weight="600"')+T(372,166,'x̂ ≈ x','start','font-weight="600"')+T(190,312,'chyba = ‖x − x̂‖²'),'Cíl je, aby se výstup rovnal vstupu. Popisky nejsou potřeba.'],[T(190,110,'lineárně = PCA','middle','class="t2"'),'Řekni: s lineárními vrstvami se naučí nanejvýš to co PCA. Před přeučením hrdlo nechrání.']],
+ [[up[0],'Encoder: mapa se zmenšuje, hloubka roste.'],[up[1],'Na spodku je nejmenší mapa. Ví, co na obrázku je.'],[up[2],'Decoder mapu zase zvětšuje (jak, to je otázka B9).'],[up[3],'Dlouhé zkratky: mapy encoderu se konkatenují k mapám decoderu stejné velikosti. Ty vědí, kde to je.']]]);
+/* --- otázky --- */
+cards([['Jaké jsou dva způsoby spojení aktivačních map? Co musí platit o tvarech?','Sčítání: stejné W, H i hloubka, výstup má stejný tvar. Konkatenace: stejné W a H, hloubky se sečtou.','část 2.3','s23'],
+ ['Co je reziduum F(x) a proč je snazší ho naučit než H(x)?','F(x) = H(x) − x. Když je nejlepší identita, stačí váhy větve stáhnout k nule, a to optimalizace umí. Naučit konvoluce identitu je těžké.','části 2.4 a 4.1','s24'],
+ ['Proč zkratka pomáhá proti mizejícímu gradientu? Jaký člen přibude?','V derivaci vrstvy přibude jednotková matice I, takže ∂h_l/∂h_{l−1} = I + diag(f′(z))·W. Gradient má přímou cestu.','část 4.2','s42'],
+ ['y = tanh(w·x) proti y = x + tanh(w·x), w = 0,1, x = 0. Derivace a řetěz deseti vrstev?','0,1 a 1,1. Deset vrstev: 10⁻¹⁰ a přibližně 2,6.','část 2.5','s25'],
+ ['Proč hlubší obyčejná síť může být horší?','Degradation problem: horší i trénovací chyba, takže nejde o přeučení. Optimalizace nenajde řešení, které existuje.','část 2.1','s21'],
+ ['Kolik vah a biasů má konvoluce 1×1 z hloubky 16 na 4?','64 vah a 4 biasy.','část 2.6','s26'],
+ ['Proč je konvoluce 1×1 na mapě 1×1×D totéž co plně propojená vrstva?','Okénko pokryje celý vstup, takže každý výstup je vážený součet všech D čísel se stejnými váhami.','část 2.6','s26'],
+ ['V bloku 512 → 64 → 64 → 512: kde přesně se ušetří a co to stojí?','Ušetří se v 3×3, která pracuje se 64 kanály. Cena: 64 kombinací unese méně než 512 příznaků.','části 2.7 a 4.3','s27'],
+ ['Jak se autoencoder učí a k čemu je hrdlo?','Bez popisků, minimalizuje čtverec rozdílu vstupu a rekonstrukce. Bez hrdla by jen kopíroval, hrdlo ho nutí komprimovat.','části 2.8 a 4.4','s28'],
+ ['Jaký je vztah autoencoderu a PCA?','PCA je nejlepší lineární komprese. Lineární autoencoder se čtvercovou chybou najde nanejvýš stejný podprostor. Nelineární může být lepší, ale potřebuje dost dat.','část 2.9','s29'],
+ ['Čím se U-Net liší od autoencoderu, když má stejný tvar?','Má dlouhé zkratky s konkatenací, které hrdlo obcházejí, a učí se s popisky (segmentace). Nejde o kompresi.','část 2.10','s210']],'mlr-B08');
+</script></body></html>

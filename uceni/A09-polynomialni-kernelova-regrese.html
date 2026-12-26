@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A9 · Polynomiální a kernelová regrese</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.mem{grid-template-columns:1fr}}
+@media(max-width:560px){.nums{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:16px}#p1 text,#p2 text,#p3 text,#p4 text,#fit text,#u text,#walk text{font-size:22px}}
+
+mi.v{font-weight:700;font-style:normal}math{white-space:nowrap}.f{overflow-x:auto;overflow-y:hidden;margin:12px 0;padding:4px 0}.f math{font-size:1.15em}
+.der{border-left:4px solid var(--line);padding:2px 0 2px 14px;margin:14px 0}.der h4{margin:4px 0;font-size:16px}.dim{display:inline-block;background:var(--soft);border-radius:6px;padding:1px 8px;font-size:14.5px;color:var(--ink2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}
+.mem{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.drag{touch-action:none;cursor:crosshair}.nums{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(--ink)}select{font:inherit;font-size:15px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+@media(max-width:560px){svg text{font-size:21px}.two{grid-template-columns:1fr}.mem{grid-template-columns:1fr}.f math{font-size:1em}main{padding-left:14px;padding-right:14px}th,td{padding:7px 7px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast A (Vičar) · přednáška 4, snímky 14–22, 48, 51–52 a 58–61 · přednáška 3, snímky 49–52 a 73–74</p>
+<h1>Polynomiální a kernelová regrese</h1>
+<p class="lead">Přímka neumí zatáčet. Naučíš se dva způsoby, jak lineární model přimět ke křivkám: přidat mu nové údaje, nebo ho nechat rozhodovat podle podobnosti s tím, co už viděl.</p>
+<p class="toc">Jak to číst: části 1–3 popořadě, v klidu, skoro bez vzorců. Vzorce přijdou v části 4 a každý se spočítá na malých číslech. Části 5–8 jsou trénink na zkoušku. Navazuje to na A8 (OLS a ridge), hlavní věci ale připomenu.</p>
+
+<h2>1 · Příběh: večer v pizzerii</h2>
+<p>Pizzerie slibuje zákazníkům čas doručení. Ty sleduješ, <b>o kolik minut se skutečnost od slibu liší</b>. Plus znamená pozdě, mínus dřív. Po otevření je zmatek a jezdí se pozdě. Pak se kuchyň rozjede a pizzy chodí dřív. K večeru přijde špička a náskok zmizí.</p>
+<div class="card"><svg id="p1" role="img" aria-label="Třicet objednávek podle hodin od otevření, přímka tvar nevystihne"></svg>
+<div class="key"><span>● jedna objednávka</span><span><i style="border-color:var(--bias)"></i>nejlepší přímka</span></div></div>
+<p>Přímka tvar nevystihne, ať ji položíš jakkoliv. Je moc jednoduchá, tedy <b>underfitting</b> (podučení). Kdo ti ale řekne, co čekat ve 3. hodině? Zeptáš se dvou kolegů:</p>
+<ul><li><b>Pravidlář</b> má <b>recept</b>. „Vezmi hodinu, vynásob ji tímhle, přičti druhou mocninu krát tohle…“ Minulé objednávky už nepotřebuje, stačí mu pár čísel.</li>
+<li><b>Pamětník</b> žádný recept nemá. Pamatuje si <b>všechny minulé objednávky</b> a řekne: „Tohle se podobá té ve 2:50 a té ve 3:10, takže to bude něco mezi.“</li></ul>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>hodina od otevření</td><td><b>příznak</b> x</td></tr>
+<tr><td>zpoždění proti slibu</td><td><b>cílová hodnota</b> y</td></tr>
+<tr><td>Pravidlář a jeho recept</td><td><b>primární tvar</b> (primal): učím se váhy <b>w</b>, jednu na příznak</td></tr>
+<tr><td>Pamětník a jeho zkušenosti</td><td><b>duální tvar</b> (dual): učím se čísla <b>α</b>, jedno na každou objednávku</td></tr>
+<tr><td>jak moc jsou si dvě objednávky podobné</td><td><b>kernel</b> (jádro), k(x, x′)</td></tr>
+<tr><td>jak daleko sahá „podobné“</td><td>šířka <b>σ</b> (sigma)</td></tr></table></div>
+<p><b>Nejdůležitější myšlenka:</b> oba kolegové řeší <b>tutéž úlohu</b> a při stejných podmínkách ti řeknou <b>stejné číslo</b>. Liší se jen tím, co si pamatují. Pamětník ale umí jednu věc navíc, a kvůli té celé tohle téma vzniklo.</p>
+
+<h2>2 · Pojmy po jednom</h2>
+<h3>Rozšíření příznaků: dej modelu x² a x³</h3>
+<p>Lineární model umí jen „krát váha a sečíst“. Nikdo ale neříká, <b>co</b> mu smím podat. Ke každé hodině x dopočítám ještě x² a x³ a podám mu tři údaje místo jednoho. On je zase jen vynásobí vahami a sečte, a přesto vznikne <b>křivka</b>.</p>
+<div class="card"><svg id="p2" role="img" aria-label="Polynom třetího stupně vystihne tvar dat"></svg>
+<div class="key"><span><i style="border-color:var(--var)"></i>stejná metoda, jen s x, x² a x³</span></div></div>
+<p><b>Rozšíření příznaků</b> (feature expansion) = <b>z původních údajů dopočítám nové a na nich natrénuju obyčejný lineární model.</b> Když jsou nové údaje mocniny, je to <b>polynomiální regrese</b>. Nejvyšší mocnina je <b>stupeň</b> m.</p>
+<p>Pomáhá to i při třídění do skupin. Dvě skupiny ve tvaru prstenců přímka neoddělí. Když ale každému bodu přidám údaj „vzdálenost od středu na druhou“, vnější prstenec se zvedne nad vnitřní a <b>rovná čára stačí</b>. Vyzkoušíš si to v ukázce 3.</p>
+
+<h3>Stupeň m: jak moc smí křivka zatáčet</h3>
+<div class="card"><svg id="p3" role="img" aria-label="Tři panely: stupeň 1, 3 a 15"></svg></div>
+<p>Vlevo stupeň 1 je tuhý a míjí tvar (<b>underfitting</b>). Uprostřed stupeň 3 sedí. Vpravo stupeň 15 se kroutí za každým bodem a obkresluje i náhodu (<b>overfitting</b>, přeučení).</p>
+<p>Křivku jde zkrotit i jinak než menším stupněm: <b>pokutou za velké váhy</b>. To je <b>ridge</b> z A8 a přísnost určuje <b>λ</b>. Velké λ uklidní i stupeň 15. <b>Stupeň a λ tahají za stejný provaz z opačných konců:</b> větší m dělá model pružnější, větší λ tužší.</p>
+
+<h3>Háček: nových údajů je najednou strašně moc</h3>
+<p>S jedním údajem je to pohoda. Jenže se dvěma údaji a stupněm 3 potřebuješ i všechny <b>součiny</b>: 1, x₁, x₂, x₁², x₁x₂, x₂², x₁³, x₁²x₂, x₁x₂², x₂³. To je 10 sloupců. A dál to roste takhle:</p>
+<div class="scroll"><table><tr><th>původních údajů d</th><th>stupeň m</th><th class="num">sloupců po rozšíření</th></tr>
+<tr><td>2</td><td>3</td><td class="num"><b>10</b></td></tr><tr><td>10</td><td>3</td><td class="num"><b>286</b></td></tr><tr><td>100</td><td>3</td><td class="num"><b>176 851</b></td></tr><tr><td>784 (obrázek 28 × 28)</td><td>3</td><td class="num"><b>asi 80 milionů</b></td></tr></table></div>
+<p>Pravidlář by potřeboval recept s 80 miliony čísel. Pamětníkovi je to jedno. Pamatuje si pořád jen svých 30 objednávek.</p>
+
+<h3>Primární a duální tvar</h3>
+<div class="mem"><div style="--c:var(--var)"><b>Primární = recept</b><span>Jedna váha na každý <b>údaj</b>. Vyplatí se, když je málo údajů a hodně vzorků.</span></div><div style="--c:var(--bias)"><b>Duální = paměť</b><span>Jedno číslo α na každý <b>vzorek</b>. Vyplatí se, když je málo vzorků a hodně údajů.</span></div></div>
+<p>A teď ta věc navíc. Pamětník se na objednávky dívá jen <b>po dvojicích</b>: „jak moc se podobají tyhle dvě?“ Nepotřebuje znát těch 80 milionů údajů. Stačí mu <b>jedno číslo za každou dvojici</b>. Pokud to číslo umím získat levnou zkratkou, celé rozšíření příznaků můžu přeskočit.</p>
+
+<h3>Kernel: podobnost jedním číslem</h3>
+<p><b>Kernel</b> (jádrová funkce) = <b>funkce, do které vložím dva vzorky a vypadne jedno číslo: jejich skalární součin v rozšířeném prostoru.</b> Skalární součin je „vynásob dvojice a sečti“ a čteme ho jako míru podobnosti. Trik je v tom, že rozšířené příznaky přitom <b>nikdy nespočítám</b>. Tomu se říká <b>kernel trick</b>.</p>
+<p>Nejpoužívanější je <b>RBF</b> (Gaussův) kernel. Pro stejné body dá 1 a se vzdáleností klesá k nule. Tady je podobnost s objednávkou ve 2. hodině:</p>
+<div class="card"><svg id="p4" role="img" aria-label="RBF kernel jako hrbol kolem bodu 2 pro tři šířky sigma"></svg>
+<div class="key"><span><i style="border-color:var(--var)"></i>σ = 0,25</span><span><i style="border-color:var(--bias)"></i>σ = 0,5</span><span><i style="border-color:var(--noise)"></i>σ = 1</span></div></div>
+<p><b>σ</b> určuje, jak daleko sahá „podobné“. Úzký hrbol: podobné jsou jen skoro současné objednávky. Široký: i ty o hodinu vedle.</p>
+
+<h3>Kernel ridge regression: součet hrbolů</h3>
+<p>Pamětník s kernelem postaví nad každou minulou objednávkou jeden hrbol. Jeho výšku a směr (nahoru nebo dolů) určí číslo α. <b>Předpověď je součet všech hrbolů.</b></p>
+<div class="card"><svg id="p5" role="img" aria-label="Třicet hrbolů a jejich součet, který tvoří výslednou křivku"></svg>
+<div class="key"><span><i style="border-color:var(--bias)"></i>hrboly s α &gt; 0</span><span><i style="border-color:var(--var)"></i>hrboly s α &lt; 0</span><span><i style="border-color:var(--ink)"></i>jejich součet = předpověď</span></div></div>
+<p>Žádný stupeň jsem nevolil, a přesto křivka tvar vystihla. <b>KRR</b> (kernel ridge regression) = <b>ridge v duálním tvaru, kde je skalární součin nahrazený kernelem.</b></p>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--var)"><b>Rozšíření = nové sloupce</b><span>Křivka z lineárního modelu.</span></div><div style="--c:var(--bias)"><b>Duál = váhy vzorků</b><span>Data vidí jen po dvojicích.</span></div><div style="--c:var(--noise)"><b>Kernel = zkratka</b><span>Podobnost bez počítání nových sloupců.</span></div><div style="--c:var(--focus)"><b>KRR = součet hrbolů</b><span>Duál + kernel + ridge.</span></div></div>
+<details class="ask"><summary>Zkus si: máš 50 vzorků a 10 000 příznaků. Kdo se vyplatí, Pravidlář, nebo Pamětník?</summary><p>Pamětník (duál). Učí se 50 čísel místo 10 000.</p></details>
+<details class="ask"><summary>Zkus si: křivka stupně 15 se divoce kroutí. Jaké máš dvě možnosti?</summary><p>Snížit stupeň m, nebo zvýšit λ. Obojí model zjednoduší.</p></details>
+<details class="ask"><summary>Zkus si: co se stane u RBF, když bude σ hodně malé?</summary><p>Hrboly budou úzké jako jehly. Každý bod ovlivní jen sebe, křivka vyskočí u bodů a mezi nimi spadne k nule. Je to overfitting.</p></details>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<h3>Ukázka 1: Pravidlář (polynom)</h3>
+<p>Třicet bodů z přednášky. Vznikly z kubické křivky (čárkovaně) a náhodného šumu.</p>
+<ol><li>Nech λ = 0 a zvyšuj stupeň od 1 do 15. <b>Trénovací chyba jen klesá</b>. Vzdálenost od pravdy ale nejdřív klesne a <b>pak zase roste</b>.</li><li>Zůstaň na stupni 15 a zvyšuj λ. Při <b>0,1</b> se křivka uklidní, při <b>100</b> je skoro plochá.</li><li>Sleduj největší váhu. U stupně 15 bez pokuty je obrovská, a to je příznak přeučení.</li></ol>
+<div class="card"><div class="ctl"><label>stupeň m <input type="range" id="m" min="1" max="15" value="1"><b id="mv"></b></label><label>λ <input type="range" id="l" min="0" max="10" value="0"><b id="lv"></b></label></div>
+<svg id="poly" role="img" aria-label="Polynomiální regrese s nastavitelným stupněm a lambda"></svg>
+<div class="nums"><div style="--c:var(--ink2)"><b id="n1"></b><span>trénovací MSE</span></div><div style="--c:var(--bias)"><b id="n2"></b><span>vzdálenost od pravdy</span></div><div style="--c:var(--var)"><b id="n3"></b><span>největší váha</span></div></div><p class="say" id="polysay" aria-live="polite"></p></div>
+<h3>Ukázka 2: Pamětník (RBF kernel)</h3>
+<ol><li>Prohlédni si barevné <b>hrboly</b>. Z nich se křivka skládá.</li><li>Dej <b>σ = 0,05</b> a <b>λ = 0,001</b>. Každý bod má vlastní jehlu a mezi body křivka padá k nule.</li><li>Dej <b>σ = 0,5</b> a zvyšuj λ. Hrboly se zmenšují a křivka se narovnává.</li></ol>
+<div class="card"><div class="ctl"><label>σ <input type="range" id="s" min="0" max="10" value="4"><b id="sv"></b></label><label>λ <input type="range" id="k" min="1" max="10" value="7"><b id="kv"></b></label><label><input type="checkbox" id="bu" checked>hrboly</label></div>
+<svg id="krr" role="img" aria-label="Kernel ridge regrese s nastavitelnou šířkou a lambda"></svg>
+<div class="nums"><div style="--c:var(--ink2)"><b id="k1"></b><span>trénovací MSE</span></div><div style="--c:var(--bias)"><b id="k2"></b><span>vzdálenost od pravdy</span></div><div style="--c:var(--var)"><b id="k3"></b><span>největší |α|</span></div></div><p class="say" id="krrsay" aria-live="polite"></p></div>
+<h3>Ukázka 3: zvedni prstence</h3>
+<p>Dívej se na body nejdřív shora. Posuvníkem se přesuneš do pohledu z boku, kde je svisle nový údaj <b>x₁² + x₂²</b> (vzdálenost od středu na druhou).</p>
+<div class="card"><div class="ctl"><label>shora <input type="range" id="u" min="0" max="1" step="0.01" value="0" style="width:200px"> z boku</label></div><svg id="ring" role="img" aria-label="Dva prstence, které se po přidání nového příznaku dají oddělit přímkou"></svg><p class="say" id="ringsay" aria-live="polite"></p></div>
+
+<h2>4 · Vzorec po kouscích</h2>
+<h3>Krok 1: polynomiální regrese je pořád lineární</h3>
+<div class=f><math display=block><mover accent=true><mi>y</mi><mo stretchy=false>^</mo></mover><mo>=</mo><msub><mi>w</mi><mn>0</mn></msub><mo>+</mo><msub><mi>w</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mo stretchy=false>…</mo><mo>+</mo><msub><mi>w</mi><mi>m</mi></msub><msup><mi>x</mi><mi>m</mi></msup></math></div>
+<p>Mocniny jsou u <b>x</b>, ne u vah. Váhy tam vystupují jen jako „krát váha a sečíst“. Proto říkáme, že model je <b>nelineární v x, ale lineární ve w</b>. Díky tomu platí beze změny všechno z A8, jen tabulka X má víc sloupců. Řádek je zase jedna objednávka:</p>
+<div class=f><math display=block><mi>X</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><msub><mi>x</mi><mn>1</mn></msub></mtd><mtd><msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup></mtd><mtd><mo stretchy=false>…</mo></mtd><mtd><msubsup><mi>x</mi><mn>1</mn><mi>m</mi></msubsup></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><msub><mi>x</mi><mn>2</mn></msub></mtd><mtd><msubsup><mi>x</mi><mn>2</mn><mn>2</mn></msubsup></mtd><mtd><mo stretchy=false>…</mo></mtd><mtd><msubsup><mi>x</mi><mn>2</mn><mi>m</mi></msubsup></mtd></mtr><mtr><mtd><mo stretchy=false>…</mo></mtd><mtd><mo stretchy=false>…</mo></mtd><mtd><mo stretchy=false>…</mo></mtd><mtd><mo stretchy=false>…</mo></mtd><mtd><mo stretchy=false>…</mo></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><msub><mi>x</mi><mi>n</mi></msub></mtd><mtd><msubsup><mi>x</mi><mi>n</mi><mn>2</mn></msubsup></mtd><mtd><mo stretchy=false>…</mo></mtd><mtd><msubsup><mi>x</mi><mi>n</mi><mi>m</mi></msubsup></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+<p>Příklad: objednávka ve 2. hodině a m = 3 dá řádek (1, 2, 4, 8). Řešení je stejné jako u ridge: <math><mi>𝐰</mi><mo>=</mo><mo stretchy=false>(</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mo>+</mo><mi>λ</mi><mi>I</mi><msup><mo stretchy=false>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math>. Pro λ = 0 je to OLS.</p>
+<p>Z více původních údajů vznikne <math><mrow><mo>(</mo><mfrac linethickness=0><mrow><mi>d</mi><mo>+</mo><mi>m</mi></mrow><mi>m</mi></mfrac><mo>)</mo></mrow></math> sloupců. Čti „d plus m nad m“. Pro d = 2 a m = 3 je to 5 nad 3 = (5 · 4 · 3) / (3 · 2 · 1) = <b>10</b>. Celému převodu na nové sloupce se říká <b>Φ(x)</b> (velké fí).</p>
+
+<h3>Krok 2: z receptu na paměť (odvození duálu)</h3>
+<p>Začnu u známého ridge a jen přeskládám rovnici. Tabulka X má n řádků (vzorků) a d sloupců.</p>
+<div class="der"><h4>1 · Ridge před vynásobením inverzí</h4><div class=f><math display=block><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mi>𝐰</mi><mo>+</mo><mi>λ</mi><mi>𝐰</mi><mo>=</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math></div></div>
+<div class="der"><h4>2 · Nechám vlevo jen λw a vydělím λ</h4><div class=f><math display=block><mi>λ</mi><mi>𝐰</mi><mo>=</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mo stretchy=false>(</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><mi>𝐰</mi><mo stretchy=false>)</mo><mspace width=1.2em></mspace><mo stretchy=false>⇒</mo><mspace width=1.2em></mspace><mi>𝐰</mi><mo>=</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝛂</mi></math></div>
+<div class=f><math display=block><mi>𝛂</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>λ</mi></mrow></mfrac><mo stretchy=false>(</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><mi>𝐰</mi><mo stretchy=false>)</mo></math></div>
+<p>Tohle je celý vtip. <math><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝛂</mi></math> znamená „sečti řádky tabulky, každý krát jeho α“. <b>Váhy jsou tedy poskládané z trénovacích vzorků:</b> <math><mi>𝐰</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>α</mi><mi>i</mi></msub><msub><mi>𝐱</mi><mi>i</mi></msub></math>.</p>
+<p>A α má hezký význam: je to <b>chyba na daném vzorku dělená λ</b>. Vzorek, který sedí přesně, má α = 0.</p><span class="dim">Xᵀα: (d × n) · (n × 1) = d × 1 ✓</span></div>
+<div class="der"><h4>3 · Dosadím w zpátky do vzorce pro α</h4><div class=f><math display=block><mi>λ</mi><mi>𝛂</mi><mo>=</mo><mi>𝐲</mi><mo>−</mo><mi>X</mi><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝛂</mi><mspace width=1.2em></mspace><mo stretchy=false>⇒</mo><mspace width=1.2em></mspace><mo stretchy=false>(</mo><mi>X</mi><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mo>+</mo><mi>λ</mi><mi>I</mi><mo stretchy=false>)</mo><mi>𝛂</mi><mo>=</mo><mi>𝐲</mi></math></div><div class=f><math display=block><msup><mi>𝛂</mi><mo>*</mo></msup><mo>=</mo><mo stretchy=false>(</mo><mi>X</mi><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mo>+</mo><mi>λ</mi><mi>I</mi><msup><mo stretchy=false>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>𝐲</mi></math></div>
+<span class="dim">XXᵀ: (n × d) · (d × n) = n × n</span></div>
+<div class="der"><h4>4 · Předpověď pro nový vzorek</h4><div class=f><math display=block><msub><mover accent=true><mi>y</mi><mo stretchy=false>^</mo></mover><mrow><mtext>new</mtext></mrow></msub><mo>=</mo><msubsup><mi>𝐱</mi><mrow><mtext>new</mtext></mrow><mo stretchy=false>⊤</mo></msubsup><mi>𝐰</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>α</mi><mi>i</mi></msub><mspace width=.25em></mspace><mrow style=color:var(--bias)><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><msub><mi>𝐱</mi><mrow><mtext>new</mtext></mrow></msub></mrow></math></div>
+<p>Podobnost nového zákazníka s každým starým, krát jeho α, a sečíst.</p></div>
+<p>V tabulce <math><mi>X</mi><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup></math> je na řádku <i>i</i> a sloupci <i>j</i> číslo <math><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><msub><mi>𝐱</mi><mi>j</mi></msub></math>, tedy skalární součin vzorků i a j. <b>Data se v duálu objevují jen jako skalární součiny dvojic.</b> Samotné příznaky nikde.</p>
+<details><summary>Navíc: jak vypadá duál jako „minimalizuj něco“</summary><p>Na snímku 18 je i účelová funkce duálu:</p><div class=f><math display=block><munder><mo>min</mo><mrow><mi>𝛂</mi></mrow></munder><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><msup><mi>𝛂</mi><mo stretchy=false>⊤</mo></msup><mo stretchy=false>(</mo><mi>X</mi><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mo>+</mo><mi>λ</mi><mi>I</mi><mo stretchy=false>)</mo><mi>𝛂</mi><mo>−</mo><msup><mi>𝐲</mi><mo stretchy=false>⊤</mo></msup><mi>𝛂</mi></math></div><p>Je to zase mísa. Gradient je <math><mo stretchy=false>(</mo><mi>X</mi><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mo>+</mo><mi>λ</mi><mi>I</mi><mo stretchy=false>)</mo><mi>𝛂</mi><mo>−</mo><mi>𝐲</mi></math>. Když ho položím rovný nule, dostanu přesně rovnici z řádku 3.</p></details>
+
+<h3>Krok 3: oba kolegové na dvou objednávkách</h3>
+<p>Schválně malé: x = 1 a 2, y = 2 a 5, λ = 1, bez posunu b.</p>
+<div class="scroll"><table><tr><th>Co počítám</th><th>Pravidlář (primární)</th><th>Pamětník (duální)</th></tr>
+<tr><td>matice</td><td><math><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mo>=</mo><mn>1</mn><mo stretchy=false>·</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo stretchy=false>·</mo><mn>2</mn><mo>=</mo><mn>5</mn></math></td><td><math><mi>X</mi><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></td></tr>
+<tr><td>+ λ</td><td>5 + 1 = 6</td><td><math><mrow><mo>[</mo><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>5</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></td></tr>
+<tr><td>řešení</td><td><math><mi>w</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo stretchy=false>·</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo stretchy=false>·</mo><mn>5</mn></mrow><mrow><mn>6</mn></mrow></mfrac><mo>=</mo><mn>2</mn></math></td><td><math><mi>𝛂</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>6</mn></mrow></mfrac><mrow><mo>[</mo><mtable><mtr><mtd><mn>5</mn></mtd><mtd><mo>−</mo><mn>2</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>]</mo></mrow><mrow><mo>[</mo><mtable><mtr><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>5</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></td></tr>
+<tr><td>předpověď pro x = 3</td><td>2 · 3 = <b>6</b></td><td>0 · (1 · 3) + 1 · (2 · 3) = <b>6</b></td></tr></table></div>
+<p><b>Stejné číslo.</b> A sedí i ostatní: w = 0 · 1 + 1 · 2 = 2. První vzorek má odhad 2 · 1 = 2, tedy přesně, a proto α₁ = 0. Druhý má odhad 4 místo 5, chyba 1, děleno λ = 1, tedy α₂ = 1.</p>
+
+<h3>Krok 4: proč se duál vůbec zavádí</h3>
+<ol><li><b>Menší matice.</b> Primární tvar invertuje matici d × d, duální n × n. Cena roste zhruba s třetí mocninou velikosti. Při 50 vzorcích a 10 000 příznacích je to 50 × 50 místo 10 000 × 10 000.</li><li><b>Otevře dveře kernelům.</b> Tohle je hlavní důvod. V duálu jsou data jen ve skalárních součinech, takže každý ten součin můžu vyměnit za jiné číslo a počítat dál stejně. V primárním tvaru to nejde, protože tam potřebuju jednotlivé příznaky.</li></ol>
+
+<h3>Krok 5: kernel trick ručně</h3>
+<p>Vezmu dva vzorky <math><msub><mi>𝐱</mi><mi>i</mi></msub><mo>=</mo><mo stretchy=false>(</mo><mn>1</mn><mo>,</mo><mspace width=.25em></mspace><mn>2</mn><mo stretchy=false>)</mo></math> a <math><msub><mi>𝐱</mi><mi>j</mi></msub><mo>=</mo><mo stretchy=false>(</mo><mn>3</mn><mo>,</mo><mspace width=.25em></mspace><mn>1</mn><mo stretchy=false>)</mo></math> a rozšíření <math><mi>Φ</mi><mo stretchy=false>(</mo><mi>𝐱</mi><mo stretchy=false>)</mo><mo>=</mo><mo stretchy=false>(</mo><msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup><mo>,</mo><mspace width=.25em></mspace><msubsup><mi>x</mi><mn>2</mn><mn>2</mn></msubsup><mo>,</mo><mspace width=.25em></mspace><msqrt><mrow><mn>2</mn></mrow></msqrt><msub><mi>x</mi><mn>1</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo stretchy=false>)</mo></math>. Chci skalární součin <b>po rozšíření</b>.</p>
+<div class="two"><div class="card"><b>Dlouhá cesta</b><p>Rozšířím oba vzorky:</p><div class=f><math display=block><mi>Φ</mi><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy=false>)</mo><mo>=</mo><mo stretchy=false>(</mo><mn>1</mn><mo>,</mo><mspace width=.25em></mspace><mn>4</mn><mo>,</mo><mspace width=.25em></mspace><mn>2</mn><msqrt><mrow><mn>2</mn></mrow></msqrt><mo stretchy=false>)</mo></math></div><div class=f><math display=block><mi>Φ</mi><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo stretchy=false>)</mo><mo>=</mo><mo stretchy=false>(</mo><mn>9</mn><mo>,</mo><mspace width=.25em></mspace><mn>1</mn><mo>,</mo><mspace width=.25em></mspace><mn>3</mn><msqrt><mrow><mn>2</mn></mrow></msqrt><mo stretchy=false>)</mo></math></div><p>Vynásobím dvojice a sečtu:</p><p>1 · 9 + 4 · 1 + 2√2 · 3√2<br>= 9 + 4 + 12 = <b>25</b></p></div><div class="card"><b>Zkratka</b><p>Obyčejný skalární součin původních vzorků:</p><p>1 · 3 + 2 · 1 = 5</p><p>A umocním:</p><p>5² = <b>25</b></p><p>Žádné rozšiřování.</p></div></div>
+<p><b>Proč to vyjde vždycky:</b> umocnění závorky <math><mo stretchy=false>(</mo><msub><mi>x</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub><msub><mi>x</mi><mrow><mi>j</mi><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>x</mi><mrow><mi>i</mi><mn>2</mn></mrow></msub><msub><mi>x</mi><mrow><mi>j</mi><mn>2</mn></mrow></msub><msup><mo stretchy=false>)</mo><mn>2</mn></msup></math> podle (a + b)² = a² + b² + 2ab dá přesně ty tři členy z dlouhé cesty. Dvojka u 2ab je důvod, proč je v Φ ta √2: √2 · √2 = 2.</p>
+<p>Obecný zápis toho všeho:</p>
+<div class=f><math display=block><mi>k</mi><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>,</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo stretchy=false>)</mo><mo>=</mo><mi>Φ</mi><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><msup><mo stretchy=false>)</mo><mo stretchy=false>⊤</mo></msup><mi>Φ</mi><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo stretchy=false>)</mo></math></div>
+<p>Když přidám jedničku a umocním na třetí, <math><mo stretchy=false>(</mo><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><msub><mi>𝐱</mi><mi>j</mi></msub><mo>+</mo><mn>1</mn><msup><mo stretchy=false>)</mo><mn>3</mn></msup></math>, schovají se v tom <b>všech 10 sloupců</b> stupně 3 (jen s jinými násobky). Cena: jeden součin, jedno sčítání, jedno umocnění. A u RBF je skrytý prostor dokonce <b>nekonečně velký</b>, takže dlouhá cesta by vůbec nešla.</p>
+
+<h3>Krok 6: tři běžné kernely a jejich tabulka K</h3>
+<div class="scroll"><table><tr><th>Kernel</th><th>Vzorec</th><th>Čím se ladí</th></tr>
+<tr><td><b>lineární</b></td><td><math><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><msub><mi>𝐱</mi><mi>j</mi></msub></math></td><td>ničím, je to obyčejná ridge</td></tr>
+<tr><td><b>polynomiální</b></td><td><math><mo stretchy=false>(</mo><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><msub><mi>𝐱</mi><mi>j</mi></msub><mo>+</mo><mi>c</mi><msup><mo stretchy=false>)</mo><mi>p</mi></msup></math></td><td>stupeň p, konstanta c</td></tr>
+<tr><td><b>RBF</b> (Gaussův)</td><td><math><mi>exp</mi><mspace width=.12em></mspace><mo stretchy=false>(</mo><mo>−</mo><mfrac><mrow><msup><mrow><mo stretchy=false>‖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy=false>)</mo></math></td><td>šířka σ, nebo γ = 1/(2σ²)</td></tr></table></div>
+<p>RBF přečti takhle: vezmu vzdálenost dvou vzorků, umocním, vydělím šířkou a dám do e<sup>−něco</sup>. Vzdálenost 0 dá e⁰ = 1, velká vzdálenost skoro 0. Pozor, <b>větší γ znamená užší hrbol</b>.</p>
+<p>Kernel spočítám pro všechny dvojice a uložím do tabulky <b>K</b> (Gramova matice, kernel matrix) o velikosti n × n. Pro body 0, 1, 2 a γ = 1:</p>
+<div class=f><math display=block><mi>K</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0,37</mn></mtd><mtd><mn>0,02</mn></mtd></mtr><mtr><mtd><mn>0,37</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0,37</mn></mtd></mtr><mtr><mtd><mn>0,02</mn></mtd><mtd><mn>0,37</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+<p>Na diagonále jsou jedničky (každý je nejpodobnější sám sobě). Čím dál od diagonály, tím menší podobnost. Tabulka je <b>symetrická</b>. Aby byla funkce platný kernel, musí být K pro každou sadu vzorků i <b>pozitivně semidefinitní</b>: pro libovolná čísla <b>v</b> platí <math><msup><mi>𝐯</mi><mo stretchy=false>⊤</mo></msup><mi>K</mi><mi>𝐯</mi><mo stretchy=false>≥</mo><mn>0</mn></math>. Zaručuje to, že K opravdu odpovídá nějakým skalárním součinům.</p>
+
+<h3>Krok 7: kernel ridge regression</h3>
+<p>Vezmu duál a na dvou místech vyměním skalární součin za kernel: <math><mi>X</mi><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mo stretchy=false>→</mo><mi>K</mi></math> a <math><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><msub><mi>𝐱</mi><mrow><mtext>new</mtext></mrow></msub><mo stretchy=false>→</mo><mi>k</mi><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>,</mo><msub><mi>𝐱</mi><mrow><mtext>new</mtext></mrow></msub><mo stretchy=false>)</mo></math>.</p>
+<div class=f><math display=block><msup><mi>𝛂</mi><mo>*</mo></msup><mo>=</mo><mo stretchy=false>(</mo><mi>K</mi><mo>+</mo><mi>λ</mi><mi>I</mi><msup><mo stretchy=false>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>𝐲</mi></math></div>
+<p>Předpověď: klikni na každý kus, nejdřív si zkus říct, co znamená.</p>
+<div class="card"><div class="eq" id="eq"><button data-k="y" style="--c:var(--ink)"><math><msub><mover accent=true><mi>y</mi><mo stretchy=false>^</mo></mover><mrow><mtext>new</mtext></mrow></msub></math><small>předpověď</small></button>=<button data-k="s" style="--c:var(--ink2)"><math><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></msubsup></math><small>přes paměť</small></button><button data-k="a" style="--c:var(--bias)"><math><msub><mi>α</mi><mi>i</mi></msub></math><small>síla vzorku</small></button><button data-k="k" style="--c:var(--var)"><math><mi>k</mi><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>,</mo><msub><mi>𝐱</mi><mrow><mtext>new</mtext></mrow></msub><mo stretchy=false>)</mo></math><small>podobnost</small></button></div><p class="say" id="eqsay" aria-live="polite"></p></div>
+<p>Všechny tři podoby vedle sebe:</p>
+<div class="scroll"><table><tr><th></th><th>Primární</th><th>Duální</th><th>Kernel (KRR)</th></tr>
+<tr><td>řešení</td><td><math><mo stretchy=false>(</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mo>+</mo><mi>λ</mi><mi>I</mi><msup><mo stretchy=false>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math></td><td><math><mo stretchy=false>(</mo><mi>X</mi><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mo>+</mo><mi>λ</mi><mi>I</mi><msup><mo stretchy=false>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>𝐲</mi></math></td><td><math><mo stretchy=false>(</mo><mi>K</mi><mo>+</mo><mi>λ</mi><mi>I</mi><msup><mo stretchy=false>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>𝐲</mi></math></td></tr>
+<tr><td>učím se</td><td>d vah <b>w</b></td><td>n čísel <b>α</b></td><td>n čísel <b>α</b></td></tr>
+<tr><td>invertuju</td><td>d × d</td><td>n × n</td><td>n × n</td></tr>
+<tr><td>předpověď</td><td><math><msubsup><mi>𝐱</mi><mrow><mtext>new</mtext></mrow><mo stretchy=false>⊤</mo></msubsup><mi>𝐰</mi></math></td><td><math><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>α</mi><mi>i</mi></msub><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><msub><mi>𝐱</mi><mrow><mtext>new</mtext></mrow></msub></math></td><td><math><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>α</mi><mi>i</mi></msub><mi>k</mi><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>,</mo><msub><mi>𝐱</mi><mrow><mtext>new</mtext></mrow></msub><mo stretchy=false>)</mo></math></td></tr>
+<tr><td>potřebuju pak trénovací data?</td><td>ne, stačí w</td><td>ne nutně, dá se z nich složit w</td><td><b>ano, všechna</b></td></tr></table></div>
+
+<h2>5 · Jak se rozhodnout v praxi</h2>
+<ul><li><b>Hodně vzorků, málo příznaků:</b> primární tvar, případně s ručně přidanými mocninami.</li><li><b>Málo vzorků, hodně příznaků:</b> duální tvar.</li><li><b>Zakřivený vztah a nevím jaký:</b> kernel, nejčastěji RBF.</li><li><b>Statisíce vzorků:</b> KRR už ne. Tabulka K má n × n čísel a při každé předpovědi se prochází celá paměť.</li></ul>
+<p><b>Co se ladí:</b> stupeň m (nebo p), šířka σ (nebo γ) a λ. Jsou to hyperparametry a vybírají se <b>křížovou validací</b> (A4, A5). Podle trénovací chyby to nejde, ta s pružností modelu klesá pořád.</p>
+<p><b>Nejdřív standardizovat.</b> RBF pracuje se vzdáleností. Kdyby byl jeden údaj v metrech a druhý v kilometrech, rozhodoval by jen ten s většími čísly.</p>
+<h3>Jak to přibližně vypadá v kódu</h3>
+<p>Není potřeba to umět napsat. Podívej se jen, že jsou to pokaždé dva kroky: jak připravím příznaky a jaký model na ně pustím.</p>
+<pre># Pravidlář: přidej mocniny do stupně 3, pak ridge
+make_pipeline(PolynomialFeatures(3), Ridge(alpha=0.1))
+
+# Pamětník: RBF kernel, gamma = 1/(2·sigma²)
+KernelRidge(kernel="rbf", gamma=2, alpha=1)</pre>
+<p class="small">Pozor: <code>alpha</code> v knihovně scikit-learn je naše <b>λ</b>, ne čísla α z duálu.</p>
+<h3>Zkus poznat, co je špatně</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="o">Moc pružný</button><button data-a="u">Moc tuhý</button><button data-a="p">Primární</button><button data-a="d">Duální / kernel</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Čtyři obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň s tím a říkej větu pod obrázkem nahlas. Když bude málo času, stačí A, B a C.</p>
+<div class="ctl" id="tabs"></div>
+<div class="card"><svg id="draw" viewBox="0 0 640 400" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Tučně je kostra, pod ní příklad, jak to může znít. Přečti si to, zavři stránku a řekni to po svém.</p>
+<ol class="oral">
+<li><b>Rozšíření příznaků.</b><p class="say2">Lineární model naučím křivku tak, že mu podám i mocniny x. Je nelineární v x, ale pořád lineární ve vahách, takže platí stejný vzorec jako u OLS a ridge, jen má X víc sloupců.</p></li>
+<li><b>Obrázek A, stupeň a lambda.</b><p class="say2">Malý stupeň je podučení, velký přeučení. Pružnost brzdím buď menším stupněm, nebo větší lambdou. Obojí vybírám křížovou validací, ne podle trénovací chyby.</p></li>
+<li><b>Problém.</b><p class="say2">Počet sloupců je d plus m nad m. Pro sto příznaků a stupeň tři je to skoro 177 tisíc. Explicitní výpočet je drahý nebo nemožný.</p></li>
+<li><b>Obrázek B, primární a duální tvar.</b><p class="say2">Z rovnice pro ridge plyne, že váhy jsou kombinací trénovacích vzorků, w rovná se X transponované krát alfa. Místo d vah se učím n koeficientů a invertuju matici n krát n. Předpověď je stejná.</p></li>
+<li><b>Proč duál.</b><p class="say2">Data jsou v něm jen ve skalárních součinech. Ty můžu nahradit kernelem.</p></li>
+<li><b>Obrázek C, kernel trick.</b><p class="say2">Kernel je skalární součin v rozšířeném prostoru, spočítaný bez rozšiřování. Třeba pro vektory 1, 2 a 3, 1 dá dlouhá cesta 25 a zkratka pět na druhou taky 25.</p></li>
+<li><b>KRR.</b><p class="say2">V duálu vyměním XX transponované za matici K. Alfa je K plus lambda I na minus první krát y. S RBF kernelem je předpověď součet Gaussových hrbolů nad trénovacími body. Cenou je matice n krát n a to, že si musím pamatovat všechna data.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. U odpovědi je napsané, ke které části se vrátit. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>Prohození matic.</b> <math><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi></math> je d × d a patří k primárnímu tvaru, <math><mi>X</mi><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup></math> je n × n a patří k duálnímu. Vyučující v poznámkách přiznává, že na starším snímku to bylo obráceně. Pomůcka: vnější rozměry zůstanou.</li>
+<li><b>Dvě různá α a dvě různá d.</b> α v duálu jsou koeficienty vzorků, <code>alpha</code> v knihovně je λ. Po rozšíření je „d“ počet nových sloupců, ne původních údajů.</li>
+<li><b>Kernel není jakákoliv podobnost.</b> Musí to být skalární součin v nějakém prostoru (K symetrická a pozitivně semidefinitní).</li>
+<li><b>Kernel trick nejde použít všude.</b> Funguje jen tam, kde algoritmus potřebuje vzorky pouze ve skalárních součinech. Třeba LASSO v téhle podobě ne.</li>
+<li><b>Polynomiální kernel není úplně totéž co ruční mocniny.</b> Má stejné sloupce, ale vynásobené jinými čísly (√2, √3…). S pokutou λ proto vyjde trochu jiná křivka.</li>
+<li><b>Snímky duálu nepíšou posun b.</b> Kernelová předpověď se tedy daleko od dat vrací k <b>nule</b>, ne k průměru. V praxi se od y předem odečte průměr. Polynom naopak mimo data uletí do obrovských čísel.</li>
+<li><b>Kde příběh přestává platit:</b> Pamětník není prostý průměr podobných objednávek (to je spíš k-NN, A1). Některé vzorky mají α záporné a předpověď táhnou opačně.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 4 a kernelová část přednášky 3 (Slides). Z přednášky je 30 bodů, jejich křivky, výpočet 25 = 25 a tabulka počtu sloupců. Příběh, příklad se dvěma objednávkami, matice K pro body 0, 1, 2 a data prstenců jsou vlastní. V přednášce 3 je stejný výpočet s vektory (1, 2) a (3, 4), kde oba výsledky vyjdou 121.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=2)=>{const s=v.toFixed(d);return(+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const mulberry=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* soustava rovnic: Gaussova eliminace */
+function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];for(let r=0;r<n;r++)if(r!==i){const f=M[r][i]/M[i][i];for(let c=i;c<=n;c++)M[r][c]-=f*M[i][c]}}return M.map((r,i)=>r[n]/r[i])}
+/* graf s osami: vraci prevod souradnic a pomocne funkce */
+function plot(id,o){const W=o.w||640,H=o.h||360,l=o.l??66,r=o.r??14,t=o.t??16,b=o.b??(o.xl?58:34),[x0,x1]=o.x,[y0,y1]=o.y,X=v=>l+(v-x0)/(x1-x0)*(W-l-r),Y=v=>H-b-(v-y0)/(y1-y0)*(H-t-b),e=$(id);e.setAttribute('viewBox',`0 0 ${W} ${H}`);
+let h=`<clipPath id="c_${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}"/></clipPath>`;
+for(const v of o.yt||[])h+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t2" x="${l-7}" y="${Y(v)+5}" text-anchor="end">${String(v).replace('.',',').replace('-','−')}</text>`;
+for(const v of o.xt||[])h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${H-b}" y2="${H-b+5}" stroke="var(--ink2)"/><text class="t2" x="${X(v)}" y="${H-b+22}" text-anchor="middle">${o.xf?o.xf(v):String(v).replace('.',',').replace('-','−')}</text>`;
+h+=`<path d="M${l} ${t}V${H-b}H${W-r}" fill="none" stroke="var(--ink2)"/>`;
+if(o.xl)h+=`<text class="t2" x="${(l+W-r)/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+if(o.yl)h+=`<text class="t2" x="15" y="${(t+H-b)/2}" text-anchor="middle" transform="rotate(-90 15 ${(t+H-b)/2})">${o.yl}</text>`;
+const cl=`clip-path="url(#c_${id})"`;
+return{X,Y,W,H,iX:p=>x0+(p-l)/(W-l-r)*(x1-x0),iY:p=>y0+(H-b-p)/(H-t-b)*(y1-y0),h,add(s){this.h+=s;return this},
+path(p,c,w=3,x=''){return this.add(`<path ${cl} d="${p.map(([a,q],i)=>(i?'L':'M')+X(a).toFixed(1)+' '+Y(Math.max(y0-9*(y1-y0),Math.min(y1+9*(y1-y0),q))).toFixed(1)).join('')}" fill="none" stroke="var(${c})" stroke-width="${w}" ${x}/>`)},
+fn(f,c,w,x,a=x0,z=x1,n=160){return this.path(Array.from({length:n+1},(_,i)=>{const u=a+(z-a)*i/n;return[u,f(u)]}),c,w,x)},
+dot(x,y,c='--ink2',r=5,x2=''){return this.add(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="var(${c})" ${x2}/>`)},
+cross(x,y,c='--var',r=6,x2=''){return this.add(CR(X(x),Y(y),c,r,x2))},
+text(x,y,s,a='middle',c='--ink',x2=''){return this.add(`<text x="${X(x)}" y="${Y(y)}" text-anchor="${a}" style="fill:var(${c})" ${x2}>${s}</text>`)},
+raw(s){return this.add(`<g ${cl}>${s}</g>`)},end(){e.innerHTML=this.h;return this}}}
+/* kresleni na papir */
+const CR=(x,y,c='--var',r=6,o='')=>`<path d="M${x-r} ${y-r}L${x+r} ${y+r}M${x-r} ${y+r}L${x+r} ${y-r}" stroke="var(${c})" stroke-width="3" fill="none" ${o}/>`;
+const L=(x1,y1,x2,y2,c='--ink',o='',w=2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="${w}" ${o}/>`,DA='stroke-dasharray="7 6"';
+const T=(x,y,t,a='middle',c='--ink',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(${c})" ${o}>${t}</text>`;
+const O=(x,y,r=6,f='--bias',s='none',o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f=='none'?'none':`var(${f})`}" stroke="${s=='none'?'none':`var(${s})`}" stroke-width="2.5" ${o}/>`;
+const PA=(d,c='--ink',w=3,o='')=>`<path d="${d}" fill="none" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+const AR=(x1,y1,x2,y2,c='--ink',w=3)=>{const a=Math.atan2(y2-y1,x2-x1),q=(k)=>`${x2-13*Math.cos(a+k)} ${y2-13*Math.sin(a+k)}`;return L(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,'',w)+`<path d="M${x2} ${y2}L${q(.45)}L${q(-.45)}Z" fill="var(${c})"/>`};
+const AX=(a,b,x=60,y=340)=>AR(x,y,610,y,'--ink2',2)+AR(x,y,x,20,'--ink2',2)+T(335,y+32,a)+`<text x="${x-22}" y="180" text-anchor="middle" transform="rotate(-90 ${x-22} 180)">${b}</text>`;
+function drawer(D){let di=0,ds=1;$('tabs').innerHTML=D.map((d,i)=>`<button data-d="${i}">${d[0]}</button>`).join('');
+const dr=()=>{const a=D[di][1];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').innerHTML=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+$('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=D[di][1].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr()}
+/* klikaci vzorec */
+function eqs(id,say,E,k0){const f=k=>{document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.toggle('on',b.dataset.k==k));$(say).innerHTML=E[k]};$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset.k)};f(k0)}
+/* poznavacka */
+function quiz(Q){let i=0;const f=()=>{$('qz').innerHTML=Q[i][0];$('qzs').textContent='Vyber odpověď.'};$('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){i=(i+1)%Q.length;f()}else if(a)$('qzs').innerHTML=(a==Q[i][1]?'Správně. ':'Ne. ')+Q[i][2]};f()}
+/* otazky s hodnocenim */
+function cards(KEY,C){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=R.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`};
+$('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+/* posouvani bodu v grafu; vraci souradnice ve svg */
+function svgPt(e,s){const r=s.getBoundingClientRect(),v=s.viewBox.baseVal;return[(e.clientX-r.left)/r.width*v.width,(e.clientY-r.top)/r.height*v.height]}
+
+const KY=[5.292,1.459,3.290,7.024,5.719,-3.117,2.262,-1.531,-1.946,-1.020,-2.475,.776,-1.993,-4.593,-4.288,-5.243,-2.334,-7.936,-6.803,-10.627,-15.933,-6.393,-5.696,-10.292,-.856,-11.439,-6.142,-5.823,.592,1.908],N=30,KX=KY.map((_,i)=>5*i/29),truth=x=>.5*x**3-3*x*x+2*x;
+const LA=[0,1e-6,1e-5,1e-4,1e-3,.01,.1,1,10,100,1000],LT=['0','10⁻⁶','10⁻⁵','10⁻⁴','0,001','0,01','0,1','1','10','100','1000'],SI=[.05,.1,.2,.3,.5,.8,1,1.5,2,3,5];
+/* nejmensi ctverce pres Householderovu QR (presnejsi nez X'X u vysokych stupnu) */
+function lstsq(A,b){A=A.map(r=>[...r]);b=[...b];const m=A.length,n=A[0].length;for(let k=0;k<n;k++){let s=0;for(let i=k;i<m;i++)s+=A[i][k]**2;s=Math.sqrt(s);if(!s)continue;if(A[k][k]>0)s=-s;const v=A.map((r,i)=>i<k?0:r[k]);v[k]-=s;const vv=v.reduce((a,c)=>a+c*c,0);if(!vv)continue;for(let j=k;j<n;j++){let d=0;for(let i=k;i<m;i++)d+=v[i]*A[i][j];d*=2/vv;for(let i=k;i<m;i++)A[i][j]-=d*v[i]}let d=0;for(let i=k;i<m;i++)d+=v[i]*b[i];d*=2/vv;for(let i=k;i<m;i++)b[i]-=d*v[i]}
+const x=Array(n).fill(0);for(let k=n-1;k>=0;k--){let s=b[k];for(let j=k+1;j<n;j++)s-=A[k][j]*x[j];x[k]=s/A[k][k]}return x}
+const row=(x,m)=>{const u=x/2.5-1;return Array.from({length:m+1},(_,j)=>u**j)};
+function poly(m,l){const A=KX.map(x=>row(x,m)),b=[...KY];if(l)for(let j=1;j<=m;j++){A.push(Array.from({length:m+1},(_,k)=>k==j?Math.sqrt(l):0));b.push(0)}const w=lstsq(A,b);return{w,f:x=>row(x,m).reduce((s,v,j)=>s+v*w[j],0)}}
+const rbf=(a,b,s)=>Math.exp(-((a-b)**2)/(2*s*s));
+function krr(s,l){const a=solve(KX.map((x,i)=>KX.map((z,j)=>rbf(x,z,s)+(i==j?l:0))),KY);return{a,f:x=>a.reduce((t,v,i)=>t+v*rbf(KX[i],x,s),0)}}
+const tmse=f=>KY.reduce((s,y,i)=>s+(y-f(KX[i]))**2,0)/N,GR=Array.from({length:201},(_,i)=>i/40),dist=f=>Math.sqrt(GR.reduce((s,x)=>s+(f(x)-truth(x))**2,0)/201);
+const FO={x:[-.3,5.3],y:[-20,12],xt:[0,1,2,3,4,5],yt:[-20,-15,-10,-5,0,5,10],xl:'hodiny od otevření',yl:'zpoždění (min)',h:400},pts=(P,r=5)=>{KX.forEach((x,i)=>P.dot(x,KY[i],'--ink2',r));return P};
+{let P=plot('p1',{...FO,h:360});pts(P).fn(poly(1,0).f,'--bias').text(5.2,10.4,'pozdě ↑','end','--ink2').text(5.2,-18.8,'dřív ↓','end','--ink2').end();
+P=plot('p2',{...FO,h:360});pts(P).fn(poly(3,0).f,'--var',3.5).end();
+/* tri panely */
+let h='';[1,3,15].forEach((m,k)=>{const f=poly(m,0).f,x0=8+k*212,X=x=>x0+6+x/5*188,Y=y=>250-(y+20)/32*200;h+=`<rect x="${x0}" y="40" width="200" height="216" fill="none" stroke="var(--line)"/>`+T(x0+100,28,'m = '+m)+KX.map((x,i)=>`<circle cx="${X(x)}" cy="${Y(KY[i])}" r="3.5" fill="var(--ink2)"/>`).join('')+PA(GR.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+' '+Y(f(x)).toFixed(1)).join(''),['--bias','--noise','--var'][k],3)+T(x0+100,284,['moc tuhý','tak akorát','moc pružný'][k],'middle',['--bias','--noise','--var'][k])});$('p3').setAttribute('viewBox','0 0 640 300');$('p3').innerHTML=h;
+P=plot('p4',{x:[0,5],y:[0,1.1],xt:[0,1,2,3,4,5],yt:[0,.5,1],xl:'hodina',yl:'podobnost',h:320});[[.25,'--var'],[.5,'--bias'],[1,'--noise']].forEach(([s,c])=>P.fn(x=>rbf(x,2,s),c,3));P.end();
+P=plot('p5',{...FO,h:360});const K=krr(.5,1);K.a.forEach((a,i)=>P.fn(x=>a*rbf(KX[i],x,.5),a>0?'--bias':'--var',1.3,'opacity=".7"'));pts(P,4).fn(K.f,'--ink',4).end()}
+function dP(){const m=+$('m').value,i=+$('l').value,M=poly(m,LA[i]),P=plot('poly',FO),e=tmse(M.f),d=dist(M.f);$('mv').textContent=m;$('lv').textContent=LT[i];
+P.fn(truth,'--ink2',2.5,DA);pts(P).fn(M.f,'--var',3.5,'',0,5,300).end();$('n1').textContent=cz(e,1);$('n2').textContent=cz(d);const w=Math.max(...M.w.slice(1).map(Math.abs));$('n3').textContent=w>=1e4?Math.round(w).toLocaleString('cs'):cz(w,1);
+$('polysay').textContent=e>15?'Moc tuhé: křivka nestíhá tvar dat. Velká je už trénovací chyba, tedy underfitting.':d>2.1?'Moc pružné: na trénovacích bodech dobré, ale od pravdy se křivka vzdaluje. Overfitting.':'Rozumná volba: křivka drží tvar a nekroutí se za každým bodem.'}
+$('m').oninput=$('l').oninput=dP;dP();
+function dK(){const s=SI[+$('s').value],i=+$('k').value,M=krr(s,LA[i]),P=plot('krr',FO),e=tmse(M.f),d=dist(M.f);$('sv').textContent=String(s).replace('.',',');$('kv').textContent=LT[i];
+if($('bu').checked)M.a.forEach((a,j)=>P.fn(x=>a*rbf(KX[j],x,s),a>0?'--bias':'--var',1.2,'opacity=".65"',-.3,5.3,300));P.fn(truth,'--ink2',2.5,DA);pts(P).fn(M.f,'--ink',3.5,'',-.3,5.3,500).end();
+$('k1').textContent=cz(e);$('k2').textContent=cz(d);const w=Math.max(...M.a.map(Math.abs));$('k3').textContent=w>=1e4?Math.round(w).toLocaleString('cs'):cz(w,1);
+$('krrsay').textContent=e>15?'Moc tuhé: pokuta stlačila hrboly tak, že křivka nestíhá tvar.':d>2.3?'Moc pružné: křivka se honí za jednotlivými body.':'Rozumná volba: součet hrbolů drží tvar dat.'}
+$('s').oninput=$('k').oninput=$('bu').onchange=dK;dK();
+const RG=(()=>{const r=mulberry(5);return Array.from({length:90},(_,i)=>{const o=i%2,a=2*Math.PI*r(),q=(o?1.75:.75)+(r()-.5)*.45;return[q*Math.cos(a),q*Math.sin(a),o]})})();
+function dR(){const u=+$('u').value,P=plot('ring',{x:[-2.4,2.4],y:[-2.4,4.4],xt:[-2,-1,0,1,2],yt:[],xl:'x₁',yl:u<.05?'x₂':u>.95?'x₁² + x₂²':'… otáčím …',h:400});if(u>.95)P.path([[-2.4,1.6],[2.4,1.6]],'--noise',3.5).text(2.35,1.85,'rovná čára stačí','end','--noise');RG.forEach(([a,b,o])=>{const v=(1-u)*b+u*(a*a+b*b);o?P.cross(a,v,'--var',5):P.dot(a,v,'--bias',5)});P.end();
+$('ringsay').textContent=u<.05?'Pohled shora: vnitřní a vnější skupina. Žádná přímka je neoddělí.':u>.95?'Pohled z boku: vnější body jsou nahoře, vnitřní dole. Teď stačí rovná čára. V původním pohledu je z ní kružnice.':'Přidávám nový údaj a dívám se z jiného úhlu.'}
+$('u').oninput=dR;dR();
+eqs('eq','eqsay',{y:'Odhad pro nový vzorek. Žádné váhy příznaků tu nejsou.',s:'Projdu <b>všechny</b> trénovací vzorky. Proto si je model musí pamatovat a proto je u velkých dat pomalý.',a:'Naučené číslo pro vzorek i. Je to jeho chyba dělená λ. Může být kladné (táhne nahoru) i záporné (dolů). Vzorek, který sedí přesně, má nulu.',k:'Jak moc se nový vzorek podobá vzorku i. U RBF je to 1 pro stejný bod a skoro 0 pro vzdálený. V lineárním kernelu je tu obyčejný skalární součin a máme zpátky ridge.'},'a');
+quiz([['Trénovací MSE je skoro nula, na validaci je chyba obrovská. σ je 0,05.','o','Hrboly jsou moc úzké. Zvětším σ (zmenším γ) nebo zvýším λ.'],['Polynom stupně 15 s λ = 1000. Křivka je skoro vodorovná.','u','Pokuta převálcovala data. Snížím λ.'],['200 pacientů, každý má 20 000 naměřených genů. Lineární ridge.','d','Duální tvar invertuje 200 × 200 místo 20 000 × 20 000. Výsledek je stejný.'],['Milion objednávek, pět příznaků.','p','Primární tvar: matice 5 × 5. Duální by potřeboval tabulku milion × milion.'],['Vztah je zakřivený, nevím jak, vzorků je 300.','d','Kernel ridge s RBF. Tabulka 300 × 300 je maličkost a stupeň nemusím hádat.']]);
+/* --- kresleni --- */
+const wav=(x0,f,c)=>PA(Array.from({length:61},(_,i)=>(i?'L':'M')+(x0+i*2.8)+' '+f(i/60).toFixed(1)).join(''),c,3.5),bs=u=>210-90*Math.cos(u*5.2),DT=[.03,.12,.2,.3,.4,.5,.6,.7,.8,.9,.98].map((u,i)=>[u,bs(u)+[14,-16,12,-12,16,-14,10,-16,14,-10,12][i]]);
+const bx=(x,y,w,h,t,s,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="var(${c})" fill-opacity=".18" stroke="var(${c})" stroke-width="2.5"/>`+T(x+w/2,y+h/2+6,t)+T(x+w/2,y+h+24,s,'middle','--ink2');
+/* interpolace pres vsechny body pro obrazek preuceni */
+const zig=u=>{let i=0;while(i<DT.length-2&&u>DT[i+1][0])i++;const[a,b]=[DT[i],DT[i+1]],t=Math.max(0,Math.min(1,(u-a[0])/(b[0]-a[0]))),s=(1-Math.cos(Math.PI*t))/2;return a[1]+(b[1]-a[1])*s};
+const bp=(c,h,s=52)=>x=>h*Math.exp(-((x-c)**2)/(2*s*s)),HB=[[150,-90],[260,-70],[380,60],[500,85]],hp=(f,c,w,o)=>PA(Array.from({length:111},(_,i)=>(i?'L':'M')+(60+i*5)+' '+(200+f(60+i*5)).toFixed(1)).join(''),c,w,o);
+drawer([['A · Stupeň a λ',[
+[[20,230,440].map(x=>`<rect x="${x}" y="50" width="185" height="260" fill="none" stroke="var(--ink2)"/>`+DT.map(([u,y])=>O(x+8+u*168,y,4.5,'--ink')).join('')).join(''),'Třikrát tatáž zakřivená data.'],
+[PA('M28 160L198 215','--bias',3.5)+T(112,36,'m = 1')+T(112,340,'underfitting','middle','--bias'),'Stupeň 1, přímka: moc tuhá, míjí tvar.'],
+[wav(238,bs,'--noise')+T(322,36,'m = 3')+T(322,340,'akorát','middle','--noise'),'Stupeň 3: vystihne tvar, šum nechá být.'],
+[wav(448,zig,'--var')+T(532,36,'m = 15')+T(532,340,'overfitting','middle','--var'),'Stupeň 15: projde skoro každým bodem, obkresluje šum.'],
+[AR(60,370,580,370,'--focus',2.5)+T(330,392,'→ větší m    ·    ← větší λ','middle','--focus'),'Doprava roste pružnost. Větší λ mě vrací doleva, i když stupeň nechám vysoký.']]],
+['B · Primární × duální',[
+[bx(40,60,80,200,'X','n × d','--ink2')+T(80,44,'data'),'Tabulka X: n řádků jsou vzorky, d sloupců příznaky.'],
+[bx(220,60,80,80,'XᵀX','d × d','--var')+T(260,44,'primární','middle','--var'),'Primární: invertuju XᵀX + λI. Velikost podle počtu příznaků. Učím se w.'],
+[bx(400,60,200,200,'XXᵀ','n × n','--bias')+T(500,44,'duální','middle','--bias'),'Duální: invertuju XXᵀ + λI. Velikost podle počtu vzorků. Učím se α, jedno číslo na vzorek.'],
+[T(320,330,'w = Xᵀα = Σ αᵢ xᵢ','middle','--focus','font-weight="700"'),'Most mezi nimi: váhy jsou poskládané z trénovacích vzorků. Předpověď je proto stejná.'],
+[T(320,372,'v XXᵀ jsou jen součiny xᵢᵀxⱼ → vyměním za k(xᵢ, xⱼ)'),'A to hlavní: v duálu jsou data jen jako skalární součiny dvojic. Ty nahradím kernelem a z XXᵀ je K.']]],
+['C · Kernel trick',[
+[T(90,130,'xᵢ, xⱼ','middle','--ink','font-weight="700"')+O(90,124,48,'none','--ink')+T(90,205,'původní')+T(90,230,'prostor'),'Začnu u dvou původních vzorků.'],
+[AR(125,85,250,55,'--bias')+`<rect x="255" y="25" width="180" height="60" rx="8" fill="none" stroke="var(--bias)" stroke-width="2.5"/>`+T(345,61,'Φ(xᵢ), Φ(xⱼ)')+T(345,112,'klidně ∞ čísel','middle','--bias'),'Dlouhá cesta: oba vzorky rozšířím. Nových příznaků může být obrovské množství.'],
+[AR(437,65,535,125,'--bias')+T(505,72,'součin','start','--bias')+O(575,150,45,'none','--ink')+T(575,156,'číslo'),'Pak je vynásobím a dostanu jedno číslo.'],
+[AR(135,155,526,155,'--noise',4)+T(330,185,'k(xᵢ, xⱼ) = zkratka','middle','--noise','font-weight="700"'),'Zkratka: kernel dá totéž číslo rovnou z původních vzorků.'],
+[T(320,270,'(1, 2) a (3, 1):')+T(320,310,'dlouze 9 + 4 + 12 = 25','middle','--bias')+T(320,350,'zkratkou (1·3 + 2·1)² = 5² = 25','middle','--noise'),'Číselný důkaz: obojí dá 25.']]],
+['D · KRR',[
+[AR(50,200,610,200,'--ink2',2)+T(600,228,'x')+HB.map(([c,h])=>O(c,200+h*1.02,6,'--ink')).join(''),'Osa x a trénovací body.'],
+[HB.map(([c,h])=>hp(bp(c,h*.8),h<0?'--bias':'--var',2)).join('')+T(120,60,'α > 0','middle','--bias')+T(575,335,'α < 0','middle','--var'),'Nad každým bodem hrbol. Nahoru, když je α kladné, dolů, když záporné.'],
+[hp(x=>HB.reduce((s,[c,h])=>s+bp(c,h*.8)(x),0),'--ink',4)+T(330,60,'ŷ = Σ αᵢ k(xᵢ, x)','start','--ink','font-weight="700"'),'Součet hrbolů je předpověď.'],
+[AR(98,315,46,315,'--focus',2)+AR(202,315,254,315,'--focus',2)+T(150,322,'šířka σ','middle','--focus'),'σ říká, jak daleko bod působí. λ zmenšuje výšku hrbolů.']]]]);
+cards('mlr-A09',[
+['Proč je polynomiální regrese pořád lineární model?','Protože je lineární ve vahách: předpověď je vážený součet příznaků, jen jsou mezi nimi mocniny x. Nelineární je v x. Proto funguje stejný vzorec jako u OLS a ridge.','část 4, krok 1'],
+['Jak společně působí stupeň polynomu a λ?','Větší stupeň dělá model pružnější, větší λ tužší. Stupeň 15 s λ = 0 je přeučený, s λ = 0,1 rozumný, s λ = 100 podučený. Oba parametry ladím křížovou validací.','část 2 a ukázka 1'],
+['Proč nejde stupeň vybrat podle trénovací chyby?','S rostoucím stupněm trénovací chyba jen klesá, takže by vždycky vyhrál nejvyšší stupeň. U bodů z přednášky je MSE 18,0 → 8,9 → 5,4 pro stupně 1, 3 a 15, a přitom stupeň 15 je přeučený.','ukázka 1'],
+['Kolik příznaků vznikne při rozšíření a proč to vadí?','Pro d vstupů a stupeň m je to kombinační číslo d + m nad m. Pro d = 100 a m = 3 je to 176 851. Všechny se musí spočítat pro každý vzorek a matice d × d v OLS je obrovská.','část 2, háček'],
+['Odvoď duální tvar ridge.','Z XᵀXw + λw = Xᵀy vyjádřím w = Xᵀα, kde α = (y − Xw)/λ. Dosadím zpátky a dostanu (XXᵀ + λI)α = y.','část 4, krok 2'],
+['Co znamená α u jednoho vzorku?','Je to jeho reziduum dělené λ a zároveň váha, s jakou se vzorek podílí na w. Přesně trefený vzorek má α = 0.','část 4, kroky 2 a 3'],
+['Kdy primární a kdy duální tvar?','Hodně vzorků a málo příznaků: primární (matice d × d). Málo vzorků a hodně příznaků: duální (n × n). Výsledek je stejný. S kernelem je duální tvar nutný.','část 4, krok 4, a část 5'],
+['Vysvětli kernel trick.','Algoritmus v duálním tvaru potřebuje jen skalární součiny vzorků. Skalární součin v rozšířeném prostoru spočítám přímo z původních vzorků kernelem k(x, z) = Φ(x)ᵀΦ(z), aniž bych Φ vyčíslil.','část 4, krok 5, obrázek C'],
+['Proč je v Φ odmocnina ze dvou?','Aby prostřední člen dal po vynásobení 2·x₁x₂·z₁z₂, tedy přesně člen 2ab z umocněné závorky. Bez ní by se obě cesty lišily.','část 4, krok 5'],
+['Co je Gramova matice a jaké má vlastnosti?','Tabulka n × n s hodnotami kernelu pro všechny dvojice vzorků. Je symetrická a pozitivně semidefinitní. U lineárního kernelu je to přímo XXᵀ.','část 4, krok 6'],
+['Jak ovlivní σ (nebo γ) RBF kernel?','Malé σ, tedy velké γ = 1/(2σ²), dá úzké hrboly, složitý model a riziko přeučení. Velké σ dá široké hrboly a hladký model.','část 2, kernel, a ukázka 2'],
+['Jakou má KRR nevýhodu?','Potřebuje matici n × n a při předpovědi všechna trénovací data. Pro statisíce vzorků je to neúnosné. SVM (A11) si naproti tomu pamatuje jen část vzorků.','část 5'],
+['Proč se kernely vyplatí při obrovské nebo nekonečné dimenzi?','Cena závisí jen na počtu vzorků, ne na dimenzi rozšířeného prostoru. RBF odpovídá nekonečné dimenzi, kterou bychom explicitně vůbec nespočítali.','část 4, kroky 4 a 5']]);
+</script></body></html>

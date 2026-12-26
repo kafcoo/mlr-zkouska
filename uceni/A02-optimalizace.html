@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A2 · Optimalizace ve strojovém učení</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:break-word}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:26px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}li{max-width:66ch}.lead{font-size:20px}.meta,.small{color:var(--ink2);font-size:14.5px}a{color:var(--var)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;max-width:660px;height:auto;margin:0 auto}svg text{fill:var(--ink);font:var(--fs,14px) system-ui,sans-serif}svg .t2{fill:var(--ink2)}svg .b{font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:disabled{opacity:.45;cursor:default}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c,var(--line))}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2);display:block;line-height:1.35}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:17px;line-height:1.3;margin-bottom:4px}.mem span{font-size:15px;color:var(--ink2);line-height:1.45;display:block}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+.def{border-left:4px solid var(--noise);padding:2px 0 2px 14px;margin:12px 0}
+.f{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;overflow-x:auto;font-size:19px;text-align:center}math{font-size:1.08em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0;margin:0}
+pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}code{font-size:.94em}
+@media(max-width:560px){.mem,.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}table{font-size:14.5px}th,td{padding:7px 6px}.card{padding:12px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast A (Vičar) · přednáška 1, snímky 27–48 · přednáška 4, snímky 6 a 48</p>
+<h1>Optimalizace ve strojovém učení</h1>
+<p class="lead">Skoro každé „učení“ je hledání čísel, pro která je nějaká chyba co nejmenší. Jak se takové minimum hledá, co hledání omezuje a kdy se dá výsledku věřit?</p>
+<p class="toc">Jak to číst: části 1–2 v klidu, bez vzorců. Část 3 je nejdůležitější (gradient descent). Pak omezení, konvexita a přehled algoritmů. Od části 8 trénink na zkoušku.</p>
+<p class="toc"><a href="#s1">1 Příběh</a> · <a href="#s2">2 Zápis úlohy</a> · <a href="#s3">3 Gradient descent</a> · <a href="#s4">4 Krok učení</a> · <a href="#s5">5 Omezení</a> · <a href="#s6">6 Konvexita</a> · <a href="#s7">7 Algoritmy</a> · <a href="#s8">8 Poznej to</a> · <a href="#s9">9 Kresby</a> · <a href="#s10">10 Ústní odpověď</a> · <a href="#s11">11 Otázky</a></p>
+
+<h2 id="s1">1 · Příběh: v mlze dolů do údolí</h2>
+<p>Stojíš někde v kopcích, je hustá mlha a chceš se dostat <b>co nejníž</b>. Nevidíš krajinu, jen kousek kolem sebe. Mapu nemáš.</p>
+<p>Co uděláš? Ohmatáš nohou, <b>kam se svah svažuje</b>, uděláš krok tím směrem, zase ohmatáš a tak dál. Když je kolem rovina, zastavíš se.</p>
+<div class="card"><svg id="p1" viewBox="0 0 520 300" role="img" aria-label="Krajina s mělkým údolím, kopcem, hlubokým údolím a plotem, za kterým je ještě hlubší údolí"></svg></div>
+<p>Na obrázku jsou tři pasti, o kterých celé téma je:</p>
+<ul><li><b>mělká dolina</b> vlevo: kdo do ní sejde, myslí si, že je dole, ale není (lokální minimum),</li>
+<li><b>plot</b> vpravo: za ním je ještě hlubší místo, ale tam se nesmí (omezení),</li>
+<li><b>délka kroku</b>: moc malé kroky trvají věčnost, moc velké tě přehodí přes údolí na druhý svah.</li></ul>
+<div class="scroll"><table><tr><th>V mlze</th><th>V optimalizaci a v ML</th></tr>
+<tr><td>místo, kde stojíš (souřadnice)</td><td><b>proměnné x</b>, v ML <b>váhy w</b> modelu</td></tr>
+<tr><td>nadmořská výška toho místa</td><td><b>účelová funkce</b> f(x), v ML <b>loss</b> (jak moc se model plete)</td></tr>
+<tr><td>sklon svahu pod nohama</td><td><b>gradient</b></td></tr>
+<tr><td>délka kroku</td><td><b>learning rate η</b> („éta“)</td></tr>
+<tr><td>plot, za který nesmíš</td><td><b>omezení</b> (constraint)</td></tr>
+<tr><td>krajina s jedinou dolinou</td><td><b>konvexní</b> úloha</td></tr></table></div>
+<p><b>Optimalizace</b> = měním vstupy, aby byl výstup co nejlepší. Jinak řečeno: minimalizuju cenu, nebo maximalizuju zisk. Je to všude: nejrychlejší cesta, nejvýnosnější portfolio, nejúspornější rychlost auta.</p>
+<p class="small"><b>Kde příběh přestává platit:</b> krajina má dva rozměry (kam na sever, kam na východ). Síť má miliony rozměrů, ale pravidlo „udělej krok dolů po svahu“ je stejné.</p>
+
+<h2 id="s2">2 · Zápis úlohy: proměnné, cíl, omezení</h2>
+<p>Každá optimalizační úloha má <b>tři části</b>. Když je umíš pojmenovat, máš úlohu zapsanou.</p>
+<div class="mem"><div style="--c:var(--var)"><b>Proměnné x</b><span>Co smím měnit. Rychlost, kohoutky, váhy.</span></div><div style="--c:var(--bias)"><b>Cíl f(x)</b><span>Jedno číslo, které tlačím dolů.</span></div><div style="--c:var(--noise)"><b>Omezení g, h</b><span>Co nesmím porušit. Vymezují povolenou množinu X.</span></div></div>
+<div class="f"><math display="block"><mtable columnalign="left"><mtr><mtd><mtext>minimalizuj</mtext></mtd><mtd><mi>f</mi><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo></mtd></mtr><mtr><mtd><mtext>za podmínek</mtext></mtd><mtd><msub><mi>g</mi><mi>i</mi></msub><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>≤</mo><mn>0</mn></mtd></mtr><mtr><mtd></mtd><mtd><msub><mi>h</mi><mi>j</mi></msub><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>=</mo><mn>0</mn></mtd></mtr></mtable></math></div>
+<ul><li>g<sub>i</sub> ≤ 0 jsou <b>nerovnosti</b> („nejvýš tolik“), h<sub>j</sub> = 0 <b>rovnosti</b> („přesně tolik“). Vše se dá převést na tvar proti nule.</li>
+<li><b>Povolená (přípustná) množina</b> X (feasible set) = všechna x, která splní všechna omezení.</li>
+<li>Domluva: <b>vždycky minimalizujeme</b>. Maximalizaci u(x) otočíme znaménkem na minimalizaci −u(x): nejlepší místo je stejné, hodnota má opačné znaménko.</li></ul>
+
+<h3>Minimum × minimizer: klasická zkoušková past</h3>
+<div class="f"><math><msup><mi mathvariant="bold">x</mi><mo>⋆</mo></msup><mo>∈</mo><mi>arg</mi><munder><mi>min</mi><mrow><mi mathvariant="bold">x</mi><mo>∈</mo><mi>X</mi></mrow></munder><mi>f</mi><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>,</mo><mspace width="1.2em"/><msup><mi>p</mi><mo>⋆</mo></msup><mo>=</mo><munder><mi>min</mi><mrow><mi mathvariant="bold">x</mi><mo>∈</mo><mi>X</mi></mrow></munder><mi>f</mi><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo></math></div>
+<div class="card"><svg id="mm" viewBox="0 0 520 260" role="img" aria-label="Parabola: minimum je hodnota na svislé ose, minimizer je místo na vodorovné ose"></svg></div>
+<div class="def"><b>Minimum p⋆</b> (min) je <b>číslo</b>: nejmenší hodnota funkce (nadmořská výška nejnižšího místa).<br><b>Minimizer x⋆</b> (arg min) je <b>bod</b>: místo, kde té hodnoty dosáhneš (vesnice, kde ji naměříš). Může jich být víc, proto se píše ∈ („patří mezi“).</div>
+<p>V ML: min je nejnižší dosažitelná chyba, arg min jsou <b>natrénované váhy</b>. To, co po trénování ukládáš, je minimizer.</p>
+<details class="ask"><summary>Zkus si: f(x) = (x − 3)² + 2. Co je minimum a co minimizer?</summary><p>Minimum je 2 (hodnota), minimizer je x = 3 (místo).</p></details>
+<details class="ask"><summary>Zkus si: jak z „maximalizuj zisk“ udělám minimalizaci?</summary><p>Minimalizuju −zisk. Vyjde stejné místo, hodnota s opačným znaménkem.</p></details>
+
+<h2 id="s3">3 · Gradient descent: jdi dolů po svahu</h2>
+<p><b>Gradient</b> ∇f je vektor parciálních derivací (viz A1): pro každou proměnnou říká, jak rychle funkce roste, když tu proměnnou zvětším. Dohromady míří <b>nejstrměji do kopce</b>. Chci dolů, takže jdu <b>proti němu</b>.</p>
+<div class="def"><b>Gradient descent (sestup po gradientu):</b> začni někde a opakuj: spočítej gradient, udělej krok proti němu.</div>
+<div class="f"><math><msup><mi mathvariant="bold">x</mi><mrow><mo>(</mo><mi>t</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>=</mo><msup><mi mathvariant="bold">x</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></msup><mo>−</mo><mi>η</mi><mspace width=".2em"/><mo>∇</mo><mi>f</mi><mo>(</mo><msup><mi mathvariant="bold">x</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></msup><mo>)</mo></math></div>
+<div class="scroll"><table><tr><th>Kus vzorce</th><th>Přečti jako</th><th>V mlze</th></tr>
+<tr><td>x<sup>(t)</sup></td><td>„x v kroku t“</td><td>kde teď stojím</td></tr>
+<tr><td>∇f(x<sup>(t)</sup>)</td><td>„gradient v tom bodě“</td><td>kam a jak prudce to stoupá</td></tr>
+<tr><td>−</td><td>proti</td><td>otočím se z kopce</td></tr>
+<tr><td>η &gt; 0</td><td>„éta“, learning rate</td><td>jak velký krok udělám</td></tr>
+<tr><td>x<sup>(t+1)</sup></td><td>„nové x“</td><td>kam se dostanu</td></tr></table></div>
+<p>Pozor: délka kroku není jen η. Je to <b>η krát gradient</b>. Na strmém svahu je krok velký, u dna, kde je skoro rovina, se sám zkracuje.</p>
+
+<h3>Příklad ze Slides: nejúspornější rychlost</h3>
+<p>Spotřeba auta podle rychlosti v: pomalu se hodně spaluje „na prázdno“, rychle brzdí vzduch. Zjednodušený model:</p>
+<div class="f"><math><mi>Fuel</mi><mo>(</mo><mi>v</mi><mo>)</mo><mo>=</mo><mfrac><mi>A</mi><mi>v</mi></mfrac><mo>+</mo><mi>B</mi><mi>v</mi><mo>+</mo><mi>C</mi><mo>,</mo><mspace width="1em"/><mi>A</mi><mo>=</mo><mn>400</mn><mo>,</mo><mspace width=".4em"/><mi>B</mi><mo>=</mo><mn>0,05</mn><mo>,</mo><mspace width=".4em"/><mi>C</mi><mo>=</mo><mn>1,5</mn></math></div>
+<p>Vyučující ho řeší třemi způsoby:</p>
+<ol><li><b>Zkoušení naslepo:</b> změříš spotřebu při nějaké rychlosti, pak při jiné, hádáš dál.</li>
+<li><b>Uzavřené řešení</b> (closed form, rovnou vzorec): derivaci polož rovnou nule. −A/v² + B = 0, takže v⋆ = √(A/B) = √8000 ≈ <b>89,4 km/h</b>. Druhá derivace 2A/v³ &gt; 0, takže je to opravdu minimum, a jediné. Spotřeba v něm 2√(AB) + C ≈ <b>10,4 l/100 km</b>.</li>
+<li><b>Gradient descent:</b> vzorec pro v⋆ nepotřebuješ, stačí umět spočítat derivaci Fuel′(v) = −A/v² + B v místě, kde jsi.</li></ol>
+<h3>Krok ručně: start 30 km/h, η = 200</h3>
+<div class="scroll"><table><tr><th class="num">t</th><th class="num">v</th><th>derivace Fuel′(v)</th><th>nové v = v − η · derivace</th></tr>
+<tr><td class="num">0</td><td class="num">30,0</td><td>−400/900 + 0,05 = <b>−0,394</b></td><td>30 − 200·(−0,394) = <b>108,9</b></td></tr>
+<tr><td class="num">1</td><td class="num">108,9</td><td>−400/108,9² + 0,05 = <b>+0,016</b></td><td>108,9 − 200·0,016 = <b>105,6</b></td></tr>
+<tr><td class="num">2</td><td class="num">105,6</td><td>+0,014</td><td><b>102,8</b></td></tr>
+<tr><td class="num">…</td><td></td><td></td><td></td></tr>
+<tr><td class="num">30</td><td class="num">89,5</td><td>≈ 0</td><td>skoro optimum</td></tr></table></div>
+<p>Jak to číst: ve 30 km/h je derivace <b>záporná</b> (spotřeba se zvyšováním rychlosti klesá), takže jdu doprava. První krok je obrovský a minimum <b>přestřelí</b>. Z druhé strany je derivace kladná a malá, takže se vracím po malých krocích.</p>
+
+<h3>Zkus si to sám</h3>
+<ol><li>Nech η = <b>200</b> a dej „Krok“ několikrát. Sleduj přestřelení a pak pomalý návrat.</li>
+<li>Dej η = <b>100</b> a „Start znovu“. Nepřestřelí, ale plíží se.</li>
+<li>Dej η = <b>1000</b>. První krok uletí až na 424 km/h a vrací se po krocích asi 47 km/h. Tady to ještě dopadne dobře, ve strmější krajině (část 4) se moc velký krok rozbije.</li></ol>
+<div class="card"><svg id="fuel" viewBox="0 0 520 330" role="img" aria-label="Gradient descent na křivce spotřeby podle rychlosti"></svg>
+<div class="ctl"><label>η <input type="range" id="eta" min="25" max="1200" step="25" value="200"><b id="etav">200</b></label><label>start v₀ <input type="range" id="v0" min="20" max="160" step="5" value="30"><b id="v0v">30</b></label></div>
+<div class="ctl"><button id="fstep">Krok</button><button id="f10">10 kroků</button><button id="freset">Start znovu</button></div>
+<div class="nums" style="grid-template-columns:repeat(3,1fr)"><div><b id="ft"></b><span>krok t</span></div><div style="--c:var(--var)"><b id="fv"></b><span>rychlost v</span></div><div style="--c:var(--bias)"><b id="fg"></b><span>derivace v tomto místě</span></div></div>
+<p class="say" id="fsay" aria-live="polite"></p></div>
+<details class="ask"><summary>Zkus si: derivace v bodě je kladná. Kterým směrem udělá gradient descent krok?</summary><p>Doleva (k menším hodnotám), protože od x odečítám kladné číslo.</p></details>
+<details class="ask"><summary>Zkus si: f(w) = (w − 3)², w = 0, η = 0,1. Jeden krok?</summary><p>f′(w) = 2(w − 3) = −6. Nové w = 0 − 0,1·(−6) = 0,6. Posun směrem k 3.</p></details>
+
+<h2 id="s4">4 · Krok učení rozhoduje o všem</h2>
+<p>Zkus údolí, které je v jednom směru <b>mírné</b> a v druhém <b>strmé</b>: f(x) = ½(x₁² + 5x₂²). Gradient je (x₁, 5x₂), takže jeden krok udělá:</p>
+<div class="f"><math><msub><mi>x</mi><mi>i</mi></msub><mo>←</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>η</mi><msub><mi>q</mi><mi>i</mi></msub><mo>)</mo><mspace width=".2em"/><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mspace width="1em"/><msub><mi>q</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width=".3em"/><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><mn>5</mn></math></div>
+<p>Vzdálenost od dna se v každém směru <b>násobí číslem</b> (1 − ηq). Aby klesala, musí být jeho velikost menší než 1. Pro nejstrmější směr L = max q<sub>i</sub> (největší <b>zakřivení</b>) z toho vyjde:</p>
+<div class="f"><math><mo>|</mo><mn>1</mn><mo>−</mo><mi>η</mi><msub><mi>q</mi><mi>i</mi></msub><mo>|</mo><mo>&lt;</mo><mn>1</mn><mtext> pro všechna </mtext><mi>i</mi><mspace width=".8em"/><mo>⟺</mo><mspace width=".8em"/><mi>η</mi><mo>&lt;</mo><mfrac><mn>2</mn><mi>L</mi></mfrac></math></div>
+<p>Tady L = 5, takže <b>η &lt; 0,4</b>. Správný krok není věc vkusu, strop určuje tvar krajiny.</p>
+<div class="card"><svg id="bowl" viewBox="0 0 520 320" role="img" aria-label="Trajektorie gradient descentu po vrstevnicích protáhlého údolí"></svg>
+<div class="ctl" id="eb"><button data-e="0.05">η = 0,05</button><button data-e="0.2" class="on">0,2</button><button data-e="0.38">0,38</button><button data-e="0.45">0,45</button></div>
+<div class="ctl"><label>jemně η <input type="range" id="eta2" min="0.01" max="0.5" step="0.01" value="0.2"><b id="eta2v">0,20</b></label></div>
+<p class="say" id="bsay" aria-live="polite"></p>
+<p class="small">Elipsy jsou vrstevnice (místa se stejnou výškou). Vyzkoušej 4 tlačítka: pomalé plížení, rychlá cesta, cik-cak, rozbití.</p></div>
+<h3>Kdy přestat</h3>
+<ul><li>gradient je skoro nulový, ‖∇f‖ &lt; ε (ε = malé číslo, které si zvolíš),</li><li>f nebo x se už skoro nemění,</li><li>došel maximální počet kroků,</li><li>při trénování modelu: přestala klesat chyba na validačních datech (data odložená na průběžnou kontrolu, A4).</li></ul>
+<p class="def"><b>Malý gradient znamená jen „stacionární bod“</b> (rovina), ne minimum. Může to být i <b>sedlový bod</b> (v jednom směru dno, v druhém vrchol, jako koňské sedlo) nebo dlouhá plošina. Jen v konvexní úloze je to jistě globální minimum.</p>
+
+<h2 id="s5">5 · Omezení: co nesmíš</h2>
+<h3>Aktivní omezení</h3>
+<div class="card"><svg id="cons" viewBox="0 0 520 360" role="img" aria-label="Vrstevnice, trojúhelníková povolená množina a minimum mimo ni" style="max-width:520px"></svg></div>
+<p>Šedý křížek je minimum bez omezení. Leží <b>mimo</b> povolený trojúhelník, takže není odpovědí. Nejlepší povolený bod (červený) leží <b>na hraně</b>.</p>
+<div class="def"><b>Aktivní omezení</b> je takové, které v optimu platí s <b>rovností</b>: právě to tě zastavilo. Tady x₁ + x₂ ≤ 6 je aktivní, x₁ ≥ 0 a x₂ ≥ 0 aktivní nejsou.</div>
+<p>Auto z části 3 s omezením 50 až 130 km/h: optimum 89,4 leží uvnitř, omezení je <b>neaktivní</b>. S limitem 80 km/h by nejlepší bylo přesně 80 a omezení by bylo aktivní.</p>
+
+<h3>Příklad ze Slides: kohoutky</h3>
+<p>Mícháš vodu: horká (60 °C) teče H litrů za minutu, studená (10 °C) C litrů. Chceš 38,5 °C a průtok 12 l/min. Dva cíle musím spojit do <b>jednoho čísla</b>:</p>
+<div class="f"><math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>60</mn><mi>H</mi><mo>+</mo><mn>10</mn><mi>C</mi></mrow><mrow><mi>H</mi><mo>+</mo><mi>C</mi></mrow></mfrac><mo>,</mo><mspace width=".6em"/><mi>F</mi><mo>=</mo><mi>H</mi><mo>+</mo><mi>C</mi><mo>,</mo><mspace width=".6em"/><mi>J</mi><mo>=</mo><msup><mrow><mo>(</mo><mi>T</mi><mo>−</mo><mn>38,5</mn><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mi>F</mi><mo>−</mo><mn>12</mn><mo>)</mo></mrow><mn>2</mn></msup></math></div>
+<p>Povoleno: 0 ≤ H ≤ 5 (bojler víc nedá), C ≥ 0. Táhni posuvníky a hledej nejmenší J. Pak zkus bojler odemknout.</p>
+<div class="card"><div class="ctl"><label>horká H <input type="range" id="th" min="0" max="10" step="0.02" value="3"><b id="thv"></b></label><label>studená C <input type="range" id="tc" min="0" max="10" step="0.02" value="3"><b id="tcv"></b></label></div>
+<div class="ctl"><button id="lim" class="on">bojler max. 5</button><button id="opt">Najdi optimum</button></div>
+<div class="nums" style="grid-template-columns:repeat(3,1fr)"><div style="--c:var(--bias)"><b id="tT"></b><span>teplota T (cíl 38,5 °C)</span></div><div style="--c:var(--var)"><b id="tF"></b><span>průtok F (cíl 12 l/min)</span></div><div style="--c:var(--ink)"><b id="tJ"></b><span>cena J (chci co nejmenší)</span></div></div>
+<p class="say" id="tsay" aria-live="polite"></p></div>
+<p>Bez omezení: H = 6,84, C = 5,16 a J = 0. S bojlerem do 5 l/min: nejlepší je H = 5, C = 4,08, tedy 37,5 °C, 9,1 l/min a J = 9,5. Omezení H ≤ 5 je <b>aktivní</b> a J = 9,5 je jeho cena.</p>
+
+<h3>Tvrdé omezení × měkká preference</h3>
+<div class="scroll"><table><tr><th></th><th>Omezení</th><th>Člen v cíli (penalizace)</th></tr>
+<tr><td><b>Zápis</b></td><td>g(x) ≤ 0</td><td>f(x) = chyba + λ · pokuta</td></tr>
+<tr><td><b>Říká</b></td><td>„tohle se nesmí porušit“</td><td>„čím méně, tím lépe“</td></tr>
+<tr><td><b>Důsledek</b></td><td>úloha nemusí mít žádné řešení</td><td>řešení se jen posune; λ říká, jak moc nám na pokutě záleží</td></tr></table></div>
+<p>Oboje je naše rozhodnutí a výsledek se liší. V ridge regresi (A8) se „rozpočet“ na velikost vah ‖w‖² ≤ t mění na pokutu λ‖w‖².</p>
+<p class="def">Řešič optimalizuje <b>to, co jsme napsali, ne to, co jsme mysleli</b>. Minimalizuj jen trénovací chybu a model se data naučí nazpaměť. Maximalizuj jen senzitivitu (podíl odhalených nemocných, A3) a „nemocní“ budou všichni.</p>
+<details><summary>Navíc: Gin & Tonic, optimalizace bez vzorce (black box)</summary>
+<p>Proměnné: ml ginu, toniku a citronu. Omezení: součet = objem sklenice (rovnost), všechno ≥ 0. Cíl: minimalizovat −chuť. Funkci chuť nemáš jako vzorec, zjistíš ji jen <b>ochutnáním</b>, a derivaci nemáš vůbec. Takové úlohy jsou <b>black-box</b>. Patří sem i ladění hyperparametrů (A5): jedno „ochutnání“ = jedno celé trénování.</p></details>
+
+<h2 id="s6">6 · Konvexita: kdy se nemusíš bát</h2>
+<div class="two"><div class="card"><svg id="cvf" viewBox="0 0 300 230" role="img" aria-label="Konvexní funkce: tětiva nad grafem"></svg><p class="small"><b>Konvexní funkce:</b> spoj dva body grafu úsečkou (tětivou). Graf je vždy <b>pod ní nebo na ní</b>. Tvar mísy.</p></div>
+<div class="card"><svg id="cvn" viewBox="0 0 300 230" role="img" aria-label="Nekonvexní funkce: tětiva protne graf"></svg><p class="small"><b>Nekonvexní:</b> někde graf vyleze nad tětivu. Může mít víc údolí.</p></div></div>
+<div class="f"><math><mi>f</mi><mo>(</mo><mi>λ</mi><msub><mi mathvariant="bold">x</mi><mn>1</mn></msub><mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo>)</mo><msub><mi mathvariant="bold">x</mi><mn>2</mn></msub><mo>)</mo><mo>≤</mo><mi>λ</mi><mi>f</mi><mo>(</mo><msub><mi mathvariant="bold">x</mi><mn>1</mn></msub><mo>)</mo><mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo>)</mo><mi>f</mi><mo>(</mo><msub><mi mathvariant="bold">x</mi><mn>2</mn></msub><mo>)</mo></math></div>
+<p>Čti: λx₁ + (1 − λ)x₂ pro λ od 0 do 1 je „libovolný bod mezi x₁ a x₂“. Vlevo je <b>hodnota funkce</b> v něm, vpravo <b>výška tětivy</b> nad ním. Funkce nesmí být nad tětivou.</p>
+<div class="two"><div class="card"><svg id="cvs" viewBox="0 0 300 200" role="img" aria-label="Konvexní množina: úsečka zůstane uvnitř"></svg><p class="small"><b>Konvexní množina:</b> úsečka mezi libovolnými dvěma body zůstane celá uvnitř.</p></div>
+<div class="card"><svg id="cvs2" viewBox="0 0 300 200" role="img" aria-label="Nekonvexní množina ve tvaru U: úsečka vyjde ven"></svg><p class="small"><b>Nekonvexní</b> (tvar U): úsečka vyjde ven.</p></div></div>
+<div class="def"><b>Konvexní úloha</b> = konvexní funkce na konvexní množině. Pak <b>každé lokální minimum je globální</b>: kam sestoupíš, tam je nejníž.</div>
+<p><b>Lokální minimum</b> = nejlepší v okolí. <b>Globální</b> = nejlepší v celé povolené množině. Metoda, která se dívá jen kolem sebe, skončí v údolí podle toho, kde začala, a sama to nepozná.</p>
+
+<h3>Zkus si: záleží na startu</h3>
+<p>Kliknutím do krajiny pustíš kuličku, která jde gradient descentem. Zkus start vlevo a vpravo. Pak přepni na konvexní.</p>
+<div class="card"><svg id="ball" viewBox="0 0 520 290" role="img" aria-label="Gradient descent z různých startů v krajině s jedním nebo dvěma údolími"></svg>
+<div class="ctl" id="land"><button data-l="n" class="on">dvě údolí (nekonvexní)</button><button data-l="c">jedna mísa (konvexní)</button><button id="many">12 náhodných startů</button></div>
+<p class="say" id="lsay" aria-live="polite"></p></div>
+<p><b>Co konvexita nezaručí:</b> že minimum vůbec existuje (e<sup>x</sup> se směrem doleva blíží nule, ale nikdy jí nedosáhne), že je jediné, ani že model odpovídá skutečnosti. Konvexita říká, že úloha se dá vyřešit, ne že je to správná úloha. Proti lokálním minimům se v nekonvexních úlohách zkouší <b>víc startů</b>, ale bez záruky.</p>
+
+<h2 id="s7">7 · Jak se optimalizují jednotlivé algoritmy</h2>
+<p>Otázka se ptá i „how different ML algorithms are optimized“. Nejdřív poznej, <b>do které přihrádky</b> úloha patří, pak plyne metoda.</p>
+<div class="card"><svg id="map" viewBox="0 0 520 320" role="img" aria-label="Vnořené třídy úloh od nejlehčích po nejtěžší"></svg></div>
+<div class="scroll"><table><tr><th>Způsob</th><th>Co to je</th><th>Algoritmy z předmětu</th></tr>
+<tr><td><b>Uzavřené řešení</b></td><td>vzorec, žádné iterace</td><td>OLS a ridge regrese (inverze matice), průměr a rozptyl, PCA (vlastní vektory), LDA</td></tr>
+<tr><td><b>Gradientní metody</b></td><td>derivace říká, kam jít</td><td>logistická regrese, neuronové sítě</td></tr>
+<tr><td><b>Lineární programování</b></td><td>lineární cíl i omezení, rychlé řešiče</td><td>L1 regrese (LAD, nejmenší absolutní odchylky)</td></tr>
+<tr><td><b>Kvadratické programování</b></td><td>kvadratický cíl, lineární omezení</td><td>soft-margin SVM</td></tr>
+<tr><td><b>Konvexní řešič</b></td><td>každé lokální minimum je globální</td><td>LASSO (nemá uzavřené řešení); logistická regrese je také konvexní</td></tr>
+<tr><td><b>Nekonvexní, heuristiky</b></td><td>bez záruk</td><td>hluboké sítě, k-means (střídavé kroky, A1), ladění hyperparametrů (black box)</td></tr>
+<tr><td><b>Diskrétní</b></td><td>nedá se derivovat, obvykle NP-těžké</td><td>výběr příznaků (A6)</td></tr></table></div>
+<p class="small">NP-těžké = počet možností roste tak rychle, že přesné řešení je u větších úloh v praxi nedosažitelné.</p>
+<h3>Jeden model, různé chyby (přednáška 4)</h3>
+<p>Lineární modely spočítají skóre z = <b>w</b><sup>⊤</sup><b>x</b> + b a liší se jen tím, <b>jak trestají chybu</b>. Regrese trestá podle rozdílu y − z (MSE = čtverec, MAE = absolutní hodnota). Klasifikace podle <b>marginu</b> yz, kde y je −1 nebo +1 (yz &gt; 0 znamená správně).</p>
+<div class="card"><svg id="loss" viewBox="0 0 520 300" role="img" aria-label="Ztrátové funkce klasifikace podle marginu"></svg>
+<div class="key"><span><i style="border-color:var(--ink2)"></i>0–1 (počet chyb)</span><span><i style="border-color:var(--var)"></i>logistická (log-loss)</span><span><i style="border-color:var(--bias)"></i>hinge (SVM)</span><span><i style="border-color:var(--noise)"></i>perceptron</span></div></div>
+<p>To, co bychom opravdu chtěli (počet chyb, ztráta 0–1), je <b>schodek</b>: skoro všude rovný, gradient nula, sestup se nemá čeho chytit. Proto se minimalizuje hladší náhrada.</p>
+<div class="scroll"><table><tr><th>Metoda</th><th>Ztráta + pokuta</th><th>Řeší se</th></tr>
+<tr><td>OLS</td><td>(y − z)²</td><td>vzorcem (X<sup>⊤</sup>X)<sup>−1</sup>X<sup>⊤</sup>y</td></tr>
+<tr><td>Ridge</td><td>(y − z)² + λ‖w‖²</td><td>vzorcem (X<sup>⊤</sup>X + λI)<sup>−1</sup>X<sup>⊤</sup>y</td></tr>
+<tr><td>LASSO</td><td>(y − z)² + λ‖w‖₁</td><td>konvexní řešič</td></tr>
+<tr><td>LAD</td><td>|y − z|</td><td>lineární programování</td></tr>
+<tr><td>Logistická regrese</td><td>log(1 + e<sup>−yz</sup>)</td><td>gradient descent</td></tr>
+<tr><td>Perceptron</td><td>max(0, −yz)</td><td>opravné pravidlo po chybách</td></tr>
+<tr><td>SVM</td><td>C · max(0, 1 − yz) + ½‖w‖² (C ≈ 1/λ: váha chyb)</td><td>kvadratické programování</td></tr></table></div>
+<p class="small">Pravidlo k zapamatování: <b>čtverec a L2 (nebo nic) → vzorec. Absolutní hodnota, hinge, max nebo sigmoida → potřebuješ optimalizátor.</b> Jednotlivé metody jsou v A8–A11.</p>
+
+<h3>Trénování = optimalizace</h3>
+<div class="card"><svg id="loop" viewBox="0 0 520 210" role="img" aria-label="Smyčka trénování: data, model, loss, úprava vah"></svg></div>
+<ul><li><b>Proměnné jsou váhy w</b>, ne data. Data jsou pevná čísla zadání. Přímka má 2 proměnné, malá síť 10⁶, velký jazykový model 10¹¹.</li>
+<li><b>Cíl</b> = loss zprůměrovaný přes trénovací data.</li>
+<li>Obvykle <b>bez omezení</b>, takže stačí obyčejný sestup. Vzorec pro w⋆ u sítě není, ale loss a gradient v jednom bodě spočítat umíme, a to stačí.</li></ul>
+<p>V praxi se gradient nepočítá z celých dat najednou, ale po malých dávkách (mini-batch). To a chytřejší optimalizátory jsou v B5.</p>
+<p>Když ladíš i celý postup (které příznaky, jaký model), je to <b>druhá, vnější</b> optimalizace bez gradientu, nad validačními daty (A4, A5).</p>
+
+<h2 id="s8">8 · Poznej, co to je</h2>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="f">Vzorec</button><button data-a="g">Gradient</button><button data-a="p">LP / QP</button><button data-a="d">Diskrétní / black box</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2 id="s9">9 · Obrázky na papír</h2>
+<div class="ctl" id="tabs"><button data-d="0">A · Krajina</button><button data-d="1">B · Krok GD</button><button data-d="2">C · Konvexita</button><button data-d="3">D · Omezení</button></div>
+<div class="card"><svg id="draw" viewBox="0 0 520 360" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2 id="s10">10 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<ol class="oral">
+<li><b>Co je optimalizace a jak se zapíše.</b><p class="say2">Hledám proměnné, pro které je účelová funkce co nejmenší, případně za omezení. Trénování modelu je přesně tohle: proměnné jsou váhy a cíl je průměrná chyba na trénovacích datech. Minimum je ta nejmenší hodnota, minimizer je bod, kde nastane.</p></li>
+<li><b>Gradient descent</b> (kresba A a B, napsat pravidlo).<p class="say2">Gradient je vektor parciálních derivací a ukazuje nejstrmější růst, proto jdu proti němu. Krok má délku danou learning rate krát gradient. Malý krok je pomalý, velký přestřeluje a může divergovat. U kvadratické funkce konverguje, když η je menší než dva lomeno největší zakřivení.</p></li>
+<li><b>Kdy zastavit.</b><p class="say2">Když je gradient malý, funkce se nemění, dojdou iterace nebo přestane klesat validační chyba. Malý gradient ale může být i sedlový bod nebo plošina.</p></li>
+<li><b>Omezení</b> (kresba D).<p class="say2">Rovnosti a nerovnosti vymezí povolenou množinu. Když je volné minimum mimo ni, optimum leží na hranici a to omezení je aktivní. Místo tvrdého omezení se dá přidat pokuta do cíle, jako u ridge regrese.</p></li>
+<li><b>Konvexita</b> (kresba C).<p class="say2">U konvexní funkce na konvexní množině je každé lokální minimum globální, takže nezáleží na startu. U nekonvexní, třeba u neuronových sítí, skončím v údolí podle startu.</p></li>
+<li><b>Jak se optimalizují algoritmy.</b><p class="say2">Ridge a nejmenší čtverce mají vzorec, logistická regrese a sítě se učí gradientem, SVM je kvadratické programování, LAD lineární, k-means střídá dva kroky a najde jen lokální minimum, výběr příznaků je diskrétní.</p></li></ol>
+
+<h2 id="s11">11 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2 id="s12">12 · Kde se dá uklouznout</h2>
+<ul>
+<li><b>Gradient je vektor</b>, má tolik složek, kolik je proměnných. Ne jedno číslo.</li>
+<li><b>Minus ve vzorci.</b> Bez něj bys lezl do kopce.</li>
+<li><b>„Nulový gradient = minimum“</b> platí jen u konvexních úloh.</li>
+<li><b>Proměnné při trénování jsou váhy, ne data.</b></li>
+<li><b>Model spotřeby je zjednodušený:</b> odpor vzduchu roste s v², model má jen Bv (poznámka k snímku 33). Postup by byl stejný.</li>
+<li><b>Snímek 35:</b> tvrdí, že přestřeluje velké η a malé se plíží. S η = 200 to na příkladu vidíš; η = 100 nepřestřelí a po 30 krocích je na 89,0.</li>
+<li><b>Snímek 45</b> řadí logistickou regresi mezi gradientní i konvexní. Není to rozpor: první je název metody, druhé vlastnost úlohy.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 1 (snímky 27–48), přednáška 4 (snímky 6 a 48). Příběh s mlhou, krajina v ukázce se dvěma údolími a kvízové případy jsou vlastní. Spotřeba, kohoutky, Gin & Tonic a kvadratické údolí jsou ze Slides.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=2)=>v.toFixed(d).replace('.',',').replace('-','−');
+const L=(x1,y1,x2,y2,c='--ink',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="2" ${o}/>`;
+const T=(x,y,t,a='middle',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const C_=(x,y,r,c,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(${c})" ${o}/>`;
+const R_=(x,y,w,h,c='--ink2',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="var(${c})" stroke-width="2" ${o}/>`;
+const P_=(d,c,w=2.5,o='')=>`<path d="${d}" fill="none" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+const AR=(x1,y1,x2,y2,c='--ink',w=2)=>{const a=Math.atan2(y2-y1,x2-x1),p=(d,s)=>(x2-d*Math.cos(a+s)).toFixed(1)+' '+(y2-d*Math.sin(a+s)).toFixed(1);return `<path d="M${x1} ${y1}L${(x2-6*Math.cos(a)).toFixed(1)} ${(y2-6*Math.sin(a)).toFixed(1)}" stroke="var(${c})" stroke-width="${w}" fill="none"/><path d="M${x2} ${y2}L${p(12,.45)}L${p(12,-.45)}Z" fill="var(${c})"/>`};
+const TRI=(x,y,r,c,o='')=>`<path d="M${x} ${y-r*1.2}L${x+r*1.1} ${y+r*.8}L${x-r*1.1} ${y+r*.8}Z" fill="var(${c})" ${o}/>`;
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+/* bod v souřadnicích viewBoxu z události ukazatele */
+const svgPt=(s,e)=>{const p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(s.getScreenCTM().inverse());return[q.x,q.y]};
+/* písmo v grafech: na úzkém displeji se zvětší, aby nekleslo pod 11 px */
+function fitText(){document.querySelectorAll('svg[viewBox]').forEach(s=>{const w=s.viewBox.baseVal.width,c=s.getBoundingClientRect().width;if(c)s.style.setProperty('--fs',Math.max(14,11.3*w/c).toFixed(1)+'px')})}
+addEventListener('resize',fitText);addEventListener('load',fitText);document.addEventListener('toggle',fitText,true);
+/* kreslení po tazích */
+function drawing(DR){let di=0,ds=1;const r=()=>{const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').innerHTML=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+ $('next').onclick=()=>{ds++;r()};$('prev').onclick=()=>{ds--;r()};$('all').onclick=()=>{ds=DR[di].length;r()};$('tabs').onclick=e=>{const d=e.target.dataset.d;if(d!=null){di=+d;ds=1;r()}};r()}
+/* případy „poznej, co to je" */
+function quiz(Q){let i=0;const show=()=>{$('qz').innerHTML=Q[i][0];$('qzs').textContent='Vyber odpověď.'};
+ $('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){i=(i+1)%Q.length;show()}else if(a)$('qzs').innerHTML=(a==Q[i][1]?'<b>Správně.</b> ':'<b>Ne.</b> ')+Q[i][2]};show()}
+/* otázky zkoušejících */
+function cards(C,KEY){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: <a href="#${c[2]}">${c[3]}</a></p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=R.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`};
+ $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+
+const PATH=a=>a.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+const curve=(f,a,b,X,Y,n=200)=>PATH(Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[X(x),Y(f(x))]}));
+/* --- krajina --- */
+const bump=(x,m,s)=>Math.exp(-(((x-m)/s)**2));
+const land=x=>4.2-1.4*bump(x,2,1.1)-2.6*bump(x,5.9,1.2)-4.3*bump(x,9.1,.7)+.05*(x-5)**2;
+(()=>{const X=v=>10+v*50,Y=v=>255-v*48;let h=`<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="var(--bias)" stroke-width="2" opacity=".45"/></pattern></defs><rect x="${X(7.7)}" y="20" width="${X(10)-X(7.7)}" height="265" fill="url(#hatch)"/>`;
+ h+=P_(curve(land,0,10,X,Y),'--ink',3)+L(X(7.7),20,X(7.7),285,'--bias','style="stroke-width:5"')+T(X(7.7)+6,40,'plot','start','class="b"');
+ h+=C_(X(1.96),Y(land(1.96)),7,'--var')+C_(X(5.82),Y(land(5.82)),8,'--noise')+C_(X(3.6),Y(land(3.6))-2,6,'--ink2');
+ h+=T(X(1.96),Y(land(1.96))+27,'lokální')+T(X(1.96),Y(land(1.96))+48,'minimum')+T(X(5.82),Y(land(5.82))+27,'globální')+T(X(5.82),Y(land(5.82))+48,'(povolené)')+T(X(3.6),Y(land(3.6))-14,'kopec')+T(X(9.2),Y(land(9.1))+26,'zakázáno');$('p1').innerHTML=h})();
+/* --- minimum x minimizer --- */
+(()=>{const X=v=>80+v*70,Y=v=>215-v*25,f=x=>(x-3)**2+2;let h=L(80,215,500,215)+L(80,215,80,20)+P_(curve(f,.3,5.7,X,Y),'--ink',3);
+ h+=L(80,Y(2),X(3),Y(2),'--bias','stroke-dasharray="7 5"')+L(X(3),Y(2),X(3),215,'--var','stroke-dasharray="7 5"')+C_(X(3),Y(2),7,'--ink')+C_(80,Y(2),7,'--bias')+C_(X(3),215,7,'--var');
+ h+=T(72,Y(2)+6,'2','end','class="b"')+T(96,Y(2)-12,'minimum p⋆','start','style="fill:var(--bias)"')+T(X(3),240,'x⋆ = 3','middle','class="b"')+T(X(3)+55,240,'minimizer','start','style="fill:var(--var)"')+T(92,28,'f(x)','start')+T(506,206,'x','end');$('mm').innerHTML=h})();
+/* --- spotreba --- */
+const fuel=v=>400/v+.05*v+1.5,dfuel=v=>-400/(v*v)+.05;
+let traj=[30];
+(()=>{})();
+const FX=v=>45+(v-20)*2.9,FY=y=>285-(y-9)*19;
+function fueldraw(msg){const eta=+$('eta').value,v=traj[traj.length-1],t=traj.length-1;let h=L(45,285,515,285)+L(45,285,45,18);
+ for(const x of[20,60,100,140,180])h+=T(FX(x),305,x,x==180?'end':'middle','class="t2"');for(const y of[10,14,18,22])h+=T(39,FY(y)+5,y,'end','class="t2"');
+ h+=T(280,326,'rychlost v (km/h)','middle','class="t2"')+T(52,18,'spotřeba (l/100 km)','start','class="t2"');
+ h+=P_(curve(fuel,27,180,FX,FY),'--ink',3)+L(FX(89.44),FY(10.44),FX(89.44),285,'--noise','stroke-dasharray="5 5"')+T(FX(89.44),278,'v⋆','middle');
+ const cl=x=>Math.max(20,Math.min(180,x)),cy=x=>Math.max(20,Math.min(285,FY(fuel(Math.max(x,27)))));
+ traj.slice(-9).forEach((x,i,a)=>{if(i){h+=AR(FX(cl(a[i-1])),cy(a[i-1])-7,FX(cl(x)),cy(x)-7,'--var',1.5)}});
+ traj.slice(0,-1).forEach(x=>{if(x<=180)h+=C_(FX(x),cy(x),4,'--var','opacity=".6"')});
+ if(v<=180){const s=dfuel(v),dv=16,y0=fuel(Math.max(v,27));h+=L(FX(v-dv),FY(y0-s*dv),FX(v+dv),FY(y0+s*dv),'--bias','style="stroke-width:3.5"')+C_(FX(v),FY(y0),8,'--var')}
+ else h+=C_(515,cy(180),8,'--var')+T(512,cy(180)-22,`mimo graf: ${cz(v,0)} →`,'end');
+ $('fuel').innerHTML=h;$('etav').textContent=eta;$('v0v').textContent=$('v0').value;$('ft').textContent=t;$('fv').textContent=cz(v,1);$('fg').textContent=(dfuel(v)>0?'+':'')+cz(dfuel(v),3);$('fsay').textContent=msg;fitText()}
+function fuelreset(){traj=[+$('v0').value];const v=traj[0];fueldraw(`Start ve ${v} km/h. Oranžová čárka je sklon v tomto bodě. Derivace je ${dfuel(v)<0?'záporná, takže první krok půjde doprava':'kladná, takže první krok půjde doleva'}.`)}
+function fuelstep(n){const eta=+$('eta').value;let a,b;for(let i=0;i<n;i++){a=traj[traj.length-1];b=Math.max(5,a-eta*dfuel(a));traj.push(b)}
+ const over=(a-89.44)*(b-89.44)<0&&Math.abs(b-89.44)>1;fueldraw(`Krok ${traj.length-1}: ${cz(a,1)} − ${eta} · (${cz(dfuel(a),3)}) = ${cz(b,1)} km/h. `+(Math.abs(b-89.44)<1?'Jsme prakticky v minimu.':over?'Přeskočili jsme minimum na druhou stranu.':'Blížíme se k minimu.'))}
+$('fstep').onclick=()=>fuelstep(1);$('f10').onclick=()=>fuelstep(10);$('freset').onclick=fuelreset;$('eta').oninput=$('v0').oninput=fuelreset;fuelreset();
+/* --- protahle udoli --- */
+function gdq(eta,n=20){const p=[[-9,2]];for(let i=0;i<n;i++){const[a,b]=p[i];p.push([a*(1-eta),b*(1-5*eta)]);if(Math.abs(b)>60)break}return p}
+function bowl(eta){const X=v=>260+v*25,Y=v=>160-v*25;let h=`<clipPath id="bc"><rect x="5" y="5" width="510" height="310"/></clipPath>`+L(10,160,510,160,'--line')+L(260,10,260,310,'--line');
+ for(const c of[2,8,18,32,50])h+=`<ellipse cx="260" cy="160" rx="${Math.sqrt(2*c)*25}" ry="${Math.sqrt(2*c/5)*25}" fill="none" stroke="var(--ink2)" stroke-width="1.2"/>`;
+ const p=gdq(eta),pp=p.map(([a,b])=>[X(a),Y(b)]);h+=`<g clip-path="url(#bc)">`+P_(PATH(pp),'--bias',2.5)+pp.map(q=>C_(q[0],q[1],4,'--bias')).join('')+`</g>`+C_(pp[0][0],pp[0][1],7,'--ink')+C_(260,160,6,'--noise')+T(pp[0][0],pp[0][1]-14,'start')+T(505,152,'x₁','end','class="t2"')+T(270,24,'x₂','start','class="t2"');
+ $('bowl').innerHTML=h;const d=Math.hypot(...p[p.length-1]),m1=1-eta,m2=1-5*eta;
+ $('eta2').value=eta;$('eta2v').textContent=cz(eta,2);document.querySelectorAll('#eb button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.e-eta)<.001));
+ $('bsay').innerHTML=`η = ${cz(eta,2)}: v mírném směru se vzdálenost každým krokem násobí ${cz(m1,2)}, ve strmém ${cz(m2,2)}. `+(Math.abs(m2)>1.001?'<b>Velikost přes 1: cik-cak roste a výpočet se rozbije (diverguje).</b>':Math.abs(m2)>.999?'Přesně na hraně η = 2/L: skáče pořád stejně daleko a nepřiblíží se.':m2<-.05?'Záporné číslo: přeskakuje ze strany na stranu, ale pokaždé blíž.':eta<.1?'Obě čísla blízko 1: plíží se.':Math.abs(m2)<=.05?'Strmý směr trefí jedním krokem, zbývá jen ten pomalý mírný.':'Jde přímo dolů.')+` Po ${p.length-1} krocích je od dna ${d>100?'velmi daleko':cz(d,2)}.`;fitText()}
+$('eb').onclick=e=>{if(e.target.dataset.e)bowl(+e.target.dataset.e)};$('eta2').oninput=e=>bowl(+e.target.value);bowl(.2);
+/* --- omezeni --- */
+(()=>{const X=v=>60+v*48,Y=v=>320-v*48;let h=`<clipPath id="cc"><rect x="20" y="8" width="495" height="340"/></clipPath><path d="M${X(0)} ${Y(0)}L${X(6)} ${Y(0)}L${X(0)} ${Y(6)}Z" fill="var(--var)" opacity=".16"/><path d="M${X(0)} ${Y(0)}L${X(6)} ${Y(0)}L${X(0)} ${Y(6)}Z" fill="none" stroke="var(--var)" stroke-width="2.5"/>`;
+ h+=L(25,Y(0),505,Y(0))+L(X(0),345,X(0),10)+'<g clip-path="url(#cc)">';for(const r of[.7,1.4,2.121,2.9])h+=`<ellipse cx="${X(5)}" cy="${Y(4)}" rx="${r*48}" ry="${r*48}" fill="none" stroke="var(--ink2)" stroke-width="1.3"/>`;h+='</g>';
+ h+=`<path d="M${X(5)-9} ${Y(4)-9}l18 18m0 -18l-18 18" stroke="var(--ink2)" stroke-width="4"/>`+C_(X(3.5),Y(2.5),8,'--bias')+L(X(5),Y(4),X(3.5),Y(2.5),'--bias','stroke-dasharray="5 4"');
+ h+=T(X(5),Y(4)-42,'minimum bez omezení')+T(X(3.5)+16,Y(2.5)+6,'optimum','start','class="b"')+T(X(1.5),Y(1.3),'povoleno')+T(X(1.15),Y(5.6),'x₁ + x₂ = 6','start')+T(505,Y(0)+22,'x₁','end','class="t2"')+T(X(0)-10,22,'x₂','end','class="t2"');$('cons').innerHTML=h})();
+/* --- kohoutky --- */
+const tJ=(H,C)=>{const F=H+C,t=F?(60*H+10*C)/F:10;return{t,F,J:(t-38.5)**2+(F-12)**2}};
+let limit=true;
+function tap(){const th=$('th'),H=+th.value,C=+$('tc').value,r=tJ(H,C);$('thv').textContent=cz(H,2);$('tcv').textContent=cz(C,2);$('tT').textContent=cz(r.t,1)+' °C';$('tF').textContent=cz(r.F,1);$('tJ').textContent=cz(r.J,1);
+ $('tsay').textContent=limit?(r.J<9.55?'Lepší to s bojlerem do 5 l/min nejde: H = 5 (na hraně, omezení je aktivní), J ≈ 9,5.':'Bojler dá nejvýš 5 l/min. Zkus snížit J co nejvíc.'):(r.J<.05?'J ≈ 0: přesně 38,5 °C a 12 l/min.':'Bez omezení jde dostat J na nulu.')}
+$('th').oninput=()=>{if(limit&&+$('th').value>5)$('th').value=5;tap()};$('tc').oninput=tap;
+$('lim').onclick=()=>{limit=!limit;$('lim').classList.toggle('on',limit);$('lim').textContent=limit?'bojler max. 5':'bojler bez omezení';if(limit&&+$('th').value>5)$('th').value=5;tap()};
+$('opt').onclick=()=>{$('th').value=limit?5:6.84;$('tc').value=limit?4.08:5.16;tap()};tap();
+/* --- konvexita --- */
+(()=>{const f=x=>(x-5)**2/5+1,X=v=>20+v*26,Y=v=>205-v*28,g=x=>3.6-2*bump(x,2.6,1.3)-2.8*bump(x,7.4,1.3)+.03*(x-5)**2;
+ const draw=(fn,a,b)=>P_(curve(fn,.4,9.6,X,Y),'--ink',3)+L(X(a),Y(fn(a)),X(b),Y(fn(b)),'--var','style="stroke-width:3"')+C_(X(a),Y(fn(a)),6,'--var')+C_(X(b),Y(fn(b)),6,'--var');
+ $('cvf').innerHTML=draw(f,1.2,8.2)+T(150,40,'tětiva nad grafem');
+ $('cvn').innerHTML=draw(g,2.6,7.4)+L(X(5),Y(g(5)),X(5),Y((g(2.6)+g(7.4))/2),'--bias','style="stroke-width:3" stroke-dasharray="6 4"')+T(150,30,'graf nad tětivou');
+ $('cvs').innerHTML=`<path d="M40 180L260 160L140 20Z" fill="var(--noise)" fill-opacity=".18" stroke="var(--noise)" stroke-width="2.5"/>`+L(95,145,205,140,'--var','style="stroke-width:3"')+C_(95,145,6,'--var')+C_(205,140,6,'--var');
+ $('cvs2').innerHTML=`<path d="M40 20H105V125H195V20H260V180H40Z" fill="var(--bias)" fill-opacity=".18" stroke="var(--bias)" stroke-width="2.5"/>`+L(72,55,228,55,'--var','style="stroke-width:3"')+C_(72,55,6,'--var')+C_(228,55,6,'--var')+T(150,45,'venku')})();
+/* --- kulicky --- */
+const F2={n:x=>3.5-1.4*bump(x,2.3,1.2)-2.7*bump(x,7.2,1.4)+.06*(x-5)**2,c:x=>.13*(x-5.6)**2+.6};
+let lmode='n',balls=[],timer=null;
+const der=(f,x)=>(f(x+1e-4)-f(x-1e-4))/2e-4;
+function descend(f,x){const p=[x];for(let i=0;i<400;i++){const g=der(f,x);if(Math.abs(g)<.003)break;x=Math.max(0,Math.min(10,x-.35*g));p.push(x)}return p}
+const BX=v=>10+v*50,BY=v=>260-v*55;
+function bdraw(step){const f=F2[lmode];let h=P_(curve(f,0,10,BX,BY),'--ink',3);balls.forEach(p=>{const x=p[Math.min(step,p.length-1)];h+=C_(BX(p[0]),BY(f(p[0]))-9,4,'--ink2')+C_(BX(x),BY(f(x))-9,9,'--bias','stroke="var(--card)" stroke-width="2"')});
+ if(!balls.length)h+=T(260,30,'klikni do grafu a pusť kuličku','middle','class="t2"');$('ball').innerHTML=h;fitText()}
+function run(){clearInterval(timer);let s=0;const max=Math.max(...balls.map(p=>p.length));const f=F2[lmode],xs=balls.map(p=>p[p.length-1]),right=xs.filter(x=>lmode=='c'||x>4.8).length;
+ $('lsay').textContent=balls.length==1?(lmode=='c'?'Jedna mísa: kulička skončí vždy na stejném místě, ať začne kdekoli.':xs[0]>4.8?'Skončila v hlubším údolí (globální minimum).':'Skončila v mělčím údolí (lokální minimum) a nemá jak zjistit, že jinde je lépe.'):(lmode=='c'?`Všech ${balls.length} kuliček skončilo na stejném místě. To je konvexní úloha.`:`${right} z ${balls.length} skončilo v hlubším údolí, ${balls.length-right} v mělčím. Víc startů pomáhá, ale nic nezaručuje.`);
+ bdraw(0);timer=setInterval(()=>{s+=2;bdraw(s);if(s>=max)clearInterval(timer)},30)}
+$('ball').onclick=e=>{const[x]=svgPt($('ball'),e);balls=[descend(F2[lmode],Math.max(0,Math.min(10,(x-10)/50)))];run()};
+$('land').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='many'){balls=Array.from({length:12},()=>descend(F2[lmode],.3+9.4*Math.random()));run()}else{lmode=b.dataset.l;clearInterval(timer);balls=[];document.querySelectorAll('#land [data-l]').forEach(x=>x.classList.toggle('on',x==b));$('lsay').textContent='';bdraw(0)}};
+bdraw(0);
+/* --- mapa trid --- */
+(()=>{let h=AR(40,290,40,40,'--bias')+T(24,30,'těžší','start')+T(24,314,'lehčí','start');const names=['uzavřený vzorec','gradientní','lineární prog.','kvadratické prog.','konvexní','nekonvexní'];
+ names.forEach((n,i)=>{const rx=95+i*25,ry=28+i*20.5;h+=`<ellipse cx="270" cy="${300-ry}" rx="${rx}" ry="${ry}" fill="none" stroke="var(${i==5?'--bias':i==4?'--noise':'--ink2'})" stroke-width="2"/>`+T(270,300-2*ry+26,n)});
+ h+=T(512,30,'mimo: diskrétní','end','class="b"');$('map').innerHTML=h})();
+/* --- ztraty --- */
+(()=>{const X=m=>270+m*76,Y=v=>255-v*62;let h=`<clipPath id="lc"><rect x="40" y="10" width="460" height="246"/></clipPath>`+L(40,255,500,255)+L(40,255,40,15)+L(270,255,270,15,'--line');
+ for(const m of[-2,-1,0,1,2])h+=T(X(m),276,m,'middle','class="t2"');for(const v of[1,2,3])h+=L(34,Y(v),40,Y(v))+T(28,Y(v)+5,v,'end','class="t2"');h+=T(110,296,'← špatně','middle','class="t2"')+T(415,296,'správně →','middle','class="t2"')+T(270,296,'margin yz','middle');
+ const c=(f,col,w=3)=>`<g clip-path="url(#lc)">${P_(curve(f,-3,3,X,Y,300),col,w)}</g>`;
+ h+=P_(`M40 ${Y(1)}H270V${Y(0)}H500`,'--ink2',3)+c(m=>Math.log(1+Math.exp(-m)),'--var')+c(m=>Math.max(0,1-m),'--bias')+c(m=>Math.max(0,-m),'--noise');$('loss').innerHTML=h})();
+/* --- smycka treninku --- */
+(()=>{const box=(x,y,w,a,b,c)=>R_(x,y,w,62,c,'rx="12"')+T(x+w/2,y+27,a,'middle','class="b"')+T(x+w/2,y+49,b,'middle','class="t2"');
+ $('loop').innerHTML=box(10,20,120,'data','pevná','--ink2')+box(200,20,120,'model','váhy w','--var')+box(390,20,120,'loss','chyba','--bias')+AR(132,51,198,51)+AR(322,51,388,51)+P_('M450 84V160H260','--ink')+P_('M260 160','--ink')+AR(262,160,260,86)+T(355,152,'krok proti gradientu')+T(355,188,'w ← w − η∇L')})();
+/* --- poznej --- */
+quiz([['Ridge regrese: najít váhy.','f','Čtvercová chyba s L2 pokutou má uzavřené řešení (X⊤X + λI)⁻¹X⊤y.'],
+['Natrénovat neuronovou síť.','g','Vzorec neexistuje, loss a gradient v bodě spočítat umíme: gradientní sestup.'],
+['Soft-margin SVM.','p','Kvadratický cíl a lineární omezení: kvadratické programování.'],
+['Vybrat nejlepší podmnožinu z 50 příznaků.','d','Příznak buď použiju, nebo ne, nic mezi tím: diskrétní úloha.'],
+['L1 regrese (nejmenší absolutní odchylky).','p','Absolutní hodnota nemá derivaci v nule ani vzorec; dá se přepsat na lineární program.'],
+['Najít nejlepší poměr ginu a toniku ochutnáváním.','d','Black box: žádný vzorec ani derivace.'],
+['Logistická regrese.','g','Nemá uzavřené řešení, ale je hladká a konvexní: gradient najde globální minimum.'],
+['PCA: najít hlavní směry v datech.','f','Spočítají se vlastní vektory kovarianční matice, bez iterací nad úlohou.']]);
+/* --- kresby --- */
+(()=>{const f=x=>4.2-1.4*bump(x,2,1.1)-2.9*bump(x,6.3,1.3)+.05*(x-5)**2,X=v=>40+v*46,Y=v=>320-v*55,ax=L(30,330,500,330)+L(30,330,30,30);
+ const dot=(x,c,r=8)=>C_(X(x),Y(f(x)),r,c);
+ const g=x=>(x-5)**2/4+1,GY=v=>320-v*40,tri=`M80 300H440L80 40Z`;
+ drawing([
+ [[ax+P_(curve(f,0,10,X,Y),'--ink',3)+T(505,352,'x','end')+T(27,44,'f(x)','end'),'Osy a křivka se dvěma údolími: vodorovně proměnná, svisle účelová funkce.'],
+  [dot(1.96,'--var')+T(X(1.96),Y(f(1.96))+34,'lokální min'),'Mělké údolí: lokální minimum, nejlépe jen v okolí.'],
+  [dot(6.25,'--noise')+T(X(6.25),Y(f(6.25))+34,'globální min'),'Hluboké údolí: globální minimum.'],
+  [L(X(8.2),40,X(8.2),330,'--bias','style="stroke-width:4"')+T(X(8.2)+8,220,'omezení','start'),'Čára, za kterou se nesmí: omezení. Povolená je jen levá část.']],
+ [[ax+P_(curve(g,.6,9.4,X,GY),'--ink',3),'Jedna mísa. Chci na dno.'],
+  [C_(X(1.6),GY(g(1.6)),8,'--var')+T(X(1.6)+14,GY(g(1.6))-10,'start x⁽⁰⁾','start'),'Vyberu startovní bod.'],
+  [L(X(.8),GY(g(1.6)+1.36),X(2.8),GY(g(1.6)-2.04),'--bias','style="stroke-width:3.5"')+T(X(2.1),GY(g(1.6))-42,'sklon ∇f','start'),'Nakreslím sklon (derivaci). Tady je záporný, křivka klesá doprava.'],
+  [AR(X(1.6),GY(g(1.6))+26,X(3.6),GY(g(1.6))+26,'--var',3)+T(X(3),GY(g(1.6))+17,'−η∇f','start')+C_(X(3.6),GY(g(3.6)),8,'--var'),'Krok proti gradientu: x⁽¹⁾ = x⁽⁰⁾ − η∇f(x⁽⁰⁾).'],
+  [C_(X(4.4),GY(g(4.4)),8,'--var')+C_(X(4.75),GY(g(4.75)),8,'--var')+T(X(5),GY(1)+40,'kroky se zkracují'),'U dna je sklon menší, takže i kroky se samy zkracují.']],
+ [[L(40,170,250,170)+P_('M55 40Q145 290 235 40','--ink',3)+T(145,196,'konvexní'),'Vlevo konvexní funkce: mísa.'],
+  [L(78,98,213,95,'--var','style="stroke-width:3"')+T(145,80,'tětiva nad'),'Tětiva mezi dvěma body leží nad grafem.'],
+  [L(280,170,500,170)+P_('M290 50C330 200 350 150 390 110C420 80 440 260 495 60','--ink',3)+L(323,128,455,150,'--var','style="stroke-width:3"')+T(390,196,'nekonvexní'),'Vpravo nekonvexní: graf leze nad tětivu a má dvě údolí.'],
+  [`<path d="M60 330L240 320L150 220Z" fill="none" stroke="var(--noise)" stroke-width="3"/>`+L(110,300,200,298,'--var')+`<path d="M300 220H350V290H420V220H470V330H300Z" fill="none" stroke="var(--bias)" stroke-width="3"/>`+L(325,250,445,250,'--var'),'Pro množiny stejný test úsečkou: trojúhelník ano, tvar U ne.'],
+  [T(260,354,'konvexní úloha: lokální = globální minimum','middle','class="b"'),'Závěr: konvexní funkce na konvexní množině → každé lokální minimum je globální.']],
+ [[`<path d="${tri}" fill="var(--var)" fill-opacity=".14" stroke="var(--var)" stroke-width="2.5"/>`+L(80,300,480,300)+L(80,300,80,24)+T(150,270,'povoleno'),'Povolená množina: trojúhelník z omezení x₁ ≥ 0, x₂ ≥ 0, x₁ + x₂ ≤ 6.'],
+  [`<path d="M371 81l18 18m0 -18l-18 18" stroke="var(--ink2)" stroke-width="4"/>`+T(380,50,'volné minimum'),'Minimum bez omezení leží mimo.'],
+  [`<ellipse cx="380" cy="90" rx="44" ry="31" fill="none" stroke="var(--ink2)"/><ellipse cx="380" cy="90" rx="100" ry="71" fill="none" stroke="var(--ink2)"/><ellipse cx="380" cy="90" rx="164" ry="117" fill="none" stroke="var(--ink2)"/>`,'Vrstevnice kolem něj: čím dál, tím hůř.'],
+  [C_(263,172,9,'--bias')+T(281,176,'optimum','start','class="b"')+T(130,40,'aktivní omezení','start'),'První vrstevnice, která se dotkne povolené oblasti, ukáže optimum. Leží na hraně: to omezení je aktivní.']]])})();
+/* --- otazky --- */
+cards([
+['Čím se liší minimum a minimizer?','Minimum je číslo, nejmenší hodnota funkce. Minimizer je bod, ve kterém se té hodnoty dosáhne (může jich být víc). Při trénování jsou minimizer natrénované váhy.','s2','část 2'],
+['Zapiš obecnou optimalizační úlohu a řekni, co je povolená množina.','Minimalizuj f(x) za podmínek g<sub>i</sub>(x) ≤ 0 a h<sub>j</sub>(x) = 0. Povolená množina jsou všechna x, která všechny podmínky splní.','s2','část 2'],
+['Napiš krok gradient descentu. Proč je tam minus?','x<sup>(t+1)</sup> = x<sup>(t)</sup> − η∇f(x<sup>(t)</sup>). Gradient ukazuje nejrychlejší růst a my chceme klesat.','s3','část 3'],
+['Co je ∇f: skalár, nebo vektor? Kolik má složek?','Vektor parciálních derivací, tolik složek, kolik je proměnných.','s3','část 3'],
+['Co se stane při moc velkém learning rate a co určuje jeho strop?','Kroky přestřelují, iterace můžou cik-cakovat a divergovat. Strop určuje zakřivení: u kvadratické funkce musí být η < 2/L, kde L je největší zakřivení.','s4','část 4'],
+['Kdy gradient descent zastavíš?','Malý gradient, malá změna f nebo x, limit iterací, při trénování když přestane klesat validační chyba. Malý gradient sám může znamenat i sedlový bod nebo plošinu.','s4','část 4'],
+['Kdy je omezení aktivní a co nám to říká?','Když v optimu platí s rovností. Je to ono, co optimu brání jít dál.','s5','část 5'],
+['Jaký je rozdíl mezi omezením a penalizací v cíli?','Omezení se nesmí porušit a může udělat úlohu neřešitelnou. Penalizace je jen preference s váhou λ, optimum posune.','s5','část 5'],
+['Uveď vlastnost konvexity, která usnadňuje optimalizaci, a jednu věc, kterou nezaručuje.','Každé lokální minimum je globální. Nezaručuje, že minimum existuje (e<sup>x</sup>), že je jediné, ani že model je správný.','s6','část 6'],
+['Vysvětli definici konvexní funkce slovy.','Hodnota funkce v libovolném bodě mezi x₁ a x₂ je nejvýš tak vysoko jako úsečka spojující body grafu nad nimi.','s6','část 6'],
+['Které algoritmy mají uzavřené řešení a které ne?','Mají: OLS, ridge, kernel ridge, LDA, PCA. Nemají: LASSO, LAD, logistická regrese, perceptron, SVM, neuronové sítě.','s7','část 7'],
+['Proč netrénujeme přímo počet chyb?','Je to schodek: gradient je skoro všude nula. Místo něj se minimalizuje hladká náhrada, třeba log-loss.','s7','část 7'],
+['Co jsou proměnné a co cíl, když trénuju model?','Proměnné jsou váhy, cíl je loss zprůměrovaný přes trénovací data. Data jsou pevná.','s7','část 7'],
+['Definuj jako optimalizaci nějakou každodenní nebo obrazovou úlohu.','Například odšumění obrazu: proměnné jsou hodnoty pixelů, cíl je součet čtverců rozdílů od naměřeného obrazu plus pokuta za hrbolatost, omezení: pixely 0 až 255.','s2','část 2']
+],'mlr-A02');
+fitText();
+</script></body></html>

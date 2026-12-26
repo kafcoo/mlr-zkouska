@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B2 · Bagging a boosting</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2;--gold:#f2c14e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef;--gold:#c99a2e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:26px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+a{color:var(--var)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto;max-width:600px;margin:0 auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c,var(--ink2))}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.formula{overflow-x:auto;padding:4px 0;margin:8px 0}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem>div>b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.wt{font-size:14px;font-variant-numeric:tabular-nums}.wt td,.wt th{text-align:right;padding:4px 6px;white-space:nowrap}.wt td.bad{background:var(--gold);color:#191919;font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}.chips div{border:1px solid var(--line);border-radius:8px;text-align:center;padding:4px 0;background:var(--soft);font-size:14px}.chips div.out{background:var(--gold);color:#191919}.chips b{display:block;font-size:18px}
+.mem.two{grid-template-columns:1fr 1fr}
+@media(max-width:560px){.mem,.mem.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:16.5px}th,td{padding:7px 6px}.chips{grid-template-columns:repeat(5,1fr)}.wt{font-size:12.5px}.wt td,.wt th{padding:3px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast B (Chmelík) · přednáška 6, snímky 24–29 a 34–44</p>
+<h1>Bagging a boosting</h1>
+<p class="lead">Dva způsoby, jak z mnoha obyčejných modelů složit jeden dobrý. Buď je necháš pracovat nezávisle a zprůměruješ je, nebo je postavíš za sebe a každý další opravuje chyby předchozích.</p>
+<p class="toc">Jak to číst: nejdřív <a href="B03-stromy-random-forest.html">B3 (stromy a les)</a>, hodí se i <a href="B01-bias-variance.html">B1 (bias a variance)</a>. Části 1–6 jsou bagging, 7–9 boosting, 10–11 je srovnání a vzorce, zbytek je trénink na zkoušku.</p>
+
+<h2 id="s0">0 · Co už potřebuješ vědět (ve čtyřech větách)</h2>
+<ul>
+<li><b>Rozhodovací strom</b> je řada otázek „ano, nebo ne“; na konci (v listu) je odpověď. <b>Pařez</b> (stump) je strom s jedinou otázkou. (<a href="B03-stromy-random-forest.html">B3</a>)</li>
+<li>Chybu modelu na nových datech tvoří tři kusy: <b>bias</b>, <b>variance</b> a <b>šum</b>. (<a href="B01-bias-variance.html">B1</a>)</li>
+<li><b>Bias</b> (vychýlení): model je v průměru vedle, protože je moc jednoduchý.</li>
+<li><b>Variance</b> (rozptyl): model se hodně mění, když se učí na jiných datech, protože je moc složitý. <b>Šum</b> je náhodná chyba v datech a s ním nic nenaděláš.</li></ul>
+
+<h2 id="s1">1 · Příběh: porota znalců melounů</h2>
+<p>Chceš umět poznat sladký meloun. Žádného jednoho geniálního znalce nemáš, jen obyčejné lidi. Jak z nich udělat dobrou porotu?</p>
+<div class="mem two"><div style="--c:var(--var)"><b>Cesta A: bagging</b><span>50 lidí se učí <b>nezávisle</b>, každý na trochu jiné hromádce rozříznutých melounů. U nového melounu každý řekne tip a ty je <b>zprůměruješ</b>. Jako když dav hádá počet bonbonů ve sklenici.</span></div><div style="--c:var(--bias)"><b>Cesta B: boosting</b><span>Lidé se učí <b>jeden po druhém</b>. Každý umí jen jedno jednoduché pravidlo. Dalšímu řekneš: „Dávej hlavně pozor na melouny, které ti před tebou popletli.“ Nakonec hlasují a lepší mají <b>hlasitější slovo</b>.</span></div></div>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>jeden porotce</td><td><b>základní model</b> (base model), u boostingu <b>slabý klasifikátor</b> (weak classifier)</td></tr>
+<tr><td>porota, která odpovídá společně</td><td><b>ensemble</b> (soubor modelů)</td></tr>
+<tr><td>hromádka losovaná s vracením</td><td><b>bootstrap vzorek</b></td></tr>
+<tr><td>zprůměrovat tipy nezávislých porotců</td><td><b>bagging</b></td></tr>
+<tr><td>„na tyhle melouny dávej pozor“</td><td><b>váhy vzorků</b> w<sub>i</sub></td></tr>
+<tr><td>jak hlasité má porotce slovo</td><td><b>váha klasifikátoru</b> α<sub>m</sub></td></tr>
+<tr><td>společný verdikt</td><td>silný klasifikátor H(x)</td></tr></table></div>
+<p class="small"><b>Kde příběh přestává platit:</b> porotci by se od sebe mohli lišit povahou. Modely v baggingu se liší <b>jen tím, na jaké hromádce se učily</b>, a ta hromádka pochází ze stejného koše. Proto si jsou hodně podobné.</p>
+
+<h2 id="s2">2 · Dvě rodiny skládání</h2>
+<div class="card"><svg id="p1" viewBox="0 0 480 300" role="img" aria-label="Bagging: modely vedle sebe nezávisle. Boosting: modely za sebou, každý dostane váhy od předchozího"></svg></div>
+<div class="scroll"><table><tr><th></th><th>Bagging</th><th>Boosting</th></tr>
+<tr><td><b>Jak se učí</b></td><td>nezávisle (paralelně)</td><td>za sebou, každý ví, co pokazili předchozí</td></tr>
+<tr><td><b>Jaké modely skládá</b></td><td>hluboké stromy: malý bias, velká variance</td><td>slabé modely, typicky pařezy: velký bias</td></tr>
+<tr><td><b>Výsledek</b></td><td>prostý průměr / většina</td><td>vážené hlasování</td></tr>
+<tr><td><b>Útočí hlavně na</b></td><td><b>varianci</b></td><td><b>bias</b></td></tr></table></div>
+<p><b>Slabý klasifikátor</b> = model jen o něco lepší než hod mincí. Pařez s jednou otázkou je typický.</p>
+<details class="ask"><summary>Zkus si: které z těch dvou jde počítat na více procesorech najednou?</summary><p>Bagging, protože stromy na sobě nezávisí. Boosting musí čekat: každý model potřebuje váhy od toho předchozího.</p></details>
+
+<h2 id="s3">3 · Bootstrap: z jednoho koše mnoho košů</h2>
+<p>Nezávislé porotce bys potřeboval učit na <b>různých datech</b>. Máš ale jen jeden koš melounů. <b>Bootstrap</b> vyrobí nové koše takhle: <b>n-krát vylosuj meloun a pokaždé ho vrať zpátky</b>. Výsledný koš má n melounů, některé vícekrát, jiné tam chybí.</p>
+<div class="card">
+ <div class="ctl"><button id="boot">Vylosuj koš z 10 melounů</button></div>
+ <div class="chips" id="chips"></div>
+ <p class="say" id="bsay" aria-live="polite"></p>
+</div>
+<p>V přednášce (snímek 27) se to píše jako M vzorků, každý o n′ prvcích, losovaných rovnoměrně s vracením. Obvykle n′ = n. Zhruba 37 % melounů se do daného koše nedostane vůbec (proč, je v <a href="B03-stromy-random-forest.html#oob">B3</a>).</p>
+
+<h2 id="s4">4 · Bagging: nauč mnoho modelů a zprůměruj</h2>
+<p><b>Bagging</b> = <b>b</b>ootstrap <b>agg</b>regat<b>ing</b>:</p>
+<ol><li>Vylosuj M bootstrap vzorků.</li><li>Na každém nauč zvlášť jeden model (typicky hluboký strom).</li><li>Nový příklad dej všem. U čísla <b>zprůměruj</b> odpovědi, u tříd rozhodne <b>většina</b>.</li></ol>
+<div class="formula"><math display="block"><msub><mi>h</mi><mrow><mi>b</mi><mi>a</mi><mi>g</mi><mi>g</mi></mrow></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>h</mi><msub><mi>T</mi><mi>m</mi></msub></msub><mo>(</mo><mi>x</mi><mo>)</mo></math></div>
+<p>Čti: „bagging v bodě x = sečti, co říká všech M modelů, a vyděl jejich počtem.“ h<sub>T<sub>m</sub></sub> je model naučený na m-tém koši T<sub>m</sub>.</p>
+
+<h3 id="whyvar">Proč to pomáhá s variancí a ne s biasem</h3>
+<p>Skutečná sladkost melounu je <b>10</b> (°Brix, jednotka sladkosti). Pět porotců tipuje:</p>
+<div class="card"><svg id="p2" viewBox="0 0 480 220" role="img" aria-label="Když tipy lítají na obě strany, průměr je u pravdy. Když jsou všechny nízko, je nízko i průměr"></svg></div>
+<div class="scroll"><table><tr><th></th><th>Tipy</th><th class="num">Průměr</th></tr>
+<tr><td><b>Variance:</b> každý jinak, na obě strany</td><td>8, 12, 9, 11, 10</td><td class="num"><b>10</b> ✓</td></tr>
+<tr><td><b>Bias:</b> všichni podceňují</td><td>6, 7, 6, 8, 7</td><td class="num"><b>6,8</b> ✗</td></tr></table></div>
+<p><b>Chyby na obě strany se v průměru vyruší, společná chyba ne.</b> Jednotlivé stromy v baggingu vznikly stejným postupem na stejném druhu dat, takže mají <b>stejný bias</b>. Průměr ho má taky. Šum také zůstává. Klesne jen variance.</p>
+<details class="ask"><summary>Zkus si: pomůže bagging pařezů (stromů s jednou otázkou)?</summary><p>Skoro ne. Pařez je moc jednoduchý, jeho chyba je hlavně bias a ten průměrováním nezmizí.</p></details>
+<details class="ask"><summary>Zkus si: klesne testovací chyba u 50 stromů padesátkrát?</summary><p>Ne. Jednak se zmenšuje jen variance, ne bias a šum. A jednak variance neklesne ani padesátkrát, protože stromy nejsou nezávislé (část 6).</p></details>
+
+<h2 id="s5">5 · Vyzkoušej: jeden strom proti baggingu</h2>
+<p>Tohle je přesně pokus ze snímku 29, počítaný přímo v prohlížeči. Skutečná závislost je červená křivka. Máme mnoho „trénovacích sad“ (každá 45 bodů), tedy jako mnoho různých světů, kde jsme data sbírali znovu. <b>Nahoře</b> je v každém světě jeden strom, <b>dole</b> průměr M stromů na bootstrap vzorcích.</p>
+<ol><li>M = <b>50</b>: nahoře se schody rozcházejí, dole drží u sebe.</li><li>M = <b>1</b>: dole je strom na jednom bootstrap vzorku. Je <b>horší</b> než nahoře, protože viděl jen asi 63 % různých bodů.</li><li>Hloubka <b>1</b>: variance sice klesne, ale chybu tvoří hlavně bias² (asi 0,044) a ten bagging nezmění. Hloubka <b>8</b>: jeden strom lítá víc, bagging jeho varianci zhruba půlí.</li></ol>
+<div class="card">
+ <div class="ctl"><label>Hloubka stromů <input type="range" id="bd" min="1" max="8" value="4"><b id="bdv">4</b></label><label>Stromů v baggingu M <input type="range" id="bm" min="1" max="50" value="50"><b id="bmv">50</b></label><button id="bk">+10 trénovacích sad</button><button id="br">Zpět na 20</button></div>
+ <p class="small" style="margin:0">Jeden strom na každé sadě</p>
+ <svg id="b1" viewBox="0 0 480 240" role="img" aria-label="Samostatné stromy na různých trénovacích sadách"></svg>
+ <p class="small" style="margin:6px 0 0">Bagging na každé sadě</p>
+ <svg id="b2" viewBox="0 0 480 240" role="img" aria-label="Bagging na různých trénovacích sadách"></svg>
+ <div class="key"><span><i style="border-color:#c73e1d"></i>pravda</span><span><i style="border-color:var(--focus);border-top-style:dashed"></i>průměr přes sady</span><span>● body poslední sady</span></div>
+ <div class="nums"><div style="--c:var(--bias)"><b id="v1"></b><span>variance, jeden strom</span></div><div style="--c:var(--noise)"><b id="vM"></b><span>variance, bagging</span></div><div style="--c:var(--bias)"><b id="s1b"></b><span>bias², jeden strom</span></div><div style="--c:var(--noise)"><b id="sMb"></b><span>bias², bagging</span></div></div>
+ <p class="say" id="bgs" aria-live="polite"></p>
+</div>
+<p class="small">S 20 sadami, hloubkou 4 a M = 50 vychází variance 0,0087 proti 0,0048 (pokles asi 1,8krát) a bias² 0,0012 proti 0,0011. Se 100 sadami 0,0086 proti 0,0043 (2krát).</p>
+
+<h2 id="rho">6 · Proč variance neklesne M-krát: korelace ρ</h2>
+<p>Kdyby byli porotci <b>úplně nezávislí</b>, variance průměru by byla M-krát menší: Var = σ²/M (snímek 27). <b>σ²</b> („sigma na druhou“) je variance jednoho stromu, <b>M</b> je počet stromů.</p>
+<p>Jenže porotci se učili na koších <b>z téhož koše</b>. Když je v původním koši divný meloun, spletou se na něm všichni stejně. Tomu, jak moc se dva modely pletou stejným směrem, se říká <b>korelace</b> a značí se <b>ρ</b> („ró“): 0 = nezávisle, 1 = vždy totéž. Snímek 28:</p>
+<div class="formula"><math display="block"><mrow><mi mathvariant="normal">Var</mi><mo>[</mo><msub><mi>h</mi><mrow><mi>b</mi><mi>a</mi><mi>g</mi><mi>g</mi></mrow></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>]</mo><mo>=</mo><mi>ρ</mi><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow><mi>M</mi></mfrac><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mrow></math></div>
+<p>Dva kusy, dva osudy:</p>
+<ul><li><b>ρσ²</b> je společná chyba. <b>Nezmizí, ani kdybys měl milion stromů.</b></li>
+<li><b>(1−ρ)σ²/M</b> je nezávislá část. Ta s počtem stromů mizí.</li></ul>
+<p>Vyzkoušej si to. Čára je vzorec, tečky jsou <b>opravdová simulace</b> 4000 porot, ve které mají porotci zadanou korelaci.</p>
+<div class="card">
+ <div class="ctl"><label>Korelace ρ <input type="range" id="rr" min="0" max="1" step="0.01" value="0.36"><b id="rrv">0,36</b></label><label>Počet stromů M <input type="range" id="rm" min="1" max="100" value="50"><b id="rmv">50</b></label></div>
+ <svg id="rc" viewBox="0 0 480 270" role="img" aria-label="Variance průměru podle počtu stromů a korelace"></svg>
+ <div class="key"><span><i style="border-color:var(--var)"></i>vzorec s ρ</span><span><i style="border-color:var(--ink2);border-top-style:dashed"></i>nezávislé (σ²/M)</span><span><i style="border-color:var(--bias);border-top-style:dashed"></i>dno ρσ²</span><span>● simulace</span></div>
+ <p class="say" id="rsay" aria-live="polite"></p>
+</div>
+<p><b>Čísla z přednášky:</b> u jednoho stromu variance σ₁² = 0,00465, u průměru 50 stromů 0,00175. To je pokles jen <b>2,7krát, ne 50krát</b>. Když dosadíš do vzorce, vyjde <b>ρ ≈ 0,36</b>.</p>
+<p>Lék: <b>snížit ρ</b>, tedy udělat stromy méně podobné. To dělá <a href="B03-stromy-random-forest.html#rand">random forest</a> (v každém dělení smí strom použít jen náhodný výběr příznaků).</p>
+<details><summary>Navíc: odkud se ten vzorec bere</summary>
+<p>Variance průměru M čísel je (1/M²) · (součet všech variancí a kovariancí). Variancí je M, každá σ². Dvojic (i ≠ j) je M(M−1) a kovariance každé je ρσ². Dohromady (Mσ² + M(M−1)ρσ²) / M² = ρσ² + (1−ρ)σ²/M. (Kovariance = variance „sdílená“ dvěma modely.)</p></details>
+<details class="ask"><summary>Zkus si: co vyjde pro ρ = 0 a pro ρ = 1?</summary><p>ρ = 0: σ²/M, tedy ideál nezávislých. ρ = 1: σ² bez ohledu na M. Průměrovat stejné modely nemá cenu.</p></details>
+
+<h2 id="s7">7 · Boosting: štafeta, která se učí z chyb</h2>
+<p>Teď druhá cesta. Slabý porotce sám umí málo, třeba „meloun s hodně dutým zvukem je sladký“. <b>AdaBoost</b> (adaptivní boosting, snímky 34–44) z takových pravidel skládá silný celek:</p>
+<ol><li>Na začátku jsou všechny melouny stejně důležité.</li>
+<li>Vyber pravidlo, které udělá <b>nejmenší váženou chybu</b>.</li>
+<li>Čím je pravidlo lepší, tím <b>hlasitější slovo</b> dostane (α).</li>
+<li>Melouny, které popletlo, dostanou <b>větší váhu</b>. Správné menší.</li>
+<li>Zpět na krok 2. Další pravidlo se soustředí na těžké melouny.</li>
+<li>Na konci všichni hlasují, každý svou hlasitostí.</li></ol>
+<p>Dvě různé váhy, nepleť si je:</p>
+<div class="scroll"><table><tr><th></th><th>komu patří</th><th>co říká</th></tr>
+<tr><td><b>w<sub>i</sub></b> váha vzorku</td><td>každému melounu</td><td>jak moc teď záleží, abych ho netrefil špatně</td></tr>
+<tr><td><b>α<sub>m</sub></b> váha klasifikátoru</td><td>každému pravidlu</td><td>jak hlasitě hlasuje ve výsledku</td></tr></table></div>
+
+<h2 id="ada">8 · AdaBoost krok po kroku (příklad z přednášky)</h2>
+<p>Deset melounů: modré <b>+</b> jsou sladké (třída +1), oranžové <b>−</b> nesladké (třída −1). Velikost značky odpovídá váze. Mačkej „Další krok“ a kontroluj si čísla.</p>
+<div class="card">
+ <svg id="ax" viewBox="0 0 480 360" role="img" aria-label="AdaBoost na deseti bodech"></svg>
+ <div class="ctl"><button id="ap">Zpět</button><button id="an">Další krok</button><button id="ar">Od začátku</button><span class="small" id="ac"></span></div>
+ <p class="say" id="as" aria-live="polite"></p>
+</div>
+<h3>Celá tabulka vah</h3>
+<p>Zlatá políčka = tímto pravidlem popletený meloun. Po každém kole je součet vah zase 1.</p>
+<div class="card"><div class="scroll"><table class="wt" id="wt"></table></div></div>
+
+<h3 id="numbers">Kolo 1 na papíře, po krocích</h3>
+<div class="scroll"><table><tr><th>Co</th><th>Jak</th><th class="num">Výsledek</th></tr>
+<tr><td>váhy na začátku</td><td>1 / 10</td><td class="num">0,10</td></tr>
+<tr><td>chyba ε₁</td><td>součet vah popletených: 3 · 0,10</td><td class="num"><b>0,30</b></td></tr>
+<tr><td>hlas α₁</td><td>½ · ln(0,70 / 0,30) = ½ · 0,847</td><td class="num"><b>0,42</b></td></tr>
+<tr><td>popletený: nová váha před normováním</td><td>0,10 · e<sup>+0,42</sup> = 0,10 · 1,53</td><td class="num">0,1528</td></tr>
+<tr><td>správný: nová váha před normováním</td><td>0,10 · e<sup>−0,42</sup> = 0,10 · 0,65</td><td class="num">0,0655</td></tr>
+<tr><td>Z₁ (součet, čím dělím)</td><td>3 · 0,1528 + 7 · 0,0655</td><td class="num">0,917</td></tr>
+<tr><td>popletený po vydělení</td><td>0,1528 / 0,917</td><td class="num"><b>0,17</b></td></tr>
+<tr><td>správný po vydělení</td><td>0,0655 / 0,917</td><td class="num"><b>0,07</b></td></tr></table></div>
+<p><b>ln</b> je přirozený logaritmus a <b>e</b> ≈ 2,718. e<sup>+α</sup> je číslo větší než 1 (zvětšuje), e<sup>−α</sup> menší než 1 (zmenšuje).</p>
+<p><b>Zkratka na kontrolu</b> (není na snímcích, plyne ze vzorce): po přepočtu mají popletené melouny dohromady <b>přesně polovinu</b> váhy a správné druhou polovinu. Takže popletený: 0,10 / (2 · 0,30) = 0,167, správný: 0,10 / (2 · 0,70) = 0,071. Proto další pravidlo nemůže být to samé: s novými vahami by mělo chybu 0,5, tedy hod mincí.</p>
+<p>Kolo 2 a 3 jdou stejně: ε₂ = 3 · 0,0714 = <b>0,21</b>, α₂ = <b>0,65</b>. Popletl sice tři melouny jako první pravidlo, ale lehké, proto je jeho chyba menší a hlas silnější. ε₃ = 3 · 0,0455 = <b>0,14</b>, α₃ = <b>0,92</b>. Žádné z tří pravidel samo nemá chybu pod 30 %, dohromady ale zařadí všech deset správně.</p>
+<details class="ask"><summary>Zkus si: jaký hlas dostane pravidlo s ε = 0,5? A s ε = 0,01?</summary><p>ε = 0,5: ln(1) = 0, tedy α = 0, pravidlo nemá slovo (je jako hod mincí). ε = 0,01: α = ½ · ln 99 ≈ 2,3, velmi silný hlas.</p></details>
+<details class="ask"><summary>Zkus si: co když má pravidlo chybu 0,8?</summary><p>α vyjde záporné. Hlasuje obráceně: co řekne ono, to se odečte. Pravidlo, které se skoro vždy plete, je vlastně užitečné, jen ho otočíš.</p></details>
+
+<h2 id="play">9 · Vyzkoušej: kola a špatný popisek</h2>
+<p>Stejných deset melounů. Teď můžeš přidávat kola sám a měnit data.</p>
+<ol><li>„Další kolo“ třikrát: dostaneš čísla z části 8. Čtvrté kolo vybere znovu první pravidlo (teď s ε = 0,18). To se smí.</li>
+<li><b>Pokus se šumem:</b> „Přidat špatně popsaný meloun“ vloží nesladký meloun <b>mezi tři sladké</b> nahoře (jako by se ten, kdo popisoval data, spletl). Po „10 kol“ je to <b>nejtěžší bod</b> (0,30 z celé váhy, na začátku měl 1/11) a pořád je zařazený špatně. Po dalších 10 kolech si kolem něj H vyřízne díru a chyba na datech je 0. <b>Naučil se šum.</b></li></ol>
+<div class="card">
+ <div class="ctl"><button id="g1">Další kolo</button><button id="g10">10 kol</button><button id="gr">Smazat kola</button><button id="gn">Přidat špatně popsaný meloun</button><button id="gx">Původní data</button></div>
+ <svg id="gp" viewBox="0 0 480 360" role="img" aria-label="AdaBoost s libovolným počtem kol"></svg>
+ <p class="small">Klikni na bod, ať se mu otočí popisek. Klikni jinam, ať přibude bod vybrané barvy: <label><input type="radio" name="cl" value="1" checked> + sladký</label> <label><input type="radio" name="cl" value="-1"> − nesladký</label></p>
+ <p class="say" id="gs" aria-live="polite"></p>
+ <svg id="gw" viewBox="0 -8 480 168" role="img" aria-label="Váha nejtěžšího bodu po kolech"></svg>
+</div>
+<h3 id="noise">Proč je boosting na šum citlivý</h3>
+<p>Špatně popsaný meloun popletou <b>všechna rozumná pravidla</b> (vždyť leží mezi opačnou třídou). Po každém omylu se mu váha násobí číslem e<sup>α</sup>, takže roste, a AdaBoost se věnuje čím dál víc jemu.</p>
+<p>V přednášce (snímek 43): dva shluky po 40 bodech, <b>3 otočené popisky</b>. Na začátku drží 3,75 % celkové váhy, po pár kolech kolem 40 % (po 40 kolech 37 %). Trénovací chyba klesne na 0, testovací zůstane asi 2 %. V tom příkladu tedy šum skoro neškodil, protože vyříznuté proužky jsou úzké. Poslední kola ale nic nepřinesla. S větším šumem nebo hlubšími modely by testovací chyba rostla.</p>
+
+<h2 id="s10">10 · Bagging proti boostingu</h2>
+<div class="scroll"><table><tr><th></th><th>Bagging / random forest</th><th>AdaBoost</th></tr>
+<tr><td>snižuje hlavně</td><td>varianci</td><td>bias</td></tr>
+<tr><td>pořadí</td><td>paralelně</td><td>za sebou</td></tr>
+<tr><td>data pro další model</td><td>nový bootstrap vzorek</td><td>stejná data, jiné váhy</td></tr>
+<tr><td>modely</td><td>hluboké stromy</td><td>slabé (pařezy, hloubka 2–3)</td></tr>
+<tr><td>hlasování</td><td>každý stejně</td><td>vážené α</td></tr>
+<tr><td>víc modelů</td><td>neškodí, jen přestane pomáhat</td><td>může se přeučit, hlídej počet kol na validačních datech</td></tr>
+<tr><td>špatné popisky</td><td>vadí méně (váhy se nenafukují)</td><td><b>citlivý</b></td></tr></table></div>
+<div class="scroll"><table><tr><th>AdaBoost: plusy</th><th>AdaBoost: minusy</th></tr>
+<tr><td>rychlý a jednoduchý</td><td>sklon k přeučení</td></tr>
+<tr><td>spojí libovolný algoritmus, i rozhodnutí expertů</td><td>citlivý na šum v popiscích</td></tr>
+<tr><td>málo nastavení: počet kol a typ slabého modelu</td><td></td></tr>
+<tr><td>jde rozšířit na víc tříd (AdaBoostM2; pro dvě třídy se jmenuje AdaBoostM1)</td><td></td></tr></table></div>
+<p class="small">Další varianty z přednášky: LPBoost, RUSBoost, RobustBoost, XGBoost. XGBoost a příbuzné metody (gradient boosting) dodnes vyhrávají soutěže na tabulkových datech. Jejich vnitřnosti v přednášce nejsou.</p>
+
+<h2 id="vz">11 · Vzorce po kouscích</h2>
+<div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>V příběhu</th></tr>
+<tr><td>T = {(x<sub>1</sub>, y<sub>1</sub>), …}</td><td>„trénovací sada“</td><td>koš melounů s nálepkami</td></tr>
+<tr><td>T<sub>m</sub></td><td>„té em“</td><td>m-tý bootstrap koš</td></tr>
+<tr><td>h<sub>T</sub>(x)</td><td>„há té v bodě x“</td><td>odpověď modelu naučeného na T pro meloun x</td></tr>
+<tr><td><span class="o">h</span>(x)</td><td>„há s pruhem“</td><td>průměr odpovědí přes všechny možné koše</td></tr>
+<tr><td>E[ … ]</td><td>„střední hodnota“</td><td>průměr toho, co je v závorce</td></tr>
+<tr><td>y<sub>i</sub> ∈ {−1, +1}</td><td>„třída“</td><td>+1 sladký, −1 nesladký</td></tr></table></div>
+<h3>Variance jednoho stromu (snímek 26)</h3>
+<div class="formula"><math display="block"><msub><mi mathvariant="normal">Var</mi><mi>T</mi></msub><mo>[</mo><msub><mi>h</mi><mi>T</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>]</mo><mo>=</mo><msub><mi>E</mi><mi>T</mi></msub><mo>[</mo><msup><mrow><mo>(</mo><msub><mi>h</mi><mi>T</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>−</mo><mover><mi>h</mi><mo>¯</mo></mover><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></math></div>
+<p>„Jak daleko je jeden strom od průměrného stromu, umocněné a zprůměrované přes různé trénovací sady.“ U stromu je to vysoké, protože se drží dat i se šumem. Pozor: je to <b>jen variance</b>, ne celá testovací chyba.</p>
+<h3 id="alg">Algoritmus AdaBoost (snímek 36)</h3>
+<p>Klikni na každý kus.</p>
+<div class="card">
+ <div class="eq" id="eq">
+ <button data-k="w" style="--c:var(--ink)"><math><msubsup><mi>w</mi><mi>i</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msubsup><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac></math><small>start</small></button>
+ <button data-k="h" style="--c:var(--focus)"><math><msub><mi>h</mi><mi>m</mi></msub><mo>=</mo><mi>arg</mi><mo>⁡</mo><munder><mi>min</mi><mrow><mi>h</mi><mo>∈</mo><mi mathvariant="script">H</mi></mrow></munder><munder><mo>∑</mo><mrow><mi>i</mi><mo>:</mo><mi>h</mi><mo>(</mo><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>)</mo><mo>≠</mo><msub><mi>y</mi><mi>i</mi></msub></mrow></munder><msubsup><mi>w</mi><mi>i</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msubsup></math><small>vyber pravidlo</small></button>
+ <button data-k="e" style="--c:var(--bias)"><math><msub><mi>ε</mi><mi>m</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>:</mo><msub><mi>h</mi><mi>m</mi></msub><mo>(</mo><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>)</mo><mo>≠</mo><msub><mi>y</mi><mi>i</mi></msub></mrow></munder><msubsup><mi>w</mi><mi>i</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msubsup></math><small>jeho chyba</small></button>
+ <button data-k="a" style="--c:var(--noise)"><math><msub><mi>α</mi><mi>m</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ln</mi><mo>⁡</mo><mo>(</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msub><mi>ε</mi><mi>m</mi></msub></mrow><msub><mi>ε</mi><mi>m</mi></msub></mfrac><mo>)</mo></math><small>jeho hlas</small></button>
+ <button data-k="u" style="--c:var(--var)"><math><msubsup><mi>w</mi><mi>i</mi><mrow><mo>(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></msubsup><mo>=</mo><mfrac><mrow><msubsup><mi>w</mi><mi>i</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>α</mi><mi>m</mi></msub><msub><mi>y</mi><mi>i</mi></msub><msub><mi>h</mi><mi>m</mi></msub><mo>(</mo><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>)</mo></mrow></msup></mrow><msub><mi>Z</mi><mi>m</mi></msub></mfrac></math><small>nové váhy</small></button>
+ <button data-k="H" style="--c:var(--gold)"><math><mi>H</mi><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>=</mo><mi>sign</mi><mo>⁡</mo><mo>(</mo><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>α</mi><mi>m</mi></msub><msub><mi>h</mi><mi>m</mi></msub><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>)</mo></math><small>výsledek</small></button></div>
+ <p class="say" id="eqsay" aria-live="polite"></p>
+</div>
+<p><b>Z<sub>m</sub></b> = součet všech nových čísel před vydělením: <math><msub><mi>Z</mi><mi>m</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mi>w</mi><mi>i</mi><mrow><mo>(</mo><mi>m</mi><mo>)</mo></mrow></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>α</mi><mi>m</mi></msub><msub><mi>y</mi><mi>i</mi></msub><msub><mi>h</mi><mi>m</mi></msub><mo>(</mo><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>)</mo></mrow></msup></math>. Dělí se jím, aby váhy po přepočtu dávaly zase dohromady 1.</p>
+<p>Trik s exponentem: <b>y<sub>i</sub> · h<sub>m</sub>(x<sub>i</sub>)</b> je +1, když se trefí (shodná znaménka), a −1, když ne. Trefa: e<sup>−α</sup> (váha klesne). Omyl: e<sup>+α</sup> (váha stoupne).</p>
+
+<h2 id="praxe">12 · Jak to poznáš v praxi</h2>
+<div class="scroll"><table><tr><th>Co vidím</th><th>Sáhnu po</th></tr>
+<tr><td>trénovací chyba malá, testovací velká (variance), třeba hluboký strom</td><td>baggingu nebo random forestu</td></tr>
+<tr><td>chyba velká už na trénovacích datech (bias), model moc jednoduchý</td><td>boostingu</td></tr>
+<tr><td>v popiscích jsou chyby (lékaři se neshodnou, ruční anotace)</td><td>opatrně s AdaBoostem, spíš les</td></tr>
+<tr><td>chci počítat na mnoha jádrech</td><td>baggingu / lesu</td></tr></table></div>
+<p>Kód v praxi vypadá přibližně takto (jen na představu, nemusíš ho umět psát):</p>
+<div class="card"><pre style="margin:0;overflow-x:auto;font-size:14.5px">from sklearn.ensemble import BaggingClassifier, AdaBoostClassifier
+from sklearn.tree import DecisionTreeClassifier
+
+bag = BaggingClassifier(DecisionTreeClassifier(), n_estimators=50)
+ada = AdaBoostClassifier(DecisionTreeClassifier(max_depth=1),  # pařez
+                         n_estimators=50)                      # počet kol
+ada.fit(X, y)</pre></div>
+
+<h2 id="kresby">13 · Tři obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň na papír a říkej větu pod obrázkem nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0" class="on">A · Paralelně × za sebou</button><button data-d="1">B · Variance a ρ</button><button data-d="2">C · AdaBoost</button></div>
+<div class="card"><svg id="draw" viewBox="0 0 480 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2 id="ustni">14 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Tučně je kostra, pod ní příklad, jak to může znít. Neuč se věty nazpaměť.</p>
+<ol class="oral">
+<li><b>O co jde.</b><p class="say2">Skládám mnoho modelů do jednoho. Dvě cesty: bagging trénuje modely nezávisle a průměruje, boosting je trénuje za sebou a skládá váženým hlasováním.</p></li>
+<li><b>Bootstrap a bagging.</b> Obrázek A, horní část.<p class="say2">Bootstrap je losování s vracením. Na každém vzorku natrénuji strom a výsledek zprůměruji, u tříd většinou.</p></li>
+<li><b>Proč variance a ne bias.</b><p class="say2">Chyby na obě strany se vyruší, ale všechny stromy mají stejný bias, takže ten zůstane.</p></li>
+<li><b>Korelace.</b> Obrázek B.<p class="say2">Kdyby byly stromy nezávislé, variance by byla σ²/M. Nejsou, protože sdílejí data, a tak je dno ρσ². V přednášce 50 stromů dalo pokles jen 2,7krát. Random forest proto korelaci snižuje.</p></li>
+<li><b>AdaBoost.</b> Obrázek C.<p class="say2">Všechny vzorky začínají s váhou 1/n. Najdu slabý klasifikátor s nejmenší váženou chybou, spočítám mu hlas α = ½ ln((1−ε)/ε), popletené vzorky ztěžknou a pokračuji. Výsledek je znaménko váženého součtu.</p></li>
+<li><b>Slabiny a srovnání.</b><p class="say2">AdaBoost snižuje bias, ale je citlivý na šum v popiscích, protože špatně popsaný vzorek sbírá váhu, a může se přeučit. Bagging jde paralelně, boosting ne.</p></li></ol>
+
+<h2 id="otazky">15 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>16 · Kde se dá uklouznout</h2>
+<ul><li><b>Var = σ²/M platí jen pro nezávislé modely.</b> Na snímku 27 je to napsané, v baggingu to neplatí.</li>
+<li><b>„Bagging snižuje varianci, boosting bias“</b> je dobrá zkratka, ne úplná pravda: boosting se může i přeučit.</li>
+<li><b>ε<sub>m</sub> není přijatelná chyba ε z B1.</b> Stejné písmeno, jiná věc. Tady je to vážená chyba m-tého pravidla. A je to <b>součet vah</b>, ne počet popletených vzorků.</li>
+<li><b>Čísla 2,7× a 1,8×</b> (snímky 28 a 29) neměří totéž: první porovnává jeden bootstrap strom v jednom bodě s 50 stromy, druhé strom na celých datech s baggingem v průměru přes x.</li>
+<li><b>Na snímku 40</b> má obrázek váhu 0,05, přesná je 1/22 = 0,0455. S ní vyjde ε₃ = 0,14.</li>
+<li><b>Boosting není jen AdaBoost.</b> Gradient boosting a XGBoost stojí na příbuzné myšlence, ale přednáška je nerozebírá.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 6 (Slides). Příběh s porotou, tipy porotců, zkratka s polovinami, simulace korelace a ovládání jsou vlastní. Pokus se stromy a příklad AdaBoostu (10 bodů) přepočítávají totéž, co ukazují snímky 29 a 37–42.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=2)=>v.toFixed(d).replace('.',',');
+const rng=a=>()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
+const L=(x1,y1,x2,y2,c='--ink',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="2" ${o}/>`,
+ T=(x,y,t,a='middle',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`,
+ BOX=(x,y,w,h,t,c='--ink')=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="8" fill="var(--card)" stroke="var(${c})" stroke-width="2"/>`+T(x,y+5,t),
+ ARR=(x1,y1,x2,y2,c='--ink2')=>{const a=Math.atan2(y2-y1,x2-x1),h=8;return L(x1,y1,x2,y2,c)+`<path d="M${x2} ${y2}L${x2-h*Math.cos(a-.45)} ${y2-h*Math.sin(a-.45)}L${x2-h*Math.cos(a+.45)} ${y2-h*Math.sin(a+.45)}Z" fill="var(${c})"/>`};
+/* --- dve rodiny --- */
+(()=>{let h=T(120,18,'bagging','middle','font-weight="600"')+T(360,18,'boosting','middle','font-weight="600"')+L(240,8,240,292,'--line');
+ h+=BOX(120,48,90,30,'data T')+[45,120,195].map((x,i)=>ARR(120,63,x,103)+BOX(x,120,66,30,'vzorek')+ARR(x,135,x,170)+BOX(x,187,66,30,`h${'₁₂₃'[i]}`,'--var')+ARR(x,202,120,246)).join('')+BOX(120,262,170,30,'průměr / většina','--var');
+ h+=BOX(360,48,90,30,'data T')+ARR(360,63,360,85)+BOX(360,102,120,30,'h₁','--bias')+ARR(360,117,360,140)+T(368,134,'nové váhy','start','class="t2"')+BOX(360,157,120,30,'h₂','--bias')+ARR(360,172,360,195)+T(368,189,'nové váhy','start','class="t2"')+BOX(360,212,120,30,'h₃','--bias')+ARR(360,227,360,247)+BOX(360,262,170,30,'vážené Σ αₘhₘ','--bias');
+ $('p1').innerHTML=h})();
+/* --- tipy porotcu --- */
+(()=>{const X=v=>40+(v-5)*55;let h='';const row=(y,vals,c,title)=>{const m=vals.reduce((a,b)=>a+b)/vals.length,seen={};let s=T(40,y-42,title,'start','font-weight="600"')+L(40,y,440,y,'--line');
+  for(const v of vals){const k=seen[v]=(seen[v]||0)+1;s+=`<circle cx="${X(v)}" cy="${y-(k-1)*13}" r="6" fill="var(${c})"/>`}
+  return s+L(X(10),y-34,X(10),y+8,'--truth')+L(X(m),y-30,X(m),y+8,'--focus','stroke-dasharray="4 3"')+T(X(m),y+26,`průměr ${cz(m,m%1?1:0)}`)};
+ h+=row(62,[8,12,9,11,10],'--var','variance: na obě strany')+row(152,[6,7,6,8,7],'--bias','bias: všichni nízko');
+ for(let v=5;v<=12;v++)h+=T(X(v),198,String(v),'middle','class="t2"');h+=T(240,216,'sladkost; černá čára = pravda 10','middle','class="t2"');$('p2').innerHTML=h})();
+/* --- bootstrap --- */
+let br=rng(4);
+function boot(){const c=Array(10).fill(0);for(let i=0;i<10;i++)c[Math.floor(br()*10)]++;$('chips').innerHTML=c.map((k,i)=>`<div class="${k?'':'out'}">č. ${i+1}<b>${k}×</b></div>`).join('');
+ const o=c.filter(k=>!k).length;$('bsay').textContent=`Koš má zase 10 melounů. ${o} ${o==1?'se do něj nedostal':o<5?'se do něj nedostaly':'se do něj nedostalo'} (zlaté), v koši je ${10-o} různých. Klikni znovu: pokaždé vyjde jiný koš.`}
+$('boot').onclick=boot;boot();
+/* --- bagging s opravdovymi stromy (stejny pokus jako snimek 29) --- */
+const N=45,truth=x=>Math.sin(2.6*Math.PI*x)*.45+.55*x+.5;
+function dataset(k){const r=rng(1000+k),x=Array.from({length:N},()=>r()).sort((a,b)=>a-b),y=x.map(xi=>{const u1=r(),u2=r();return truth(xi)+.09*Math.sqrt(-2*Math.log(1-u1))*Math.cos(2*Math.PI*u2)});return{x,y,r}}
+function fit(x,y,depth){const o=x.map((_,i)=>i).sort((a,b)=>x[a]-x[b]),xs=o.map(i=>x[i]),ys=o.map(i=>y[i]);
+ const build=(lo,hi,d)=>{const n=hi-lo;let s=0;for(let i=lo;i<hi;i++)s+=ys[i];if(d>=depth||n<2)return s/n;let best=null,sl=0;
+  for(let p=lo+1;p<hi;p++){sl+=ys[p-1];if(xs[p]<=xs[p-1]+1e-7)continue;const q=sl*sl/(p-lo)+(s-sl)*(s-sl)/(hi-p);if(!best||q>best[0])best=[q,p]}
+  if(!best)return s/n;const p=best[1];return[(xs[p-1]+xs[p])/2,build(lo,p,d+1),build(p,hi,d+1)]};
+ return build(0,xs.length,0)}
+const pred=(t,x)=>{while(typeof t!=='number')t=x<=t[0]?t[1]:t[2];return t};
+const G=Array.from({length:101},(_,i)=>i/100),Q=Array.from({length:241},(_,i)=>i/240);let K=20;
+function bag(){const depth=+$('bd').value,M=+$('bm').value,sets=[];$('bdv').textContent=depth;$('bmv').textContent=M;
+ for(let k=0;k<K;k++){const d=dataset(k),one=fit(d.x,d.y,depth),trees=[];for(let m=0;m<M;m++){const bx=[],by=[];for(let i=0;i<N;i++){const j=Math.floor(d.r()*N);bx.push(d.x[j]);by.push(d.y[j])}trees.push(fit(bx,by,depth))}
+  const bp=x=>trees.reduce((s,t)=>s+pred(t,x),0)/M;sets.push({x:d.x,y:d.y,a:[G.map(x=>pred(one,x)),Q.map(x=>pred(one,x))],b:[G.map(bp),Q.map(bp)]})}
+ const stats=key=>{let v=0,b2=0;G.forEach((x,g)=>{let m=0,q=0;for(const s of sets){const z=s[key][0][g];m+=z;q+=z*z}m/=K;v+=q/K-m*m;b2+=(m-truth(x))**2});return[v/G.length,b2/G.length]};
+ const panel=(id,key,color)=>{const X=x=>30+x*440,Y=y=>220-y/1.85*200,path=a=>a.map((v,i)=>(i?'L':'M')+X(Q[i]).toFixed(1)+' '+Y(v).toFixed(1)).join('');let h='';
+  for(const v of[0,.5,1,1.5])h+=`<line x1="30" x2="470" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t2" x="24" y="${Y(v)+5}" text-anchor="end">${cz(v,v%1?1:0)}</text>`;
+  h+=T(250,237,'x','middle','class="t2"');
+  for(const s of sets.slice(0,-1))h+=`<path d="${path(s[key][1])}" fill="none" stroke="var(${color})" stroke-width="1" opacity=".22"/>`;
+  const last=sets[K-1];h+=last.x.map((x,i)=>`<circle cx="${X(x)}" cy="${Y(last.y[i])}" r="3" fill="var(--var)"/>`).join('');
+  h+=`<path d="${path(Q.map(truth))}" fill="none" stroke="#c73e1d" stroke-width="2.5"/><path d="${path(Q.map((_,i)=>sets.reduce((a,s)=>a+s[key][1][i],0)/K))}" fill="none" stroke="var(--focus)" stroke-width="2.5" stroke-dasharray="7 5"/><path d="${path(last[key][1])}" fill="none" stroke="var(${color})" stroke-width="2.2"/>`;$(id).innerHTML=h};
+ panel('b1','a','--bias');panel('b2','b','--noise');
+ const[v1,b1]=stats('a'),[vM,bM]=stats('b');$('v1').textContent=cz(v1,4);$('vM').textContent=cz(vM,4);$('s1b').textContent=cz(b1,4);$('sMb').textContent=cz(bM,4);
+ const r=v1/vM;$('bgs').textContent=`Trénovacích sad: ${K}. ${r>1.05?`Bagging snížil varianci ${cz(r,1)}×.`:r<.95?`Bagging má teď varianci ${cz(1/r,1)}× větší (málo stromů).`:'Variance je skoro stejná.'} Bias² se mění jen málo.`;$('bk').disabled=K>=100}
+$('bd').oninput=$('bm').oninput=bag;$('bk').onclick=()=>{K=Math.min(100,K+10);bag()};$('br').onclick=()=>{K=20;bag()};bag();
+/* --- korelace --- */
+const SIM=(()=>{const r=rng(9),g=()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r()),Z=[],E=[];for(let t=0;t<4000;t++){Z.push(g());const e=[];let s=0;for(let m=0;m<100;m++){s+=g();e.push(s)}E.push(e)}return{Z,E}})();
+function simVar(rho,M){const a=Math.sqrt(rho),b=Math.sqrt(1-rho);let s=0,q=0;const n=SIM.Z.length;for(let t=0;t<n;t++){const v=a*SIM.Z[t]+b*SIM.E[t][M-1]/M;s+=v;q+=v*v}return q/n-(s/n)**2}
+function rhoDraw(){const r=+$('rr').value,M=+$('rm').value;$('rrv').textContent=cz(r);$('rmv').textContent=M;
+ const X=m=>52+Math.log(m)/Math.log(100)*400,Y=v=>220-v*190,f=m=>r+(1-r)/m,Ms=Array.from({length:100},(_,i)=>i+1),p=fn=>Ms.map((m,i)=>(i?'L':'M')+X(m).toFixed(1)+' '+Y(fn(m)).toFixed(1)).join('');let h='';
+ for(const v of[0,.25,.5,.75,1])h+=`<line x1="52" x2="452" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t2" x="46" y="${Y(v)+5}" text-anchor="end">${cz(v,v%.5?2:1)}</text>`;
+ for(const m of[1,2,5,10,20,50,100])h+=T(X(m),239,String(m),'middle','class="t2"');
+ h+=T(252,262,'počet stromů M (log. měřítko)','middle','class="t2"')+T(52,16,'variance jako podíl σ²','start','class="t2"');
+ h+=`<path d="${p(m=>1/m)}" fill="none" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="6 5"/><line x1="52" x2="452" y1="${Y(r)}" y2="${Y(r)}" stroke="var(--bias)" stroke-width="2" stroke-dasharray="3 4"/><path d="${p(f)}" fill="none" stroke="var(--var)" stroke-width="3"/>`;
+ for(const m of[1,2,3,5,10,20,50,100])h+=`<circle cx="${X(m)}" cy="${Y(Math.min(1.1,simVar(r,m)))}" r="4.5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`;
+ h+=`<line x1="${X(M)}" x2="${X(M)}" y1="28" y2="220" stroke="var(--focus)" stroke-width="2"/>`;$('rc').innerHTML=h;
+ const v=f(M);$('rsay').textContent=`M = ${M}, ρ = ${cz(r)}: vzorec ${cz(v,3)} σ², simulace ${cz(simVar(r,M),3)} σ². ${M==1?'Jeden strom, nic neklesá.':`Pokles ${cz(1/v,1)}× (nezávislé by daly ${M}×).`}`}
+$('rr').oninput=$('rm').oninput=rhoDraw;rhoDraw();
+/* --- AdaBoost: 10 bodu ze snimku 37 --- */
+const START=[[.37,.77,1],[.51,.85,1],[.66,.72,1],[.86,.81,-1],[.11,.52,1],[.35,.57,-1],[.52,.5,-1],[.18,.29,1],[.31,.14,-1],[.83,.23,-1]];
+const hf=(s,p)=>s.pol*(p[s.f]<s.t?1:-1);
+function step(pts,w){let best=null;for(const f of[0,1]){const v=[...new Set(pts.map(p=>p[f]))].sort((a,b)=>a-b);for(let i=0;i+1<v.length;i++)for(const pol of[1,-1]){const s={f,t:(v[i]+v[i+1])/2,pol};const e=pts.reduce((a,p,n)=>a+(hf(s,p)!==p[2]?w[n]:0),0);if(!best||e<best.eps-1e-12)best={...s,eps:e}}}
+ if(!best||best.eps<1e-12||best.eps>=.5-1e-12)return null;best.alpha=.5*Math.log((1-best.eps)/best.eps);let nw=w.map((x,n)=>x*Math.exp(-best.alpha*pts[n][2]*hf(best,pts[n])));const Z=nw.reduce((a,c)=>a+c,0);best.Z=Z;return{h:best,w:nw.map(x=>x/Z)}}
+const score=(R,p)=>R.reduce((a,s)=>a+s.alpha*hf(s,p),0);
+const AX=x=>20+x*440,AY=y=>340-y*320,sweet='var(--var)',sour='var(--bias)';
+const sym=(x,y,c,r,o='')=>`<path d="${c>0?`M${x-r} ${y}H${x+r}M${x} ${y-r}V${y+r}`:`M${x-r} ${y}H${x+r}`}" stroke="${c>0?sweet:sour}" stroke-width="${Math.max(3.5,r/2.2)}" fill="none" ${o}/>`;
+const region=(R,cells=true)=>{let h='';const nx=44,ny=32;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const s=score(R,[(i+.5)/nx,(j+.5)/ny]);h+=`<rect x="${AX(i/nx)}" y="${AY((j+1)/ny)}" width="${440/nx+.3}" height="${320/ny+.3}" fill="${s>0?sweet:s<0?sour:'gray'}" opacity=".16"/>`}return h};
+const stumpArea=s=>{const a=s.f==0?[0,s.t,0,1]:[0,1,0,s.t],b=s.f==0?[s.t,1,0,1]:[0,1,s.t,1],rc=(q,c)=>`<rect x="${AX(q[0])}" y="${AY(q[3])}" width="${AX(q[1])-AX(q[0])}" height="${AY(q[2])-AY(q[3])}" fill="${c>0?sweet:sour}" opacity=".16"/>`;
+ return rc(a,s.pol)+rc(b,-s.pol)+(s.f==0?L(AX(s.t),AY(0),AX(s.t),AY(1),'--noise','style="stroke-width:3.5"'):L(AX(0),AY(s.t),AX(1),AY(s.t),'--noise','style="stroke-width:3.5"'))};
+const frameA=()=>`<rect x="20" y="20" width="440" height="320" fill="none" stroke="var(--ink2)"/>`+T(452,356,'x₁ →','end','class="t2"')+T(14,30,'x₂','middle','class="t2"');
+function points(pts,w,wrong,labels=true){return pts.map((p,n)=>{const r=Math.max(5,9*Math.sqrt(w[n]*pts.length)),x=AX(p[0]),y=AY(p[1]);return(wrong(p,n)?`<circle cx="${x}" cy="${y}" r="${r+6}" fill="none" stroke="var(--gold)" stroke-width="3"/>`:'')+sym(x,y,p[2],r)+(labels?T(x,n<10?y-r-7:y+r+18,cz(w[n],2),'middle','class="t2"'):'')}).join('')}
+/* krokovany priklad */
+const ROUNDS=[];{let w=START.map(()=>.1);ROUNDS.push({w});for(let m=0;m<3;m++){const s=step(START,w);w=s.w;ROUNDS.push({w,h:s.h})}}
+let as=0;
+const STEPS=[{t:'Start. Všech 10 melounů má váhu 0,10. Jedním svislým ani vodorovným řezem je nerozdělíš.'}];
+for(let m=1;m<=3;m++){const h=ROUNDS[m].h,wr=START.map((p,i)=>i).filter(i=>hf(h,START[i])!==START[i][2]);
+ STEPS.push({m,t:`Kolo ${m}: nejlepší pravidlo je „${h.pol>0?'+1 (sladký), když':'−1 (nesladký), když'} x${h.f?'₂':'₁'} < ${cz(h.t,3)}“. Popletlo ${wr.length} melouny (v zlatém kroužku). ε = ${cz(h.eps,2)}, α = ${cz(h.alpha,2)}.`});
+ STEPS.push({m,re:1,t:`Nové váhy po kole ${m}: popletené ztěžkly, správné zlehkly. Z = ${cz(h.Z,3)}, součet vah je zase 1.`})}
+STEPS.push({fin:1,t:`H(x) = znaménko z (${ROUNDS.slice(1).map((r,i)=>cz(r.h.alpha)+'·h'+'₁₂₃'[i]).join(' + ')}). Vznikne šest obdélníků a všech 10 melounů je správně. Zkontroluj levý dolní roh: +0,42 + 0,65 − 0,92 = +0,15, tedy sladký.`});
+function adaDraw(){const s=STEPS[as];let h=frameA();
+ if(s.fin){const R=ROUNDS.slice(1).map(r=>r.h);h+=region(R)+R.map(q=>q.f==0?L(AX(q.t),AY(0),AX(q.t),AY(1),'--noise'):L(AX(0),AY(q.t),AX(1),AY(q.t),'--noise')).join('')+points(START,ROUNDS[0].w,()=>false,false)}
+ else if(!s.m)h+=points(START,ROUNDS[0].w,()=>false);
+ else if(!s.re){const q=ROUNDS[s.m].h;h+=stumpArea(q)+points(START,ROUNDS[s.m-1].w,p=>hf(q,p)!==p[2])}
+ else h+=points(START,ROUNDS[s.m].w,()=>false);
+ $('ax').innerHTML=h;$('as').textContent=s.t;$('ac').textContent=`krok ${as+1} z ${STEPS.length}`;$('ap').disabled=as==0;$('an').disabled=as==STEPS.length-1}
+$('an').onclick=()=>{as++;adaDraw()};$('ap').onclick=()=>{as--;adaDraw()};$('ar').onclick=()=>{as=0;adaDraw()};adaDraw();
+(()=>{let h='<tr><th>meloun</th><th>třída</th><th>start</th>'+[1,2,3].map(m=>`<th>h${'₁₂₃'[m-1]} říká</th><th>váha po ${m}.</th>`).join('')+'<th>Σ αh</th></tr>';
+ START.forEach((p,i)=>{h+=`<tr><td>${i+1}</td><td>${p[2]>0?'+1':'−1'}</td><td>0,10</td>`+[1,2,3].map(m=>{const v=hf(ROUNDS[m].h,p);return`<td class="${v!==p[2]?'bad':''}">${v>0?'+1':'−1'}</td><td>${cz(ROUNDS[m].w[i],3)}</td>`}).join('')+`<td>${cz(score(ROUNDS.slice(1).map(r=>r.h),p),2)}</td></tr>`});
+ h+='<tr><th colspan="3">ε, α kola</th>'+[1,2,3].map(m=>`<th colspan="2">${cz(ROUNDS[m].h.eps,2)}, ${cz(ROUNDS[m].h.alpha,2)}</th>`).join('')+'<th></th></tr>';$('wt').innerHTML=h})();
+/* hriste */
+let gP,gW,gR,hist,stop;
+function greset(data){gP=(data||gP).map(p=>p.slice());gW=gP.map(()=>1/gP.length);gR=[];hist=[gW];stop='';gdraw()}
+function gstep(){if(stop)return;const s=step(gP,gW);if(!s){stop='Pravidlo už nejde vylepšit (chyba 0 nebo jako hod mincí), AdaBoost končí.';return}gR.push(s.h);gW=s.w;hist.push(gW)}
+function gdraw(){let h=frameA();if(gR.length){h+=region(gR);const q=gR[gR.length-1];h+=q.f==0?L(AX(q.t),AY(0),AX(q.t),AY(1),'--noise','stroke-dasharray="8 6"'):L(AX(0),AY(q.t),AX(1),AY(q.t),'--noise','stroke-dasharray="8 6"')}
+ const wrong=p=>gR.length&&Math.sign(score(gR,p))!==p[2];h+=points(gP,gW,wrong,gP.length<=14);$('gp').innerHTML=h;
+ const errs=gR.length?gP.filter(wrong).length:null,q=gR[gR.length-1];let mx=0;gW.forEach((w,i)=>{if(w>gW[mx])mx=i});
+ $('gs').textContent=(gR.length?`Kol: ${gR.length}. Poslední pravidlo ε = ${cz(q.eps,2)}, α = ${cz(q.alpha,2)}. H poplete ${errs} z ${gP.length} melounů. Nejtěžší váha ${cz(gW[mx],2)}.`:`Žádné kolo. Všechny váhy ${cz(1/gP.length,2)}.`)+(stop?' '+stop:'');
+ const n=Math.max(10,hist.length-1),X=i=>44+i/n*420,Y=v=>130-v/0.5*110,track=gP.length>START.length?gP.length-1:null;
+ const vals=hist.map(w=>track===null?Math.max(...w):w[track]);let g='';
+ for(const v of[0,.25,.5])g+=`<line x1="44" x2="464" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t2" x="38" y="${Y(v)+5}" text-anchor="end">${cz(v,v%.5?2:1)}</text>`;
+ g+=`<path d="${vals.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(Math.min(v,.5))).join('')}" fill="none" stroke="var(--bias)" stroke-width="2.5"/>`+vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(Math.min(v,.5))}" r="3" fill="var(--bias)"/>`).join('');
+ g+=T(44,14,track===null?'nejtěžší váha po kolech':'váha přidaného melounu po kolech','start','class="t2"')+T(44,149,'0','middle','class="t2"')+T(464,149,String(n),'end','class="t2"')+T(254,149,'kolo','middle','class="t2"');$('gw').innerHTML=g;
+ $('g1').disabled=$('g10').disabled=!!stop}
+$('g1').onclick=()=>{gstep();gdraw()};$('g10').onclick=()=>{for(let i=0;i<10;i++)gstep();gdraw()};$('gr').onclick=()=>greset();
+$('gn').onclick=()=>greset(START.concat([[.45,.8,-1]]));$('gx').onclick=()=>greset(START);
+$('gp').addEventListener('click',e=>{const sv=$('gp'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());let hit=-1,d=20;gP.forEach((p,n)=>{const z=Math.hypot(q.x-AX(p[0]),q.y-AY(p[1]));if(z<d){d=z;hit=n}});
+ const data=gP.map(p=>p.slice());if(hit>=0)data[hit][2]*=-1;else{const x=(q.x-20)/440,y=(340-q.y)/320;if(x<0||x>1||y<0||y>1)return;data.push([Math.round(x*100)/100,Math.round(y*100)/100,+document.querySelector('input[name=cl]:checked').value])}greset(data)});
+greset(START);
+/* --- vzorec --- */
+const EQ={w:'Na začátku má každý vzorek stejnou váhu 1/n. n je počet vzorků.',h:'„arg min“ = vrať to pravidlo, pro které je výraz za ním nejmenší. 𝓗 je množina všech slabých pravidel (třeba všechny pařezy). Sčítají se jen váhy popletených vzorků, proto velký vzorek bolí víc.',e:'Vážená chyba vybraného pravidla: součet vah vzorků, které popletlo. Číslo od 0 do 1.',a:'Hlas pravidla. Malá chyba → velký hlas. Pro ε = 0,5 je nula. Pro ε > 0,5 je záporný (hlasuje obráceně). ln je přirozený logaritmus.',u:'Stará váha krát e na (−α · y · h), děleno Z. Trefa zmenší, omyl zvětší. Z jen srovná součet zpátky na 1.',H:'Sečti všechny hlasy (každé pravidlo řekne +1 nebo −1, krát jeho α) a vezmi znaménko. M je počet kol.'};
+function eq(k){document.querySelectorAll('#eq button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));$('eqsay').textContent=EQ[k]}
+$('eq').onclick=e=>{const b=e.target.closest('button');if(b)eq(b.dataset.k)};eq('a');
+/* --- kresleni --- */
+const SX=(i,x)=>20+i*155+x*130,SY=y=>170-y*130;
+const panel=i=>START.map((p,n)=>sym(SX(i,p[0]),SY(p[1]),p[2],Math.max(4,6*Math.sqrt(ROUNDS[i].w[n]*10)))).join('');
+const mistakes=i=>START.map((p,n)=>hf(ROUNDS[i+1].h,p)!==p[2]?`<circle cx="${SX(i,p[0])}" cy="${SY(p[1])}" r="11" fill="none" stroke="var(--gold)" stroke-width="3"/>`:'').join('');
+const DR=[[
+ [BOX(120,30,100,32,'data T')+T(8,22,'bagging','start','font-weight="600"'),'Nahoře trénovací data.'],
+ [[40,120,200].map(x=>ARR(120,46,x,88)+BOX(x,104,62,30,'T*')).join('')+T(285,108,'losováno s vracením','start','class="t2"'),'Z dat vylosuj několik bootstrap vzorků.'],
+ [[40,120,200].map((x,i)=>ARR(x,119,x,143)+BOX(x,158,62,30,`h${'₁₂₃'[i]}`,'--var')+ARR(x,173,120,205)).join('')+BOX(120,220,170,30,'průměr','--var')+T(285,224,'paralelně','start','class="t2"'),'Modely se učí vedle sebe, nezávisle. Nakonec průměr.'],
+ [T(8,262,'boosting','start','font-weight="600"')+BOX(60,292,60,30,'h₁','--bias'),'Teď druhá řada: první slabý model.'],
+ [ARR(90,292,200,292)+T(145,282,'váhy','middle','class="t2"')+BOX(230,292,60,30,'h₂','--bias')+ARR(260,292,370,292)+T(315,282,'váhy','middle','class="t2"')+BOX(400,292,60,30,'h₃','--bias'),'Každý další dostane váhy od předchozího.'],
+ [T(240,330,'výsledek: sign(α₁h₁ + α₂h₂ + α₃h₃)'),'Výsledek je vážené hlasování.']],
+ [[L(60,270,440,270)+L(60,270,60,30)+T(250,305,'počet stromů M')+T(66,22,'variance','start'),'Osy: vodorovně počet stromů, svisle variance.'],
+  [`<path d="${Array.from({length:60},(_,i)=>{const m=1+i*.25;return(i?'L':'M')+(60+i*6.3)+' '+(270-220/m)}).join('')}" fill="none" stroke="var(--ink2)" stroke-width="2.5" stroke-dasharray="7 5"/>`+T(435,262,'σ²/M','end','class="t2"'),'Nezávislé stromy: σ²/M, klesá k nule.'],
+  [`<path d="${Array.from({length:60},(_,i)=>{const m=1+i*.25;return(i?'L':'M')+(60+i*6.3)+' '+(270-220*(.36+.64/m))}).join('')}" fill="none" stroke="var(--var)" stroke-width="3.5"/>`+T(330,160,'skutečnost'),'Skutečné stromy z jedněch dat: klesá pomaleji.'],
+  [L(60,190.8,440,190.8,'--bias','stroke-dasharray="3 4"')+T(435,182,'ρσ²','end'),'Dno je ρσ²: tam se čára zastaví, ani milion stromů nepomůže.'],
+  [T(250,328,'random forest: menší ρ → dno níž'),'Řekni, jak to řeší random forest.']],
+ [[[0,1,2].map(i=>`<rect x="${20+i*155}" y="40" width="130" height="130" fill="none" stroke="var(--ink2)"/>`+T(85+i*155,30,`kolo ${i+1}`)).join('')+panel(0),'Tři čtverce. Do prvního nakresli dvě třídy, všechny značky stejně velké.'],
+  [mistakes(0)+L(SX(0,ROUNDS[1].h.t),40,SX(0,ROUNDS[1].h.t),170,'--noise','style="stroke-width:4"')+T(85,195,'ε = 0,30')+T(85,217,'α = 0,42'),'Kolo 1: svislý řez vlevo. Tři popletená plus zakroužkuj, zapiš ε a α.'],
+  [panel(1)+mistakes(1)+L(SX(1,ROUNDS[2].h.t),40,SX(1,ROUNDS[2].h.t),170,'--noise','style="stroke-width:4"')+T(240,195,'ε = 0,21')+T(240,217,'α = 0,65'),'Kolo 2: popletené z kola 1 nakresli větší. Řez vpravo je dostane správně, popletou se tři lehká minus.'],
+  [panel(2)+mistakes(2)+L(330,SY(ROUNDS[3].h.t),460,SY(ROUNDS[3].h.t),'--noise','style="stroke-width:4"')+T(395,195,'ε = 0,14')+T(395,217,'α = 0,92'),'Kolo 3: tentokrát vodorovný řez.'],
+  [T(240,262,'H = sign(0,42 h₁ + 0,65 h₂ + 0,92 h₃)')+T(240,292,'menší chyba → větší hlas'),'Sečti hlasy, vezmi znaménko.'],
+  [T(240,322,'šum: popletený meloun jen těžkne'),'Přidej slabinu: špatný popisek sbírá váhu.']]];
+let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))}
+$('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr();
+/* --- otazky --- */
+const C=[['Co je bootstrap vzorek?','Losování s vracením z trénovacích dat, obvykle n′ = n prvků. Některé vzorky jsou v něm vícekrát, asi 37 % v něm chybí.','s3','část 3'],
+['Proč by měl průměr M stromů snížit varianci M-krát? Proč jsme naměřili jen 2–3× pro M = 50?','Pro nezávislé modely je Var = σ²/M. Stromy z bootstrap vzorků týchž dat jsou ale korelované (ρ ≈ 0,36), takže Var = ρσ² + (1−ρ)σ²/M.','rho','část 6'],
+['Jakou roli hraje korelace ρ?','Určuje dno variance ρσ², pod které se s libovolným počtem stromů nedostanu. Čím menší ρ, tím víc průměrování pomáhá.','rho','část 6'],
+['Proč bagging nesníží bias?','Všechny modely vznikly stejným postupem na stejném druhu dat, mají stejný bias. Průměr stejně vychýlených odhadů je stejně vychýlený.','whyvar','část 4'],
+['Zapiš predikci AdaBoostu a vzorec pro α. Co se stane s α při ε = 0,5 a ε → 0?','H(x) = sign(Σ α_m h_m(x)), α_m = ½ ln((1−ε_m)/ε_m). Při ε = 0,5 je α = 0, při ε → 0 roste nade všechny meze.','alg','část 11'],
+['Jak se aktualizují váhy vzorků a k čemu je Z_m?','w_i^(m+1) = w_i^(m) · e^(−α_m y_i h_m(x_i)) / Z_m. Popletené rostou, správné klesají. Z_m normalizuje, aby váhy dávaly součet 1.','alg','část 11'],
+['Bagging proti boostingu: který člen rozkladu chyby každý útočí? Který jde paralelizovat?','Bagging varianci a jde paralelně. Boosting hlavně bias a běží za sebou.','s10','část 10'],
+['Proč je AdaBoost citlivý na špatně popsané vzorky?','Takový vzorek popletou rozumná pravidla, jeho váha se násobí e^α a roste. Algoritmus se na něj soustředí, ohne kolem něj hranici a naučí se šum.','noise','část 9'],
+['Proč se v baggingu používají hluboké stromy a v boostingu pařezy?','Bagging snižuje varianci, tak potřebuje modely s malým biasem a velkou variancí (hluboké stromy). Boosting snižuje bias, tak skládá jednoduché modely s velkým biasem.','s2','část 2'],
+['Může boosting použít jiný slabý model než pařez?','Ano, libovolný klasifikátor, i pravidlo od experta. Obvykle stromy hloubky 1–3.','s10','část 10'],
+['Čím se random forest liší od baggingu?','Navíc v každém dělení smí použít jen náhodný výběr příznaků. Tím sníží korelaci stromů.','rho','část 6 a B3']];
+const KEY='mlr-B02';let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const R=['Umím','Váhám','Nevím'];const fmt=t=>t.replace(/w_i\^\(m\+1\)/g,'w<sub>i</sub><sup>(m+1)</sup>').replace(/w_i\^\(m\)/g,'w<sub>i</sub><sup>(m)</sup>').replace(/e\^\(−α_m y_i h_m\(x_i\)\)/g,'e<sup>−α<sub>m</sub> y<sub>i</sub> h<sub>m</sub>(x<sub>i</sub>)</sup>').replace(/e\^α/g,'e<sup>α</sup>').replace(/([αεhZ])_m/g,'$1<sub>m</sub>');
+$('cards').innerHTML=C.map((c,i)=>`<details><summary>${fmt(c[0])}</summary><p>${fmt(c[1])}</p><p class="small">Vysvětlení: <a href="#${c[2]}">${c[3]}</a></p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=R.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
+$('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate();
+</script></body></html>

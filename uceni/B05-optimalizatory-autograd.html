@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B5 · Optimalizátory, výpočet gradientu a autograd</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+svg{max-width:680px;margin:0 auto}svg text{font-size:14px}svg .b{font-weight:600}svg .cf{fill:var(--var)}svg .cb{fill:var(--bias)}svg .cg{fill:var(--noise)}svg .cp{fill:var(--focus)}svg .inv{fill:var(--card)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}.fr>span:last-child{padding:0 4px}
+.hat,.til{position:relative;display:inline-block}.fr .hat{margin-top:.22em}.hat::before,.til::before{position:absolute;left:0;right:0;top:-.22em;line-height:1;text-align:center;font-style:normal;font-weight:400}.hat::before{content:"ˆ"}.til::before{content:"˜"}
+.f{font-size:19px;background:var(--soft);border-radius:8px;padding:12px 14px;margin:12px 0;overflow-x:auto;line-height:1.9}.f .small{line-height:1.5;display:block}
+.fw{color:var(--var);font-weight:600}.bw{color:var(--bias);font-weight:600}
+pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:14.5px/1.7 ui-monospace,Menlo,monospace;margin:12px 0}
+.code button{display:block;width:100%;text-align:left;font:14.5px/1.5 ui-monospace,Menlo,monospace;border:0;border-left:4px solid var(--c,var(--line));border-radius:0;background:var(--card);padding:7px 12px;white-space:pre-wrap;min-height:0}.code button.on{background:var(--soft);color:var(--ink);border-color:var(--focus)}
+.link{border-left:4px solid var(--var);padding:2px 0 2px 14px;margin:12px 0}.link p{margin:4px 0}
+.nums.three{grid-template-columns:repeat(3,1fr)}table.m td,table.m th{text-align:right;font-variant-numeric:tabular-nums}table.m td:first-child,table.m th:first-child{text-align:left}
+@media(max-width:560px){.mem{grid-template-columns:1fr}.nums,.nums.three{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:18px}svg .s{font-size:16px}.f{font-size:17px}.card{padding:12px}.code button{font-size:13px;padding:7px 8px;overflow-wrap:anywhere}td,th{padding:7px 6px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast B (Chmelík) · přednáška 7, snímky 5 a 14–32</p>
+<h1>Optimalizátory, výpočet gradientu a autograd</h1>
+<p class="lead">Učení sítě je sestup z kopce v mlze. Potřebuješ vědět dvě věci: kudy je to dolů a jak velký krok udělat. První otázka je gradient, druhá optimalizátor.</p>
+<p class="toc">Jak to číst: části 1–3 popořadě, v klidu, skoro bez vzorců. Vzorce přijdou v části 4. Je dobré mít za sebou B4, protože tu pokračuje stejná parta i stejná čísla.</p>
+
+<h2>1 · Příběh: parta v mlze</h2>
+<p>Parta z otázky B4 na výlet opravdu šla. Na hřebeni padla mlha, není vidět na krok. Chtějí do údolí. Mapu nemají, cítí jen, <b>jak se svažuje zem pod nohama</b>. Tak udělají krok dolů, znovu zjistí sklon, udělají další krok.</p>
+<div class="card"><svg id="p1" viewBox="0 0 520 280" role="img" aria-label="Profil krajiny: turista na svahu, mělký dolík za hrbolem a hluboké údolí"></svg></div>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V učení sítě</th></tr>
+<tr><td>místo, kde stojím</td><td><b>váhy sítě</b>, všechny dohromady se značí θ („théta“)</td></tr>
+<tr><td>nadmořská výška</td><td><b>ztráta</b> 𝓛: jak moc se síť plete</td></tr>
+<tr><td>sklon pod nohama</td><td><b>gradient</b> ∇𝓛 („nabla el“)</td></tr>
+<tr><td>délka kroku</td><td><b>learning rate</b> η („éta“)</td></tr>
+<tr><td>způsob chůze</td><td><b>optimalizátor</b></td></tr>
+<tr><td>údolí</td><td>váhy, se kterými se síť plete nejmíň</td></tr></table></div>
+<p><b>Gradient</b> = <b>seznam čísel, jedno pro každou váhu: o kolik se změní ztráta, když tou váhou trochu pohnu.</b> Ukazuje směr, kudy to jde nejprudčeji <b>nahoru</b>. Proto se chodí <b>proti</b> němu. Tomu se říká <b>gradient descent</b>, gradientní sestup.</p>
+<p class="small">Kde příběh přestává platit: krajina má jen dva směry, síť jich má tolik, kolik má vah, klidně miliony. A „výška“ se počítá z dat, takže když vezmu jen část dat, krajina se mi trochu vlní.</p>
+
+<h2>2 · Pojmy po jednom</h2>
+<h3>Odkud vzít sklon, způsob 1: vyzkoušej to (numericky)</h3>
+<p>Našlápnu kousek dopředu a kousek dozadu, porovnám výšky a mám sklon. O síti nemusím vědět nic.</p>
+<div class="card"><svg id="p2" viewBox="0 0 520 250" role="img" aria-label="Křivka ztráty, dva body vzdálené o epsilon a přímka mezi nimi"></svg></div>
+<p><b>Numerický gradient</b> = <b>trochu posunu jednu váhu tam a zpátky, změřím ztrátu a vydělím vzdáleností.</b></p>
+<p>Háček: musím to udělat pro <b>každou váhu zvlášť</b>. Naše síť má 6 vah, to je 12 průchodů. Síť s milionem vah potřebuje dva miliony průchodů na jediný krok. Proto se tak netrénuje. Hodí se ale jako <b>kontrola</b>, že je gradient spočítaný správně (gradient check).</p>
+<h3>Způsob 2: odvoď vzorec (analyticky)</h3>
+<p><b>Analytický gradient</b> = <b>na papíře nebo programem pro symbolickou algebru (třeba SymPy) odvodím vzorec derivace a pak do něj dosadím.</b> To jsme dělali v B4 u jednoho neuronu. Je to přesné a rychlé, ale u velké sítě je odvozování nepoužitelně pracné a snadno se splete.</p>
+<h3>Způsob 3: nech to na programu (autograd)</h3>
+<p>Každý výpočet, i ten nejsložitější, se skládá z malých kroků: krát, plus, sigmoida. U každého malého kroku derivaci známe. Program si při výpočtu zapisuje, co na co navazuje. Vznikne <b>graf výpočtu</b>. Pak jde po něm odzadu a sklony násobí.</p>
+<p><b>Autograd</b> (automatic differentiation) = <b>program si při dopředném průchodu zapíše graf výpočtu a při zpětném na něj použije řetízkové pravidlo.</b> <b>Řetízkové pravidlo</b>: když se něco děje přes několik kroků za sebou, vlivy se násobí.</p>
+<p>Tady je Sportovec z B4, který rozhoduje sám: x = (1, 2), w = (0,5, 0,25), správně je y = 1. Klikej a sleduj, jak se <span class="fw">hodnoty</span> počítají doprava a <span class="bw">gradienty</span> doleva.</p>
+<div class="card"><svg id="ag" viewBox="0 0 520 260" role="img" aria-label="Graf výpočtu jednoho neuronu s hodnotami a gradienty"></svg><p class="say" id="ags" aria-live="polite"></p><div class="ctl"><button id="ab">Zpět</button><button id="an">Další krok</button><button id="ar">Od začátku</button><span class="small" id="ac"></span></div></div>
+<p>Všimni si: <b>jeden průchod zpátky dal gradienty všech vah najednou.</b> Kdyby jich byl milion, cena se nezmění víc než několikanásobně proti jednomu dopřednému průchodu. Cena za to: mezivýsledky je třeba držet v paměti.</p>
+<div class="scroll"><table><tr><th></th><th>Numericky</th><th>Analyticky</th><th>Autograd</th></tr>
+<tr><td><b>Potřebuje</b></td><td>jen umět spočítat ztrátu, klidně „černou skříňku“</td><td>vzorec a jeho derivaci</td><td>program z operací, které zná</td></tr>
+<tr><td><b>Přesnost</b></td><td>přibližná, závisí na ε</td><td>přesná*</td><td>přesná*</td></tr>
+<tr><td><b>Cena pro P vah</b></td><td>P + 1 nebo 2P výpočtů ztráty</td><td>dosazení do vzorce, ale odvození je práce</td><td>pár průchodů pro všechny váhy</td></tr>
+<tr><td><b>Paměť</b></td><td>malá</td><td>podle vzorce</td><td>drží mezivýsledky</td></tr>
+<tr><td><b>Riziko</b></td><td>špatně zvolené ε</td><td>chyba v algebře</td><td>přerušený graf nebo operace bez derivace</td></tr>
+<tr><td><b>K čemu</b></td><td>kontrola, málo vah</td><td>teorie, malé úlohy</td><td><b>trénování sítí</b></td></tr></table></div>
+<p class="small">* Až na zaokrouhlování v počítači.</p>
+
+<h3>Kolik lidí se zeptat na sklon: GD, SGD, mini-batch</h3>
+<p>Ztráta je průměr přes všechny trénovací příklady. Představ si, že každý příklad je jeden člen velké výpravy a každý odhaduje sklon trochu jinak.</p>
+<ul><li><b>GD</b> (gradient descent): zeptám se <b>všech</b> a pak udělám jeden krok. Přesné, ale strašně pomalé.</li>
+<li><b>SGD</b> (stochastic, náhodný): zeptám se <b>jednoho</b> a hned jdu. Rychlé, ale cesta se klikatí.</li>
+<li><b>Mini-batch</b>: zeptám se <b>malé skupinky</b> (b desítky až tisíce, typicky 32 až 256). Skoro stejně rychlé, mnohem klidnější. <b>Používá se skoro vždy.</b></li></ul>
+<p><b>Epocha</b> = jednou projdu všechna data. Z 1000 příkladů udělá GD za epochu 1 krok, SGD 1000 kroků a mini-batch po 100 příkladech 10 kroků.</p>
+<p>Klikatost není jen na škodu: <b>šum pomáhá vyskočit z mělkého dolíku.</b> Na začátku každé epochy se data <b>zamíchají</b>. Kdyby šly nejdřív všechny povedené výlety a pak všechny nepovedené, síť by střídavě zapomínala.</p>
+
+<h3>Na co obyčejný sestup naráží</h3>
+<ol><li><b>Jak dlouhý krok?</b> Krátký: jdu věčnost. Dlouhý: přeskakuji údolí tam a zpátky, nebo vyletím ven.</li>
+<li><b>Krok se musí během učení zmenšovat.</b> Zpočátku dlouhé kroky, ke konci jemné. To je <b>learning rate schedule</b>, plán zkracování.</li>
+<li><b>Stejný krok pro všechny směry.</b> V úzkém údolí je do stran prudko a podél skoro rovina. Co je akorát podél, je moc do stran.</li>
+<li><b>Sedlo a plošina.</b> <b>Sedlový bod</b> je jako horské sedlo: v jednom směru je nejníž, v druhém nejvýš. Sklon je tam nula, i když to níž jde. V sítích s mnoha vahami jsou sedla mnohem častější než lokální minima.</li>
+<li><b>Lokální minimum.</b> Menší dolík, ze kterého to na všechny strany stoupá, ale není nejhlubší.</li></ol>
+<div class="card"><svg id="p3" viewBox="0 0 520 240" role="img" aria-label="Dva řezy sedlem: v jednom směru údolí, ve druhém kopec"></svg></div>
+
+<h3>Momentum: těžká koule</h3>
+<p>Místo turisty pusť z kopce <b>těžkou kouli</b>. Pamatuje si rychlost. Když ji svah pořád tlačí stejným směrem, zrychluje. Když ji tlačí chvíli doleva a chvíli doprava, tlaky se vyruší.</p>
+<div class="card"><svg id="p4" viewBox="0 0 520 260" role="img" aria-label="Vrstevnice úzkého údolí, cesta SGD cik cak a cesta s momentem"></svg><div class="key"><span><i style="border-color:var(--ink2)"></i>SGD</span><span><i style="border-color:var(--var)"></i>s momentem</span><span>oba 12 kroků</span></div></div>
+<p><b>Momentum</b> = <b>krok nejde jen podle dnešního sklonu, ale podle nasčítaných minulých sklonů, kde starší postupně vyprchávají.</b> Podél údolí zrychlí. Napříč se střídavé tlaky z velké části vyruší, takže místo ostrých cikcaků vzniknou klidnější oblouky. Setrvačnost ho navíc přenese přes mělký dolík. Občas ale cíl přejede a vrací se.</p>
+<p><b>NAG</b> (Nesterov) je opatrnější koule: podívá se na sklon tam, <b>kam ji setrvačnost donese</b>, takže začne brzdit dřív.</p>
+
+<h3>RMSprop: vlastní krok pro každý směr</h3>
+<p>Druhý nápad: v každém směru zvlášť si pamatuji, jak velké tam sklony bývají, a <b>krok jimi vydělím</b>. Kde je prudko, zkrátím ho. Kde je skoro rovina, prodloužím ho.</p>
+<ul><li><b>AdaGrad</b> sčítá <b>všechny</b> minulé čtverce sklonů. Součet jen roste, takže se kroky pořád zkracují, až se skoro zastaví.</li>
+<li><b>RMSprop</b> to opravuje: místo součtu bere <b>klouzavý průměr</b>, ve kterém staré hodnoty vyprchají. Krok se přizpůsobí, ale neumře.</li></ul>
+<p>Proto RMSprop rychle odejde ze sedla: malý sklon vydělený malou obvyklou velikostí je zase normální krok.</p>
+<h3>Adam: obojí dohromady</h3>
+<p><b>Adam</b> = <b>momentum + RMSprop + oprava rozjezdu (bias correction).</b> Směr bere z klouzavého průměru sklonů, délku dělí odmocninou z klouzavého průměru jejich čtverců. Dnes nejpoužívanější volba.</p>
+<p><b>Proč oprava rozjezdu.</b> Oba průměry začínají na nule, a tak jsou zpočátku moc malé. Čitatel (průměr sklonů) dožene skutečnost rychle, jmenovatel (průměr čtverců) pomalu. Dělím tedy <b>příliš malým číslem</b> a krok vyjde <b>příliš velký</b>: první 3,2krát, kolem desátého 6,5krát. Oprava oba průměry přepočítá, jako by začínaly správně.</p>
+<div class="card"><svg id="p5" viewBox="0 0 520 268" role="img" aria-label="Velikost kroku Adamu bez opravy a s opravou podle pořadí kroku"></svg></div>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--var)"><b>Momentum = koule</b><span>Pamatuje si směr. Stejný směr zrychlí, kmitání vyruší.</span></div><div style="--c:var(--noise)"><b>RMSprop = vlastní boty</b><span>Pamatuje si velikost sklonů. Každý směr má vlastní délku kroku.</span></div><div style="--c:var(--bias)"><b>Adam = oboje</b><span>Plus oprava rozjezdu, aby první kroky nebyly moc velké.</span></div></div>
+<details class="ask"><summary>Zkus si: turista stojí přesně v horském sedle. Co udělá obyčejný sestup?</summary><p>Nic. Sklon je nula, tak je nulový i krok. Když stojí jen kousek vedle, odejde, ale strašně pomalu.</p></details>
+<details class="ask"><summary>Zkus si: ztráta skáče nahoru a dolů a neklesá. Co změníš jako první?</summary><p>Zmenším learning rate. Kroky přeskakují údolí.</p></details>
+<details class="ask"><summary>Zkus si: síť má 1000 vah. Kolikrát musím spočítat ztrátu pro numerický gradient, když měřím tam i zpátky?</summary><p>2 × 1000 = 2000krát. Autogradu stačí jeden průchod tam a jeden zpátky.</p></details>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<h3>Ukázka 1: délka kroku</h3>
+<p>Jednoduché údolí 𝓛 = ½w². Sklon v místě w je přímo w. Projdi čtyři tlačítka zleva doprava.</p>
+<div class="card"><div class="ctl" id="lrb"><button data-k="0.1">malý 0,1</button><button data-k="0.7">akorát 0,7</button><button data-k="1.8">velký 1,8</button><button data-k="2.1">moc velký 2,1</button></div><svg id="lr" viewBox="0 0 520 260" role="img" aria-label="Kroky gradientního sestupu na parabole"></svg><p class="say" id="lrs" aria-live="polite"></p></div>
+<h3>Ukázka 2: GD, SGD a mini-batch při stejné práci</h3>
+<p>Prokládám přímku stem bodů. Mapa ukazuje ztrátu pro sklon přímky w a posun b, křížek je nejlepší řešení. Všechny tři metody mají stejné η = 0,2 a <b>stejný počet zpracovaných příkladů</b>.</p>
+<ol><li>Táhni posuvník pomalu doprava. GD se dlouho nehne, protože na jeden krok potřebuje všech 100 příkladů.</li><li>Na konci porovnej: GD je pořád daleko, SGD je u cíle, ale poskakuje, mini-batch je tam a v klidu.</li></ol>
+<div class="card"><div class="ctl"><label>Zpracované příklady <input type="range" id="gs" min="0" max="500" step="10" value="120"><b id="gsv"></b></label><button id="gm">Jiné zamíchání</button></div><svg id="gd" viewBox="0 0 520 340" role="img" aria-label="Cesty tří metod na vrstevnicích ztráty"></svg><div class="key"><span><i style="border-color:var(--ink)"></i>GD (všech 100)</span><span><i style="border-color:var(--bias)"></i>SGD (po 1)</span><span><i style="border-color:var(--var)"></i>mini-batch (po 10)</span></div><div class="nums three"><div style="--c:var(--ink)"><b id="g100"></b><span>ztráta GD</span></div><div style="--c:var(--bias)"><b id="g1"></b><span>ztráta SGD</span></div><div style="--c:var(--var)"><b id="g10"></b><span>ztráta mini-batch</span></div></div><p class="small" id="gopt"></p></div>
+<h3>Ukázka 3: závod optimalizátorů</h3>
+<p>Všichni startují ze stejného místa (bílé kolečko) a cesty se počítají podle skutečných vzorců. Klepnutím do mapy start přesuneš.</p>
+<ol><li><b>Úzké údolí</b>, Přehrát: SGD jde cik cak, momentum dělá širší oblouky, ale podél postupuje rychleji. Pak dej „Krok ×“ na 1,6: SGD vyletí, ostatní vydrží.</li>
+<li><b>Sedlo</b>, Přehrát: SGD zůstane sedět na hřebeni, ostatní odejdou.</li>
+<li><b>Prstenec</b>, Přehrát: kolem středu je příkop lokálních minim. Kdo nemá setrvačnost, uvízne v něm.</li>
+<li><b>Beale</b>, Přehrát: strmé stěny a skoro rovné dno. Stejné nastavení jako ve Slides.</li></ol>
+<div class="card"><div class="ctl" id="sfb"><button data-k="udoli">Úzké údolí</button><button data-k="sedlo">Sedlo</button><button data-k="prsten">Prstenec</button><button data-k="beale">Beale</button></div>
+<svg id="op" viewBox="0 0 520 360" role="img" aria-label="Vrstevnice plochy a cesty optimalizátorů" style="cursor:crosshair"></svg>
+<div class="ctl"><button id="opl">Přehrát</button><label>Kroky <input type="range" id="ops" min="0" max="1" step="0.005" value="1"><b id="opsv"></b></label><label>Krok × <input type="range" id="ope" min="-1" max="1" step="0.1" value="0"><b id="opev"></b></label></div>
+<div class="ctl" id="opm"></div>
+<div class="scroll"><table id="opt"></table></div><p class="say" id="opsay" aria-live="polite"></p></div>
+<h3>Ukázka 4: jak malé ε při numerickém gradientu</h3>
+<p>Selský rozum říká: čím menší posun, tím přesnější. Zkus to. Táhni doprava a sleduj chybu.</p>
+<div class="card"><div class="ctl"><label>ε = 10 na <input type="range" id="ep" min="0" max="15" step="1" value="5"><b id="epv"></b></label></div><svg id="nu" viewBox="0 0 520 290" role="img" aria-label="Chyba numerického gradientu podle epsilon v logaritmickém měřítku"></svg><div class="key"><span><i style="border-color:var(--var)"></i>měřím tam i zpátky</span><span><i style="border-color:var(--bias)"></i>měřím jen dopředu</span></div><p class="say" id="nus" aria-live="polite"></p></div>
+
+<h2>4 · Vzorce po kouscích</h2>
+<h3>Krok 1: gradientní sestup</h3>
+<div class="f">θ<sup>(t+1)</sup> = θ<sup>(t)</sup> − η ∇<sub>θ</sub> 𝓛</div>
+<p>„Nové váhy = staré váhy mínus délka kroku krát sklon.“ Číslo (t) nahoře je jen pořadí kroku, ne mocnina. Tři varianty se liší <b>jen tím, z čeho se 𝓛 počítá</b>:</p>
+<div class="scroll"><table><tr><th>Varianta</th><th>Z čeho je gradient</th><th>Co znamená t</th></tr><tr><td>GD</td><td><span class="fr"><span>1</span><span>n</span></span> Σ přes všech n příkladů</td><td>epocha</td></tr><tr><td>SGD</td><td>jediný příklad i</td><td>příklad</td></tr><tr><td>mini-batch</td><td><span class="fr"><span>1</span><span>b</span></span> Σ přes skupinku B<sub>t</sub> o b příkladech</td><td>skupinka</td></tr></table></div>
+<h3>Krok 2: tři cesty k jednomu gradientu</h3>
+<p>Sportovec, x = (1, 2), w = (0,5, 0,25), y = 1. Součet z = 0,5·1 + 0,25·2 = 1, výstup σ(1) = 0,7311, ztráta ½(0,7311 − 1)² = 0,03616.</p>
+<p><b>Analyticky.</b></p>
+<div class="f"><span class="fr"><span>∂𝓛</span><span>∂w<sub>i</sub></span></span> = [σ(z) − y] · σ′(z) · x<sub>i</sub></div>
+<p>(0,7311 − 1) · 0,7311 · (1 − 0,7311) = −0,2689 · 0,1966 = −0,0529. Krát vstupy 1 a 2: <b>(−0,0529; −0,1058)</b>.</p>
+<p><b>Numericky.</b></p>
+<div class="f"><span class="fr"><span>∂𝓛</span><span>∂w<sub>i</sub></span></span> ≈ <span class="fr"><span>𝓛(w + ε e<sub>i</sub>) − 𝓛(w − ε e<sub>i</sub>)</span><span>2ε</span></span></div>
+<p>e<sub>i</sub> znamená „pohni jen váhou číslo i“. ε („epsilon“) je malý posun. Pro ε = 10<sup>−5</sup> vyjde na pět míst totéž. Velké ε měří moc daleko od místa, kde stojím. Moc malé odečítá dvě skoro stejná čísla a zbude jen zaokrouhlovací chyba. Rozumné je 10<sup>−6</sup> až 10<sup>−5</sup> v přesnosti float64.</p>
+<p><b>Autograd.</b> Totéž číslo jako součin sklonů na cestě grafem: 1 · (−0,2689) · 1 · 0,1966 · x<sub>i</sub>. Když do uzlu vede víc cest, jejich příspěvky se <b>sečtou</b>.</p>
+<h3>Krok 3: momentum</h3>
+<div class="f">u<sup>(t+1)</sup> = γ u<sup>(t)</sup> + η g<sup>(t)</sup>, &nbsp; θ<sup>(t+1)</sup> = θ<sup>(t)</sup> − u<sup>(t+1)</sup></div>
+<p>g je dnešní gradient, <b>u je rychlost</b>, γ („gama“) = 0,9 říká, kolik rychlosti zůstane do dalšího kroku. Pro jednoduchost η = 1:</p>
+<div class="scroll"><table><tr><th>Sklon</th><th class="num">1. krok</th><th class="num">2. krok</th><th class="num">3. krok</th><th class="num">ustálí se na</th></tr>
+<tr><td>pořád 1 (podél údolí)</td><td class="num">1</td><td class="num">0,9 + 1 = 1,9</td><td class="num">1,71 + 1 = 2,71</td><td class="num"><b>10</b></td></tr>
+<tr><td>střídavě +1, −1 (napříč)</td><td class="num">1</td><td class="num">0,9 − 1 = −0,1</td><td class="num">−0,09 + 1 = 0,91</td><td class="num"><b>±0,53</b></td></tr></table></div>
+<p>Stejný směr dostane až <b>10krát</b> větší krok (1/(1 − 0,9)), kmitání se zmenší asi na polovinu. NAG má stejné dva řádky, jen gradient počítá v místě θ − γu.</p>
+<h3>Krok 4: AdaGrad a RMSprop</h3>
+<div class="f">AdaGrad: s<sup>(t+1)</sup> = s<sup>(t)</sup> + g²<br>RMSprop: s<sup>(t+1)</sup> = ρ s<sup>(t)</sup> + (1 − ρ) g²<br>obě: θ<sup>(t+1)</sup> = θ<sup>(t)</sup> − <span class="fr"><span>η</span><span>√s<sup>(t+1)</sup> + ϵ</span></span> ⊙ g</div>
+<p>s si drží, jak velké sklony v tom směru bývají. ρ („ró“) = 0,9. ϵ = 10<sup>−8</sup> jen brání dělení nulou. Čtverec, odmocnina i ⊙ se počítají <b>pro každou váhu zvlášť</b>.</p>
+<p><b>Příklad:</b> jeden směr má trvale sklon 100, druhý 0,01. Obyčejný sestup s η = 0,01 udělá kroky 1 a 0,0001. RMSprop dělí odmocninou z průměru čtverců, tedy 100 a 0,01, a oba kroky jsou <b>0,01</b>. Odmocnina je tam proto, aby se g² vrátilo na stejné měřítko jako g.</p>
+<h3>Krok 5: Adam</h3>
+<p>Klikni na každý kus. Nejdřív si zkus říct, co znamená.</p>
+<div class="card"><div class="eq" id="eq"><button data-k="m" style="--c:var(--var)">m = β<sub>1</sub>m + (1 − β<sub>1</sub>) g<small>směr</small></button><button data-k="v" style="--c:var(--noise)">v = β<sub>2</sub>v + (1 − β<sub>2</sub>) g²<small>velikost</small></button><button data-k="h" style="--c:var(--focus)"><span class="hat">m</span> = <span class="fr"><span>m</span><span>1 − β<sub>1</sub><sup>t+1</sup></span></span>, <span class="hat">v</span> = <span class="fr"><span>v</span><span>1 − β<sub>2</sub><sup>t+1</sup></span></span><small>oprava rozjezdu</small></button><button data-k="k" style="--c:var(--bias)">θ = θ − <span class="fr"><span>η</span><span>√<span class="hat">v</span> + ϵ</span></span> ⊙ <span class="hat">m</span><small>krok</small></button></div><p class="say" id="eqsay" aria-live="polite"></p></div>
+<p class="small">Výchozí hodnoty: β<sub>1</sub> = 0,9, β<sub>2</sub> = 0,999, ϵ = 10<sup>−8</sup>, obvyklé η = 10<sup>−3</sup>. V praxi se ladí jen η.</p>
+<p><b>Bias correction na číslech.</b> První krok, gradient g, oba průměry začínají na 0:</p>
+<div class="scroll"><table><tr><th></th><th>Bez opravy</th><th>S opravou</th></tr>
+<tr><td>směr</td><td>m = 0,1 g</td><td><span class="hat">m</span> = 0,1 g / (1 − 0,9) = g</td></tr>
+<tr><td>velikost</td><td>v = 0,001 g², √v = 0,0316 |g|</td><td><span class="hat">v</span> = 0,001 g² / (1 − 0,999) = g², √<span class="hat">v</span> = |g|</td></tr>
+<tr><td>krok v násobcích η</td><td>0,1 / 0,0316 = <b>3,16</b></td><td>g / |g| = <b>1</b></td></tr></table></div>
+<p>Obecně je neopravený krok <span class="fr"><span>1 − β<sub>1</sub><sup>t+1</sup></span><span>√(1 − β<sub>2</sub><sup>t+1</sup>)</span></span> krát větší: 3,2krát na začátku, 6,5krát kolem desátého kroku a ještě po tisíci krocích 1,3krát.</p>
+<p class="small">Tenhle „bias“ znamená „vychýlení odhadu k nule“. Není to bias neuronu z B4 ani bias z B1.</p>
+
+<h2>5 · Jak to vypadá v praxi</h2>
+<h3>Proč PyTorch a jak přibližně vypadá jeden trénovací krok</h3>
+<p>PyTorch je knihovna, která za tebe udělá tři věci:</p>
+<ul><li><b>Autograd.</b> Napíšeš jen dopředný průchod, gradienty dopočítá sama.</li><li><b>Hotové díly.</b> Vrstvy, ztráty a optimalizátory nemusíš programovat.</li><li><b>Grafická karta.</b> Vrstva je násobení matic a to GPU umí hromadně a rychle.</li></ul>
+<p>Kód psát neumíš a nemusíš. Klikni na řádek a přečti si, co dělá. Důležitých je těch <b>pět řádků uvnitř smyčky</b>.</p>
+<div class="card code" id="code"><button data-k="0">model = nn.Sequential(
+    nn.Linear(2, 2), nn.Sigmoid(),
+    nn.Linear(2, 1), nn.Sigmoid())</button><button data-k="1">loss_fn = nn.MSELoss()</button><button data-k="2">optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)</button><button data-k="3">for x, y in loader:</button><button data-k="4" style="--c:var(--var)">    y_hat = model(x)</button><button data-k="5" style="--c:var(--noise)">    loss = loss_fn(y_hat, y)</button><button data-k="6">    optimizer.zero_grad()</button><button data-k="7" style="--c:var(--bias)">    loss.backward()</button><button data-k="8" style="--c:var(--focus)">    optimizer.step()</button><p class="say" id="codes" aria-live="polite"></p></div>
+<p><b>Pomůcka:</b> předpověz → změř ztrátu → vynuluj staré gradienty → spočítej nové → udělej krok.</p>
+<h3>Co zvolit</h3>
+<ul><li>Vždycky <b>mini-batch</b>, desítky až stovky příkladů. Větší skupinka lépe využije GPU, ale chce větší η s pomalým rozjezdem (warm-up) a mívá horší výsledky na nových datech.</li><li>Začni s <b>Adamem</b>, η = 10<sup>−3</sup>. Kdo použije SGD, ať přidá aspoň momentum nebo NAG.</li><li>Přidej <b>plán zkracování kroku</b>. I Adam ho potřebuje.</li><li>Velké modely dnes používají <b>AdamW</b>, tedy Adam se správně odděleným weight decay (vysvětlené v B6).</li></ul>
+<h3>Zkus poznat z křivky ztráty</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="m">Moc malé η</button><button data-a="v">Moc velké η</button><button data-a="s">Sedlo nebo plošina</button><button data-a="z">Chybí zmenšování η</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Tři obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň s tím a říkej větu pod obrázkem nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0">A · Graf výpočtu</button><button data-d="1">B · Úzké údolí</button><button data-d="2">C · Ztráta a learning rate</button></div>
+<div class="card"><svg id="draw" viewBox="0 0 520 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Neuč se věty nazpaměť. Přečti si je, zavři stránku a řekni to po svém.</p>
+<ol class="oral">
+<li><b>O co jde.</b><p class="say2">Trénování je hledání vah s nejmenší ztrátou. Spočítám gradient a udělám krok proti němu. Zbývají dvě otázky: jak gradient spočítat a jak s ním udělat krok.</p></li>
+<li><b>Tři způsoby výpočtu gradientu.</b><p class="say2">Numericky: posunu každou váhu o epsilon a měřím. Potřebuje to dva průchody na váhu, takže jen na kontrolu. Analyticky: odvodím vzorec. Autograd: program to udělá sám.</p></li>
+<li><b>Autograd.</b> Nakreslím obrázek A.<p class="say2">Při dopředném průchodu vznikne graf jednoduchých operací a uloží se mezivýsledky. Zpátky se v každém uzlu vynásobí místní derivací a kde se cesty potkají, příspěvky se sečtou. Jeden průchod dá gradienty všech vah.</p></li>
+<li><b>Kolik dat na krok.</b><p class="say2">GD bere všechna data, SGD jeden příklad, mini-batch skupinku. Mini-batch je kompromis mezi přesností a počtem kroků a dobře se počítá na GPU.</p></li>
+<li><b>Problémy.</b> Nakreslím obrázky B a C.<p class="say2">Volba learning rate a jeho zmenšování, stejný krok pro všechny směry, sedla a plošiny s nulovým gradientem a lokální minima.</p></li>
+<li><b>Vylepšení.</b><p class="say2">Momentum sčítá minulé gradienty, takže podél údolí zrychlí a kmitání utlumí. RMSprop dělí krok odmocninou z klouzavého průměru čtverců, takže má každá váha vlastní krok. Adam spojuje obojí.</p></li>
+<li><b>Bias correction.</b><p class="say2">Oba průměry v Adamu začínají na nule. Průměr čtverců je vychýlený víc, takže by první krok byl asi 3,2krát větší, než má být. Proto se dělí jedna minus beta na t plus první.</p></li>
+<li><b>Praxe.</b><p class="say2">V PyTorchi napíšu dopředný průchod, zavolám backward a optimizer step. Obvyklý začátek je Adam s learning rate 10 na minus třetí a jeho postupné zmenšování.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>Bez bias correction je první krok moc velký, ne moc malý.</b> Oba průměry jsou sice vychýlené k nule, ale jmenovatel mnohem víc.</li>
+<li><b>„SGD“ dnes většinou znamená mini-batch.</b> Ve Slides je SGD přesně po jednom příkladu.</li>
+<li><b>GD nemusí skončit v globálním minimu.</b> To platí jen pro konvexní ztrátu (jediná mísa) a rozumné η. Jinak skončí tam, kde je sklon nula, obvykle v lokálním minimu.</li>
+<li><b>SGD není v sedle uvězněné navždy.</b> Slides (snímek 28) ukazují 110 kroků, ve kterých skoro stojí. Podle poznámek po 200 krocích už odejde.</li>
+<li><b>Adaptivní metody taky stojí, když je gradient přesně nula.</b> Pomáhají jen u velmi malého, ne nulového.</li>
+<li><b>Žádná metoda není nejlepší vždy.</b> Na Bealově funkci selže AdaDelta. S větším krokem zase vyletí momentum.</li>
+<li><b>Dvě různá epsilon.</b> ε v numerickém gradientu je posun (10<sup>−5</sup>). ϵ v Adamu jen brání dělení nulou (10<sup>−8</sup>).</li>
+<li><b>Rovnice momenta.</b> Slides mají η uvnitř rychlosti u. PyTorch ho má až u odečítání. Při stálém η je to totéž.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 7 (Slides). Ze Slides jsou příklad gradientu pro w = (0,5, 0,25), tabulka tří způsobů, čísla bias correction a sedlo i Bealova funkce s nastavením metod. Vlastní jsou příběh, údolí, prstenec, prokládání přímky, příklady pro momentum a RMSprop a ukázka kódu (Slides mají v poznámkách jen kratší výpočet jednoho gradientu).</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=3)=>{let s=v.toFixed(d);if(+s==0)s=s.replace('-','');return s.replace('.',',').replace('-','−')};
+let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(2*Math.PI*rnd()),sg=z=>1/(1+Math.exp(-z));
+/* --- kreslici pomucky --- */
+const L=(x1,y1,x2,y2,c='--ink',w=2,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="${w}" ${o}/>`,
+T=(x,y,t,a='middle',k='',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${o}>${t}</text>`,
+O=(x,y,r,f='--card',s='--ink',w=2,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f=='none'?'none':`var(${f})`}" stroke="var(${s})" stroke-width="${w}" ${o}/>`,
+R=(x,y,w,h,f='--soft',s='--ink',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f=='none'?'none':`var(${f})`}" stroke="var(${s})" stroke-width="1.6" ${o}/>`,
+P=(pts,c='--ink',w=2.5,o='')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')}" fill="none" stroke="var(${c})" stroke-width="${w}" stroke-linejoin="round" ${o}/>`,
+A=(x1,y1,x2,y2,c='--ink',w=2,o='')=>{const a=Math.atan2(y2-y1,x2-x1),h=5+w*2,q=(s)=>[x2-h*Math.cos(a+s),y2-h*Math.sin(a+s)];return L(x1,y1,x2-h*.7*Math.cos(a),y2-h*.7*Math.sin(a),c,w,o)+`<path d="M${x2} ${y2}L${q(.42)}L${q(-.42)}z" fill="var(${c})"/>`},
+span=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n),dash='stroke-dasharray="7 5"';
+const pick=(id,v,k='k')=>[...$(id).querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset[k]==v));
+const onpick=(id,f,k='k')=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset[k]!=null){pick(id,b.dataset[k],k);f(b.dataset[k])}});
+/* --- kresby na papir --- */
+function drawer(DR){let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;pick('tabs',di,'d')}
+ $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};onpick('tabs',d=>{di=+d;ds=1;dr()},'d');dr()}
+/* --- otazky --- */
+function cards(KEY,C){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}const H=['Umím','Váhám','Nevím'];
+ $('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${H.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=H.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
+ $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+/* --- spolecna mala sit: 2 vstupy, Pohodar + Sportovec, Vedouci --- */
+const W10=[[.5,-.25],[.5,.25]],W20=[1.5,-1],X0=[1,2];
+function pass(W1,W2,x=X0,y=1){const z1=W1.map(w=>w[0]*x[0]+w[1]*x[1]),h=z1.map(sg),z2=W2[0]*h[0]+W2[1]*h[1],yh=sg(z2),L=.5*(yh-y)**2,fp2=yh*(1-yh),d2=(yh-y)*fp2,gW2=h.map(v=>d2*v),gh=W2.map(w=>w*d2),fp1=h.map(v=>v*(1-v)),d1=gh.map((g,i)=>g*fp1[i]),gW1=d1.map(d=>x.map(v=>d*v));return{z1,h,z2,yh,L,fp2,d2,gW2,gh,fp1,d1,gW1}}
+/* --- obrazky --- */
+{const prof=u=>{/* svah, plosina, dolik, udoli */return 235-(170/(1+Math.exp((u-.2)*22))+48/(1+Math.exp((u-.63)*40))+26*Math.exp(-(((u-.58)/.035)**2))+120*Math.max(0,(u-.86)/.14)**2)},X=u=>30+u*460;
+$('p1').innerHTML=P(span(0,1,160).map(u=>[X(u),prof(u)]),'--ink',3)+O(X(.16),prof(.16)-13,11,'--var','--card')+A(X(.19),prof(.16)-10,X(.26),prof(.23)+6,'--var',3)+T(X(.26),88,'krok dolů po sklonu','start','cf b')+T(X(.4),prof(.4)+24,'mělký dolík','middle','t2')+T(X(.58),prof(.58)-16,'hrbol','middle','t2')+T(X(.78),prof(.78)-24,'údolí','middle','cg b')+T(260,272,'místo = váhy','middle','t2')+T(16,120,'výška = ztráta','middle','t2','transform="rotate(-90 16 120)"')}
+{const X=w=>70+w*95,f=w=>215-190*Math.exp(-w*.75),Y=w=>f(w),a=1.1,b=2.9,c=2;$('p2').innerHTML=L(40,225,490,225,'--ink2',1.5)+P(span(0,4.3,60).map(w=>[X(w),Y(w)]),'--ink',3)+P([[X(a-.6),Y(a)-(Y(b)-Y(a))/(b-a)*.6],[X(b+.6),Y(b)+(Y(b)-Y(a))/(b-a)*.6]],'--noise',3)+[a,b].map(w=>L(X(w),Y(w),X(w),225,'--var',1.5,dash)+O(X(w),Y(w),6,'--var','--card')).join('')+O(X(c),Y(c),6,'--ink','--card')+T(X(a),244,'w − ε','middle','cf')+T(X(c),244,'w','middle','b')+T(X(b),244,'w + ε','middle','cf')+T(X(1.75),Y(1.2),'přibližný sklon','start','cg b')+T(X(.25),Y(.05),'ztráta','start','t2')}
+$('p3').innerHTML=P(span(-1,1,40).map(u=>[135+u*95,165-u*u*105]),'--ink',3)+O(135,165,8,'--var','--card')+P(span(-1,1,40).map(u=>[385+u*95,85+u*u*105]),'--ink',3)+O(385,85,8,'--var','--card')+T(135,30,'řez napříč: dno','middle','b')+T(385,30,'řez podél: vrchol','middle','b')+T(135,195,'sklon 0','middle','cf')+T(385,70,'sklon 0','middle','cf')+T(260,226,'totéž místo, dva směry: stojím, ale níž to jde','middle','t2');
+/* --- plochy a optimalizatory --- */
+const SURF={udoli:{f:(x,y)=>.5*(x*x+25*y*y),g:(x,y)=>[x,25*y],s:[-4,1],n:100,e:{sgd:.077,mom:.02,ada:.5,rms:.05,adam:.2},min:[0,0],X:[-5,2],Y:[-2.4,2.4],lv:[.3,1.5,4,8,14,24,40,60]},
+sedlo:{f:(x,y)=>x*x-y*y,g:(x,y)=>[2*x,-2*y],s:[-1.2,.001],n:110,e:{sgd:.02,mom:.02,ada:.1,rms:.02,adam:.05},X:[-1.9,1.9],Y:[-1.4,1.4],lv:[-1.6,-1,-.5,-.15,0,.15,.5,1,1.6,2.4]},
+prsten:{f:(x,y)=>{const r=Math.hypot(x,y);return .12*r*r-.35*Math.exp(-((r-2.2)**2)/.12)},g:(x,y)=>{const r=Math.hypot(x,y)+1e-12,d=.24*r+.35*Math.exp(-((r-2.2)**2)/.12)*2*(r-2.2)/.12;return[d*x/r,d*y/r]},s:[-3.2,2.6],n:300,e:{sgd:.1,mom:.1,ada:.3,rms:.03,adam:.3},min:[0,0],X:[-4.6,4.6],Y:[-3.3,3.3],lv:[.08,.25,.4,.8,1.2,1.7,2.4]},
+beale:{f:(x,y)=>(1.5-x+x*y)**2+(2.25-x+x*y*y)**2+(2.625-x+x*y**3)**2,g:(x,y)=>{const a=1.5-x+x*y,b=2.25-x+x*y*y,c=2.625-x+x*y**3;return[2*a*(y-1)+2*b*(y*y-1)+2*c*(y**3-1),2*a*x+4*b*x*y+6*c*x*y*y]},s:[2.4,-2.8],n:3000,e:{sgd:1e-5,mom:1e-5,ada:2,rms:.02,adam:.2},min:[3,.5],X:[-1.5,4.75],Y:[-3.05,1.4],lv:[.25,1,3,10,40,200,1000,6000]}};
+const OPT={sgd:['SGD','--ink2'],mom:['Momentum','--var'],ada:['AdaGrad','--focus'],rms:['RMSprop','--noise'],adam:['Adam','--bias']};
+function run(S,m,eta,st,n=S.n){let x=[...st],u=[0,0],v=[0,0],Q=[[...x]];for(let t=1;t<=n;t++){const g=S.g(x[0],x[1]);for(const k of[0,1]){
+ if(m=='sgd')x[k]-=eta*g[k];else if(m=='mom'){u[k]=.9*u[k]+eta*g[k];x[k]-=u[k]}
+ else if(m=='ada'){v[k]+=g[k]**2;x[k]-=eta*g[k]/(Math.sqrt(v[k])+1e-8)}
+ else if(m=='rms'){v[k]=.9*v[k]+.1*g[k]**2;x[k]-=eta*g[k]/(Math.sqrt(v[k])+1e-8)}
+ else{u[k]=.9*u[k]+.1*g[k];v[k]=.999*v[k]+.001*g[k]**2;x[k]-=eta*(u[k]/(1-.9**t))/(Math.sqrt(v[k]/(1-.999**t))+1e-8)}}
+ if(!isFinite(x[0]+x[1])||Math.abs(x[0])>1e4||Math.abs(x[1])>1e4){Q.out=1;break}Q.push([...x])}return Q}
+/* vrstevnice: marching squares */
+function contours(f,Xr,Yr,lv,fx,fy,N=78,M=54){const gx=span(...Xr,N),gy=span(...Yr,M),z=gy.map(y=>gx.map(x=>f(x,y)));let d='';for(const c of lv)for(let j=0;j<M;j++)for(let i=0;i<N;i++){const a=z[j][i],b=z[j][i+1],e=z[j+1][i+1],h=z[j+1][i],q=[],I=(p,r)=>(c-p)/(r-p);
+ if((a<c)!=(b<c))q.push([gx[i]+(gx[i+1]-gx[i])*I(a,b),gy[j]]);if((b<c)!=(e<c))q.push([gx[i+1],gy[j]+(gy[j+1]-gy[j])*I(b,e)]);if((h<c)!=(e<c))q.push([gx[i]+(gx[i+1]-gx[i])*I(h,e),gy[j+1]]);if((a<c)!=(h<c))q.push([gx[i],gy[j]+(gy[j+1]-gy[j])*I(a,h)]);
+ for(let k=0;k+1<q.length;k+=2)d+=`M${fx(q[k][0]).toFixed(1)} ${fy(q[k][1]).toFixed(1)}L${fx(q[k+1][0]).toFixed(1)} ${fy(q[k+1][1]).toFixed(1)}`}return`<path d="${d}" fill="none" stroke="var(--ink2)" stroke-width="1" opacity=".45"/>`}
+{const S=SURF.udoli,fx=x=>(x+4.6)/6*520,fy=y=>130-y*86.7;$('p4').innerHTML=contours(S.f,[-4.6,1.4],[-1.5,1.5],[.3,1.5,4,8,14,22],fx,fy)+['sgd','mom'].map(m=>{const q=run(S,m,m=='sgd'?.077:.02,[-4,1],12).map(p=>[fx(p[0]),fy(p[1])]);return P(q,OPT[m][1],3)+q.map(p=>O(p[0],p[1],3.5,OPT[m][1],'--card',1)).join('')}).join('')+O(fx(-4),fy(1),7,'--card','--ink')+T(fx(-4)+4,fy(1)-14,'start','middle','t2')+T(fx(0),fy(0)+5,'×','middle','cg b')+T(fx(0),fy(0)+28,'dno','middle','cg b')}
+{const X=t=>70+Math.log10(t)/3.7*420,Y=v=>220-v*28,c=span(0,3.7,120).map(l=>{const t=10**l;return[X(t),Y((1-.9**t)/Math.sqrt(1-.999**t))]});$('p5').innerHTML=[0,1,3,5,7].map(v=>L(60,Y(v),490,Y(v),v?'--line':'--ink2',1)+T(52,Y(v)+5,v+'×','end','t2 s')).join('')+[1,10,100,1000].map(t=>T(X(t),240,t,'middle','t2 s')).join('')+P(c,'--bias',3.5)+P([[X(1),Y(1)],[X(5000),Y(1)]],'--var',3.5)+T(X(150),70,'bez opravy','start','cb b')+T(X(2),Y(1)+20,'s opravou: přesně η','start','cf b')+T(280,258,'pořadí kroku','middle','t2')+T(16,120,'délka kroku','middle','t2','transform="rotate(-90 16 120)"')+O(X(1),Y(3.162),5,'--bias','--card')+T(X(1)+12,Y(3.162)+14,'3,2','start','cb b')+T(X(10),Y(6.53)-8,'6,5','middle','cb b')}
+/* --- autograd --- */
+let as=0;const AN=[[36,60],[36,200],[160,130],[262,130],[364,130],[474,130]];
+function ag(){const h1=sg(1),r=h1-1,l=r*r/2,s1=h1*(1-h1),dz=r*s1,f=(v,d=4)=>cz(v,d);let h='';const E=(i,j,op,der,on)=>{const[a,b]=AN[i],[c,d]=AN[j],q=Math.hypot(c-a,d-b),ux=(c-a)/q,uy=(d-b)/q;return A(a+ux*25,b+uy*25,c-ux*27,d-uy*27,on?'--bias':'--ink2',on?3:1.8)+T((a+c)/2,(b+d)/2+(i==1?26:-14),op,'middle','s')+(der?T((a+c)/2+(i<2?6:0),(b+d)/2+(i==1?46:i==0?-34:26),'· '+der,'middle','cb s b'):'')};
+ h+=E(0,2,'× 1',as>=8?'1':'')+E(1,2,'× 2',as>=8?'2':'')+E(2,3,'σ',as>=7?f(s1):'')+E(3,4,'− y',as>=6?'1':'')+E(4,5,'½r²',as>=5?f(r):'');
+ const V=[['w₁',.5,0,dz,8],['w₂',.25,0,2*dz,8],['z',1,1,dz,7],['h',h1,2,r,6],['r',r,3,r,5],['𝓛',l,4,1,4.5]];
+ V.forEach(([n,v,at,g,bt],i)=>{const[x,y]=AN[i],below=i!=0||1;h+=O(x,y,24,'--card',as>=Math.ceil(bt)?'--bias':as>=at?'--var':'--line',3)+T(x,y+5,n,'middle','b')+(as>=at?T(x,y-34,f(v,i<3?2:4),'middle','cf s b'):'')+(as>=bt&&as>4?T(x,y+44,f(g),'middle','cb s b'):'')});
+ $('ag').innerHTML=h;$('ags').textContent=['Vstupem jsou dvě váhy. Body x₁ = 1 a x₂ = 2 jsou pevné, stojí u šipek.','Tam: z = 0,5 · 1 + 0,25 · 2 = 1.','Tam: h = σ(1) = 0,7311. To je výstup neuronu.','Tam: r = h − y = 0,7311 − 1 = −0,2689. O tolik je vedle.','Tam: ztráta 𝓛 = ½ · r² = 0,0362. Dopředný průchod je hotový a všechny mezivýsledky máme uložené.','Zpátky: začínám číslem 1 (ztráta na sebe působí jedna ku jedné). Přes ½r² násobím derivací r, tedy −0,2689.','Zpátky přes „− y“: odečtení konstanty sklon nemění, násobím 1.','Zpátky přes sigmoidu: násobím jejím sklonem 0,7311 · 0,2689 = 0,1966. Vyjde −0,0529.','Zpátky přes násobení: první váha krát 1, druhá krát 2. Gradienty jsou −0,0529 a −0,1058. Hotovo, jedním průchodem.'][as];$('ac').textContent=`krok ${as} z 8`;$('ab').disabled=as<1;$('an').disabled=as>7}
+$('an').onclick=()=>{as++;ag()};$('ab').onclick=()=>{as--;ag()};$('ar').onclick=()=>{as=0;ag()};ag();
+/* --- delka kroku --- */
+function lr(e){const X=w=>260+w*42,Y=v=>225-v*13;let w=-4;const W=[w];for(let i=0;i<8;i++){w-=e*w;W.push(w)}const inb=W.filter(v=>Math.abs(v)<=5.6);
+ $('lr').innerHTML=L(20,225,500,225,'--ink2',1.5)+P(span(-5.6,5.6,60).map(v=>[X(v),Y(v*v/2)]),'--ink',2.5)+P(inb.map(v=>[X(v),Y(v*v/2)]),'--bias',2.5)+inb.map((v,i)=>O(X(v),Y(v*v/2),i?5:8,i?'--bias':'--var','--card')).join('')+[-4,-2,0,2,4].map(v=>T(X(v),245,(''+v).replace('-','−'),'middle','t2 s')).join('')+T(500,245,'váha w','end','t2')+T(X(-4)+16,Y(8)-2,'start','start','cf b')+(inb.length<W.length?T(260,24,'další kroky jsou mimo graf','middle','cb'):'');
+ $('lrs').textContent=`Každý krok vynásobí vzdálenost od dna číslem 1 − η = ${cz(1-e,1)}. Po 8 krocích je w = ${cz(w,3)}. `+{'0.1':'Jde správně, ale pomalu.','0.7':'Za pár kroků je dole.','1.8':'Přeskakuje z jedné strany na druhou a dolů se dostává jen pomalu.','2.1':'Každý skok skončí výš než předchozí. Učení vyletí ven.'}[e]}
+onpick('lrb',k=>lr(+k));pick('lrb','0.7');lr(.7);
+/* --- GD, SGD, mini-batch --- */
+seed=11;const DD=Array.from({length:100},()=>{const x=2*rnd()-1;return[x,1.5*x+1+.5*gauss()]}),LS=(w,b)=>DD.reduce((s,[x,y])=>s+.5*(w*x+b-y)**2,0)/100;let sh=3,GP;
+const OPTW=(()=>{let a=0,b=0,c=0,d=0;for(const[x,y]of DD){a+=x;b+=y;c+=x*x;d+=x*y}const w=(100*d-a*b)/(100*c-a*a);return[w,(b-w*a)/100]})();
+function gpaths(){GP={};for(const B of[100,10,1]){seed=sh;let p=[-1.5,-1];const Q=[p];for(let ep=0;ep<5;ep++){const o=[...DD.keys()];for(let i=99;i>0;i--){const j=Math.floor(rnd()*(i+1));[o[i],o[j]]=[o[j],o[i]]}for(let i=0;i<100;i+=B){let a=0,c=0;for(const k of o.slice(i,i+B)){const[x,y]=DD[k],r=p[0]*x+p[1]-y;a+=r*x/B;c+=r/B}p=[p[0]-.2*a,p[1]-.2*c];Q.push(p)}}GP[B]=Q}}
+const gfx=w=>45+(w+2)/4.4*465,gfy=b=>300-(b+1.4)/3.2*290,GC=contours(LS,[-2,2.4],[-1.4,1.8],[.14,.18,.3,.5,.8,1.3,2,3],gfx,gfy,66,48);
+function gd(){const n=+$('gs').value;$('gsv').textContent=`${n} z 500 (epocha ${cz(n/100,1)})`;let h=GC;for(const[B,c]of[[1,'--bias'],[10,'--var'],[100,'--ink']]){const q=GP[B].slice(0,Math.floor(n/B)+1).map(p=>[gfx(p[0]),gfy(p[1])]),e=q[q.length-1];h+=P(q,c,B==1?1.6:3)+(B==1?'':q.map(p=>O(p[0],p[1],3.5,c,'--card',1)).join(''))+O(e[0],e[1],6,c,'--card');$('g'+B).textContent=cz(LS(...GP[B][Math.floor(n/B)]),3)}
+ h+=T(gfx(OPTW[0]),gfy(OPTW[1])+6,'×','middle','cg b','style="font-size:24px"')+T(gfx(-1.5),gfy(-1)+24,'start','middle','t2')+L(45,300,510,300,'--ink2',1.2)+L(45,10,45,300,'--ink2',1.2)+[-2,-1,0,1,2].map(v=>T(gfx(v),318,(''+v).replace('-','−'),'middle','t2 s')).join('')+[-1,0,1].map(v=>T(38,gfy(v)+5,(''+v).replace('-','−'),'end','t2 s')).join('')+T(510,336,'sklon w','end','t2')+T(56,24,'posun b','start','t2');$('gd').innerHTML=h;$('gopt').textContent=`Nejmenší možná ztráta je ${cz(LS(...OPTW),3)}. Udělané kroky: GD ${Math.floor(n/100)}, mini-batch ${n/10}, SGD ${n}.`}
+$('gs').oninput=gd;$('gm').onclick=()=>{sh+=5;gpaths();gd()};gpaths();gd();
+/* --- zavod --- */
+let sf='udoli',start,hide={},TR,CT,tim=0;const WX=x=>{const S=SURF[sf];return(x-S.X[0])/(S.X[1]-S.X[0])*520},WY=y=>{const S=SURF[sf];return 360-(y-S.Y[0])/(S.Y[1]-S.Y[0])*360};
+const mul=()=>10**+$('ope').value,steps=()=>Math.max(1,Math.round(SURF[sf].n**+$('ops').value));
+function calc(){const S=SURF[sf];TR={};for(const m in OPT)TR[m]=run(S,m,S.e[m]*mul(),start)}
+function setS(k){sf=k;const S=SURF[k];start=[...S.s];CT=contours(S.f,S.X,S.Y,S.lv,WX,WY,104,72);$('ope').value=0;$('ops').value=1;stop();calc();race();pick('sfb',k)}
+function race(){const S=SURF[sf],n=steps();$('opsv').textContent=n;$('opev').textContent=cz(mul(),mul()<1?2:1);let h=`<clipPath id="oc"><rect width="520" height="360"/></clipPath>`+CT,rows=[];
+ for(const m in OPT){const all=TR[m],q=all.slice(0,n+1),o=q.findIndex(p=>p[0]<S.X[0]||p[0]>S.X[1]||p[1]<S.Y[0]||p[1]>S.Y[1]),flew=(all.out&&n>=all.length),v=q[q.length-1],vis=sf=='sedlo'&&o>0?q.slice(0,o+1):q;
+  if(!hide[m]){h+=`<g clip-path="url(#oc)">`+P(vis.map(p=>[Math.max(-900,Math.min(1400,WX(p[0]))),Math.max(-900,Math.min(1200,WY(p[1])))]),OPT[m][1],3,'opacity=".9"')+'</g>';if(o<0)h+=O(WX(v[0]),WY(v[1]),7,OPT[m][1],'--card')}
+  const d=S.min?Math.hypot(v[0]-S.min[0],v[1]-S.min[1]):0;rows.push([m,S.e[m]*mul(),!S.min?(o>0?`odešel (krok ${o})`:'ještě v sedle'):flew?'vyletěl':cz(d,3)])}
+ if(S.min)h+=T(WX(S.min[0]),WY(S.min[1])+8,'×','middle','b','style="font-size:26px"');h+=O(WX(start[0]),WY(start[1]),7,'--card','--ink');$('op').innerHTML=h;
+ $('opt').innerHTML=`<tr><th>Metoda</th><th class="num">η</th><th class="num">${S.min?'vzdálenost od minima ×':'stav'}</th></tr>`+rows.map(r=>`<tr><td style="white-space:nowrap"><i style="display:inline-block;width:14px;border-top:4px solid var(${OPT[r[0]][1]});vertical-align:middle;margin-right:8px"></i>${OPT[r[0]][0]}</td><td class="num">${r[1]<1e-3?cz(r[1]*1e5,2)+' · 10⁻⁵':cz(r[1],3)}</td><td class="num">${r[2]}</td></tr>`).join('');
+ $('opm').innerHTML='<span class="small">zobrazit:</span>'+Object.keys(OPT).map(m=>`<button data-m="${m}" class="${hide[m]?'':'on'}">${OPT[m][0]}</button>`).join('');
+ $('opsay').textContent={udoli:'Do stran je pětadvacetkrát prudčeji než podél. SGD musí mít krok krátký kvůli stranám, a proto se podél vleče. Momentum dělá místo cikcaků širší oblouky a podél jede rychleji.',sedlo:'Start je skoro přesně na hřebeni, stranou jen o tisícinu. Sklon ven je nepatrný. Metody se setrvačností ho postupně nasčítají, ty s dělením ho rovnou zvětší.',prsten:'Příkop je ve vzdálenosti asi 2,1 od středu. SGD, AdaGrad a RMSprop v něm uvíznou, momentum a Adam ho setrvačností přejedou.',beale:'Stěny jsou tak strmé, že SGD musí mít η = 0,00001, a na rovném dně se pak skoro nehýbe. RMSprop a Adam si délku kroku upraví samy.'}[sf]+(sf!='sedlo'&&Object.values(TR).some(t=>t.out)?' S tímhle krokem některá metoda vyletěla ven.':'')}
+function stop(){clearInterval(tim);tim=0;$('opl').textContent='Přehrát'}
+$('opl').onclick=()=>{if(tim)return stop();$('ops').value=0;$('opl').textContent='Zastavit';tim=setInterval(()=>{const v=+$('ops').value+.0125;$('ops').value=v;race();if(v>=1)stop()},70)};
+onpick('sfb',setS);$('ops').oninput=()=>{stop();race()};$('ope').oninput=()=>{calc();race()};$('opm').onclick=e=>{const m=e.target.dataset.m;if(m){hide[m]=!hide[m];race()}};
+$('op').onclick=e=>{const r=$('op').getBoundingClientRect(),S=SURF[sf];start=[S.X[0]+(e.clientX-r.left)/r.width*(S.X[1]-S.X[0]),S.Y[1]-(e.clientY-r.top)/r.height*(S.Y[1]-S.Y[0])];calc();race()};setS('udoli');
+/* --- epsilon --- */
+const L1=(a,b)=>.5*(sg(a+2*b)-1)**2,G1=(sg(1)-1)*sg(1)*(1-sg(1)),CE=e=>(L1(.5+e,.25)-L1(.5-e,.25))/2/e,FO=e=>(L1(.5+e,.25)-L1(.5,.25))/e,sup=n=>(''+n).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+function nu(){const k=-$('ep').value,X=i=>70+i*27.5,Y=l=>30+(-l)*15.5,ks=[...Array(16).keys()],er=(F,i)=>Math.log10(Math.max(1e-14,Math.abs(F(10**-i)-G1)));$('epv').textContent=(''+k).replace('-','−');
+ $('nu').innerHTML=[0,-4,-8,-12].map(l=>L(60,Y(l),490,Y(l),'--line',1)+T(54,Y(l)+5,l?'10'+sup(l):'1','end','t2 s')).join('')+[0,3,6,9,12,15].map(i=>T(X(i),262,i?'10'+sup(-i):'1','middle','t2 s')).join('')+T(280,284,'posun ε (doprava menší)','middle','t2')+`<rect x="${X(-k)-11}" y="24" width="22" height="222" fill="var(--soft)"/>`+P(ks.map(i=>[X(i),Y(er(FO,i))]),'--bias',2.5)+P(ks.map(i=>[X(i),Y(er(CE,i))]),'--var',3)+[[FO,'--bias'],[CE,'--var']].map(([F,c])=>O(X(-k),Y(er(F,-k)),6,c,'--card')).join('')+T(X(1.6),216,'moc daleko','middle','t2')+T(X(12.6),216,'zaokrouhlení','middle','t2')+T(70,20,'chyba','start','t2');
+ const v=CE(10**k),e=Math.abs(v-G1);$('nus').textContent=`Tam i zpátky vyšlo ${cz(v,8)}, správně je ${cz(G1,8)}. Chyba řádu 10${sup(Math.floor(Math.log10(e)))}. `+(k>-3?'Posun je moc velký, křivka se mezi body stihne ohnout.':k<-7?'Posun je moc malý: odečítám dvě skoro stejná čísla a zbývá jen zaokrouhlovací chyba.':'Tady to funguje nejlíp.')}
+$('ep').oninput=nu;nu();
+/* --- vzorec Adam, kod --- */
+const EQ={m:'Klouzavý průměr gradientů, stejná myšlenka jako momentum. Devět desetin si nechám ze včerejška, desetinu přidám z dneška. Dává směr.',v:'Klouzavý průměr čtverců gradientů, stejně jako RMSprop. Paměť je mnohem delší (0,999). Říká, jak velké sklony ta váha obvykle mívá.',h:'Oba průměry začaly na nule, takže jsou zpočátku moc malé. Dělením je zvětším na správnou velikost. Po mnoha krocích je jmenovatel skoro 1 a oprava sama zmizí.',k:'Jdu proti směru m̂ a délku dělím obvyklou velikostí sklonu. Když je gradient stálý, je krok přesně η, ať je sklon velký nebo malý.'};
+onpick('eq',k=>$('eqsay').textContent=EQ[k]);pick('eq','m');$('eqsay').textContent=EQ.m;
+const CD=['Síť z B4: dvě vstupní čísla, dva neurony (Pohodář a Sportovec), sigmoida, jeden výstupní neuron (Vedoucí) a sigmoida. Linear je plně propojená vrstva.','Čím měřím chybu. MSE je průměrná čtvercová chyba, tedy L2. U klasifikace by tu byla cross-entropy.','Kdo bude dělat kroky. Dostane seznam všech vah a learning rate.','Smyčka přes data. Loader dává vždy jednu zamíchanou skupinku, tedy mini-batch.','Dopředný průchod. PyTorch si přitom na pozadí zapisuje graf výpočtu.','Spočítá ztrátu. To je poslední uzel grafu.','Smaže gradienty z minulého kroku. PyTorch je jinak přičítá k sobě a krok by byl špatně. Klasická chyba je na tohle zapomenout.','Zpětný průchod. Autograd projde graf odzadu a ke každé váze uloží její gradient (do w.grad). Váhy se tím ještě nezmění.','Teprve tady se váhy změní, podle pravidla zvoleného optimalizátoru.'];
+onpick('code',k=>$('codes').textContent=CD[k]);pick('code',7);$('codes').textContent=CD[7];
+const QQ=[['Ztráta klesá hladce, ale po 60 epochách je pořád vysoko a stále klesá.','m','Směr je dobrý, jen jsou kroky moc krátké.'],['Ztráta hned v první epoše vyskočí nad počáteční hodnotu a pak divoce kmitá.','v','Kroky přeskakují údolí a končí výš. Zmenši η.'],['Ztráta rychle klesne, ale pak zůstane kolísat o něco výš, než by mohla být.','z','Na hrubý sestup byl krok dobrý, na doladění je moc dlouhý. Pomůže learning rate schedule.'],['Ztráta dlouho stojí, gradienty jsou skoro nulové. Pak najednou zase začne klesat.','s','Typické pro sedlo nebo plošinu. Pomůže momentum nebo adaptivní metoda jako Adam.']];let qi=0;
+function qz(){$('qz').textContent=QQ[qi][0];$('qzs').textContent='Vyber odpověď.'}$('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){qi=(qi+1)%QQ.length;qz()}else if(a)$('qzs').textContent=(a==QQ[qi][1]?'Správně. ':'Ne. ')+QQ[qi][2]};qz();
+/* --- kresby --- */
+const N5=(x,y,t)=>O(x,y,23)+T(x,y+5,t,'middle','b'),el=(r,o='')=>`<ellipse cx="350" cy="170" rx="${r}" ry="${r/3.4}" fill="none" stroke="var(--ink2)" stroke-width="1.5" ${o}/>`;
+drawer([[
+[N5(40,70,'w₁')+N5(40,210,'w₂')+T(75,42,'0,5','middle','cf')+T(75,246,'0,25','middle','cf'),'Vlevo dvě váhy. K nim si připiš hodnoty.'],
+[N5(165,140,'z')+A(64,80,142,128)+A(64,200,142,152)+T(112,86,'× 1')+T(112,206,'× 2')+T(165,104,'1','middle','cf b'),'Vážený součet. Čísla u šipek jsou vstupy x₁ = 1 a x₂ = 2.'],
+[N5(265,140,'h')+A(189,140,240,140)+T(214,128,'σ')+T(265,104,'0,73','middle','cf b'),'Sigmoida. Každý kroužek je jedna jednoduchá operace.'],
+[N5(365,140,'r')+A(289,140,340,140)+T(314,128,'− y')+T(365,104,'−0,27','middle','cf b')+N5(470,140,'𝓛')+A(389,140,445,140)+T(417,128,'½r²')+T(470,104,'0,036','middle','cf b'),'Odečtu správnou odpověď a spočítám ztrátu. Hotovo tam, mezivýsledky zůstanou uložené.'],
+[A(470,262,60,262,'--bias',3)+T(265,250,'zpátky: násob místní sklony','middle','cb b'),'Teď zpátky. V každém uzlu násobím jeho vlastní derivací.'],
+[T(470,186,'1','middle','cb b')+T(365,186,'−0,27','middle','cb b')+T(265,186,'−0,27','middle','cb b')+T(165,186,'−0,053','middle','cb b'),'Začínám jedničkou. Přes sigmoidu násobím 0,197.'],
+[T(40,112,'−0,053','middle','cb b')+T(40,176,'−0,106','middle','cb b')+T(260,310,'jeden průchod = gradienty všech vah','middle','b'),'Nakonec krát vstupy 1 a 2. Mám gradienty obou vah jedním průchodem.']],
+[[el(160)+el(110)+el(62)+el(22)+T(350,176,'×','middle','cg b'),'Vrstevnice úzkého údolí: protáhlé elipsy. Do stran prudko, podél mírně. Uprostřed minimum.'],
+[O(202,142,6,'--card','--ink')+T(190,120,'start','middle','t2'),'Start na jednom konci údolí.'],
+[P([[202,142],[212,200],[226,143],[240,196],[254,146],[268,192],[282,149]],'--ink2',2.5)+T(200,226,'SGD: cik cak','middle','t2 b'),'Obyčejný sestup jde hlavně napříč, protože tam je sklon největší. Podél postupuje pomalu.'],
+[P([[202,142],[222,184],[250,176],[284,160],[318,166],[350,170]],'--var',3.5)+T(420,92,'momentum','middle','cf b'),'Momentum: příčné tlaky se vyruší, podélné se sčítají.'],
+[T(20,28,'momentum: pamatuje si směr','start','cf b')+T(20,52,'RMSprop: vlastní krok pro každý směr','start','cg b'),'RMSprop to řeší jinak: v prudkém směru krok zkrátí, v mírném prodlouží.'],
+[T(260,290,'Adam = momentum + RMSprop','middle','cb b')+T(260,316,'+ bias correction','middle','cb b'),'Adam obojí spojí a přidá opravu prvních kroků.']],
+[[L(60,300,500,300)+L(60,300,60,20)+T(500,322,'epocha','end')+T(70,24,'ztráta','start'),'Osy: vodorovně epochy, svisle trénovací ztráta.'],
+[P(span(0,1,40).map(u=>[60+u*430,180+Math.sqrt(u)*72]),'--var',3)+T(170,190,'malé η','start','cf b'),'Malé η: klesá spolehlivě, ale pomalu.'],
+[P(span(0,1,40).map(u=>[60+u*430,180+(1-Math.exp(-14*u))*105]),'--noise',3.5)+T(492,274,'dobré η','end','cg b'),'Dobré η: rychle dolů a tam zůstane.'],
+[P(span(0,22,22).map(i=>[60+i*19.5,i?232+(i%2?-13:11)+(i%3)*3:180]),'--focus',2.5)+T(492,205,'velké η','end','cp b'),'Velké η: rychle klesne, ale pak kolísá výš. Krok je na doladění moc dlouhý.'],
+[P(span(0,22,22).map(i=>[60+i*19.5,i?80+(i%2?-24:26)+(i%5)*5:180]),'--bias',2.5)+T(492,40,'moc velké η','end','cb b'),'Moc velké η: ztráta vyskočí nad začátek a divoce kmitá.'],
+[T(60,330,'proto: velké na začátku, pak zmenšit','start','b'),'Z toho plyne learning rate schedule: začít většími kroky a postupně je zkracovat.']]]);
+cards('mlr-B05',[['Porovnej GD, SGD a mini-batch. Jak často se mění váhy a co jde počítat naráz?','GD jednou za epochu, gradient přesný. SGD po každém příkladu, gradient hodně zašuměný a nejde počítat naráz. Mini-batch po b příkladech: šum menší a celá skupinka se na GPU počítá současně.','část 2, „Kolik lidí se zeptat“'],
+['Vyjmenuj pět problémů obyčejného sestupu.','Volba learning rate, nutnost ho během učení zmenšovat, stejný krok pro všechny váhy, sedla a plošiny, lokální minima.','část 2, „Na co naráží“'],
+['Čím se liší analytický, numerický a autograd gradient?','Numerický zkouší posuny vah, je přibližný a stojí až 2P výpočtů. Analytický je odvozený vzorec. Autograd použije přesná pravidla na graf výpočtu a dá všechny gradienty jedním zpětným průchodem.','část 2, tabulka'],
+['K čemu je tedy numerický gradient?','Ke kontrole. Na malé úloze porovnám s autogradem nebo s vlastním odvozením. Potřebuji float64, pevná data a místo bez zlomů, jako má ReLU v nule.','části 2 a 4, krok 2'],
+['Proč nestačí vzít co nejmenší ε?','Počítač má omezený počet míst. Při malém ε odečítám dvě skoro stejná čísla a zbude hlavně zaokrouhlovací chyba. Rozumné je 10⁻⁶ až 10⁻⁵.','část 3, ukázka 4'],
+['Proč jde autograd odzadu?','Ztráta je jedno číslo a vah je mnoho. Odzadu stačí jeden průchod pro všechny váhy. Zepředu bych potřeboval průchod pro každou váhu zvlášť.','část 2, způsob 3'],
+['Napiš Adam a řekni, co dělají β₁, β₂ a ϵ.','m je klouzavý průměr gradientů (β₁ = 0,9 určuje paměť směru), v klouzavý průměr čtverců (β₂ = 0,999, paměť velikosti). Oba opravím dělením 1 − β<sup>t+1</sup>. Krok je η·m̂ / (√v̂ + ϵ), ϵ brání dělení nulou.','část 4, krok 5'],
+['Byly by bez opravy první kroky moc malé, nebo moc velké?','Moc velké, 3,2krát. m je desetina gradientu, ale √v je jen 0,032 jeho velikosti. Podíl je tedy 3,16.','část 4, krok 5'],
+['Proč se dělí odmocninou z v, a ne přímo v?','v je průměr čtverců, takže má „jednotku“ gradientu na druhou. Odmocnina ho vrátí na stejné měřítko. Podíl pak nezávisí na velikosti gradientu a krok má velikost zhruba η.','část 4, kroky 4 a 5'],
+['Proč obyčejné SGD uvízne u sedla a adaptivní metody ne?','Krok SGD je úměrný gradientu a ten je u sedla skoro nula. Adaptivní metody dělí gradient jeho vlastní obvyklou velikostí, takže i z malého gradientu je krok řádu η. V bodě s přesně nulovým gradientem ale stojí všechny.','část 2, RMSprop; ukázka 3'],
+['Čím se liší AdaGrad a RMSprop?','AdaGrad čtverce sčítá navždy, takže se krok jen zkracuje. RMSprop bere klouzavý průměr, takže staré hodnoty vyprchají a krok nezmizí.','část 4, krok 4'],
+['Vyřešil Adam všechny problémy?','Ne, jen je zmírnil. Je méně citlivý na η, ale pořád ho potřebuje rozumně zvolit a postupně zmenšovat. Přidává taky β₁ a β₂.','část 5'],
+['Proč se před každým krokem nulují gradienty?','PyTorch nové gradienty přičítá ke starým. Bez vynulování by krok míchal gradienty z více kroků.','část 5']]);
+</script></body></html>

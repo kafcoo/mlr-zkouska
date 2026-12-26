@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B13 · Difuzní modely a flow matching</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+@media(max-width:560px){.mem{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}}
+.fig svg{max-width:620px;margin:0 auto}svg text{font-size:15px}svg .s{font-size:13px}svg .b{font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.f{font-size:19px;overflow-x:auto;padding:12px 16px}.f p{margin:4px 0}
+pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}code{font-size:.92em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{padding:4px 11px}.tok{display:inline-block;border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:1px 7px;margin:2px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+.tok.hi{border-color:var(--bias);box-shadow:inset 0 -3px var(--bias)}input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:40px}input[type=number]{width:78px}
+table.mx{width:auto}table.mx td,table.mx th{padding:6px 9px;text-align:center}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.3;margin:0 4px}.fr>span{padding:1px 6px}.fr>span:first-child{border-bottom:1.5px solid var(--ink)}
+canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border-radius:8px}
+.hat{position:relative;display:inline-block}.hat::before{content:"^";position:absolute;left:0;right:0;top:-.42em;text-align:center;line-height:1.6;font-weight:400}
+@media(max-width:560px){.fig{padding:12px 6px}.fig>:not(svg){margin-left:6px;margin-right:6px}main{padding-left:12px;padding-right:12px}}
+@media(max-width:560px){table{font-size:14px}th,td{padding:6px 7px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast B (Chmelík) · přednáška 12, snímky 3–30, 32, 49, 56 a 58</p>
+<h1>Difuzní modely a flow matching</h1>
+<p class="lead">Jak vznikne obrázek, který nikdy nikdo nevyfotil? Zničit obrázek šumem je snadné. Celý trik je naučit se jít zpátky, po malých krocích.</p>
+<p class="toc">Jak to číst: části 1–3 popořadě, v klidu, bez vzorců. Vzorce přijdou v části 4 a každý z nich už budeš znát z příběhu. Části 5–8 jsou trénink na zkoušku.</p>
+
+<h2>1 · Příběh: rozcestníky v mlze</h2>
+<p>Kolem kotliny leží <b>šest vesnic</b>. Jednou v noci přišla bouře a každého člověka odfoukla <b>po přímce</b> z jeho domu na náhodné místo. Ráno jsou lidé rozházení všude možně a není poznat, kdo odkud je.</p>
+<div class="card fig"><svg id="p1" viewBox="0 0 460 300" role="img" aria-label="Šest vesnic a přímé dráhy lidí odfouknutých na náhodná místa"></svg>
+<div class="key"><span><i style="border-color:var(--bias)"></i>vesnice</span><span><i style="border-color:var(--ink2)"></i>dráhy lidí</span><span>● kde skončili</span></div></div>
+<p>Máš ale záznam celé bouře. Na každé místo a každou hodinu proto postavíš <b>rozcestník</b>. Ukazuje, <b>kterým směrem tudy lidé v průměru letěli</b>.</p>
+<p>Pak přijde cizinec, který se probudil v mlze na náhodném místě. Podívá se na rozcestník, udělá <b>malý krok proti větru</b>, podívá se na další, a tak dál. Nakonec dojde do některé vesnice. <b>Nikdo mu neřekl do které, a přesto tam je.</b></p>
+<div class="scroll"><table><tr><th>V příběhu</th><th>Ve flow matching</th></tr>
+<tr><td>dům, odkud člověk je</td><td><b>data</b> x<sub>0</sub>, třeba skutečná fotka</td></tr>
+<tr><td>náhodné místo, kam ho odfouklo</td><td><b>šum</b> ε, náhodná čísla</td></tr>
+<tr><td>hodina bouře od 0 do 1</td><td><b>úroveň šumu</b> t: 0 jsou data, 1 čistý šum</td></tr>
+<tr><td>směr a síla větru</td><td><b>rychlost</b> v</td></tr>
+<tr><td>rozcestníky</td><td><b>neuronová síť</b>, dostane místo a čas, vrátí směr</td></tr>
+<tr><td>cizincova cesta v mlze</td><td><b>vzorkování</b> (sampling), tedy generování</td></tr></table></div>
+<p><b>Nejdůležitější myšlenka:</b> síť se učí směr. Obrázek vznikne tak, že začnu v šumu a jdu po malých krocích proti tomu směru.</p>
+<p class="small">Kde příběh přestává platit: „místo“ obrázku nemá dvě souřadnice, ale miliony, jednu na každé číslo v obrázku. A nechceme trefit existující dům, ale postavit nový, který do vesnice zapadne.</p>
+
+<h2>2 · Pojmy jeden po druhém</h2>
+<h3>Co je generativní model</h3>
+<div class="card fig"><svg id="p2" viewBox="0 0 460 200" role="img" aria-label="Vlevo hranice mezi dvěma třídami, vpravo nové body podobné datům"></svg></div>
+<ul><li><b>Diskriminativní model</b> (vlevo) se ptá: <b>do které třídy to patří?</b> Stačí mu hranice.</li>
+<li><b>Generativní model</b> (vpravo) se ptá: <b>jak data vypadají?</b> Pak umí vytvořit nový kus. Hvězdičky jsou nové body, které v datech nebyly.</li></ul>
+<p><b>Generativní model = naučí se rozložení dat a umí z něj vytvořit nový příklad.</b> Popisky tříd k tomu nepotřebuje, stačí příklady.</p>
+<p>Společný recept skoro všech: <b>vezmi náhodná čísla a přetvoř je na data.</b> Náhoda je důvod, proč pokaždé vyjde něco jiného. Čtyři hlavní rodiny:</p>
+<div class="scroll"><table><tr><th>Rodina</th><th>Jak tvoří</th><th>Kde se používá</th></tr>
+<tr><td><b>autoregresivní</b></td><td>kousek po kousku, další podle předchozích</td><td>text (B12)</td></tr>
+<tr><td><b>VAE</b> (2013)</td><td>dekóduje náhodný bod ze stlačeného prostoru</td><td>dnes hlavně jako kompresor pro jiné modely</td></tr>
+<tr><td><b>GAN</b> (2014)</td><td>padělatel proti detektivovi</td><td>rychlý a ostrý, ale nestabilní; přežívá jako pomocná ztráta</td></tr>
+<tr><td><b>difuze a flow</b> (2020, 2022)</td><td>odstraňuje šum po krocích</td><td>obrázky, video, zvuk</td></tr></table></div>
+
+<h3>Cesta od dat k šumu</h3>
+<p>Vezmu obrázek a postupně ho míchám se šumem, jako když ztišuješ rádio a přidáváš praskání.</p>
+<div class="card fig"><svg id="p3" viewBox="0 0 460 130" role="img" aria-label="Obrázek domku s přibývajícím šumem od t rovno 0 do 1"></svg></div>
+<p>Vlevo (t = 0) je čistý obrázek, vpravo (t = 1) čistý šum. Mezi tím je směs: při t = 0,4 je domek ještě vidět, při 0,8 sotva.</p>
+<p><b>Tuhle cestu umíme přesně spočítat, není na ní co učit.</b> Učíme se jen cestu zpátky.</p>
+
+<h3>Rychlost: co se síť učí</h3>
+<p>Každý člověk letěl po přímce a stále stejně rychle. Směr je prostě <b>cíl minus start</b>, tedy šum minus data. U trénovacích dvojic obojí známe, protože šum jsme přidali sami.</p>
+<p><b>Trénování = ukážu síti místo a čas a chci po ní směr větru.</b> Je to obyčejná regrese (odhad čísel), nic víc.</p>
+
+<h3>Dráhy se kříží: rozcestník ukazuje průměr</h3>
+<div class="card fig"><svg id="p4" viewBox="0 0 460 230" role="img" aria-label="Dvě dráhy se kříží v jednom bodě, síť se naučí průměrnou šipku"></svg></div>
+<p>Jedním místem prolétli dva lidé, jeden doprava, druhý nahoru. Síť dostane stejný vstup a dvě různé správné odpovědi. Protože se učí na <b>kvadratickou chybu</b>, vyplatí se jí odpovědět <b>průměrem</b>: šikmo.</p>
+<p><b>Síť se učí průměrnou šipku všech drah, které tudy v tu chvíli vedou.</b> A překvapivě to stačí: kdo jde po průměrných šipkách, dojde zpátky do vesnic. (V přednášce je to jako věta bez důkazu.)</p>
+
+<h3>Proč malé kroky</h3>
+<p>Cizinec se probudí v úplné mlze, t = 1. Rozcestník mu může říct jen: „lidé odsud jsou v průměru ze středu kotliny“. Jenže <b>uprostřed nikdo nebydlí</b>. Je to průměr všech vesnic.</p>
+<p>Kdyby tam skočil najednou, skončí na nesmyslném místě. U obrázků je to <b>rozmazaná šmouha</b>, průměr všech fotek. Když ale udělá jen kousek a zeptá se znovu, šipky už začnou mířit ke konkrétní vesnici.</p>
+<p><b>Jeden krok z čistého šumu skončí vždy v průměru dat. Proto se jde po malých krocích.</b></p>
+
+<h3>Difuze a flow matching jsou příbuzní</h3>
+<p><b>Difuzní model</b> (DDPM, 2020) je starší jméno pro stejnou myšlenku. Také přidává šum a učí se ho odebírat. Rozdíly jsou tři: jde po <b>zakřivené</b> cestě, síť odhaduje <b>šum</b> místo rychlosti a při generování původně přidávala v každém kroku trochu nového šumu, takže potřebovala asi 1 000 kroků.</p>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--bias)"><b>Tam to jde samo</b><span>Data smíchám se šumem po přímce. To umím spočítat.</span></div><div style="--c:var(--var)"><b>Zpátky vede síť</b><span>Naučí se průměrný směr v každém místě a čase.</span></div><div style="--c:var(--noise)"><b>Po malých krocích</b><span>Jeden skok skončí v průměru, tedy v rozmazané šmouze.</span></div></div>
+<details class="ask"><summary>Zkus si: data jsou jen čísla −1 a +1, každé napůl. Kam dojdu jedním krokem z čistého šumu?</summary><p>Do nuly. Je to průměr dat, a přitom hodnota, která v datech vůbec není.</p></details>
+<details class="ask"><summary>Zkus si: proč na trénování nepotřebuju popisky obrázků?</summary><p>Protože správná odpověď (směr) vznikne z obrázku a šumu, který jsem přidal sám.</p></details>
+<details class="ask"><summary>Zkus si: v čem je to lehčí než GAN?</summary><p>Síť má pevný cíl. U GAN se cíl pořád hýbe, protože soupeř (detektiv) se učí taky, a trénování se může rozkmitat.</p></details>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<p>1 500 cizinců se probudí na náhodných místech a jde podle rozcestníků. Šipky ukazují, kam se má jít. Všechno se počítá přímo tady a šipky jsou přesné, tedy jako od dokonale naučené sítě.</p>
+<ol><li>Dej <b>1 krok</b> a „Přehraj“. Všichni skončí na jednom místě uprostřed, kde žádná vesnice není.</li><li>Dej <b>2 kroky</b>. Vznikne rozmazaný kruh.</li><li>Dej <b>4</b> a pak <b>64</b>. Vesnice se zaplní.</li><li>Nech 64 kroků a táhni posuvníkem <b>t</b>. U t = 1 míří všechny šipky doprostřed, u t = 0,1 každá k nejbližší vesnici.</li><li>Zapni <b>dráhy z bouře</b>. Přímky, na kterých se učilo, se kříží všude. Vypni je a zapni <b>cesty zpátky</b>: ty se ohýbají.</li></ol>
+<div class="card"><div class="ctl" id="pn"><span class="small">Počet kroků N:</span></div>
+<div class="ctl"><button id="play">Přehraj</button><label>t <input type="range" id="ti" min="0" max="64" value="0"><b id="tv"></b></label><button id="ne">Jiní cizinci</button></div>
+<div class="ctl" id="pd"><button data-p="ring">6 vesnic</button><button data-p="moons">Dva měsíce</button><button data-p="blobs">Dva ostrovy</button></div>
+<div class="ctl"><label><input type="checkbox" id="ar" checked> šipky</label><label><input type="checkbox" id="tl"> dráhy z bouře</label><label><input type="checkbox" id="pa"> cesty zpátky</label></div>
+<canvas id="fl" width="960" height="800" role="img" aria-label="Body šumu putují podle šipek do dat"></canvas><p class="say" id="fsay" aria-live="polite"></p></div>
+<h3>Totéž s jediným číslem</h3>
+<p>Data jsou jen −1 a +1. Vodorovně je čas (jdeme zleva, od šumu k datům), svisle poloha. Hýbej startem a počtem kroků.</p>
+<div class="card fig"><div class="ctl"><label>Start x <input type="range" id="ox" min="-2" max="2" step="0.1" value="1"><b id="oxv"></b></label><label>Kroků N <input type="range" id="on" min="1" max="10" value="2"><b id="onv"></b></label></div><svg id="one" viewBox="0 0 460 270" role="img" aria-label="Cesta jednoho čísla od šumu k datům"></svg><p class="say" id="osay" aria-live="polite"></p></div>
+
+<h2>4 · Vzorce po kouscích</h2>
+<h3>Značky</h3>
+<div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>V příběhu</th></tr>
+<tr><td><b>x</b><sub>0</sub></td><td>„iks nula“</td><td>dům, tedy skutečný obrázek (všechny jeho pixely)</td></tr>
+<tr><td><b>ε</b></td><td>„epsilon“</td><td>kam ho odfouklo: náhodná čísla z Gaussovy křivky</td></tr>
+<tr><td>t</td><td>„té“</td><td>hodina bouře, 0 až 1</td></tr>
+<tr><td><b>x</b><sub>t</sub></td><td>„iks té“</td><td>kde je v čase t</td></tr>
+<tr><td><b>v</b><sub>θ</sub>(<b>x</b>, t)</td><td>„vé théta“</td><td>rozcestník: co na místě x v čase t říká síť s vahami θ</td></tr>
+<tr><td><span class="hat"><b>x</b></span><sub>0</sub></td><td>„iks nula se stříškou“</td><td>nejlepší odhad, odkud asi je</td></tr></table></div>
+<p>Tučné písmeno znamená, že je to celá řada čísel.</p>
+
+<h3>Krok 1: cesta po přímce</h3>
+<div class="card f"><p><b>x</b><sub>t</sub> = (1 − t) · <b>x</b><sub>0</sub> + t · <b>ε</b></p></div>
+<p>Čti: „vezmi (1 − t) dílů dat a t dílů šumu“. Při t = 0,25 jsou to tři čtvrtiny dat a čtvrtina šumu.</p>
+<p>Příklad: x<sub>0</sub> = (1; 2), ε = (−0,5; 0,4), t = 0,25. Vyjde 0,75·(1; 2) + 0,25·(−0,5; 0,4) = <b>(0,625; 1,6)</b>.</p>
+
+<h3>Krok 2: cíl učení je rychlost</h3>
+<div class="card f"><p>cíl = <b>ε</b> − <b>x</b><sub>0</sub></p><p>ℒ(θ) = E ‖ <b>v</b><sub>θ</sub>(<b>x</b><sub>t</sub>, t) − (<b>ε</b> − <b>x</b><sub>0</sub>) ‖²</p></div>
+<p>Čti: „průměr (E) z druhé mocniny vzdálenosti mezi tím, co řekla síť, a skutečným směrem“. Dvojité čáry ‖ ‖ znamenají délku vektoru.</p>
+<p>Na čase cíl nezávisí. Po přímce se jde pořád stejně rychle.</p>
+<p>Pokračování příkladu: cíl je (−0,5 − 1; 0,4 − 2) = <b>(−1,5; −1,6)</b>. Síť řekla (−1,2; −1,0). Spletla se o 0,3 a 0,6, ztráta je 0,09 + 0,36 = <b>0,45</b>.</p>
+<p>Celé trénování je na pět řádků. Neuč se je psát, jen poznej kroky:</p>
+<pre>x0 = next(batch); eps = torch.randn_like(x0)      # obrázek a šum
+t = torch.rand(len(x0), 1)                        # náhodný čas
+xt = (1 - t) * x0 + t * eps                       # smíchat
+loss = ((model(xt, t) - (eps - x0))**2).mean()    # porovnat směr
+loss.backward(); opt.step(); opt.zero_grad()      # upravit váhy</pre>
+
+<h3>Krok 3: proč vyjde průměr</h3>
+<p>Máš říct jedno číslo c a pravda je napůl −1 a napůl +1. Kolik zaplatíš v průměru, když se platí druhá mocnina chyby?</p>
+<div class="scroll"><table><tr><th>Tvůj tip c</th><th>Pokuta, když je +1</th><th>Pokuta, když je −1</th><th class="num">Průměr</th></tr><tr><td>1</td><td>0</td><td>4</td><td class="num">2</td></tr><tr><td>0,5</td><td>0,25</td><td>2,25</td><td class="num">1,25</td></tr><tr><td>0</td><td>1</td><td>1</td><td class="num"><b>1</b></td></tr></table></div>
+<p>Nejlevnější je 0, tedy <b>průměr</b>, i když sám nikdy nenastane. Obecně:</p>
+<div class="card f"><p>E[(y − c)²] = Var(y) + (E[y] − c)²</p></div>
+<p>První člen (rozptyl) tvůj tip neovlivní. Druhý je nula právě tehdy, když tipneš průměr. Proto se síť v křížení drah naučí průměr: ze směrů (2; 0) a (0; 2) vyjde <b>(1; 1)</b>.</p>
+<div class="card f"><p><b>v</b>*(<b>x</b>, t) = E[ <b>ε</b> − <b>x</b><sub>0</sub> | <b>x</b><sub>t</sub> = <b>x</b> ] = <span class="fr"><span><b>x</b> − <span class="hat"><b>x</b></span><sub>0</sub></span><span>t</span></span></p></div>
+<p>Hvězdička znamená ideální síť. Svislá čára je „za podmínky, že“: průměruju jen přes ty, kdo jsou právě tady. Zlomek říká totéž názorně: <b>směr od odhadnutého domu ke mně, vydělený časem</b>, který cesta zatím trvala.</p>
+<details><summary>Navíc: odkud se vezme odhad x<sub>0</sub> (výpočet)</summary><p>Data jsou ±1, čas t = 0,5 a já stojím na x = 0,3. Kdo přišel z +1, je teď někde kolem 0,5. Kdo z −1, kolem −0,5. Obě skupiny jsou rozptýlené s šířkou 0,5.</p><p>Poměr výšek obou kopců v místě 0,3 je exp(2x(1 − t)/t²) = e<sup>1,2</sup> = 3,32. Váhy tedy jsou 3,32 / 4,32 = <b>0,769</b> pro +1 a <b>0,231</b> pro −1.</p><p>Odhad: 0,769 · 1 + 0,231 · (−1) = <b>0,537</b> (počítáno s nezaokrouhlenými váhami). Obecně <span class="hat">x</span><sub>0</sub> = Σ<sub>k</sub> a<sub>k</sub> x<sub>0</sub><sup>(k)</sup>, vážený průměr všech dat. Váhy jsou softmax, stejně jako v attention.</p></details>
+
+<h3>Krok 4: generování</h3>
+<div class="card f"><p><b>x</b> ← <b>x</b> − Δt · <b>v</b><sub>θ</sub>(<b>x</b>, t), &nbsp;&nbsp; Δt = 1 / N</p></div>
+<p>Čti: „nové místo = staré místo minus malý krok krát směr“. Δt (delta té) je délka kroku, N počet kroků. Mínus proto, že jdu <b>proti</b> větru, od šumu k datům. Vypadá to jako krok gradientního sestupu, jen se nemění váhy, ale obrázek.</p>
+<p>Data ±1, start x = 1,0. Ideální odhad je tu <span class="hat">x</span><sub>0</sub> = tanh(x(1 − t)/t²), funkce, která čísla plynule stlačí mezi −1 a 1. Dva kroky:</p>
+<ol><li>t = 1: <span class="hat">x</span><sub>0</sub> = 0 (nevím nic, tedy průměr). v = (1 − 0)/1 = 1. Nové x = 1 − 0,5 · 1 = <b>0,5</b>.</li><li>t = 0,5: <span class="hat">x</span><sub>0</sub> = tanh(1) = 0,762. v = (0,5 − 0,762)/0,5 = −0,523. Nové x = 0,5 + 0,5 · 0,523 = <b>0,762</b>.</li></ol>
+<div class="scroll"><table><tr><th>Kroků</th><th>Cesta</th><th>Kde skončím</th></tr><tr><td>1</td><td>1,0 → 0,000</td><td>průměr dat, šmouha</td></tr><tr><td>2</td><td>1,0 → 0,500 → 0,762</td><td>blíž</td></tr><tr><td>3</td><td>1,0 → 0,667 → 0,564 → 0,998</td><td>skoro přesně v datech</td></tr></table></div>
+<p>Náhoda je jen na začátku. Stejný start dá vždy stejný výsledek.</p>
+
+<h3>Krok 5: jedna síť, několik pohledů</h3>
+<div class="card f"><p><span class="hat"><b>x</b></span><sub>0</sub> = <b>x</b><sub>t</sub> − t · <b>v</b> &nbsp;&nbsp;&nbsp; <span class="hat"><b>ε</b></span> = <b>x</b><sub>t</sub> + (1 − t) · <b>v</b></p></div>
+<p>Když znám místo, čas a směr, dopočítám odhad čistého obrázku i odhad šumu. Z příkladu: <span class="hat">x</span><sub>0</sub> = (0,625; 1,6) − 0,25·(−1,2; −1,0) = <b>(0,925; 1,85)</b>. Pravda byla (1; 2).</p>
+<p>Proto je jedno, jestli článek říká, že síť odhaduje rychlost, šum, nebo čistý obrázek. Jde to převést. Čtvrté jméno je <b>score</b>, −<span class="hat">ε</span>/t: směr, kterým obrázek vypadá víc jako skutečná data.</p>
+
+<h3>Krok 6: starší difuze (DDPM)</h3>
+<div class="card f"><p><b>x</b><sub>t</sub> = √<span class="o">α</span><sub>t</sub> · <b>x</b><sub>0</sub> + √(1 − <span class="o">α</span><sub>t</sub>) · <b>ε</b></p></div>
+<p><span class="o">α</span><sub>t</sub> čti „alfa s pruhem“. Je to předem daný plán, kolik dat v kroku t zbývá. Zase jen směs dat a šumu, jen poměry běží po oblouku místo po přímce.</p>
+<p>Příklad: x<sub>0</sub> = 0,8, <span class="o">α</span> = 0,64, ε = −0,5. Odmocniny jsou 0,8 a 0,6, takže x<sub>t</sub> = 0,64 − 0,30 = <b>0,34</b>. Síť odhadne šum −0,4 a já z rovnice vyjádřím data: (0,34 + 0,6 · 0,4) / 0,8 = <b>0,725</b>.</p>
+
+<h3>Krok 7: guidance, aby poslouchal zadání</h3>
+<div class="card f"><p><b>v</b> = <b>v</b><sub>∅</sub> + w · (<b>v</b><sub>c</sub> − <b>v</b><sub>∅</sub>)</p></div>
+<p>v<sub>∅</sub> je směr <b>bez zadání</b>, v<sub>c</sub> směr <b>se zadáním</b> („liška ve sněhu“). Rozdíl říká, co zadání mění, a w ho zesílí. Příklad: v<sub>∅</sub> = (1; 0), v<sub>c</sub> = (1; 1), w = 3 → (1; 0) + 3·(0; 1) = <b>(1; 3)</b>.</p>
+<ul><li>w = 0: zadání ignoruju, w = 1: běžně poslouchám,</li><li>w &gt; 1: držím se ho víc, ale obrázky jsou si podobnější. Moc velké w výsledek přestřelí.</li></ul>
+<p>Obojí umí jedna síť: při učení se jí asi v 10 % případů zadání smaže. Jmenuje se to <b>classifier-free guidance</b>.</p>
+
+<h2>5 · Jak to vypadá v praxi</h2>
+<h3>Flow matching × DDPM</h3>
+<div class="scroll"><table><tr><th></th><th>DDPM (2020)</th><th>Flow matching (2022)</th></tr>
+<tr><td><b>cesta</b></td><td>zakřivená</td><td>přímka</td></tr><tr><td><b>síť odhaduje</b></td><td>šum ε</td><td>rychlost v</td></tr><tr><td><b>ztráta</b></td><td>kvadratická chyba</td><td>kvadratická chyba</td></tr><tr><td><b>generování</b></td><td>1 000 kroků s novým šumem, později asi 50 (DDIM, bez nového šumu)</td><td>4–50 kroků, bez další náhody</td></tr><tr><td><b>příklady</b></td><td>Stable Diffusion 1.5, SDXL</td><td>Stable Diffusion 3, FLUX</td></tr></table></div>
+<h3>Proč se generuje ve stlačeném prostoru</h3>
+<div class="card fig"><svg id="p5" viewBox="0 0 460 210" role="img" aria-label="Encoder stlačí obrázek, flow model pracuje v latentním prostoru, decoder obrázek vykreslí"></svg></div>
+<p>Obrázek 1024 × 1024 má 3,1 milionu čísel. Na každý krok by síť musela zpracovat všechny. Proto <b>autoencoder</b> (otázka B8) obrázek nejdřív stlačí na <b>latent</b>, malou mapu 128 × 128 × 32, asi 6krát menší. Tomu se říká <b>latentní prostor</b>.</p>
+<p>Celé putování ze šumu probíhá v latentu. Teprve na konci <b>decoder</b> jednou vykreslí pixely. Je to jako architekt, který ladí malý model a dům se staví až podle hotového.</p>
+<p><b>Síť uvnitř</b> byla dřív U-Net (B10), dnes transformer nad čtverečky latentu (B11). Musí dostat i čas t, aby věděla, jak moc zašuměný vstup má. Text zadání se přidá jako další tokeny.</p>
+<h3>Cena a zrychlení</h3>
+<p>Každý krok je jeden průchod velkou sítí, takže <b>počet kroků je cena obrázku</b>. Běžně 28–50. <b>Destilované modely</b> mají žáka, který se naučil skákat rovnou tam, kam učitel dojde mnoha kroky. Stačí jim 1–4 kroky, ale výsledky jsou si podobnější.</p>
+<h3>Rizika</h3>
+<ul><li><b>Zapamatování.</b> Dokonalý model konečné sady dat by vracel přímo trénovací obrázky. Syntetická data proto nejsou automaticky anonymní. Kontrola: ke každému vygenerovanému najdi nejbližší trénovací.</li><li><b>Vymyšlené struktury.</b> Při rekonstrukci lékařských snímků může model přidat nebo smazat nález, který v měření není.</li></ul>
+<h3>Zkus poznat, co se stalo</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="k">Málo kroků</button><button data-a="w">Moc velké w</button><button data-a="m">Zapamatování</button><button data-a="g">Kolaps GAN</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Čtyři obrázky na papír</h2>
+<p>Obrázky A, B a C jsou jádro otázky. D přidej, když zbude čas. Klikej „Další tah“, kresli a říkej větu nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0" class=on>A · Přímka</button><button data-d="1">B · Průměrná šipka</button><button data-d="2">C · Malé kroky</button><button data-d="3">D · Celý generátor</button></div>
+<div class="card fig"><svg id="draw" viewBox="0 0 460 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<ol class="oral">
+<li><b>Co je generativní model.</b><p class="say2">Klasifikátor hledá hranici mezi třídami. Generativní model se naučí, jak data vypadají, a vytvoří nový příklad. Společná myšlenka je přetvořit náhodný šum na data.</p></li>
+<li><b>Cesta k šumu.</b> Obrázek A.<p class="say2">Vezmu obrázek x nula a šum epsilon a smíchám je po přímce: jedna minus t krát data plus t krát šum. V t rovno nula mám data, v t rovno jedna čistý šum.</p></li>
+<li><b>Co se učí.</b> Napíšu loss.<p class="say2">Po přímce se jde stálou rychlostí epsilon minus x nula. Síť dostane zašuměný obrázek a t a kvadratickou chybou se učí tuhle rychlost odhadnout. Je to obyčejná regrese.</p></li>
+<li><b>Proč průměr.</b> Obrázek B.<p class="say2">Jedním bodem prochází víc drah. Kvadratická chyba vede k průměru, takže se síť naučí průměrný směr. Přesto tyhle šipky převedou šum přesně na rozložení dat.</p></li>
+<li><b>Generování.</b> Obrázek C.<p class="say2">Začnu v šumu a dělám malé kroky proti rychlosti až do t rovno nula. Jediný krok by skončil v průměru dat, tedy v rozmazaném obrázku.</p></li>
+<li><b>Vztah k difuzi.</b><p class="say2">DDPM je stejná rodina. Má zakřivenou cestu, síť odhaduje šum a původně potřebovala tisíc kroků s přidáváním šumu. Šum, čistý obrázek i rychlost jdou mezi sebou přepočítat.</p></li>
+<li><b>Praxe.</b> Obrázek D.<p class="say2">Generuje se v latentním prostoru autoencoderu, protože je menší. Síť je dnes transformer. Zadání se posiluje pomocí classifier-free guidance, za cenu menší pestrosti.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Tohle je zkouška, ne výklad. Když nevíš, u odpovědi je napsané, ke které části se vrátit. Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>Směr času.</b> V přednášce jsou data v t = 0 a šum v t = 1. Jinde (třeba v původním článku o flow matching) je to naopak. Řekni, kterou dohodu používáš.</li>
+<li><b>Přímé jsou trénovací dráhy, ne cesty při generování.</b> Ty se ohýbají, protože jdou podle průměrných šipek.</li>
+<li><b>Dráhy se kříží jen na papíře.</b> Dvě cesty při generování nikdy nejsou na stejném místě ve stejný čas. Kdyby byly, dál by šly spolu.</li>
+<li><b>Epsilon je tu celý vektor šumu</b>, ne přijatelná chyba z B1 ani malá konstanta z Adamu.</li>
+<li><b>Přímá cesta není vždy lepší než zakřivená.</b> Na malém příkladu z přednášky vyjdou skoro stejně. Výhoda při málo krocích se ukázala u velkých obrázkových modelů.</li>
+<li><b>Obrázek nevzniká pixel po pixelu.</b> Vzniká celý najednou a postupně se zaostřuje. Po kouscích vzniká text.</li>
+<li><b>Ukázka v části 3 má dokonalé šipky.</b> Skutečná síť je jen odhaduje.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 12 (Slides). Ze Slides jsou číselné příklady, data v ukázce (kruh, dva měsíce, dva ostrovy) a vzorec pro přesné šipky. Vlastní jsou příběh s bouří, obrázek domku a interaktivní graf s jedním číslem.</p>
+
+</main>
+<script>
+const KEY="mlr-B13";
+const $=s=>document.getElementById(s),cz=(v,d=2)=>(Object.is(+v.toFixed(d),-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const mkr=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const L=(x1,y1,x2,y2,c='--ink',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="2" ${o}/>`,
+T=(x,y,t,a='middle',k='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}">${t}</text>`,
+R=(x,y,w,h,c='--ink',f='none',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${f=='none'?f:`var(${f})`}" stroke="var(${c})" stroke-width="2" ${o}/>`,
+BX=(x,y,w,h,t,c='--ink',k='')=>R(x,y,w,h,c,'--card')+t.split('|').map((s,i,a)=>T(x+w/2,y+h/2+5+(i-(a.length-1)/2)*17,s,'middle',k)).join(''),
+A=(x1,y1,x2,y2,c='--ink',w=2,o='')=>{const a=Math.atan2(y2-y1,x2-x1),q=8+w,p=s=>`${(x2-q*Math.cos(a+s)).toFixed(1)} ${(y2-q*Math.sin(a+s)).toFixed(1)}`;return`<path d="M${x1} ${y1}L${x2-6*Math.cos(a)} ${y2-6*Math.sin(a)}" stroke="var(${c})" stroke-width="${w}" fill="none" ${o}/><path d="M${x2} ${y2}L${p(.42)}L${p(-.42)}Z" fill="var(${c})"/>`},
+C0=(x,y,r,c,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(${c})" ${o}/>`;
+const ring=[0,60,120,180,240,300].map(a=>[2*Math.cos(a*Math.PI/180),2*Math.sin(a*Math.PI/180)]),
+moon=[...Array(12)].map((_,i)=>[1.6*Math.cos(Math.PI*i/11)-.8,1.6*Math.sin(Math.PI*i/11)-.4]),DATA={ring:{M:ring,S:.15},moons:{M:[...moon,...moon.map(([x,y])=>[-x,-y])],S:.15},blobs:{M:[[-1.5,0],[1.5,0]],S:.4}};
+function field(x,y,t,D){const a=1-t,s2=D.S*D.S,vr=a*a*s2+t*t,g=a*s2/vr;let m=-1e99;const l=D.M.map(([p,q])=>{const w=-((x-a*p)**2+(y-a*q)**2)/(2*vr);if(w>m)m=w;return w});let S=0,X=0,Y=0;D.M.forEach(([p,q],k)=>{const w=Math.exp(l[k]-m);S+=w;X+=w*(p+g*(x-a*p));Y+=w*(q+g*(y-a*q))});return[(x-X/S)/t,(y-Y/S)/t]}
+const gs=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+/* --- obrazky --- */
+const PX=x=>230+x*52,PY=y=>150-y*48,house=(x,y)=>`<path d="M${x-9} ${y+8}v-9l9 -8l9 8v9z" fill="var(--bias)" stroke="var(--card)"/>`;
+$('p1').innerHTML=(()=>{const r=mkr(12);let a='',b='';for(let i=0;i<24;i++){const m=ring[i%6],x=PX(m[0]),y=PY(m[1]),u=PX(Math.max(-4,Math.min(4,gs(r)*1.5))),v=Math.max(10,Math.min(290,PY(gs(r)*1.15)));a+=`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="var(--ink2)" stroke-width="1.2" opacity=".6"/>`;b+=C0(u,v,4.5,'--ink')}return a+ring.map(([x,y])=>house(PX(x)-10,PY(y))+house(PX(x)+8,PY(y)+6)+house(PX(x)+2,PY(y)-10)).join('')+b})();
+$('p2').innerHTML=(()=>{const r=mkr(3),q=(ox,c)=>ring.map(([x,y])=>[0,1,2,3,4].map(()=>C0(ox+x*34+gs(r)*5,100+y*32+gs(r)*5,3,c(x))).join('')).join('');let h=q(112,x=>x>0?'--var':'--focus')+L(112,18,112,184,'--bias','style="stroke-width:3"')+T(112,12,'která třída?','middle','s b')+q(348,()=>'--ink2')+T(348,12,'jak data vypadají?','middle','s b');ring.forEach(([x,y])=>{for(let k=0;k<2;k++)h+=`<text x="${348+x*34+gs(r)*7}" y="${106+y*32+gs(r)*7}" text-anchor="middle" style="fill:var(--bias);font-size:19px" aria-hidden="true" class="st">★</text>`});return h})();
+const HB=['000000000000','000001100000','000011110000','000111111000','001111111100','011111111110','001111111100','001100110100','001100111100','001111110100','001111110100','000000000000'];
+$('p3').innerHTML=(()=>{const r=mkr(8),e=HB.map(s=>[...s].map(()=>gs(r)));let h='';[0,.2,.4,.6,.8,1].forEach((t,i)=>{HB.forEach((s,y)=>[...s].forEach((c,x)=>{const v=(1-t)*(c=='1'?1:-1)+t*e[y][x],g=Math.round(Math.max(0,Math.min(1,(v+1.6)/3.2))*255);h+=`<rect x="${6+i*76+x*5.7}" y="${14+y*5.7}" width="5.9" height="5.9" fill="rgb(${g},${g},${g})"/>`}));h+=T(40+i*76,104,'t = '+(t%1?cz(t,1):t),'middle','s')});return h+T(6,124,'data','start','s b')+T(454,124,'šum','end','s b')+A(60,120,410,120,'--ink2',1.5)})();
+$('p4').innerHTML=T(110,18,'trénování','middle','b')+A(20,150,200,150,'--ink2',2)+A(100,216,100,50,'--ink2',2)+C0(100,150,7,'--bias')+T(196,172,'(2; 0)','end')+T(110,62,'(0; 2)','start')+A(215,125,252,125,'--ink')+T(350,18,'co se síť naučí','middle','b')+L(265,150,445,150,'--line')+L(330,40,330,216,'--line')+A(330,150,404,76,'--var',5)+C0(330,150,7,'--bias')+T(400,66,'(1; 1)','start','b')+T(350,206,'průměr obou','start','s');
+const pic=(x,y,s,f)=>HB.map((q,j)=>[...q].map((c,i)=>{const v=f(c=='1'?1:-1),g=Math.round(Math.max(0,Math.min(1,(v+1.6)/3.2))*255);return`<rect x="${x+i*s}" y="${y+j*s}" width="${s+.2}" height="${s+.2}" fill="rgb(${g},${g},${g})"/>`}).join('')).join('');
+$('p5').innerHTML=(()=>{const r=mkr(5);return pic(20,60,2.6,()=>gs(r))+T(36,112,'šum','middle','s')+T(36,48,'latent','middle','s')+A(58,76,82,76)+BX(86,42,136,68,'flow model|28–50 kroků','--var','b')+`<path d="M196 40C196 8 112 8 112 36" fill="none" stroke="var(--var)" stroke-width="2"/>`+A(112.5,28,112,40,'--var')+A(226,76,250,76)+pic(254,60,2.6,v=>v*.8+gs(r)*.15)+T(270,112,'latent','middle','s')+A(292,76,314,76)+BX(318,52,64,48,'decoder','--bias','s')+A(384,76,398,76)+pic(402,46,4.6,v=>v)+T(430,122,'obrázek','middle','s')+BX(86,142,136,34,'zadání: „domek“','--noise','s')+A(154,140,154,114,'--noise')+T(300,164,'3,1 mil. čísel → 0,52 mil.','start','s').replace('300','250')})();
+/* --- vzorkovani 2D --- */
+let P='ring',N=4,seed=1,tr=[],an=0;const NS=[1,2,4,8,16,64],NP=1500;
+$('pn').innerHTML+=NS.map(n=>`<button data-n="${n}">${n}</button>`).join('');
+function sim(){const r=mkr(seed),D=DATA[P];let p=new Float64Array(2*NP);for(let i=0;i<2*NP;i++)p[i]=gs(r);tr=[p];for(let k=0;k<N;k++){const t=1-k/N,q=new Float64Array(2*NP);for(let i=0;i<2*NP;i+=2){const v=field(p[i],p[i+1],t,D);q[i]=p[i]-v[0]/N;q[i+1]=p[i+1]-v[1]/N}tr.push(q);p=q}$('ti').max=N;document.querySelectorAll('#pn button').forEach(b=>b.classList.toggle('on',+b.dataset.n==N));document.querySelectorAll('#pd button').forEach(b=>b.classList.toggle('on',b.dataset.p==P))}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function fd(){const k=+$('ti').value,t=1-k/N,D=DATA[P],c=$('fl').getContext('2d'),X=x=>480+x*133,Y=y=>400-y*133,p=tr[k],col={i:css('--ink2'),v:css('--var'),b:css('--bias'),f:css('--focus'),l:css('--line')};c.clearRect(0,0,960,800);
+ c.strokeStyle=col.b;c.lineWidth=3;D.M.forEach(([x,y])=>{c.beginPath();c.arc(X(x),Y(y),3*D.S*133,0,7);c.globalAlpha=P=='moons'?.35:1;c.stroke()});c.globalAlpha=1;
+ if($('tl').checked){const r=mkr(77);c.strokeStyle=col.i;c.lineWidth=2;c.globalAlpha=.7;for(let i=0;i<40;i++){const m=D.M[r()*D.M.length|0];c.beginPath();c.moveTo(X(m[0]+D.S*gs(r)),Y(m[1]+D.S*gs(r)));c.lineTo(X(gs(r)),Y(gs(r)));c.stroke()}c.globalAlpha=1}
+ c.fillStyle=col.v;c.globalAlpha=.6;for(let i=0;i<2*NP;i+=2)c.fillRect(X(p[i])-3,Y(p[i+1])-3,6,6);c.globalAlpha=1;
+ if($('pa').checked){c.strokeStyle=col.f;c.lineWidth=2.5;for(let i=0;i<80;i+=2){c.beginPath();for(let j=0;j<=k;j++)c[j?'lineTo':'moveTo'](X(tr[j][i]),Y(tr[j][i+1]));c.stroke()}}
+ if($('ar').checked&&t>.005){c.strokeStyle=c.fillStyle=css('--noise');c.lineWidth=3;for(let i=0;i<13;i++)for(let j=0;j<11;j++){const x=-3.3+i*.55,y=-2.75+j*.55,v=field(x,y,t,D),n=Math.hypot(...v)||1e-9,l=Math.min(30,16*n),a=Math.atan2(v[1],-v[0]),x1=X(x)+l*Math.cos(a),y1=Y(y)+l*Math.sin(a);if(l<3)continue;c.beginPath();c.moveTo(X(x),Y(y));c.lineTo(x1,y1);c.stroke();c.beginPath();c.moveTo(x1+7*Math.cos(a),y1+7*Math.sin(a));c.lineTo(x1-6*Math.cos(a-.9),y1-6*Math.sin(a-.9));c.lineTo(x1-6*Math.cos(a+.9),y1-6*Math.sin(a+.9));c.fill()}}
+ $('tv').textContent=cz(t);let s;if(k==N){let o=0;for(let i=0;i<2*NP;i+=2)if(D.M.some(m=>Math.hypot(p[i]-m[0],p[i+1]-m[1])<3*D.S))o++;const z=100*o/NP;s=`Hotovo, t = 0. V datech (uvnitř oranžových kruhů) skončilo ${cz(z,1)} % cizinců.`+(N==1?' Všichni skočili do průměru dat.':z<50?' Kroků bylo málo, výsledek je rozmazaný.':N<=8?' Většina už došla k datům.':' Malé kroky vedou téměř přesně.')}else s=k==0?'Start: čistý šum, t = 1. '+($('ar').checked?'Všechny šipky míří do průměru dat.':''):`Po kroku ${k} z ${N}, t = ${cz(t)}. ${t>.6?'Šipky míří ještě hodně doprostřed.':'Šipky už míří ke konkrétním místům.'}`;$('fsay').textContent=s}
+const stop=()=>{clearInterval(an);an=0;$('play').textContent='Přehraj'},rs=()=>{stop();sim();$('ti').value=0;fd()};
+$('pn').onclick=e=>{if(e.target.dataset.n){N=+e.target.dataset.n;rs()}};$('pd').onclick=e=>{if(e.target.dataset.p){P=e.target.dataset.p;rs()}};$('ne').onclick=()=>{seed++;rs()};$('ti').oninput=()=>{stop();fd()};$('ar').onchange=$('tl').onchange=$('pa').onchange=fd;
+$('play').onclick=()=>{if(an)return stop();if(+$('ti').value>=N)$('ti').value=0;fd();$('play').textContent='Zastav';an=setInterval(()=>{$('ti').value=+$('ti').value+1;fd();if(+$('ti').value>=N)stop()},N>=64?45:N>=16?140:600)};rs();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',fd);
+/* --- 1D --- */
+function path1(x,n){const o=[[1,x]];for(let i=0;i<n;i++){const t=1-i/n,h=Math.tanh(x*(1-t)/t**2);x-=(x-h)/t/n;o.push([1-(i+1)/n,x])}return o}
+function o1(){const x=+$('ox').value,n=+$('on').value,X=t=>50+(1-t)*380,Y=v=>122-v*46;let h='';for(const v of[-2,-1,0,1,2])h+=`<line x1="50" x2="430" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`+T(42,Y(v)+5,cz(v,0),'end','s');for(const t of[1,.75,.5,.25,0])h+=T(X(t),240,t%1?cz(t):t,'middle','s');h+=T(240,262,'čas t (šum vlevo, data vpravo)','middle','s')+[1,-1].map(v=>`<line x1="50" x2="430" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bias)" stroke-width="2.5" stroke-dasharray="6 4"/>`).join('');
+ const D=p=>p.map(([t,v],i)=>(i?'L':'M')+X(t).toFixed(1)+' '+Y(v).toFixed(1)).join('');h+=`<path d="${D(path1(x,400))}" fill="none" stroke="var(--ink2)" stroke-width="5" opacity=".35"/>`;const p=path1(x,n);h+=`<path d="${D(p)}" fill="none" stroke="var(--var)" stroke-width="2.5"/>`+p.map(([t,v])=>C0(X(t),Y(v),5,'--var')).join('');$('one').innerHTML=h;$('oxv').textContent=cz(x,1);$('onv').textContent=n;const e=p.at(-1)[1];
+ $('osay').textContent=(p.length<=5?'Cesta: '+p.map(q=>cz(q[1],3)).join(' → ')+'. ':`Konec: ${cz(e,3)}. `)+(Math.abs(x)<.05?'Přesně uprostřed se cesta nerozhodne, obě hodnoty jsou stejně daleko.':n==1?'Jeden krok končí vždy v nule, v průměru dat.':Math.abs(Math.abs(e)-1)<.03?'To je hodnota, která v datech opravdu je.':'Ještě to není ani −1, ani +1. Přidej kroky.')+' Šedá je přesná cesta (400 kroků), oranžové čárky jsou data.'}
+$('ox').oninput=$('on').oninput=o1;o1();
+/* --- poznej --- */
+const Q=[['Vygenerované obličeje jsou rozmazané, jako průměr mnoha lidí.','k','Skok z velkého šumu míří do průměru dat. Pomůže víc menších kroků.'],['Obrázky přesně sedí na zadání, ale jsou si všechny podobné a mají přepálené barvy.','w','Silná guidance tlačí k nejtypičtějšímu výsledku a přestřeluje. Zmenši w.'],['Vygenerovaný rentgen je skoro totožný s jedním z trénovacích.','m','Model si trénovací obrázek zapamatoval. U pacientů je to únik dat.'],['Generátor vyrábí pořád tutéž bankovku, která detektiva spolehlivě oklame.','g','Mode collapse: typický problém GAN. Difuze ho v téhle podobě nemá, protože má pevný cíl.']];let qi=0;
+function qz(){$('qz').innerHTML='<b>'+Q[qi][0]+'</b>';$('qzs').textContent='Vyber odpověď.'}$('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){qi=(qi+1)%Q.length;qz()}else if(a)$('qzs').textContent=(a==Q[qi][1]?'Správně. ':'Ne. ')+Q[qi][2]};qz();
+/* --- kresby --- */
+const dd=(cx,cy,n,s,c,sd)=>{const r=mkr(sd);let h='';for(let i=0;i<n;i++)h+=C0((cx+gs(r)*s).toFixed(1),(cy+gs(r)*s).toFixed(1),3,c);return h};
+const DR=[[
+[dd(80,90,14,9,'--bias',1)+dd(80,230,14,9,'--bias',2)+T(80,30,'data','middle','b')+T(80,290,'t = 0','middle'),'Vlevo data, tady dva shluky. To je čas t = 0.'],
+[dd(370,160,34,34,'--ink2',3)+T(370,30,'šum','middle','b')+T(370,290,'t = 1','middle'),'Vpravo čistý šum, jeden rozplizlý mrak. To je t = 1.'],
+[A(88,88,350,176,'--var',2.5)+C0(80,85,5,'--ink')+T(66,66,'x₀','end','b')+T(384,196,'ε','start','b'),'Vezmu jeden bod dat a jeden bod šumu a spojím je přímkou.'],
+[C0(180,119,6,'--focus')+T(180,104,'xₜ','middle','b'),'Bod x_t je kdesi na přímce. Podle t je blíž k datům, nebo k šumu.'],
+[T(230,316,'xₜ = (1 − t) · x₀ + t · ε','middle','b'),'Vzorec: jedna minus t dílů dat plus t dílů šumu.'],
+[T(230,336,'cíl učení: v = ε − x₀','middle','b'),'Rychlost po přímce je pořád stejná: šum minus data. Tu se učí síť, kvadratickou chybou.']],
+[
+[C0(60,60,7,'--bias')+C0(60,270,7,'--bias')+T(60,42,'dům 1')+T(60,298,'dům 2'),'Dva domy, tedy dva obrázky z dat.'],
+[L(60,60,390,250,'--ink2')+L(60,270,390,70,'--ink2')+C0(390,250,5,'--ink2')+C0(390,70,5,'--ink2'),'Dvě trénovací přímky k různým bodům šumu. Kříží se.'],
+[`<circle cx="238" cy="162" r="15" fill="none" stroke="var(--focus)" stroke-width="3"/>`+T(238,128,'stejné x, stejné t','middle','s'),'V křížení dostane síť stejný vstup, ale dvě různé správné odpovědi.'],
+[A(238,162,310,203,'--ink2',3)+A(238,162,312,117,'--ink2',3),'Jedna odpověď míří dolů, druhá nahoru.'],
+[A(238,162,330,160,'--var',6)+T(340,165,'průměr','start','b'),'Kvadratická chyba je nejmenší pro průměr. Síť se naučí průměrnou šipku.'],
+[T(230,328,'šipka = (x − odhad domu) / t','middle','b'),'Totéž vzorcem: od nejlepšího odhadu domu ke mně, děleno časem.']],
+[
+[L(60,280,430,280,'--ink2')+T(60,302,'t = 1 (šum)','start')+T(430,302,'t = 0 (data)','end')+L(60,70,430,70,'--bias','stroke-dasharray="7 5"')+L(60,230,430,230,'--bias','stroke-dasharray="7 5"')+T(440,62,'+1','end','b')+T(440,222,'−1','end','b'),'Vodorovně čas od šumu k datům. Data jsou jen dvě hodnoty, +1 a −1.'],
+[C0(60,70,7,'--ink')+T(60,52,'start','middle'),'Start v náhodném místě, třeba 1,0.'],
+[L(60,70,430,150,'--bias')+C0(430,150,6,'--bias')+T(300,162,'1 krok → průměr','middle','b'),'Jeden krok: z čistého šumu míří šipka do průměru dat. Skončím v nule, což v datech není.'],
+[`<path d="M60 70L245 110L430 89" fill="none" stroke="var(--var)" stroke-width="2.5"/>`+C0(245,110,6,'--var')+C0(430,89,6,'--var')+T(165,136,'2 kroky → 0,76','middle','b'),'Dva kroky: v půlce se zeptám znovu a šipka už míří k +1. Skončím na 0,76.'],
+[`<path d="M60 70L152.5 90L245 101.5L337.5 92L430 70" fill="none" stroke="var(--noise)" stroke-width="3"/>`+T(250,36,'4 kroky → 1,00','middle','b'),'Čtyři kroky: prakticky přesně v datech.'],
+[T(230,330,'x ← x − Δt · v(x, t)','middle','b'),'Vzorec kroku: posunu se proti rychlosti o kousek Δt a ptám se znovu.']],
+[
+[BX(10,120,70,44,'šum','--ink2')+T(45,182,'malý latent','middle','s'),'Začnu šumem, ale v malém stlačeném prostoru, ne v pixelech.'],
+[A(82,142,106,142)+BX(110,110,130,64,'transformer|rychlost v','--var','b'),'Síť, dnes transformer, odhadne směr. Dostane i čas t.'],
+[`<path d="M215 108C215 60 135 60 135 100" fill="none" stroke="var(--var)" stroke-width="2.5"/>`+A(135.5,92,135,108,'--var')+T(175,58,'28–50 kroků','middle','b'),'Opakuju malé kroky. Každý je jeden průchod sítí, to je cena obrázku.'],
+[BX(110,216,130,40,'text zadání','--noise')+A(175,214,175,178,'--noise')+T(250,242,'guidance w','start'),'Text zadání vstupuje jako další tokeny. Guidance s číslem w určuje, jak moc se ho drží.'],
+[A(244,142,268,142)+BX(272,118,84,48,'decoder','--bias','b')+A(358,142,382,142)+R(386,104,64,76,'--ink')+T(418,147,'obrázek','middle','s'),'Decoder autoencoderu z hotového latentu jednou vykreslí pixely.'],
+[T(230,300,'směr = bez zadání + w · (se zadáním − bez zadání)','middle','b'),'Vzorec guidance: směr bez zadání plus w krát to, co zadání mění.']]];
+const C=[['Napiš x<sub>t</sub> pro flow matching. Co je cíl učení a proč je na celé přímce stejný?','x<sub>t</sub> = (1 − t)x<sub>0</sub> + tε. Cíl je rychlost ε − x<sub>0</sub>, derivace podle t. U přímky je směr i rychlost všude stejná.','část 4, kroky 1 a 2'],
+['Proč jeden krok z čistého šumu skončí v průměru dat?','Při t = 1 zašuměný bod nenese žádnou informaci o původním obrázku. Nejlepší odhad při kvadratické chybě je pak průměr všech dat. U obrázků je to šmouha.','část 2 a část 4, krok 4'],
+['Proč kvadratická chyba vede k průměru?','E[(y − c)²] = Var(y) + (E[y] − c)². Rozptyl neovlivním a druhý člen je nula právě pro c rovné průměru.','část 4, krok 3'],
+['Trénovací dráhy jsou přímé. Proč jsou cesty při generování zakřivené?','V každém místě a čase se kříží víc drah a síť zná jen jejich průměrný směr. Ten se místo od místa mění, takže se cesta ohýbá.','část 2 a ukázka v části 3'],
+['Dostaneš v<sub>θ</sub>, x<sub>t</sub> a t. Jak spočítáš odhad čistého obrázku?','<span class="hat">x</span><sub>0</sub> = x<sub>t</sub> − t · v. Vrátím se po přímce o celý čas t zpátky.','část 4, krok 5'],
+['Jaký je rozdíl mezi DDPM a flow matching?','Stejná rodina. DDPM má zakřivenou cestu, odhaduje šum a původně potřeboval asi 1 000 kroků s přidáváním šumu. Flow matching má přímku, odhaduje rychlost a generuje bez další náhody ve 4–50 krocích.','část 5, tabulka'],
+['Co udělá w = 0, w = 1 a w = 5 v guidance?','w = 0 zadání ignoruje, w = 1 ho běžně sleduje, w = 5 ho přehání: přesnější podle zadání, ale méně pestré a může přestřelit.','část 4, krok 7'],
+['Proč se generuje v latentním prostoru?','Pixelů je moc: 3,1 milionu čísel u obrázku 1024 × 1024. Cena attention roste s druhou mocninou počtu tokenů. Latent je asi 6krát menší a po rozdělení na čtverečky dá 4 096 tokenů.','část 5'],
+['Čím se liší VAE od obyčejného autoencoderu?','Autoencoder zobrazí vstup na jeden bod a mezi body zůstanou díry, náhodný bod se dekóduje na nesmysl. VAE každému vstupu dá malý obláček a tlačí je k jedné Gaussově křivce, takže díry zmizí a dá se z prostoru losovat.','část 2, tabulka rodin; autoencoder v B8'],
+['Jak funguje GAN a proč ho difuze nahradila?','Generátor vyrábí padělky, diskriminátor je odhaluje, oba se učí proti sobě. Cíl se pořád hýbe, trénování je nestabilní a hrozí mode collapse, kdy generátor vyrábí stále totéž. Difuze má pevný cíl a je to obyčejná regrese.','část 2'],
+['Proč musí síť dostat i t?','Stejně vypadající vstup znamená při velkém a malém šumu něco jiného. Podle t síť ví, jak silný šum čekat a jestli má odhadovat hrubý tvar, nebo detaily.','část 5, síť uvnitř'],
+['Jsou vygenerovaná data automaticky anonymní?','Ne. Ideální model konečné sady vrací trénovací příklady a skutečné sítě si některé taky pamatují. Kontrola: ke každému vygenerovanému obrázku najít nejbližší trénovací.','část 5, rizika']];
+
+/* --- kresleni --- */
+let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))}
+$('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr();
+/* --- otazky --- */
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const RT=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${RT.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=RT.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
+$('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate();
+</script></body></html>

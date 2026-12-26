@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B12 · Tokenizace, embeddingy a trénování LLM</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+@media(max-width:560px){.mem{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}}
+.fig svg{max-width:620px;margin:0 auto}svg text{font-size:15px}svg .s{font-size:13px}svg .b{font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.f{font-size:19px;overflow-x:auto;padding:12px 16px}.f p{margin:4px 0}
+pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}code{font-size:.92em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{padding:4px 11px}.tok{display:inline-block;border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:1px 7px;margin:2px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+.tok.hi{border-color:var(--bias);box-shadow:inset 0 -3px var(--bias)}input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:40px}input[type=number]{width:78px}
+table.mx{width:auto}table.mx td,table.mx th{padding:6px 9px;text-align:center}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.3;margin:0 4px}.fr>span{padding:1px 6px}.fr>span:first-child{border-bottom:1.5px solid var(--ink)}
+canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border-radius:8px}
+.hat{position:relative;display:inline-block}.hat::before{content:"^";position:absolute;left:0;right:0;top:-.42em;text-align:center;line-height:1.6;font-weight:400}
+@media(max-width:560px){.fig{padding:12px 6px}.fig>:not(svg){margin-left:6px;margin-right:6px}main{padding-left:12px;padding-right:12px}}
+@media(max-width:560px){table{font-size:14px}th,td{padding:6px 7px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast B (Chmelík) · přednáška 11, snímky 3–9 a 37–39; přednáška 12, snímky 31–44; přednáška 5, snímky 6–8</p>
+<h1>Tokenizace, embeddingy a trénování LLM</h1>
+<p class="lead">Jak se z obyčejného textu stane model, který odpovídá na otázky? Rozsekat text na kousky, dát kouskům místo na mapě, naučit se hádat další kousek a nakonec se naučit slušně odpovídat.</p>
+<p class="toc">Jak to číst: části 1–3 popořadě, v klidu. Vzorce a počítání rukou jsou v části 4. Části 5–8 jsou trénink na zkoušku. Co se děje uvnitř sítě (attention), je na stránce B11. Slovo „koruna“ nás provází na obou.</p>
+
+<h2>1 · Příběh: praktikant, který neumí česky</h2>
+<p>Do knihovny nastoupil praktikant. <b>Neumí ani slovo česky.</b> Má ale nekonečnou trpělivost a spoustu knih. Za pár měsíců píše dopisy tak plynule, že si nikdo ničeho nevšimne. Jak to udělal?</p>
+<ol><li>Rozstříhal text na <b>kousky, které se často opakují</b>, a každému dal číslo.</li><li>Kousky rozvěsil na <b>nástěnku</b> tak, aby ty z podobných vět visely blízko sebe.</li><li>Četl knihy a u každého místa si zakryl pokračování a <b>hádal, co přijde dál</b>.</li><li>Dostal ukázky, <b>jak se odpovídá na dopisy</b>.</li><li>Vedoucí mu pak vždy ukázal na <b>lepší ze dvou</b> jeho odpovědí.</li></ol>
+<div class="card fig"><svg id="p1" viewBox="0 20 460 190" role="img" aria-label="Pět kroků praktikanta: stříhání, nástěnka, hádání, ukázky, porovnávání"></svg></div>
+<div class="scroll"><table><tr><th>Praktikant</th><th>Jazykový model (LLM, large language model)</th></tr>
+<tr><td>nastříhá text a očísluje kousky</td><td><b>tokenizace</b></td></tr>
+<tr><td>nástěnka, kde podobné visí blízko</td><td><b>embeddingy</b></td></tr>
+<tr><td>hádá zakryté pokračování</td><td><b>předtrénování</b> (pre-training)</td></tr>
+<tr><td>ukázky správných dopisů</td><td><b>instruction tuning</b> (taky SFT)</td></tr>
+<tr><td>vedoucí ukáže na lepší verzi</td><td><b>učení z preferencí</b> (RLHF, DPO)</td></tr>
+<tr><td>s jakou odvahou volí slova</td><td><b>teplota</b> (temperature) a <b>top-p</b></td></tr></table></div>
+<p><b>Nejdůležitější myšlenka:</b> celý jazykový model dělá jedinou věc: <b>odhaduje, jaký kousek textu přijde dál.</b> Připojí ho a odhaduje znovu.</p>
+<p class="small">Kde příběh přestává platit: praktikant by časem začal rozumět. O modelu to tvrdit nemůžeme. Víme jen, že umí věrohodně pokračovat v textu a že z toho vznikly i schopnosti, které užitečně řeší úlohy.</p>
+
+<h2>2 · Pojmy jeden po druhém</h2>
+<h3>Tokenizace: na jaké kousky stříhat</h3>
+<p>Síť násobí čísla, takže se text musí převést na čísla. Jak velké mají být kousky?</p>
+<ul><li><b>Celá slova?</b> Oxfordský slovník jich má 171 476 a stejně přijde nové slovo nebo překlep, který v něm není.</li><li><b>Jednotlivá písmena?</b> Stačí jich pár, ale věta je pak strašně dlouhá.</li><li><b>Něco mezi: časté skupiny písmen.</b> To se používá.</li></ul>
+<div class="card fig"><svg id="p2" viewBox="0 0 460 170" role="img" aria-label="Věta Koruna stromu roste rozdělená na tokeny s čísly"></svg></div>
+<p><b>Token = kousek textu:</b> slovo, část slova, číslo nebo čárka. <b>Tokenizace</b> = rozsekání textu na tokeny a převod každého na číslo podle <b>slovníku</b> 𝒱. Číslo je jen pořadí ve slovníku, samo nic neznamená.</p>
+
+<h3>BPE: jak se slovník vytvoří</h3>
+<p><b>Byte-pair encoding</b> (BPE) si kousky najde samo. Dělá pořád dokola tohle:</p>
+<ol><li>Začni od jednotlivých písmen (znak _ značí konec slova).</li><li>Spočítej, která <b>dvojice sousedů</b> se vyskytuje nejčastěji.</li><li>Slep ji do jednoho nového kousku. A znovu.</li></ol>
+<p>Když se ve slovech strom, roste a list pořád opakuje „s“ a „t“ vedle sebe, vznikne kousek „st“. Později třeba „rost“.</p>
+<p><b>BPE neskládá podle gramatiky, ale podle četnosti.</b> A nikdy nenarazí na slovo, které by neumělo zapsat, protože jednotlivá písmena ve slovníku zůstanou.</p>
+
+<h3>Embedding: místo na nástěnce</h3>
+<p>Token má číslo, třeba koruna = 1 a banka = 2. Neznamená to, že jsou si podobné. Kdybych místo čísla dal vektor samých nul s jedinou jedničkou (<b>one-hot</b>), bude každé slovo od každého <b>stejně daleko</b>. Pes by byl kočce stejně vzdálený jako knihovně.</p>
+<p>Proto dostane každý token pár set čísel, kterým říkáme <b>embedding</b>. Je to jeho místo na nástěnce.</p>
+<div class="card fig"><svg id="p3" viewBox="0 0 460 220" role="img" aria-label="Vlevo one-hot, kde je vše stejně daleko, vpravo embedding se shluky"></svg></div>
+<p><b>Embedding = převod tokenu na vektor tak, aby podobné tokeny ležely blízko sebe.</b> V počítači je to obyčejná tabulka, řádek na token.</p>
+
+<h3>Word2Vec: podobnost podle sousedů</h3>
+<p>Kdo praktikantovi řekl, že „banka“ a „mince“ patří k sobě? Nikdo. Všiml si, že mívají <b>stejné sousedy</b>.</p>
+<p><b>Word2Vec</b> (2013) je malá síť s jedním úkolem. Varianta <b>Skip-Gram</b>: dám ti slovo, uhodni jeho sousedy. Varianta <b>CBOW</b>: dám ti sousedy, uhodni slovo. Na hádání samotném nezáleží. Aby hádala dobře, musí síť dát slovům se stejnými sousedy podobné vektory. A ty chceme.</p>
+<p>Učitel tu není potřeba, správnou odpověď obsahuje sám text. Tomu se říká <b>self-supervised</b> učení (samo si dělá zadání).</p>
+<p>Slabina: slovo „koruna“ dostane jedno místo pro krále, peníze i strom. Embedding je <b>statický</b>, nevidí větu. To pak opraví attention (B11).</p>
+
+<h3>Předtrénování: hádej další token</h3>
+<div class="card fig"><svg id="p4" viewBox="0 0 460 190" role="img" aria-label="Koruna stromu a tabulka pravděpodobností dalšího slova"></svg></div>
+<p>Model čte biliony tokenů a u každého hádá, co následuje. Když dal správnému tokenu malou pravděpodobnost, upraví si váhy. Vznikne <b>doplňovač dokumentů</b>, ne asistent. Na otázku „Jaké je hlavní město Francie?“ může pokračovat „Jaké je hlavní město Německa?“, protože takhle vypadají kvízy.</p>
+<p><b>Předtrénování = učení předpovědi dalšího tokenu na obrovském množství textu.</b> Tady vznikají znalosti.</p>
+
+<h3>Z doplňovače asistentem</h3>
+<div class="card fig"><svg id="p5" viewBox="0 0 460 250" role="img" aria-label="Tři fáze trénování: předtrénování, instruction tuning, preference"></svg></div>
+<ul><li><b>Instruction tuning (SFT):</b> stejné učení, jen na ukázkách „otázka a dobrá odpověď“. Stačí tisíce až statisíce. Model se učí hlavně <b>formu</b>: odpovídat, a taky včas skončit.</li>
+<li><b>Učení z preferencí (RLHF):</b> člověk porovná dvě odpovědi. Vybrat lepší je snazší než napsat dokonalou. Podle toho se naučí hodnotitel (<b>reward model</b>) a asistent se posouvá k odpovědím, které mají vysoké hodnocení.</li>
+<li><b>Odměny, které jdou ověřit:</b> u matematiky a programů netřeba člověka, výsledek sedí, nebo ne. Tak vznikly modely, které před odpovědí dlouho „přemýšlejí“.</li></ul>
+<p>Tvůj chat už model neučí. Opravu vidí jen do konce konverzace.</p>
+
+<h3>Volba dalšího tokenu: teplota</h3>
+<p>Síť dá jen pravděpodobnosti. Kdo vybere? <b>Losuje se.</b> Teplota určuje, jak odvážně:</p>
+<ul><li><b>nízká teplota:</b> skoro vždycky vyhraje nejpravděpodobnější slovo, text je jistý a nudný,</li><li><b>vysoká teplota:</b> šanci dostanou i slabší slova, text je pestřejší a častěji ujede.</li></ul>
+<p><b>Top-p</b> navíc uřízne chvost: nechá jen nejlepší tokeny, které dohromady dají třeba 90 %, a losuje z nich.</p>
+
+<h3>Proč modely halucinují</h3>
+<p><b>Halucinace</b> = tvrzení, které zní jistě, ale není pravdivé. Praktikant se naučil psát, co <b>zní věrohodně</b>, ne co je pravda. Dva důvody:</p>
+<ul><li>Fakt, který byl v knihách <b>jednou</b> (narozeniny neznámého člověka), nejde spolehlivě odlišit od pěkně znějícího výmyslu.</li><li>Test, kde je za špatnou odpověď 0 a za „nevím“ taky 0, učí <b>tipovat</b>.</li></ul>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--var)"><b>Token → číslo → místo</b><span>BPE stříhá podle četnosti. Embedding dá podobné blízko.</span></div><div style="--c:var(--bias)"><b>Hádej, co přijde dál</b><span>Předtrénování dá znalosti. SFT dá formu. Preference dají chování.</span></div><div style="--c:var(--noise)"><b>Věrohodné není pravdivé</b><span>Proto halucinace. Výsledek vždy ověřit.</span></div></div>
+<details class="ask"><summary>Zkus si: proč BPE nikdy nenarazí na slovo, které neumí zapsat?</summary><p>Protože ve slovníku zůstávají jednotlivé znaky. V nejhorším slovo vyhláskuje.</p></details>
+<details class="ask"><summary>Zkus si: která fáze naučí model odpovědět „Paříž“ místo další otázky?</summary><p>Instruction tuning. Že je to Paříž, ví už z předtrénování. Tady se naučí, že má odpovědět.</p></details>
+<details class="ask"><summary>Zkus si: chceš, aby model vracel pořád stejný, spolehlivý formát. Jaká teplota?</summary><p>Nízká. Vyšší teplota přidává pestrost, a tu tady nechceš.</p></details>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<h3>Ukázka A: BPE krok po kroku</h3>
+<ol><li>Klikni třikrát na „Slep nejčastější dvojici“. Sleduj, co vznikne ze slova „roste“.</li><li>Dole je slovo <b>starosta</b>, které v textu nebylo. Podívej se, že ho umí zapsat.</li><li>Napiš vlastní text a zkus to znovu. Opakovaná slova se slepí rychle celá.</li></ol>
+<div class="card"><p><label class="small" for="bt">Text</label><br><input type="text" id="bt" style="width:100%" value="koruna strom roste rostou rostl list"></p><div class="ctl"><button id="bs">Slep nejčastější dvojici</button><button id="br">Od začátku</button><button id="b1">Příklad ze Slides</button></div>
+<div id="bw"></div><p class="say" id="bsay" aria-live="polite"></p><div class="scroll"><table class="mx" id="btab"></table></div>
+<p style="margin-top:14px"><label>Nové slovo: <input type="text" id="bn" value="starosta" style="width:150px"></label> → <span id="bo"></span></p></div>
+
+<h3>Ukázka B: slova si najdou místo sama</h3>
+<p>Síť Skip-Gram se učí přímo tady. Dostala jen 18 krátkých vět, zkrácených na podstatná jména, třeba „větev list strom kořen“ nebo „cena mince koruna banka“. O významech nic neví, barvy jsou jen pro tebe.</p>
+<ol><li>Na začátku je vše na hromádce uprostřed, čísla jsou náhodná.</li><li>Klikni na <b>Trénuj</b>. Vzniknou tři shluky.</li><li>Najdi <b>korunu</b>. Zůstane blízko středu a k žádné skupině se nepřidá naplno, protože má sousedy ze všech tří. K některé může mít o něco blíž.</li><li>Dej <b>Jiný náhodný začátek</b> a trénuj znovu. Mapa bude jinak natočená, ale shluky budou stejné. Záleží jen na vzájemných vzdálenostech.</li></ol>
+<div class="card fig"><div class="ctl"><button id="wt">Trénuj</button><button id="wr">Jiný náhodný začátek</button><span class="small" id="wi"></span></div><svg id="w2" viewBox="0 0 460 330" role="img" aria-label="Mapa slov, která se učí ze sousedů"></svg><p class="say" id="wsay" aria-live="polite"></p></div>
+
+<h3>Ukázka C: teplota a top-p</h3>
+<p>Věta zní <b>„Koruna stromu …“</b>. Síť dala pěti slovům syrová čísla (logity) 2; 1; 0,5; 0; −1.</p>
+<ol><li>Teplota <b>0,5</b> a „Losuj 20×“. Skoro samé „roste“.</li><li>Teplota <b>2</b>. Občas padne „zdražuje“: plynulá věta, ale o jiné koruně.</li><li>Teplota 1 a top-p <b>0,9</b>. „Zdražuje“ zmizí úplně.</li></ol>
+<div class="card fig"><div class="ctl"><label>Teplota τ <input type="range" id="tt" min="0.1" max="3" step="0.1" value="1"><b id="ttv"></b></label><label>Top-p <input type="range" id="tp" min="0.5" max="1" step="0.05" value="1"><b id="tpv"></b></label><button id="td">Losuj 20×</button></div><svg id="tb" viewBox="0 0 460 200" role="img" aria-label="Pravděpodobnosti pěti slov"></svg><p class="say" id="tsay" aria-live="polite"></p></div>
+
+<h2>4 · Vzorce po kouscích</h2>
+<h3>BPE rukou</h3>
+<p>Text: koruna, strom, roste, rostou, rostl, list. Rozepsáno na znaky a konce slov je to 37 kousků a 13 různých znaků.</p>
+<div class="scroll"><table><tr><th>Krok</th><th>Nejčastější dvojice</th><th>Kde je</th><th class="num">Kolikrát</th><th class="num">Druhá nejčastější</th><th class="num">Slovník</th><th class="num">Kousků v textu</th></tr>
+<tr><td>start</td><td>–</td><td></td><td class="num">–</td><td class="num">–</td><td class="num">13</td><td class="num">37</td></tr>
+<tr><td>1</td><td>s + t → <b>st</b></td><td>strom, roste, rostou, rostl, list</td><td class="num">5</td><td class="num">4</td><td class="num">14</td><td class="num">32</td></tr>
+<tr><td>2</td><td>r + o → <b>ro</b></td><td>strom, roste, rostou, rostl</td><td class="num">4</td><td class="num">3</td><td class="num">15</td><td class="num">28</td></tr>
+<tr><td>3</td><td>ro + st → <b>rost</b></td><td>roste, rostou, rostl</td><td class="num">3</td><td class="num">1</td><td class="num">16</td><td class="num">25</td></tr></table></div>
+<p>Každý krok přidá do slovníku jeden kousek a zkrátí text přesně o tolik, kolikrát dvojice byla: 37 − 5 = 32, 32 − 4 = 28, 28 − 3 = 25. Nové slovo <b>starosta</b> se zapíše jako st · a · rost · a · _.</p>
+<p>Počet slepení si volím. Málo = krátké kousky a dlouhé texty. Hodně = velký slovník a velká tabulka embeddingů. Původní transformer měl asi 37 000 tokenů, GPT-2 má 50&nbsp;257 a Llama&nbsp;3 má 128&nbsp;000.</p>
+
+<h3>One-hot a embedding</h3>
+<div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>U praktikanta</th></tr>
+<tr><td>𝒱, |𝒱|</td><td>„slovník, velikost slovníku“</td><td>všechny očíslované kousky, jejich počet</td></tr>
+<tr><td>d</td><td>„dé“</td><td>kolika čísly popíšu místo na nástěnce</td></tr>
+<tr><td>E</td><td>„velké é“</td><td>tabulka |𝒱| × d, řádek na token</td></tr></table></div>
+<div class="card f"><p>f: 𝒱 → ℝ<sup>d</sup>, &nbsp; d ≪ |𝒱|</p></div>
+<p>Čti: „f přiřadí každému tokenu ze slovníku d reálných čísel a d je mnohem menší než velikost slovníku“.</p>
+<ul><li><b>One-hot:</b> 171 476 čísel po 4 bajtech je <b>686 kB na jedno slovo</b>. Skalární součin každých dvou různých slov je 0 a vzdálenost √2. Žádná informace o podobnosti.</li>
+<li><b>Embedding:</b> u původního transformeru 512 čísel místo 37 000, tedy asi 72krát méně. Tabulka má 37 000 · 512 = <b>18,9 milionu</b> vah.</li></ul>
+<p>One-hot krát tabulka E = jeden řádek tabulky. Proto se ve skutečnosti nic nenásobí, jen se řádek vyhledá. V PyTorchi to je <code>nn.Embedding(|V|, d)</code>.</p>
+<p>Skip-Gram má dvě tabulky. W<sub>in</sub> vybere řádek slova (to je hledaný embedding), W<sub>out</sub> z něj udělá skóre pro všechna slova a softmax řekne, které bude soused. Mezi nimi není aktivace. Ztráta je cross-entropy. Na začátku síť tipuje naslepo a ztráta je ln |𝒱|, v naší ukázce ln 13 = 2,56.</p>
+
+<h3>Předtrénování: ztráta</h3>
+<div class="card f"><p>ℒ(θ) = − <span class="fr"><span>1</span><span>n</span></span> Σ<sub>k</sub> log p<sub>θ</sub>(t<sub>k</sub> | t<sub>1</sub>, …, t<sub>k−1</sub>)</p></div>
+<div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>U praktikanta</th></tr>
+<tr><td>t<sub>k</sub></td><td>„k-tý token“</td><td>kousek, který právě hádá</td></tr>
+<tr><td>|</td><td>„za podmínky, že“</td><td>když už vidí všechno před ním</td></tr>
+<tr><td>p<sub>θ</sub></td><td>„pé théta“</td><td>jak moc na ten kousek sázel; θ jsou váhy sítě</td></tr>
+<tr><td>−log p</td><td>„minus logaritmus“</td><td>pokuta: jistá trefa 0, malá sázka velká pokuta</td></tr></table></div>
+<p>Příklad: text „Koruna <b>stromu roste .</b>“ Model sázel na správné tokeny 0,20, pak 0,56 a 0,90.</p>
+<p>Pokuty: −ln 0,20 = 1,61; −ln 0,56 = 0,58; −ln 0,90 = 0,11. Průměr je 2,30 / 3 = <b>0,77</b>. Učení ho zmenšuje. Je to obyčejná cross-entropy, jen třídami jsou všechny tokeny slovníku.</p>
+<p class="small"><b>Kolik to stojí:</b> přibližně 6 × parametry × tokeny operací (2 na průchod tam, 4 zpátky). Llama 3.1 405B: 6 · 405 · 10⁹ · 15,6 · 10¹² = 3,8 · 10²⁵.</p>
+
+<h3>Teplota a top-p</h3>
+<div class="card f"><p>p<sub>i</sub> = <span class="fr"><span>e<sup>z<sub>i</sub>/τ</sup></span><span>Σ<sub>j</sub> e<sup>z<sub>j</sub>/τ</sup></span></span></p></div>
+<p>z<sub>i</sub> jsou logity, τ (tau) je teplota. Je to softmax, jen se všechny logity předem vydělí τ. Malé τ rozdíly zvětší, velké je smaže.</p>
+<div class="scroll"><table><tr><th>τ</th><th class="num">roste</th><th class="num">kvete</th><th class="num">usychá</th><th class="num">šumí</th><th class="num">zdražuje</th></tr><tr><td>0,5</td><td class="num">0,829</td><td class="num">0,112</td><td class="num">0,041</td><td class="num">0,015</td><td class="num">0,002</td></tr><tr><td>1</td><td class="num">0,563</td><td class="num">0,207</td><td class="num">0,126</td><td class="num">0,076</td><td class="num">0,028</td></tr><tr><td>2</td><td class="num">0,375</td><td class="num">0,227</td><td class="num">0,177</td><td class="num">0,138</td><td class="num">0,084</td></tr></table></div>
+<p>Pro τ = 1: e² = 7,39; e¹ = 2,72; e<sup>0,5</sup> = 1,65; e⁰ = 1; e⁻¹ = 0,37. Součet 13,12. Slovo roste má 7,39 / 13,12 = 0,563.</p>
+<p><b>Top-p = 0,9:</b> přičítám od největšího: 0,563 → 0,770 → 0,896 → 0,972. Teprve čtvrtý překročil 0,9, takže zůstanou <b>čtyři</b> slova a „zdražuje“ se nikdy nevylosuje.</p>
+
+<h3>Instruction tuning: počítá se jen odpověď</h3>
+<div class="card f"><p>ℒ<sub>SFT</sub> = − Σ<sub>k ∈ odpověď</sub> log p<sub>θ</sub>(t<sub>k</sub> | t<sub>1</sub>, …, t<sub>k−1</sub>)</p></div>
+<p>Stejná ztráta, jen se sčítá přes tokeny odpovědi (k ∈ odpověď čti „k patří do odpovědi“). Konverzace je jeden dlouhý text se značkami:</p>
+<p id="chat"></p>
+<p>Šedé tokeny model čte, ale není za ně hodnocený, protože se nemá učit psát otázky za uživatele. Token <b>konec</b> hodnocený je: model se musí naučit přestat.</p>
+
+<h3>Preference: která odpověď je lepší</h3>
+<div class="card f"><p>P(A je lepší) = σ(r<sub>A</sub> − r<sub>B</sub>), &nbsp;&nbsp; ℒ = −log σ(r<sub>A</sub> − r<sub>B</sub>)</p></div>
+<p>r je známka od reward modelu, σ (sigma) je sigmoid, který z rozdílu udělá číslo mezi 0 a 1. Příklad: r<sub>A</sub> = 2, r<sub>B</sub> = 1. σ(1) = <b>0,731</b>, ztráta −ln 0,731 = <b>0,313</b>. Je to logistická regrese (otázka A10) na rozdílu dvou známek.</p>
+<p>Asistent se pak posouvá k vysokým známkám, ale je <b>na vodítku</b>: nesmí se moc vzdálit od modelu po instruction tuningu. Jinak by našel skulinu, která se líbí hodnotiteli, a ne lidem (<b>reward hacking</b>).</p>
+<p><b>DPO</b> (direct preference optimization) hodnotitele vynechá a stejnou logistickou ztrátu použije rovnou na asistenta: zvyš pravděpodobnost lepší odpovědi a sniž horší.</p>
+<details><summary>Navíc: vzorec DPO a příklad</summary><p>ℒ<sub>DPO</sub> = −log σ( β[ (ℓ<sub>w</sub><sup>θ</sup> − ℓ<sub>w</sub><sup>ref</sup>) − (ℓ<sub>l</sub><sup>θ</sup> − ℓ<sub>l</sub><sup>ref</sup>) ] )</p><p>ℓ je logaritmus pravděpodobnosti celé odpovědi, w (winner) ta lepší, l (loser) ta horší, ref je zmrazený model před učením a β síla vodítka. Na začátku je model stejný jako ref, takže v závorce je 0 a ztráta ln 2 = 0,693. Když lepší odpověď vzroste z −12 na −10 a horší klesne z −10 na −14, je v závorce 2 + 4 = 6. S β = 0,1 vyjde −log σ(0,6) = 0,437.</p></details>
+<details><summary>Navíc: odměny, které jdou ověřit (GRPO)</summary><p>Model napíše 8 řešení příkladu a 3 jsou správně. Odměny jsou 1 a 0, průměr 0,375, směrodatná odchylka 0,484. Každou odměnu převedu na z-skóre: správné (1 − 0,375) / 0,484 = +1,29, špatné −0,77. Řešení s kladným skóre se posílí, se záporným oslabí.</p></details>
+
+<h3>Halucinace na číslech</h3>
+<p>Model si je jistý na 30 %. Má tipovat, nebo říct „nevím“?</p>
+<div class="scroll"><table><tr><th>Známkování</th><th class="num">Tip</th><th class="num">„Nevím“</th><th>Co se vyplatí</th></tr><tr><td>správně 1, špatně 0</td><td class="num">0,3</td><td class="num">0</td><td>tipovat vždycky</td></tr><tr><td>správně 1, špatně −1</td><td class="num">0,3 − 0,7 = −0,4</td><td class="num">0</td><td>přiznat, že nevím</td></tr></table></div>
+
+<h2>5 · Celé trénování a co z něj plyne v praxi</h2>
+<div class="scroll"><table><tr><th>Fáze</th><th>Data</th><th>Co se zmenšuje</th><th>Co z toho je</th></tr>
+<tr><td><b>1 · předtrénování</b></td><td>biliony tokenů textu, očištěné a bez duplicit</td><td>cross-entropy dalšího tokenu</td><td>doplňovač, má znalosti</td></tr>
+<tr><td><b>2 · instruction tuning (SFT)</b></td><td>tisíce až statisíce dvojic otázka a odpověď</td><td>totéž, jen na odpovědi</td><td>odpovídá, drží formu</td></tr>
+<tr><td><b>3 · preference (RLHF, DPO)</b></td><td>dvojice odpovědí, člověk vybral lepší</td><td>−log σ(r<sub>A</sub> − r<sub>B</sub>), pak se zvyšuje odměna</td><td>chová se užitečně</td></tr>
+<tr><td><b>4 · ověřitelné odměny</b></td><td>matematika, programy s testy</td><td>zvyšuje se podíl správných</td><td>„přemýšlí“, než odpoví</td></tr></table></div>
+<p>Kolik znamená chování: lidé dávali přednost doučenému modelu InstructGPT s 1,3 miliardy parametrů před GPT-3 se 175 miliardami.</p>
+<h3>Jak model píše</h3>
+<p>Předpověz další token → vylosuj → připoj → znovu. Jeden průchod sítí na jeden token, proto chat odpověď „vypisuje“. Při učení se naopak všechny pozice počítají naráz, protože správný text je známý (víc v B11, decoder).</p>
+<p><b>Kontextové okno</b> = kolik tokenů model přečte najednou. Počítá se do něj všechno: tvoje zpráva, soubory i předchozí konverzace.</p>
+<h3>Když mi model nestačí</h3>
+<ul><li><b>Chybí mu znalost?</b> Vyhledávání (<b>RAG</b>, retrieval-augmented generation): dokumenty rozdělím, každému kousku spočítám embedding, najdu nejbližší k otázce a vložím je do kontextu.</li>
+<li><b>Vadí mi chování nebo formát?</b> Doučení (fine-tuning), úsporně přes <b>LoRA</b>: původní matici W zmrazím a učím jen malý přídavek BA. U matice 512 × 512 s hodností 8 je to 8 · (512 + 512) = 8 192 vah místo 262 144, tedy 3,1 %.</li>
+<li><b>Chci menší model?</b> <b>Destilace</b>: malý žák se učí napodobovat odpovědi velkého učitele.</li></ul>
+<h3>Co pomáhá proti halucinacím</h3>
+<p>Odměňovat „nevím“, vyhledávat s odkazem na zdroj, automaticky kontrolovat, co jde, a výsledek si ověřit. Pozor i na <b>podlézavost</b> (sycophancy): lidem se líbí souhlas, takže učení z preferencí model tlačí k přitakávání.</p>
+<h3>Zkus určit fázi</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="1">Předtrénování</button><button data-a="2">Instruction tuning</button><button data-a="3">Preference</button><button data-a="4">Volba tokenu</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Čtyři obrázky na papír</h2>
+<p>Obrázek A a B jsou kostra odpovědi. C a D přidej podle toho, na co se ptají. Klikej „Další tah“, kresli a říkej větu nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0" class=on>A · Od textu k tokenu</button><button data-d="1">B · Fáze trénování</button><button data-d="2">C · Word2Vec</button><button data-d="3">D · Teplota</button></div>
+<div class="card fig"><svg id="draw" viewBox="0 0 460 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<ol class="oral">
+<li><b>Od textu k číslům.</b> Obrázek A.<p class="say2">Síť počítá s čísly, takže text rozdělím na tokeny. Používají se části slov. Slovník vytvoří byte-pair encoding: začne od znaků a opakovaně slepuje nejčastější sousední dvojici. Neznámé slovo se vždycky dá složit z menších kousků.</p></li>
+<li><b>Embedding.</b><p class="say2">Číslo tokenu nic neříká a one-hot vektory jsou od sebe všechny stejně daleko. Embedding je naučená tabulka, která tokenu přiřadí vektor několika set čísel tak, aby podobné tokeny byly blízko.</p></li>
+<li><b>Word2Vec.</b> Obrázek C.<p class="say2">Skip-Gram předpovídá ze slova jeho sousedy. Slova se stejnými sousedy dostanou podobné vektory. Nepotřebuje anotace. Nevýhoda je jeden vektor na slovo bez ohledu na větu, to řeší attention.</p></li>
+<li><b>Předtrénování.</b> Obrázek B.<p class="say2">Velký model je decoder transformeru a učí se předpovídat další token na bilionech tokenů. Loss je cross-entropy přes celý slovník. Výsledek umí pokračovat v textu, ale není to asistent.</p></li>
+<li><b>Asistent.</b><p class="say2">Instruction tuning použije stejnou loss na dvojice otázka a odpověď a počítá jen tokeny odpovědi. Pak se učí z preferencí: lidé vyberou lepší ze dvou odpovědí, reward model se naučí logistickou regresí na rozdílu známek a asistent se posouvá k vyšší odměně. DPO to dělá bez reward modelu.</p></li>
+<li><b>Generování.</b> Obrázek D.<p class="say2">Další token se losuje z rozdělení. Teplota dělí logity před softmaxem, nízká zostří, vysoká zploští. Top-p nechá jen nejpravděpodobnější tokeny do daného součtu.</p></li>
+<li><b>Halucinace.</b><p class="say2">Model je učený na věrohodné pokračování, ne na pravdu, a hodnocení správně nebo špatně odměňuje tipování. Pomáhá vyhledávání zdrojů, odměňovat přiznání nevím a kontrola.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Tohle je zkouška, ne výklad. Když nevíš, u odpovědi je napsané, ke které části se vrátit. Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>Token není slovo.</b> Může to být část slova, čárka i číslo. Pravidlo „tolik znaků na token“ se učit nemá, záleží na textu, ze kterého slovník vznikl.</li>
+<li><b>BPE hledá časté, ne gramatické.</b> Že vyjde koncovka nebo kořen, je jen vedlejší výsledek.</li>
+<li><b>One-hot není špatně, jen plýtvá.</b> A nic neříká o podobnosti.</li>
+<li><b>Skip-Gram a CBOW jsou dvě varianty Word2Vec</b>, ne samostatné metody.</li>
+<li><b>Embedding ve velkém modelu se neučí Word2Vecem.</b> Je to první vrstva a učí se spolu se zbytkem sítě.</li>
+<li><b>Písmeno t.</b> Tady je t<sub>k</sub> token. V otázce B13 je t úroveň šumu. V přednášce 12 jsou obojí.</li>
+<li><b>Teplota nemění síť.</b> Mění jen to, jak se z hotových logitů losuje. Ani τ = 0 není na grafické kartě vždy úplně opakovatelné.</li>
+<li><b>„Přemýšlení“ modelu je taky jen generovaný text.</b> Nemusí být skutečným důvodem odpovědi.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednášky 11, 12 a 5 (Slides). Ze Slides jsou velikosti slovníků, logity a tabulka teplot (slova jsem nahradil), příklady s preferencemi, DPO, GRPO, LoRA a halucinací. Vlastní jsou příběh s praktikantem, český text pro BPE, český korpus pro Skip-Gram, příklad ztráty 0,77 a čísla tokenů v obrázku.</p>
+
+</main>
+<script>
+const KEY="mlr-B12";
+const $=s=>document.getElementById(s),cz=(v,d=2)=>(Object.is(+v.toFixed(d),-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const mkr=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const L=(x1,y1,x2,y2,c='--ink',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="2" ${o}/>`,
+T=(x,y,t,a='middle',k='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}">${t}</text>`,
+R=(x,y,w,h,c='--ink',f='none',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${f=='none'?f:`var(${f})`}" stroke="var(${c})" stroke-width="2" ${o}/>`,
+BX=(x,y,w,h,t,c='--ink',k='')=>R(x,y,w,h,c,'--card')+t.split('|').map((s,i,a)=>T(x+w/2,y+h/2+5+(i-(a.length-1)/2)*17,s,'middle',k)).join(''),
+A=(x1,y1,x2,y2,c='--ink',w=2,o='')=>{const a=Math.atan2(y2-y1,x2-x1),q=8+w,p=s=>`${(x2-q*Math.cos(a+s)).toFixed(1)} ${(y2-q*Math.sin(a+s)).toFixed(1)}`;return`<path d="M${x1} ${y1}L${x2-6*Math.cos(a)} ${y2-6*Math.sin(a)}" stroke="var(${c})" stroke-width="${w}" fill="none" ${o}/><path d="M${x2} ${y2}L${p(.42)}L${p(-.42)}Z" fill="var(${c})"/>`},
+C0=(x,y,r,c,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(${c})" ${o}/>`;
+const tk=(x,y,w,t,c,n)=>`<rect x="${x}" y="${y}" width="${w}" height="34" rx="5" fill="var(${c})" fill-opacity=".22" stroke="var(${c})" stroke-width="2"/>`+T(x+w/2,y+22,t,'middle','b')+(n?T(x+w/2,y+76,n):'');
+/* --- obrazky --- */
+$('p1').innerHTML=[['1 stříhá',5,'--var'],['2 rozvěsí',98,'--var'],['3 hádá',191,'--bias'],['4 vidí ukázky',284,'--noise'],['5 porovnává',377,'--noise']].map(([t,x,c],i)=>R(x,50,78,110,c)+T(x+39,38,t,'middle','s b')+(i<4?A(x+80,105,x+92,105,'--ink2',1.5):'')).join('')
++['st','ro','m'].map((s,i)=>T(44,84+i*28,s,'middle','b')+(i<2?L(16,92+i*28,72,92+i*28,'--ink2','stroke-dasharray="4 4"'):'')).join('')
++[[118,75],[128,84],[114,90],[158,120],[150,132],[163,134]].map(([x,y],i)=>C0(x,y,5,i<3?'--noise':'--bias')).join('')
++T(230,86,'koruna','middle','s')+T(230,106,'stromu','middle','s')+R(204,116,52,24,'--ink2','--soft')+T(230,134,'?','middle','b')
++T(323,82,'otázka','middle','s')+A(323,90,323,106,'--ink2',1.5)+T(323,126,'odpověď','middle','s b')
++T(398,92,'A','middle','b')+T(434,92,'B','middle','b')+R(386,100,24,34,'--noise')+R(422,100,24,34,'--ink2')+T(398,124,'✓','middle','b')
++T(90,196,'text na čísla','middle','b')+T(230,196,'znalosti','middle','b')+T(370,196,'chování','middle','b')+L(8,176,174,176,'--var')+L(193,176,267,176,'--bias')+L(286,176,453,176,'--noise');
+$('p2').innerHTML=T(230,22,'„Koruna stromu roste“')+A(230,32,230,48,'--ink2')+[['korun',6,72,'--focus','812'],['a',82,40,'--focus','7'],['strom',142,74,'--noise','305'],['u',220,40,'--noise','19'],['rost',280,66,'--bias','441'],['e',350,40,'--bias','5']].map(([t,x,w,c,n])=>tk(x+30,56,w,t,c)+A(x+30+w/2,94,x+30+w/2,114,'--ink2',1.5)+T(x+30+w/2,132,n)).join('')+T(230,160,'čísla do slovníku (příklad)','middle','s t2');
+$('p3').innerHTML=(()=>{const w=[['strom','--noise'],['list','--noise'],['banka','--bias'],['mince','--bias']];let h=T(105,20,'one-hot','middle','b')+T(345,20,'embedding','middle','b');w.forEach(([t,c],i)=>{h+=T(62,62+i*32,t,'end','s');for(let j=0;j<4;j++)h+=`<rect x="${74+j*28}" y="${44+i*32}" width="26" height="26" fill="var(${i==j?c:'--soft'})" stroke="var(--line)"/>`+T(87+j*28,62+i*32,i==j?1:0,'middle','s')});h+=T(110,196,'každé stejně daleko (√2)','middle','s');[[276,70,0],[306,94,1],[372,146,2],[388,120,3]].forEach(([x,y,i])=>h+=C0(x,y,7,w[i][1])+T(x+12,y+5,w[i][0],'start','s'));return h+R(248,36,206,138,'--ink2')+T(350,196,'podobné blízko','middle','s')})();
+$('p4').innerHTML=tk(6,70,74,'koruna','--focus')+tk(86,70,74,'stromu','--noise')+tk(166,70,44,'?','--ink2')+A(216,87,238,87)+[['roste',.563],['kvete',.207],['usychá',.126],['šumí',.076],['zdražuje',.028]].map(([w,p],i)=>T(308,30+i*34,w,'end','s')+`<rect x="316" y="${16+i*34}" width="${p*160}" height="20" fill="var(${i<4?'--var':'--bias'})"/>`+T(322+p*160,31+i*34,cz(p,2),'start','s')).join('');
+$('p5').innerHTML=BX(8,40,130,66,'předtrénování|biliony tokenů','--bias','s')+A(140,73,160,73)+BX(164,40,130,66,'instruction|tuning (SFT)','--var','s')+A(296,73,316,73)+BX(320,40,132,66,'preference|a odměny','--noise','s')+T(73,28,'1','middle','b')+T(229,28,'2','middle','b')+T(386,28,'3','middle','b')+['doplňovač','odpovídá','odpovídá dobře'].map((t,i)=>T([73,229,386][i],136,t,'middle','b')).join('')+[['„Hl. město Francie?','a Německa?“'],['„Hlavní město','je Paříž.“'],['„Paříž.','Chceš vědět víc?“']].map((q,i)=>q.map((s,j)=>T([73,229,386][i],166+j*20,s,'middle','s t2')).join('')).join('')+T(230,232,'stále tatáž síť, jen se doučuje','middle','s');
+$('chat').innerHTML=[['&lt;uživatel&gt;',0],['Co',0],['je',0],['koruna',0],['stromu',0],['?',0],['&lt;asistent&gt;',0],['Větve',1],['s',1],['listím',1],['.',1],['&lt;konec&gt;',1]].map(([t,k])=>`<span class="tok${k?' hi':''}" ${k?'':'style="opacity:.6"'}>${t}</span>`).join('');
+/* --- BPE --- */
+let bw=[],bm=[],bl=[],bc=null;const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const merge=(w,a,b)=>{const o=[];for(let i=0;i<w.length;i++)if(i+1<w.length&&w[i]==a&&w[i+1]==b){o.push(a+b);i++}else o.push(w[i]);return o};
+function pairs(){const m=new Map;bw.forEach(w=>{for(let i=0;i+1<w.length;i++){const k=w[i]+'\u0001'+w[i+1];m.set(k,(m.get(k)||0)+1)}});return[...m].sort((a,b)=>b[1]-a[1])}
+const cnt=()=>bw.reduce((s,w)=>s+w.length,0);
+function bres(){bw=$('bt').value.toLowerCase().split(/\s+/).filter(Boolean).slice(0,60).map(w=>[...w,'_']);bc=new Set(bw.flat());bm=[];bl=[['start','–','–','–',bc.size,cnt()]];bdraw('Každý znak je zatím samostatný kousek. Podtržítko je konec slova.')}
+function bdraw(t){const last=bm.at(-1);$('bw').innerHTML=bw.map(w=>'<span style="display:inline-block;margin:0 10px 6px 0">'+w.map(s=>`<span class="tok${last&&s==last[0]+last[1]?' hi':''}">${esc(s)}</span>`).join('')+'</span>').join('');$('bsay').textContent=t;
+ $('btab').innerHTML='<tr><th>krok</th><th>dvojice</th><th>kolikrát</th><th>druhá</th><th>slovník</th><th>kousků</th></tr>'+bl.slice(-8).map(r=>'<tr>'+r.map(x=>`<td>${typeof x=='string'?esc(x):x}</td>`).join('')+'</tr>').join('');bnew()}
+function bnew(){let w=[...$('bn').value.toLowerCase().trim(),'_'];const un=w.filter(c=>!bc.has(c));bm.forEach(([a,b])=>w=merge(w,a,b));$('bo').innerHTML=w.map(s=>`<span class="tok${s.length>1?' hi':''}">${esc(s)}</span>`).join('')+(un.length?` <span class="small">Znak ${esc(un[0])} v textu nebyl. Skutečné tokenizéry začínají od všech bajtů, takže tohle nenastane.</span>`:'')}
+$('bs').onclick=()=>{const p=pairs();if(!p.length)return bdraw('Není co slepovat.');const[k,n]=p[0],[a,b]=k.split('\u0001');if(n<2)return bdraw('Žádná dvojice se už neopakuje, končím.');const tie=p[1]&&p[1][1]==n;bw=bw.map(w=>merge(w,a,b));bm.push([a,b]);bl.push([bm.length,`${a} + ${b}`,n,p[1]?p[1][1]:0,bc.size+bm.length,cnt()]);bdraw(`Slepil jsem „${a}“ a „${b}“, vyskytly se vedle sebe ${n}krát.${tie?' Stejně často byla i jiná dvojice, beru tu, která přišla první.':''} V textu je teď ${cnt()} kousků.`)};
+$('br').onclick=$('bt').oninput=bres;$('bn').oninput=bnew;$('b1').onclick=()=>{$('bt').value='token tokens train training learning model kings layers value values';$('bn').value='kingdoms';bres()};bres();
+/* --- Skip-Gram --- */
+const S2='král korunu klenot|královna klenot korunu|koruna král královna klenot|král klenot královna trůn|trůn král koruna klenot|královna trůn klenot král|banka korunu cena|cena mince koruna banka|mince banka kurz cena|kurz koruna mince banka|cena kurz banka mince|kurz cena koruna mince|strom korunu list|větev list strom kořen|koruna strom větev list|list kořen strom větev|kořen větev koruna strom|strom list větev kořen'.split('|').map(s=>s.replace('korunu','koruna').split(' ')),
+V2=[...new Set(S2.flat())],nV=V2.length,GR=w=>['král','královna','klenot','trůn'].includes(w)?0:['banka','mince','cena','kurz'].includes(w)?1:w=='koruna'?3:2,CG=['--focus','--bias','--noise'];
+const TC=V2.map(()=>V2.map(()=>0));S2.forEach(s=>s.forEach((a,i)=>s.forEach((b,j)=>{if(i!=j)TC[V2.indexOf(a)][V2.indexOf(b)]++})));const RC=TC.map(r=>r.reduce((a,b)=>a+b)),NP=RC.reduce((a,b)=>a+b);
+let sd=5,Wi,Wo,ep,ls,tm=0;function wloss(up){const gi=Wi.map(()=>[0,0]),go=Wo.map(()=>[0,0]);let l=0;for(let a=0;a<nV;a++){const z=Wo.map(b=>Wi[a][0]*b[0]+Wi[a][1]*b[1]),m=Math.max(...z),q=z.map(v=>Math.exp(v-m)),u=q.reduce((x,y)=>x+y);for(let j=0;j<nV;j++){const p=q[j]/u,d=RC[a]*p-TC[a][j];if(TC[a][j])l-=TC[a][j]*Math.log(p);for(const k of[0,1]){gi[a][k]+=d*Wo[j][k];go[j][k]+=d*Wi[a][k]}}}
+ if(up){const s=.3*nV/NP;for(let a=0;a<nV;a++)for(const k of[0,1]){Wi[a][k]-=s*gi[a][k];Wo[a][k]-=s*go[a][k]}ep++}ls=l/NP}
+function wres(){clearInterval(tm);tm=0;const r=mkr(sd),q=()=>[.2*(r()-.5),.2*(r()-.5)];Wi=V2.map(q);Wo=V2.map(q);ep=0;wloss(0);wdraw()}
+function wdraw(){const M=Math.max(1.2,...Wi.flat().map(Math.abs))*1.12,X=v=>230+v/M*205,Y=v=>165-v/M*150;let h=L(20,165,440,165,'--line')+L(230,10,230,320,'--line');const D=V2.map((w,i)=>({w,g:GR(w),x:X(Wi[i][0]),y:Y(Wi[i][1])})).sort((a,b)=>(b.g==3)-(a.g==3)||a.y-b.y),bx=D.map(d=>[d.x-6,d.y-6,d.x+6,d.y+6]);let dots='';
+ D.forEach(d=>{dots+=d.g==3?`<circle cx="${d.x}" cy="${d.y}" r="8" fill="#d33"/>`:C0(d.x,d.y,6,CG[d.g]);if(ep<=20&&d.g!=3)return;const W=d.w.length*7.8+4;let best=null;for(const r of[0,12,24,36,48,60]){for(const[a,b]of[[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]]){const cx=d.x+a*(12+W/2+r),cy=d.y+b*(15+r),q=[cx-W/2,cy-8,cx+W/2,cy+8];if(q[0]<2||q[2]>458||q[1]<2||q[3]>328||bx.some(o=>q[0]<o[2]&&o[0]<q[2]&&q[1]<o[3]&&o[1]<q[3]))continue;best=[cx,cy,q,r];break}if(best)break}
+  if(!best)best=[d.x,d.y-14,[0,0,0,0],0];bx.push(best[2]);if(best[3]>0)h+=`<line x1="${d.x}" y1="${d.y}" x2="${best[0]+Math.sign(d.x-best[0])*Math.min(W/2,Math.abs(d.x-best[0]))}" y2="${best[1]+(best[1]<d.y?6:-6)*(Math.abs(d.x-best[0])<W/2)}" stroke="var(--ink2)" stroke-width="1"/>`;h+=T(best[0],best[1]+5,d.w,'middle',d.g==3?'b':'s')});h+=dots;
+ $('w2').innerHTML=h;$('wi').textContent=`kolo ${ep} · ztráta ${cz(ls)}`;
+ const c=[0,1,2].map(g=>{const q=Wi.filter((_,i)=>GR(V2[i])==g);return[0,1].map(k=>q.reduce((s,v)=>s+v[k],0)/q.length)}),ok=Wi.filter((v,i)=>{const g=GR(V2[i]);if(g==3)return 0;const d=c.map(q=>Math.hypot(v[0]-q[0],v[1]-q[1]));return d.indexOf(Math.min(...d))==g}).length;
+ $('wsay').textContent=ep==0?'Náhodný začátek. Ztráta 2,56 = ln 13, síť tipuje naslepo mezi 13 slovy.':`Ze 12 jednoznačných slov je ${ok} nejblíž středu své skupiny. ${ep>=300?'Koruna zůstala blízko středu, k žádné skupině se nepřidala naplno.':''}`;$('wt').disabled=ep>=300}
+$('wt').onclick=()=>{if(tm)return;tm=setInterval(()=>{for(let i=0;i<4&&ep<300;i++)wloss(1);wloss(0);wdraw();if(ep>=300){clearInterval(tm);tm=0}},30)};$('wr').onclick=()=>{sd++;wres()};wres();
+/* --- teplota --- */
+const TW=['roste','kvete','usychá','šumí','zdražuje'],Z=[2,1,.5,0,-1];let ts=1;
+function tprob(){const t=+$('tt').value,P=+$('tp').value,e=Z.map(z=>Math.exp((z-2)/t)),s=e.reduce((a,b)=>a+b),p=e.map(v=>v/s);let c=0,k=0;while(k<5&&c<P-1e-9)c+=p[k++];if(P>=1)k=5;const q=p.map((v,i)=>i<k?v/(k<5?c:1):0);return{p,q,k}}
+function tdraw(){const{p,q,k}=tprob();$('ttv').textContent=cz(+$('tt').value,1);$('tpv').textContent=cz(+$('tp').value);$('tb').innerHTML=TW.map((w,i)=>T(92,30+i*38,w,'end')+`<rect x="102" y="${13+i*38}" width="${p[i]*280}" height="26" fill="var(--ink2)" opacity=".3"/><rect x="102" y="${13+i*38}" width="${q[i]*280}" height="26" fill="var(${i<4?'--var':'--bias'})" opacity=".85"/>`+T(110+Math.max(p[i],q[i])*280,31+i*38,i<k?cz(q[i],3):'uříznuto','start')).join('');
+ const H=-q.reduce((s,v)=>s+(v>0?v*Math.log2(v):0),0);$('tsay').textContent=`Losuje se ${k>1&&k<5?'ze':'z'} ${k==1?'jediného slova':k+' slov'}. ${H<1?'Text bude předvídatelný.':H>1.95?'Rozdělení je ploché, text bude pestrý a občas ujede.':'Vede „roste“, ale šanci mají i další.'}`}
+$('tt').oninput=$('tp').oninput=tdraw;$('td').onclick=()=>{const{q}=tprob(),r=mkr(ts++*77),n=[0,0,0,0,0];for(let i=0;i<20;i++){let u=r(),k=0;while(k<4&&(u-=q[k])>0)k++;while(q[k]==0)k--;n[k]++}$('tsay').textContent='20 losů: '+TW.map((w,i)=>n[i]?`${w} ${n[i]}×`:'').filter(Boolean).join(', ')+'.'};tdraw();
+/* --- faze --- */
+const Q=[['Model čte wikipedii a u každého místa hádá následující token.','1','Text je zároveň zadání i správná odpověď.'],['Dva lékaři vyberou, která ze dvou odpovědí je pro pacienta srozumitelnější.','3','Porovnání dvou odpovědí je právě učení z preferencí.'],['Model dostane 10 000 ukázek „dotaz a vzorová odpověď“.','2','Stejná ztráta jako předtím, ale jen na tokenech odpovědi.'],['Odpovědi jsou moc pestré, chci je zklidnit, aniž bych cokoli učil.','4','Stačí snížit teplotu nebo top-p. Váhy sítě se nemění.'],['Na otázku model odpoví dalšími pěti otázkami. Která fáze mu chybí?','2','Je to doplňovač dokumentů. Chybí mu instruction tuning.']];let qi=0;
+function qz(){$('qz').innerHTML='<b>'+Q[qi][0]+'</b>';$('qzs').textContent='Vyber odpověď.'}$('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){qi=(qi+1)%Q.length;qz()}else if(a)$('qzs').textContent=(a==Q[qi][1]?'Správně. ':'Ne. ')+Q[qi][2]};qz();
+/* --- kresby --- */
+const bars=(x,v,c)=>v.map((p,i)=>`<rect x="${x+i*24}" y="${250-p*200}" width="18" height="${p*200}" fill="var(${c})" fill-opacity=".45" stroke="var(${c})" stroke-width="2"/>`).join('')+L(x-6,250,x+122,250,'--ink2');
+const DR=[[
+[T(230,24,'„Koruna stromu“','middle','b'),'Nahoře napíšu text.'],
+[A(230,32,230,52)+tk(110,56,64,'korun','--focus')+tk(178,56,30,'a','--focus')+tk(222,56,64,'strom','--noise')+tk(290,56,30,'u','--noise')+T(336,78,'tokeny (BPE)','start','s'),'Tokenizace: rozsekám ho na časté kousky. Slovník vznikl pomocí BPE.'],
+[A(215,94,215,112)+T(215,130,'812 · 7 · 305 · 19')+T(336,130,'čísla','start','s'),'Každý kousek má číslo, pořadí ve slovníku. Samo nic neznamená.'],
+[A(215,138,215,156)+[0,1,2,3].map(i=>R(150+i*36,160,22,40,'--var')+L(150+i*36,173,172+i*36,173,'--var')+L(150+i*36,186,172+i*36,186,'--var')).join('')+T(336,184,'embedding','start','s'),'Embedding: podle čísla najdu řádek tabulky, vektor třeba 512 čísel. Podobné tokeny mají podobný vektor.'],
+[A(215,204,215,222)+BX(130,226,170,36,'transformer (decoder)','--bias','s')+A(215,264,215,282)+BX(130,286,170,34,'softmax přes slovník','--bias','s'),'Transformer a na konci softmax: pravděpodobnost pro každý token slovníku.'],
+[A(302,303,334,303)+T(340,308,'„roste“','start','b')+`<path d="M402 303H446V24H312" fill="none" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="5 4"/>`+A(318,24,304,24,'--ink2'),'Vylosuju token, připojím ho k textu a celé to jede znovu. Jeden průchod na jeden token.']],
+[
+[BX(20,30,180,66,'1 · předtrénování|hádej další token','--bias')+T(216,52,'biliony tokenů, znalosti','start','s')+T(216,72,'−log p(další token)','start','s'),'První fáze: hádá další token v obrovském množství textu. Vznikne doplňovač dokumentů se znalostmi.'],
+[A(110,98,110,126)+BX(20,130,180,66,'2 · instruction tuning|otázka → odpověď','--var')+T(216,152,'tisíce ukázek, forma','start','s')+T(216,172,'stejná loss, jen na odpovědi','start','s'),'Druhá fáze: stejná loss na ukázkách. Počítají se jen tokeny odpovědi. Naučí se odpovídat.'],
+[A(110,198,110,226)+BX(20,230,180,66,'3 · preference|A, nebo B?','--noise')+T(216,252,'člověk vybere lepší, chování','start','s')+T(216,272,'−log σ(známka A − známka B)','start','s'),'Třetí fáze: člověk vybere lepší ze dvou. Reward model se učí logistickou regresí na rozdílu známek.'],
+[T(20,324,'+ ověřitelné odměny (matematika, testy programů)','start','s'),'U matematiky a programů hodnotí automat. Odtud modely, které přemýšlejí před odpovědí.']],
+[
+[T(230,22,'… větev · STROM · list …','middle','b'),'Vezmu slovo a jeho sousedy v textu.'],
+[[0,1,2,3,4,5].map(i=>C0(50,60+i*30,9,i==2?'--focus':'--soft','stroke="var(--focus)" stroke-width="2"')).join('')+T(50,256,'one-hot','middle','s')+T(50,274,'strom','middle','b'),'Vstup: one-hot, jednička na místě slova strom.'],
+[[0,1].map(j=>[0,1,2,3,4,5].map(i=>`<line x1="60" y1="${60+i*30}" x2="142" y2="${115+j*42}" stroke="var(--line)"/>`).join('')+C0(152,115+j*42,11,'--bias')).join('')+T(152,200,'embedding','middle','b')+T(100,56,'W_in','middle','s'),'Úzká skrytá vrstva bez aktivace. Tohle je embedding, kvůli němu to celé děláme.'],
+[[0,1].map(j=>[0,1,2,3,4,5].map(i=>`<line x1="163" y1="${115+j*42}" x2="244" y2="${60+i*30}" stroke="var(--line)"/>`).join('')).join('')+[0,1,2,3,4,5].map(i=>C0(254,60+i*30,9,i==1||i==4?'--noise':'--soft','stroke="var(--noise)" stroke-width="2"')).join('')+T(204,56,'W_out','middle','s')+T(254,256,'softmax','middle','s')+T(254,274,'sousedé','middle','b'),'Výstup: softmax přes všechna slova. Má uhodnout sousedy, větev a list.'],
+[R(310,60,140,150,'--ink2')+[[340,90],[356,104],[336,112]].map(q=>C0(...q,6,'--noise')).join('')+[[410,170],[424,184],[404,190]].map(q=>C0(...q,6,'--bias')).join('')+`<circle cx="378" cy="142" r="7" fill="#d33"/>`+T(388,134,'koruna','start','s')+T(380,232,'mapa slov','middle','s'),'Výsledek: slova se stejnými sousedy leží u sebe. Koruna zůstane mezi, má jen jeden vektor.'],
+[T(230,318,'učí se samo z textu (self-supervised)'),'Nikdo nic neoznačoval, správnou odpověď dává sám text.']],
+[
+[bars(24,[.829,.112,.041,.015,.002],'--var')+T(84,282,'τ = 0,5','middle','b')+T(84,302,'jisté','middle','s'),'Nízká teplota: špičaté rozdělení, skoro vždy vyhraje první.'],
+[bars(170,[.563,.207,.126,.076,.028],'--noise')+T(230,282,'τ = 1','middle','b')+T(230,302,'jak je','middle','s'),'Teplota 1: přesně to, co dala síť.'],
+[bars(316,[.375,.227,.177,.138,.084],'--bias')+T(376,282,'τ = 2','middle','b')+T(376,302,'pestré','middle','s'),'Vysoká teplota: ploché, šanci dostanou i divná slova.'],
+[T(230,40,'pᵢ = softmax( zᵢ / τ )','middle','b'),'Vzorec: logity vydělím teplotou a pak softmax.'],
+[L(264,130,264,262,'--focus','stroke-dasharray="5 4"')+T(268,122,'top-p: uříznout','middle','s'),'Top-p: sčítám od největšího, dokud nedojdu k 0,9. Zbytek uříznu a losuju jen z toho, co zůstalo.']]];
+const C=[['Co dělá jeden krok BPE? Proč nenarazí na neznámé slovo?','Spočítá všechny dvojice sousedních kousků a nejčastější slepí do nového. Jednotlivé znaky ve slovníku zůstávají, takže se každé slovo dá v nejhorším vyhláskovat.','části 2 a 4, BPE'],
+['Proč je one-hot špatná reprezentace, i kdyby paměť nevadila?','Neříká nic o podobnosti. Skalární součin každých dvou různých slov je 0 a vzdálenost √2. Tabulka podobností je jednotková matice.','část 4, one-hot'],
+['Co znamená d ≪ |𝒱| a co by se pokazilo, kdyby d bylo stejně velké jako slovník?','Vektor je mnohem kratší než slovník. Síť musí šetřit, a tak dá podobným slovům podobné vektory. Při d = |𝒱| by mohla dát každému slovu vlastní směr, tedy zase one-hot, a tabulka by měla |𝒱|² vah.','část 4, embedding'],
+['Jak se Word2Vec učí bez anotací?','Skip-Gram ze slova předpovídá sousedy, CBOW ze sousedů slovo. Správné odpovědi jsou přímo v textu. Embedding je skrytá vrstva, přesněji řádky matice W<sub>in</sub>.','část 2 a ukázka B'],
+['Proč nestačí Word2Vec a potřebujeme transformer?','Word2Vec dá slovu jeden vektor bez ohledu na větu. Koruna je pak kompromis mezi třemi významy. Attention vektor upraví podle kontextu.','část 2 a stránka B11'],
+['Co přesně je loss při předtrénování?','Průměrná cross-entropy dalšího tokenu: −log pravděpodobnosti, kterou model dal správnému tokenu. Tříd je tolik, kolik má slovník tokenů.','část 4, předtrénování'],
+['Které tokeny se počítají při instruction tuningu a proč?','Jen tokeny odpovědi včetně koncové značky. Model se má naučit odpovídat a včas přestat, ne psát otázky za uživatele.','část 4, instruction tuning'],
+['Známky odpovědí jsou 1,5 a 0,3. S jakou pravděpodobností je první lepší a jaká je ztráta?','σ(1,5 − 0,3) = σ(1,2) = 0,769. Ztráta −ln 0,769 = 0,263.','část 4, preference'],
+['Jaký je rozdíl mezi RLHF a DPO?','RLHF nejdřív naučí reward model z porovnání a pak zpětnovazebním učením zvyšuje odměnu. DPO reward model vynechá a stejnou logistickou ztrátu použije přímo na pravděpodobnosti lepší a horší odpovědi.','část 4, preference'],
+['Proč jde u matematiky a programů učit bez lidí?','Odpověď se dá ověřit automaticky: výsledek sedí, testy projdou. Odměna je levná a jednoznačná.','část 2 a 4 (navíc)'],
+['Co udělá τ menší než 1 a co top-p?','Malé τ rozdělení zostří, nejlepší token získá, ostatní ztratí. Top-p nechá jen nejmenší skupinu nejlepších tokenů, jejichž součet dosáhne p, a zbytek zahodí.','část 4 a ukázka C'],
+['Proč jazykové modely halucinují?','Učí se věrohodné pokračování, ne pravdu. Vzácný fakt nejde odlišit od výmyslu. A testy hodnocené jen správně nebo špatně odměňují tip proti „nevím“.','část 2 a 4, halucinace']];
+
+/* --- kresleni --- */
+let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))}
+$('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr();
+/* --- otazky --- */
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const RT=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${RT.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=RT.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
+$('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate();
+</script></body></html>

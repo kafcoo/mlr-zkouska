@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B9 · Dilatovaná konvoluce a up-sampling</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.mem{grid-template-columns:1fr}}
+@media(max-width:560px){.nums{grid-template-columns:1fr 1fr}body{font-size:16px}}
+svg.fig{margin:0 auto}figure{margin:0}.fig2{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start}.fig2>svg{flex:1 1 250px;max-width:340px}
+.cell{cursor:pointer}pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.93em}
+.story{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--focus);border-radius:10px;padding:4px 16px;margin:14px 0}
+.terms dt{font-weight:600;margin-top:8px}.terms dd{margin:0 0 2px;max-width:68ch}
+.formula{font-size:19px;text-align:center;padding:8px 0;overflow-x:auto}.formula math{font-size:1.15em}
+a{color:var(--var)}h3 .tag{font-size:13px;color:var(--ink2);font-weight:400;margin-left:8px}
+.sizes td:nth-child(n+2){white-space:nowrap}
+input[type=number]{font:inherit;width:70px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+select{font:inherit;font-size:15px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
+@media(max-width:560px){td,th{padding:6px 5px}table{font-size:14.5px}.formula{font-size:16px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast B (Chmelík) · přednáška 9, snímky 20–24 a 32–46 (a receptivní pole z přednášky 8, snímky 38–39)</p>
+<h1>Dilatovaná konvoluce a up-sampling</h1>
+<p class="lead">Dvě otázky v jedné. Jak může síť vidět širší okolí, aniž by přidala váhy a zmenšila obrázek? A když ho přece jen zmenšila, jak ho zase zvětšit?</p>
+<p class="toc">Jak číst: části 1 a 2 popořadě, bez vzorců. V části 3 si všechno spočítáš klikáním, vzorce přijdou v části 4. Části 5–9 jsou trénink na zkoušku.</p>
+
+<div class="card terms"><p style="margin:0"><b>Než začneš: co bude potřeba z otázek B7 a B8</b></p>
+<dl style="margin:0">
+<dt>Konvoluce</dt><dd>Malé okénko vah (filtr, kernel) se posouvá po obrázku; v každém místě vynásobí a sečte. <b>Stride</b> = o kolik skáče, <b>padding</b> = nuly přidané kolem.</dd>
+<dt>Down-sampling a up-sampling</dt><dd>Zmenšení a zvětšení mapy. Zmenšuje <b>pooling</b> (z čtverečku 2 × 2 nechá jedno číslo) nebo konvoluce se stride 2.</dd>
+<dt>Receptivní pole</dt><dd>Kolik pixelů původního obrázku ovlivňuje jeden neuron.</dd>
+<dt>Segmentace</dt><dd>Úloha, kde má síť ke <b>každému pixelu</b> říct, co to je. Výstup proto musí být velký jako vstup.</dd>
+</dl></div>
+
+<h2 id="s1">1 · Příběh: mozaikář</h2>
+<p><b>Dívání.</b> Mozaikář kontroluje zeď přes šablonu s devíti kukátky. Když jsou kukátka těsně u sebe, vidí malý čtvereček. Šablonu ale jde roztáhnout: <b>pořád devět kukátek, jen s mezerami</b>. Najednou vidí z širšího místa, aniž by cokoli zmenšoval.</p>
+<p><b>Zvětšování.</b> Potom dostane maličký náčrtek 2 × 2 a má podle něj udělat mozaiku 4 × 4. Může:</p>
+<ul><li>každé políčko prostě <b>zkopírovat</b> na čtyři,</li><li>mezi sousedními barvami udělat <b>plynulý přechod</b>,</li><li>vrátit barvy <b>přesně tam, odkud je kdysi vyndal</b> (pokud si to zapsal) a zbytek nechat prázdný,</li><li>pro každé políčko náčrtku otisknout <b>razítko</b> tím silněji, čím větší je číslo. Kde se razítka překryjí, barva se sečte a vzniknou tmavší flíčky.</li></ul>
+<div class="card"><svg id="p1" class="fig" viewBox="0 0 420 270" style="max-width:640px" role="img" aria-label="Šablona s kukátky u sebe a roztažená, a razítka s překryvem"></svg></div>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>devět kukátek</td><td><b>filtr 3 × 3</b> (devět vah)</td></tr>
+<tr><td>roztažení šablony</td><td><b>dilatace δ</b> (dilatovaná konvoluce)</td></tr>
+<tr><td>kopírování políček</td><td><b>nearest interpolation</b></td></tr>
+<tr><td>plynulý přechod</td><td><b>bilinear interpolation</b></td></tr>
+<tr><td>vrátit na zapsané místo</td><td><b>unpooling</b> se „switches“</td></tr>
+<tr><td>razítkování</td><td><b>transponovaná konvoluce</b></td></tr>
+<tr><td>tmavší flíčky v překryvu</td><td><b>šachovnicový artefakt</b></td></tr></table></div>
+<p class="small"><b>Kde příběh přestává platit:</b> razítko v příběhu má pevný tvar a jen přidává barvu. V síti se tvar razítka <b>učí</b> a váhy mohou být i záporné.</p>
+
+<h2 id="s2">2 · Pojmy po jednom</h2>
+
+<h3 id="s21">2.1 Problém: vidět daleko a neztratit detail</h3>
+<p>Aby neuron poznal velkou věc, potřebuje velké receptivní pole. Zvětšit ho jde poolingem, jenže ten <b>zmenší mapu</b> a přesná poloha se ztratí. U segmentace je to špatně. Dvě řešení: nezmenšovat (dilatace), nebo zmenšit a pak zase zvětšit (up-sampling).</p>
+
+<h3 id="s22">2.2 Dilatovaná konvoluce</h3>
+<p>Váhy filtru se rozestoupí. Při dilataci δ = 2 filtr čte každý druhý pixel, mezi váhami je mezera jeden pixel.</p>
+<div class="card"><svg id="dil" class="fig" viewBox="0 0 420 200" style="max-width:640px" role="img" aria-label="Filtr 3 na 3 s dilatací 1, 2 a 3"></svg></div>
+<p><b>Dilatovaná (à trous, „s dírami“) konvoluce</b> = konvoluce, kde jsou mezi váhami filtru mezery δ − 1. <b>Vah je pořád devět</b>, ale okénko je široké (F − 1) · δ + 1 pixelů. Obrázek se <b>neroztahuje</b>, roztahuje se filtr. S paddingem P = (F − 1) · δ / 2 zůstane výstup stejně velký jako vstup.</p>
+<p class="small">Pomůcka: <i>stejné hrábě, jen roztažené zuby</i>.</p>
+<details class="ask"><summary>Zkus si: jak široké okénko má filtr 3 × 3 při δ = 4?</summary><p>(3 − 1) · 4 + 1 = 9 pixelů. Vah je pořád devět.</p></details>
+
+<h3 id="s23">2.3 Receptivní pole roste mnohem rychleji</h3>
+<p>Tři konvoluce 3 × 3 za sebou. Obyčejné vidí 3 → 5 → 7 pixelů. S dilatací 1, 2, 4 vidí <b>3 → 7 → 15</b>, a to se stejnými 27 vahami. Jediný filtr, který vidí 15 × 15, by potřeboval 225 vah.</p>
+<div class="card"><svg id="rfd" class="fig" viewBox="0 0 420 210" style="max-width:640px" role="img" aria-label="Receptivní pole 7 na 7 obyčejně a 15 na 15 s dilatacemi 1, 2, 4"></svg></div>
+<p><b>Když se dilatace zdvojnásobuje, pole roste exponenciálně; u obyčejných konvolucí jen po dvou pixelech.</b></p>
+<details class="ask"><summary>Zkus si: kolik by bylo pole po čtvrté vrstvě s δ = 8?</summary><p>15 + 2 · 8 = 31 pixelů.</p></details>
+
+<h3 id="s24">2.4 Pozor na díry (gridding)</h3>
+<p>Když se všude použije stejná dilatace (třeba 2, 2, 2), některé pixely se do výsledku <b>nikdy nedostanou</b>. Pole je 13 × 13, ale výstup vidí jen 49 ze 169 pixelů, v pravidelné mřížce.</p>
+<div class="card"><svg id="grd" class="fig" viewBox="0 0 420 220" style="max-width:640px" role="img" aria-label="Dilatace 2,2,2 nechá díry, dilatace 1,2,3 ne"></svg></div>
+<p><b>Gridding artefakt</b> = díry v tom, co výstup vidí. Lék: dilatace střídat tak, aby neměly společný dělitel (1, 2, 3 nebo 1, 2, 5).</p>
+
+<h3 id="s25">2.5 Zvětšování: čtyři způsoby</h3>
+<p>Segmentační nebo generativní síť potřebuje dostat mapu zpátky na plnou velikost. Stejný vstup 2 × 2, čtyři různé výsledky 4 × 4:</p>
+<div class="card"><svg id="four" class="fig" viewBox="0 0 420 420" style="max-width:600px" role="img" aria-label="Nearest, bilinear, unpooling a transponovaná konvoluce ze vstupu 2 na 2"></svg></div>
+<div class="scroll"><table><tr><th>Metoda</th><th>Co potřebuje</th><th>Učí se?</th></tr>
+<tr><td><b>nearest</b></td><td>nic</td><td>ne</td></tr>
+<tr><td><b>bilinear</b></td><td>nic</td><td>ne</td></tr>
+<tr><td><b>unpooling</b></td><td>zapamatované polohy maxim (switches)</td><td>ne</td></tr>
+<tr><td><b>transponovaná konvoluce</b></td><td>filtr a stride</td><td><b>ano</b></td></tr></table></div>
+<p><b>Interpolace</b> = nová čísla se dopočítají ze sousedů podle pevného pravidla. Nearest zkopíruje nejbližší. Bilinear udělá mezi sousedy přímku v obou směrech: mezi 2 a 5 leží 3 a 4.</p>
+<p class="small">Bilinear tady má „rohy na rohy“ (align_corners=True), proto vycházejí celá čísla. Výchozí nastavení PyTorch zarovnává středy pixelů a čísla vyjdou jinak, princip je stejný.</p>
+
+<h3 id="s26">2.6 Unpooling</h3>
+<p>Max pooling si při zmenšování <b>zapíše, kde v čtverečku leželo maximum</b> (tomu zápisu se říká <b>switches</b>). Unpooling pak vrátí číslo přesně na to místo a zbytek vyplní nulami.</p>
+<div class="card"><svg id="unp" class="fig" viewBox="0 0 420 220" style="max-width:660px" role="img" aria-label="Max pooling 4 na 4, switches a unpooling"></svg></div>
+<p><b>Unpooling není opak poolingu.</b> Z 16 čísel pooling 12 zahodil a ta se nevrátí. Proto je výstup řídký a za unpoolingem obvykle následuje konvoluce, která díry zaplní. Stojí to paměť na switches. Po average poolingu unpooling nejde, použije se interpolace.</p>
+<details class="ask"><summary>Zkus si: kolik čísel z mapy 4 × 4 přežije max pooling 2 × 2?</summary><p>4 ze 16.</p></details>
+
+<h3 id="s27">2.7 Transponovaná konvoluce krok po kroku</h3>
+<p>Obyčejná konvoluce <b>sbírá</b>: devět vstupů → jeden výstup. Transponovaná <b>rozdává</b>: jeden vstup → devět výstupů. Každé vstupní číslo vynásobí celý filtr a tu kopii <b>přičte</b> do výstupu. Při stride 2 se každá další kopie posune o dvě políčka.</p>
+<p>Nejdřív v jednom řádku. Vstup [3, 5], filtr [1, 2, 1], stride 2:</p>
+<div class="card"><svg id="t1d" class="fig" viewBox="0 0 420 190" style="max-width:620px" role="img" aria-label="Transponovaná konvoluce v jednom rozměru"></svg></div>
+<p>Výsledek je <b>[3, 6, 8, 10, 5]</b>. Prostřední číslo dostalo příspěvek od obou: 3 · 1 + 5 · 1 = 8. Obecně pro [a, b] vyjde [a, 2a, a + b, 2b, b].</p>
+<p>Ve dvou rozměrech je to totéž. Vstup 2 × 2, filtr 3 × 3 samé jedničky, stride 2:</p>
+<div class="card"><svg id="t2d" class="fig" viewBox="0 0 420 240" style="max-width:660px" role="img" aria-label="Čtyři razítka složená do výstupu 5 na 5"></svg></div>
+<p><b>Transponovaná konvoluce</b> = učitelné zvětšení: kopie filtru násobené vstupními čísly, posouvané o stride, v překryvech sečtené. Váhy filtru se učí jako u obyčejné konvoluce.</p>
+<p class="small">Pomůcka: <i>konvoluce sbírá, transponovaná rozhazuje</i>. Říká se jí taky „dekonvoluce“, ale to je špatný název: nic zpátky nerozplete.</p>
+<details class="ask"><summary>Zkus si: vstup [1, 2], filtr [1, 1], stride 2. Co vyjde?</summary><p>[1, 1, 2, 2]. Kopie se nepřekrývají, takže to vypadá jako nearest.</p></details>
+
+<h3 id="s28">2.8 Proč se tomu říká transponovaná: maticový součin</h3>
+<p>Konvoluce je jen násobení a sčítání, takže se dá zapsat jako <b>jedna velká tabulka C krát vstup</b>. Každý řádek C je jedna pozice filtru. Na našem řádkovém příkladu (vstup délky 5, filtr [1, 2, 1], stride 2, výstup délky 2):</p>
+<div class="card"><svg id="mat" class="fig" viewBox="0 0 420 300" style="max-width:640px" role="img" aria-label="Matice C dva krát pět a transponovaná pět krát dva"></svg></div>
+<p>Konvoluce: C (2 × 5) z pěti čísel udělá dvě. Když tabulku <b>překlopíš</b> (řádky na sloupce), dostaneš Cᵀ (5 × 2), která z dvou čísel udělá pět. A vyjde přesně [a, 2a, a + b, 2b, b].</p>
+<p><b>Transponovaná konvoluce = násobení maticí Cᵀ.</b> Transpozice není inverze: vrátí se <b>tvar, ne hodnoty</b>. Se stride &gt; 1 má C méně řádků než sloupců, takže žádná inverze ani neexistuje, informace se ztratila (rozmíchané vajíčko nerozmícháš zpátky).</p>
+
+<h3 id="s29">2.9 Šachovnicový artefakt</h3>
+<p>Spočítej, kolik kopií filtru dopadlo na které políčko výstupu. U filtru 3 × 3 a stride 2 to není všude stejné: <b>1, 2 nebo 4</b>. Políčka se 4 kopiemi jsou pak asi 4× jasnější než ta s 1. Vzniká pravidelná mřížka.</p>
+<div class="card"><svg id="chk" class="fig" viewBox="0 0 420 210" style="max-width:640px" role="img" aria-label="Počty kopií 1, 2, 4 pro filtr 3x3 a stride 2 a rovnoměrné pro 4x4"></svg></div>
+<p><b>Příčina:</b> strana filtru (3) není dělitelná stridem (2), takže se kopie překrývají nestejně. Léky: filtr dělitelný stridem (4 × 4, stride 2), nebo jistější <b>bilinear zvětšení a za ním obyčejná konvoluce</b>. Naučené váhy to trochu vyrovnají, ale zřídka úplně.</p>
+<p class="small">Pomůcka: <i>kde se razítka kryjí víc, je tmavší flek</i>.</p>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--var)"><b>Hrábě</b><span>Dilatace: stejných 9 vah, roztažené. Vidí dál, mapa se nezmenší.</span></div><div style="--c:var(--noise)"><b>Čtyři zvětšováky</b><span>Nearest, bilinear, unpooling, transponovaná. Učí se jen ta poslední.</span></div><div style="--c:var(--bias)"><b>Razítka</b><span>Transponovaná rozdává a sčítá. Nestejný překryv = šachovnice.</span></div></div>
+
+<h2 id="s3">3 · Teď si to vyzkoušej</h2>
+
+<h3 id="d1">A · Posouvej roztažený filtr</h3>
+<p>Obrázek 7 × 7 z přednášky, všech devět vah je 1, takže výstup je prostě součet devíti čtených pixelů.</p>
+<ol><li>Klikni na políčko výstupu a zkontroluj si součet.</li><li>Přepni δ z 1 na 2 a 3. Okénko roste (3, 5, 7), vah je pořád 9 a výstup zůstává 7 × 7.</li><li>Pravý dolní roh při δ = 2 dává 11, jako na snímku.</li></ol>
+<div class="card">
+ <div class="ctl"><label>dilatace δ <input type="range" id="da" min="1" max="3" value="2"><b id="dav"></b></label></div>
+ <svg id="ad" class="fig" viewBox="0 0 440 330" style="max-width:700px" role="img" aria-label="Interaktivní dilatovaná konvoluce"></svg>
+ <p class="say" id="adsay" aria-live="polite"></p>
+</div>
+
+<h3 id="d2">B · Vyber si dilatace a hledej díry</h3>
+<p>Tři konvoluce 3 × 3 za sebou. Mapa ukazuje, které pixely vstupu se dostanou do prostředního výstupu. Tmavší = víc cest, oranžová = díra.</p>
+<ol><li>1, 2, 4: pole 15 × 15 bez děr.</li><li>2, 2, 2: pole 13 × 13, ale vidí jen 49 pixelů.</li><li>Najdi jinou trojici bez děr, třeba 1, 2, 5.</li></ol>
+<div class="card">
+ <div class="ctl"><label>δ1 <select class="dd"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>δ2 <select class="dd"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label><label>δ3 <select class="dd"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label><label><input type="checkbox" id="pc"> počty cest</label></div>
+ <div class="ctl"><button data-tri="111">1, 1, 1</button><button data-tri="124">1, 2, 4</button><button data-tri="222">2, 2, 2</button><button data-tri="125">1, 2, 5</button></div>
+ <svg id="hole" class="fig" viewBox="0 0 440 440" style="max-width:520px" role="img" aria-label="Mapa toho, co vidí prostřední výstup"></svg>
+ <p class="say" id="holesay" aria-live="polite"></p>
+</div>
+
+<h3 id="d3">C · Zvětši si to sám čtyřmi způsoby</h3>
+<p>Klikni na číslo ve vstupu (přičte 1). V unpoolingu klikni na libovolné políčko: maximum svého čtverečku se přestěhuje tam, jako by ho tam pooling našel.</p>
+<div class="card">
+ <div class="ctl"><button id="ureset">Obnovit</button><label><input type="checkbox" id="uminus"> klik odečítá</label></div>
+ <svg id="up" class="fig" viewBox="0 0 440 492" style="max-width:600px" role="img" aria-label="Interaktivní zvětšování"></svg>
+ <p class="say" id="upsay" aria-live="polite">Transponovaná konvoluce tady používá filtr 2 × 2 (1; 0,5; 0,5; 0,25) se stridem 2, takže se kopie nepřekrývají.</p>
+</div>
+
+<h3 id="d4">D · Razítkuj krok po kroku</h3>
+<p>Mačkej „Další razítko“: vstupní číslo vynásobí filtr a přičte ho do výstupu. Pod výstupem je, kolik kopií kam dopadlo (tmavší = víc).</p>
+<ol><li>Filtr 3 × 3, stride 2: počty 1, 2, 4.</li><li>Přepni na 4 × 4: uvnitř všude 4, jen okraje jsou slabší.</li><li>Filtr 2 × 2, stride 2: nepřekrývá se nic.</li><li>Stride 1: skoro všechno se překrývá, ale pravidelně, a výstup neroste tolik.</li></ol>
+<div class="card">
+ <div class="ctl"><label>vstup N×N <select id="tn"><option selected>2</option><option>3</option><option>4</option></select></label><label>filtr F×F <select id="tf"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label><label>stride S <select id="ts"><option>1</option><option selected>2</option><option>3</option></select></label></div>
+ <div class="ctl"><button id="tnext">Další razítko</button><button id="tall">Všechna</button><button id="tres">Od začátku</button></div>
+ <svg id="st" class="fig" viewBox="0 0 440 330" style="max-width:700px" role="img" aria-label="Skládání razítek"></svg>
+ <p class="say" id="stsay" aria-live="polite"></p>
+</div>
+
+<h3 id="d5">E · Matice C a její transpozice</h3>
+<p>Vstup 4 × 4, filtr 3 × 3 s vahami 1 až 9 (aby bylo vidět, kde která je), bez paddingu, stride 1. Výstup konvoluce je 2 × 2, matice C má 4 řádky a 16 sloupců.</p>
+<ol><li>Klikni na řádek matice C: uvidíš, které okénko vstupu ten řádek čte.</li><li>Stejný řádek je ve vedlejší transpozici sloupec: je to <b>razítko</b>, které dané číslo otiskne.</li></ol>
+<div class="card">
+ <svg id="cm" class="fig" viewBox="0 0 440 330" style="max-width:700px" role="img" aria-label="Matice C a transpozice"></svg>
+ <p class="say" id="cmsay" aria-live="polite"></p>
+</div>
+
+<h2 id="s4">4 · Vzorce po kouscích</h2>
+
+<h3 id="s41">4.1 Dilatovaná konvoluce</h3>
+<p>Klikni na kus (jeden kanál, stejné značení jako u B7):</p>
+<div class="card"><div class="eq" id="eqd">
+<button data-k="z" style="--c:var(--ink)"><math><mi>z</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo></math><small>výstup</small></button>=
+<button data-k="s" style="--c:var(--noise)"><math><munder><mo>∑</mo><mi>u</mi></munder><munder><mo>∑</mo><mi>v</mi></munder></math><small>sečti</small></button>
+<button data-k="x" style="--c:var(--var)"><math><mi>x</mi><mo>(</mo><mi>i</mi><mo>+</mo><mi>δ</mi><mi>u</mi><mo>,</mo><mi>j</mi><mo>+</mo><mi>δ</mi><mi>v</mi><mo>)</mo></math><small>pixel</small></button>
+<button data-k="w" style="--c:var(--bias)"><math><mi>w</mi><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo></math><small>váha</small></button></div>
+<p class="say" id="eqdsay" aria-live="polite"></p></div>
+<p>Jediný rozdíl proti obyčejné konvoluci je <b>δ před u a v</b>. Násobí se <b>posun uvnitř filtru</b>, ne poloha (i, j) v obrázku. Kdyby se násobila poloha, výstup by se jen podvzorkoval.</p>
+<p>Šířka okénka: (F − 1) · δ + 1. Padding pro stejnou velikost: P = (F − 1) · δ / 2. Parametry: F·F·D·K + K, <b>δ žádné nepřidá</b>. Pole po řetězci vrstev: 1 + (F − 1) · (δ₁ + δ₂ + …), pro 1, 2, 4 tedy 1 + 2 · 7 = 15.</p>
+
+<h3 id="s42">4.2 Konvoluce jako matice</h3>
+<div class="formula"><math display="block"><mtext>konvoluce:</mtext><mspace width=".5em"/><mi>vec</mi><mo>(</mo><mi>Z</mi><mo>)</mo><mo>=</mo><mi>C</mi><mspace width=".3em"/><mi>vec</mi><mo>(</mo><mi>X</mi><mo>)</mo></math></div>
+<div class="formula"><math display="block"><mtext>transponovaná:</mtext><mspace width=".5em"/><mi>vec</mi><mo>(</mo><mi>Y</mi><mo>)</mo><mo>=</mo><msup><mi>C</mi><mo>⊤</mo></msup><mspace width=".3em"/><mi>vec</mi><mo>(</mo><mi>Z</mi><mo>)</mo></math></div>
+<div class="scroll"><table><tr><th>Značka</th><th>Znamená</th></tr>
+<tr><td>vec(·)</td><td>rozbal tabulku po řádcích do jednoho dlouhého sloupce</td></tr>
+<tr><td>X, Z, Y</td><td>vstup, výstup konvoluce, zvětšený výstup (Y ≠ X)</td></tr>
+<tr><td>C</td><td>konvoluční matice: řídká, samé nuly a opakující se váhy filtru</td></tr>
+<tr><td>Cᵀ</td><td>C překlopená (řádky ↔ sloupce)</td></tr></table></div>
+<p>Rozměr C: pro vstup M × M (po paddingu) má <b>⌈M/S⌉² řádků a M² sloupců</b> (⌈ ⌉ = zaokrouhli nahoru). Pro M = 8: stride 1 → 64 × 64, stride 2 → 16 × 64. Příklad z přednášky: 5 × 5 se stride 2 → C je 9 × 25, Z je 3 × 3 a Cᵀ vec(Z) je zase 5 × 5, ale hodnoty se od X liší o 122 %.</p>
+<p class="small">Matice je jen vysvětlení, nikdo ji tak nepočítá (pro 256 × 256 by měla 4 miliardy políček). V přednášce se při odvození okénko kotví levým horním rohem, ne středem. Padding ve snímcích: N × N se doplní na M × M, M = N + (F − 1).</p>
+
+<h3 id="s43">4.3 Jak velký bude výstup transponované konvoluce</h3>
+<div class="formula"><math display="block"><mtext>výstup</mtext><mo>=</mo><mo>(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>·</mo><mi>S</mi><mo>+</mo><mi>F</mi><mspace width="1em"/><mtext>(bez paddingu)</mtext></math></div>
+<p>(N − 1) posunů po S políčkách plus šířka posledního razítka. Padding transponované konvoluce naopak okraje <b>ubírá</b> (−2P). Pro N = 3, F = 3, S = 2: 2 · 2 + 3 = 7.</p>
+
+<div class="card" id="rozmery"><h3 style="margin-top:0">Rozměry na jednom místě <span class="tag">stejný tahák je na B7, B8 i B9</span></h3>
+<div class="formula"><math display="block"><msub><mi>W</mi><mtext>out</mtext></msub><mo>=</mo><mo>⌊</mo><mfrac><mrow><mi>W</mi><mo>−</mo><msub><mi>F</mi><mtext>eff</mtext></msub><mo>+</mo><mn>2</mn><mi>P</mi></mrow><mi>S</mi></mfrac><mo>⌋</mo><mo>+</mo><mn>1</mn><mo>,</mo><mspace width="1em"/><msub><mi>F</mi><mtext>eff</mtext></msub><mo>=</mo><mo>(</mo><mi>F</mi><mo>−</mo><mn>1</mn><mo>)</mo><mi>δ</mi><mo>+</mo><mn>1</mn><mo>,</mo><mspace width="1em"/><msub><mi>D</mi><mtext>out</mtext></msub><mo>=</mo><mi>K</mi></math></div>
+<p class="small"><b>W</b> šířka vstupu (výška se počítá stejně), <b>F</b> strana filtru, <b>P</b> počet vrstev nul na okraji, <b>S</b> krok, <b>K</b> počet filtrů, <b>δ</b> dilatace (rozestup vah, viz B9; u obyčejné konvoluce δ = 1, takže F<sub>eff</sub> = F). ⌊ ⌋ = zaokrouhli dolů. Parametry konvoluce: <b>F · F · D · K + K</b>, kde D je hloubka vstupu.</p>
+<div class="scroll"><table class="sizes"><tr><th>Vrstva</th><th>Vstup</th><th>Výstup</th><th class="num">Parametry</th></tr>
+<tr><td>konvoluce 3×3, S=1, P=1, K=16</td><td>32×32×3</td><td>32×32×16</td><td class="num">448</td></tr>
+<tr><td>max pooling 2×2, S=2</td><td>32×32×16</td><td>16×16×16</td><td class="num">0</td></tr>
+<tr><td>konvoluce 1×1, K=4</td><td>32×32×16</td><td>32×32×4</td><td class="num">68</td></tr>
+<tr><td>dilatovaná 3×3, δ=2, P=2, K=16</td><td>32×32×16</td><td>32×32×16</td><td class="num">2 320</td></tr>
+<tr><td>transponovaná 3×3, S=2, P=1, +1, K=16</td><td>16×16×16</td><td>32×32×16</td><td class="num">2 320</td></tr></table></div>
+<p class="small">Transponovaná konvoluce (zvětšuje, viz B9) má jiný vzorec: <b>(W − 1) · S − 2P + F + přídavek</b>, tady (16 − 1) · 2 − 2 + 3 + 1 = 32. „+1“ je ten přídavek (v PyTorch <code>output_padding</code>): jeden řádek a sloupec navíc.</p></div>
+
+
+<h2 id="s5">5 · Jak to poznáš v praxi</h2>
+<ul><li><b>Ve vygenerovaném obrázku je jemná mřížka:</b> transponovaná konvoluce s nestejným překryvem. Zkus bilinear + konvoluci.</li>
+<li><b>Segmentace vynechává detaily v pravidelném vzoru:</b> podívej se na dilatace, možná mají společný dělitel.</li>
+<li><b>Potřebuješ větší pole bez ztráty rozlišení:</b> dilatace. Daň je, že se počítá na velké mapě, takže je to drahé na paměť a čas.</li></ul>
+<h3>Jak to vypadá v PyTorch</h3>
+<pre><code>nn.Conv2d(64, 64, 3, padding=2, dilation=2)      # δ = 2: 36 928 parametrů, W×H zůstane
+pool = nn.MaxPool2d(2, return_indices=True)
+z, idx = pool(x)                                 # idx = switches
+u = nn.MaxUnpool2d(2)(z, idx)                    # 0 parametrů
+nn.ConvTranspose2d(64, 32, 3, stride=2,
+    padding=1, output_padding=1)                 # 16×16 → 32×32, 18 464 parametrů
+nn.Upsample(scale_factor=2, mode="bilinear")     # bez parametrů</code></pre>
+<h3>Spočítej</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2 id="s6">6 · Obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň a říkej větu pod obrázkem nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0" class="on">A · Dilatace</button><button data-d="1">B · Zvětšování</button><button data-d="2">C · Razítka</button><button data-d="3">D · Matice</button></div>
+<div class="card"><svg id="draw" class="fig" viewBox="0 0 420 330" style="max-width:620px" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2 id="s7">7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<ol class="oral">
+<li><b>Motivace.</b><p class="say2">Potřebuju velké receptivní pole a u segmentace i plné rozlišení. Buď nezmenšuju a použiju dilataci, nebo zmenšuju a pak zvětšuju.</p></li>
+<li><b>Dilatovaná konvoluce.</b> Kreslím obrázek A.<p class="say2">Mezi váhami jsou mezery, δ násobí posuny filtru. Vah je stejně, okénko má (F−1)δ+1. Dilatace 1, 2, 4 dají pole 15, obyčejné konvoluce jen 7. Se stejnou dilatací všude vznikají díry.</p></li>
+<li><b>Čtyři způsoby zvětšení.</b> Kreslím obrázek B.<p class="say2">Nearest a bilinear interpolují, unpooling vrací maxima na zapamatovaná místa, transponovaná konvoluce se učí.</p></li>
+<li><b>Transponovaná konvoluce.</b> Kreslím obrázek C.<p class="say2">Každý vstup vynásobí filtr a přičte ho do výstupu, posun je stride. Pro [a, b] a filtr [1, 2, 1] vyjde [a, 2a, a+b, 2b, b].</p></li>
+<li><b>Maticově.</b> Kreslím obrázek D.<p class="say2">Konvoluce je vec(Z) = C vec(X). Transponovaná násobí Cᵀ. Vrátí tvar, ne hodnoty, takže „dekonvoluce“ je špatný název.</p></li>
+<li><b>Artefakt.</b><p class="say2">Když filtr není dělitelný stridem, některá políčka dostanou víc příspěvků a vznikne šachovnice. Pomůže dělitelný filtr, nebo bilinear a konvoluce.</p></li></ol>
+
+<h2 id="s8">8 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2 id="s9">9 · Kde se dá uklouznout</h2>
+<ul>
+<li><b>δ násobí posuny ve filtru, ne polohu v obrázku.</b></li>
+<li><b>Dilatace nepřidává váhy,</b> ale okénko je širší a padding musí být větší.</li>
+<li><b>Transponovaná konvoluce není inverze</b> a unpooling není opak poolingu: ztracené hodnoty se nevrátí.</li>
+<li><b>Jen transponovaná konvoluce má parametry.</b> Nearest, bilinear a unpooling ne.</li>
+<li><b>Čísla z bilinear závisí na zarovnání</b> (align_corners). Na zkoušce stačí princip.</li>
+<li><b>Počty kopií 9 / 12 / 4 a 25 / 20 / 4</b> v přednášce jsou obě správně: první je výřez 5 × 5, druhý celý výstup 7 × 7.</li>
+<li><b>Invertibilita C při stride 1</b> závisí na konkrétním filtru, ne na stridu samotném. Při stride &gt; 1 neexistuje nikdy.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednášky 9 a 8 (Slides). Příběh s mozaikářem, příklady [3, 5], razítka 2 × 2 a matice s vahami 1–9 jsou vlastní; obrázek 7 × 7, čtveřice 2, 5, 8, 11 a unpooling 4 × 4 jsou z přednášky.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s);
+const nf=(v,d=0)=>{const [a,b]=Math.abs(v).toFixed(d).split('.');return (v<0&&(+a||+b)?'−':'')+a.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+(b?','+b:'')};
+const num=v=>nf(v,Number.isInteger(v)?0:(Math.abs(v*10-Math.round(v*10))<1e-9?1:2));
+const R=(x,y,w,h,f='none',s='var(--line)',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${s}" ${o}/>`;
+const T=(x,y,t,a='middle',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const L=(x1,y1,x2,y2,c='var(--ink)',w=2,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${o}/>`;
+const AR=(x1,y1,x2,y2,c='var(--ink)',w=2)=>{const a=Math.atan2(y2-y1,x2-x1),p=(d,s)=>`${x2-d*Math.cos(a+s)} ${y2-d*Math.sin(a+s)}`;return L(x1,y1,x2-4*Math.cos(a),y2-4*Math.sin(a),c,w)+`<path d="M${x2} ${y2}L${p(10,.45)}L${p(10,-.45)}z" fill="${c}"/>`};
+/* mřížka čísel: heat = maximum pro podbarvení, hl = funkce (r,c) -> barva rámečku, data = atribut */
+function grid(m,x,y,s,o={}){let h='',fr='';m.forEach((row,r)=>row.forEach((v,c)=>{const X=x+c*s,Y=y+r*s;
+ const f=o.fill?o.fill(r,c,v):(o.heat&&typeof v=='number'&&v?(v>0?'var(--var)':'var(--bias)'):'var(--card)');
+ const op=o.heat&&!o.fill&&typeof v=='number'&&v?` fill-opacity="${(.12+.5*Math.min(1,Math.abs(v)/o.heat)).toFixed(2)}"`:(o.op?` fill-opacity="${o.op(r,c,v)}"`:'');
+ h+=R(X,Y,s,s,f,'var(--line)',op+(o.data?` data-${o.data}="${r},${c}" class="cell"`:''));
+ if(v!==''&&v!=null&&!o.notext)h+=T(X+s/2,Y+s/2+5,typeof v=='number'?num(v):v,'middle',(o.fs?`style="font-size:${o.fs}px"`:'')+' pointer-events="none"');
+ const k=o.hl&&o.hl(r,c);if(k)fr+=R(X+1.5,Y+1.5,s-3,s-3,'none',k,'stroke-width="3" pointer-events="none"')}));return h+fr}
+/* kreslení po tazích */
+function stepper(DR){let di=0,ds=1;const dr=()=>{const a=DR[di];$('draw').setAttribute('viewBox','0 0 420 '+(a.h||330));$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+ $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr()}
+/* otázky s hodnocením */
+function cards(C,KEY){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ const N=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: <a href="#${c[3]}">${c[2]}</a></p><div class="rate" data-i="${i}">${N.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=N.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`};
+ $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+/* poznávací kvíz: Q = [zadání, [možnosti], index správné, vysvětlení] */
+function quiz(Q){let i=0;const show=()=>{const q=Q[i];$('qz').innerHTML=q[0];$('qzb').innerHTML=q[1].map((o,j)=>`<button data-a="${j}">${o}</button>`).join('')+'<button id="qzn">Další případ</button>';$('qzs').textContent='Vyber odpověď.'};
+ $('qzb').onclick=e=>{if(e.target.id=='qzn'){i=(i+1)%Q.length;show()}else if(e.target.dataset.a!=null)$('qzs').innerHTML=(+e.target.dataset.a==Q[i][2]?'Správně. ':'Ne. ')+Q[i][3]};show()}
+/* klikací vzorec */
+function eqbar(id,say,E,first){const f=k=>{document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));$(say).innerHTML=E[k]};$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset.k)};f(first)}
+
+const P=(d,c='var(--ink)',w=2,o='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${o}/>`;
+const blank=n=>Array.from({length:n},()=>Array(n).fill(0));
+/* transponovaná konvoluce: součet kopií; k = kolik razítek (po řádcích) už dopadlo */
+function tconv(x,w,S,k=1e9){const N=x.length,F=w.length,M=(N-1)*S+F,y=blank(M),c=blank(M);
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(i*N+j>=k)continue;for(let u=0;u<F;u++)for(let v=0;v<F;v++){y[i*S+u][j*S+v]+=x[i][j]*w[u][v];c[i*S+u][j*S+v]++}}return{y,c,M}}
+const ones=n=>Array.from({length:n},()=>Array(n).fill(1));
+const solid=(c,op)=>({fill:()=>c,op});
+/* cesty od prostředního výstupu ke vstupním pixelům */
+function paths(ds){let m=new Map([['0,0',1]]);for(const d of ds){const n=new Map();for(const[k,v]of m){const[r,c]=k.split(',').map(Number);for(const u of[-d,0,d])for(const t of[-d,0,d]){const q=(r+u)+','+(c+t);n.set(q,(n.get(q)||0)+v)}}m=n}
+ const R0=ds.reduce((a,b)=>a+b,0),W=2*R0+1,g=blank(W);for(const[k,v]of m){const[r,c]=k.split(',').map(Number);g[r+R0][c+R0]=v}return g}
+const heatmap=(g,x,y,s,nums)=>{const mx=Math.max(...g.flat());return grid(g.map(r=>r.map(v=>nums?(v||''):'')),x,y,s,{fill:(r,c)=>g[r][c]?'var(--var)':'var(--bias)',op:(r,c)=>g[r][c]?(.18+.75*Math.sqrt(g[r][c]/mx)).toFixed(2):'.45',fs:Math.min(12,s*.6)})};
+/* --- příběh --- */
+(()=>{const dots=(x,y,d)=>{let s=grid(blank(7).map(r=>r.map(()=>'')),x,y,18,{notext:1});for(const u of[-1,0,1])for(const v of[-1,0,1])s+=`<circle cx="${x+(3+u*d)*18+9}" cy="${y+(3+v*d)*18+9}" r="6" fill="var(--bias)"/>`;return s};
+ let h=T(70,18,'u sebe: vidí 3×3')+dots(7,28,1)+T(214,18,'roztažené: 5×5')+dots(151,28,2);
+ const t=tconv(ones(2),ones(3),2);h+=T(356,18,'razítka s překryvem')+grid(t.c,311,42,18,{fill:()=>'var(--var)',op:(r,c,v)=>(.1+v*.18).toFixed(2),fs:12});
+ h+=T(140,190,'pořád 9 kukátek','middle','class="t2"')+T(356,166,'uprostřed 4 vrstvy','middle','class="t2"');
+ $('p1').setAttribute('viewBox','0 0 420 200');$('p1').innerHTML=h})();
+/* --- dilatace obrázek --- */
+(()=>{let h='';[1,2,3].forEach((d,k)=>{const x=6+k*142,s=18;h+=T(x+63,18,'δ = '+d)+grid(blank(7).map(r=>r.map(()=>'')),x,28,s,{notext:1});const w=2*d+1,o=(7-w)/2;
+ for(const u of[-1,0,1])for(const v of[-1,0,1])h+=R(x+(3+u*d)*s+2,28+(3+v*d)*s+2,s-4,s-4,'var(--var)','none');h+=R(x+o*s,28+o*s,w*s,w*s,'none','var(--bias)','stroke-width="3"')+T(x+63,176,`okénko ${w}×${w}`)+T(x+63,194,'9 vah','middle','class="t2"')});$('dil').innerHTML=h})();
+/* --- receptivní pole --- */
+(()=>{const a=paths([1,1,1]),b=paths([1,2,4]);$('rfd').innerHTML=T(95,18,'δ = 1, 1, 1')+heatmap(a,60,60,10)+T(95,190,'pole 7×7')+T(300,18,'δ = 1, 2, 4')+heatmap(b,225,28,10)+T(300,200,'pole 15×15')})();
+(()=>{const a=paths([2,2,2]),b=paths([1,2,3]);$('grd').innerHTML=T(105,18,'2, 2, 2: díry')+heatmap(a,40,28,10)+T(105,180,'49 ze 169','middle','font-weight="600"')+T(315,18,'1, 2, 3: bez děr')+heatmap(b,250,28,10)+T(315,180,'169 ze 169','middle','font-weight="600"');$('grd').setAttribute('viewBox','0 0 420 190')})();
+/* --- čtyři způsoby --- */
+const IN=[[2,5],[8,11]],K2=[[1,.5],[.5,.25]];
+const nearest=x=>Array.from({length:4},(_,r)=>Array.from({length:4},(_,c)=>x[r>>1][c>>1]));
+const bilin=x=>Array.from({length:4},(_,r)=>Array.from({length:4},(_,c)=>{const a=r/3,b=c/3;return Math.round(((1-a)*((1-b)*x[0][0]+b*x[0][1])+a*((1-b)*x[1][0]+b*x[1][1]))*100)/100}));
+const unpool=(x,sw)=>{const y=blank(4);sw.forEach(([r,c],k)=>y[r][c]=x[k>>1][k&1]);return y};
+const SW0=[[0,1],[1,2],[2,0],[3,3]];
+(()=>{const g=(m,x,y)=>grid(m,x,y,38,{heat:11,fs:13}),out=[['nearest',nearest(IN),14,150],['bilinear',bilin(IN),254,150],['unpooling',unpool(IN,SW0),14,330],['transponovaná',tconv(IN,K2,2).y,254,330]];
+ let h=T(210,18,'vstup 2×2')+grid(IN,172,28,38,{heat:11});out[0][3]=72;out[1][3]=72;out[2][3]=262;out[3][3]=262;out[0][2]=8;out[1][2]=260;out[2][2]=8;out[3][2]=260;
+ for(const[n,m,x,y]of out)h+=T(x+76,y-8,n,'middle','font-weight="600"')+g(m,x,y);h+=AR(170,66,120,66,'var(--ink2)')+AR(250,66,300,66,'var(--ink2)');$('four').innerHTML=h})();
+/* --- unpooling --- */
+(()=>{const X=[[5,5,7,9],[1,2,8,9],[3,3,8,4],[3,8,3,4]],pooled=[],sw=blank(4),un=blank(4);
+ for(let i=0;i<2;i++){pooled[i]=[];for(let j=0;j<2;j++){let best=-1,at;for(let u=0;u<2;u++)for(let v=0;v<2;v++){const a=X[2*i+u][2*j+v];if(a>best){best=a;at=[2*i+u,2*j+v]}}pooled[i][j]=best;sw[at[0]][at[1]]=1;un[at[0]][at[1]]=best}}
+ let h=T(52,16,'vstup 4×4')+grid(X,4,26,24,{heat:9})+T(160,16,'max')+grid(pooled,136,50,24,{heat:9})+T(262,16,'switches')+grid(sw,214,26,24,{fill:(r,c,v)=>v?'var(--bias)':'var(--card)',op:()=>.45})+T(368,16,'unpooling')+grid(un,320,26,24,{heat:9});
+ h+=AR(102,74,132,74,'var(--ink2)')+AR(186,74,212,74,'var(--ink2)')+AR(312,74,318,74,'var(--ink2)')+T(210,148,'remízy (5 a 5, 9 a 9): zapíše se první v pořadí','middle','class="t2" style="font-size:13px"');$('unp').setAttribute('viewBox','0 0 420 156');$('unp').innerHTML=h})();
+/* --- 1D a 2D razítka --- */
+(()=>{const row=(a,x,y,o={})=>grid([a],x,y,34,o);let h=T(8,30,'3 · [1, 2, 1]','start')+row([3,6,3],130,10,solid('var(--var)',()=>.3))+T(8,70,'5 · [1, 2, 1]','start')+row([5,10,5],198,50,solid('var(--bias)',()=>.3));
+ h+=T(8,100,'posun o S = 2','start','class="t2"')+L(130,102,368,102,'var(--ink)')+T(8,134,'součet','start','font-weight="600"')+row([3,6,8,10,5],130,115,{hl:(r,c)=>c==2?'var(--focus)':0})+T(215,172,'3 + 5 = 8','middle','class="t2"');$('t1d').innerHTML=h})();
+(()=>{const x=[[1,2],[3,4]],t=tconv(x,ones(3),2);let h=T(38,18,'vstup')+grid(x,10,28,28,{heat:4})+T(180,18,'čtyři kopie filtru')+'';
+ const col=['var(--var)','var(--bias)','var(--noise)','var(--focus)'];for(let i=0;i<2;i++)for(let j=0;j<2;j++){const k=i*2+j,m=blank(3).map(r=>r.map(()=>x[i][j])),ox=100+j*90,oy=28+i*90;h+=grid(m,ox,oy,22,solid(col[k],()=>.28))}
+ h+=T(348,18,'součet 5×5')+grid(t.y,289,28,24,{fill:(r,c)=>'var(--var)',op:(r,c)=>(t.c[r][c]*.13).toFixed(2),fs:13})+T(348,172,'uprostřed 1+2+3+4','middle','class="t2" style="font-size:13px"')+T(180,218,'každá kopie = vstupní číslo × filtr','middle','class="t2"');$('t2d').innerHTML=h})();
+/* --- matice 1D --- */
+(()=>{const C=[[1,2,1,0,0],[0,0,1,2,1]],Ct=C[0].map((_,j)=>C.map(r=>r[j]));let h=T(100,18,'C (2×5)')+grid(C,15,30,34,{heat:2})+T(215,62,'·')+T(258,18,'x')+grid([['x₁'],['x₂'],['x₃'],['x₄'],['x₅']],241,30,26)+T(300,62,'=')+grid([['z₁'],['z₂']],320,30,34);
+ h+=T(60,196,'Cᵀ (5×2)')+grid(Ct,26,206-4,18,{heat:2,fs:12})+T(112,250,'·')+grid([['a'],['b']],130,228,24)+T(178,250,'=')+grid([['a'],['2a'],['a+b'],['2b'],['b']],198,200,19,{fs:11})+T(260,250,'tvar se vrátil','start','class="t2"');
+ h+=T(15,122,'řádek = jedna pozice filtru','start','class="t2"');$('mat').innerHTML=h})();
+/* --- šachovnice --- */
+(()=>{const a=tconv(ones(3),ones(3),2),b=tconv(ones(3),ones(4),2),m=t=>grid(t.c,0,0,0),g=(t,x,s)=>grid(t.c,x,30,s,{fill:()=>'var(--var)',op:(r,c,v)=>(.06+v*.2).toFixed(2),fs:13});
+ $('chk').innerHTML=T(93,20,'3×3, S=2: mřížka')+g(a,16,22)+T(318,20,'4×4, S=2: uvnitř rovně')+g(b,230,22);$('chk').setAttribute('viewBox','0 0 420 210')})();
+/* --- ukázka A: dilatace --- */
+const X7=[[6,8,0,8,4,5,6],[2,9,0,2,3,5,4],[1,0,0,0,1,9,1],[6,7,2,2,4,2,9],[1,8,7,8,1,3,6],[4,6,6,6,0,9,5],[9,2,3,8,1,0,3]];
+let sel=[6,6];
+function ad(){const d=+$('da').value,[i,j]=sel,at=(r,c)=>(r>=0&&c>=0&&r<7&&c<7)?X7[r][c]:0,Z=Array.from({length:7},(_,r)=>Array.from({length:7},(_,c)=>{let s=0;for(const u of[-1,0,1])for(const v of[-1,0,1])s+=at(r+d*u,c+d*v);return s})),s=17;
+ const n=7+2*d,x0=8+(3-d)*s,y0=26+(3-d)*s,tap=new Set();for(const u of[-1,0,1])for(const v of[-1,0,1])tap.add((i+d*u+d)+','+(j+d*v+d));
+ let h=T(8,16,`vstup 7×7, okraj nul P = ${d}`,'start');for(let r=0;r<n;r++)for(let c=0;c<n;c++){const inside=r>=d&&c>=d&&r<7+d&&c<7+d,v=inside?X7[r-d][c-d]:0,on=tap.has(r+','+c);h+=R(x0+c*s,y0+r*s,s,s,on?'var(--var)':inside?'var(--card)':'var(--soft)','var(--line)',on?'fill-opacity=".55"':'')+T(x0+c*s+s/2,y0+r*s+13,v,'middle',`style="font-size:12px"${inside||on?'':' class="t2"'}`)}
+ h+=R(x0+j*s,y0+i*s,(2*d+1)*s,(2*d+1)*s,'none','var(--bias)','stroke-width="3"');
+ h+=T(262,100,'výstup 7×7','start')+grid(Z,262,110,24,{heat:60,fs:12,data:'o',hl:(r,c)=>r==i&&c==j?'var(--bias)':0});$('ad').innerHTML=h;$('dav').textContent=d;
+ const vals=[];for(const u of[-1,0,1])for(const v of[-1,0,1])vals.push(at(i+d*u,j+d*v));
+ $('adsay').innerHTML=`Výstup (řádek ${i+1}, sloupec ${j+1}): ${vals.join(' + ')} = <b>${Z[i][j]}</b>.<br>Okénko ${2*d+1}×${2*d+1}, čte z něj 9 pixelů.`}
+$('ad').onclick=e=>{const o=e.target.dataset.o;if(o){sel=o.split(',').map(Number);ad()}};$('da').oninput=ad;ad();
+/* --- ukázka B: díry --- */
+const DD=[...document.querySelectorAll('.dd')];
+function hole(){const ds=DD.map(e=>+e.value),g=paths(ds),W=g.length,s=Math.min(30,Math.floor(430/W)),seen=g.flat().filter(v=>v).length;
+ $('hole').setAttribute('viewBox',`0 0 440 ${W*s+10}`);$('hole').innerHTML=heatmap(g,(440-W*s)/2,5,s,$('pc').checked&&W<=17);
+ $('holesay').innerHTML=`Pole <b>${W}×${W}</b>, vidí <b>${seen}</b> z ${W*W} pixelů. `+(seen<W*W?'Jsou tam díry (gridding).':'Žádné díry.')+($('pc').checked&&W>17?' Počty cest se do takhle velké mapy nevejdou.':'')}
+DD.forEach(e=>e.onchange=hole);$('pc').onchange=hole;document.querySelectorAll('[data-tri]').forEach(b=>b.onclick=()=>{[...b.dataset.tri].forEach((v,i)=>DD[i].value=v);hole()});hole();
+/* --- ukázka C: zvětšování --- */
+let UX=IN.map(r=>r.slice()),SW=SW0.map(a=>a.slice());
+function upd(){const mx=Math.max(1,...UX.flat().map(Math.abs));let h=T(220,18,'vstup (klikej)')+grid(UX,180,28,40,{heat:mx,data:'i'});
+ const out=[['nearest',nearest(UX),14,128],['bilinear',bilin(UX),260,128],['unpooling (klikej)',unpool(UX,SW),14,326,'u'],['transponovaná 2×2, S=2',tconv(UX,K2,2).y,260,326]];
+ for(const[n,m,x,y,d]of out)h+=T(x+80,y-8,n,'middle','font-weight="600"')+grid(m,x,y,40,{heat:mx,fs:13,data:d,hl:d?(r,c)=>SW.some(q=>q[0]==r&&q[1]==c)?'var(--bias)':0:0});$('up').innerHTML=h}
+$('up').onclick=e=>{const d=e.target.dataset;if(d.i){const[r,c]=d.i.split(',').map(Number);UX[r][c]+=$('uminus').checked||e.shiftKey?-1:1}else if(d.u){const[r,c]=d.u.split(',').map(Number);SW[(r>>1)*2+(c>>1)]=[r,c]}else return;upd()};
+$('ureset').onclick=()=>{UX=IN.map(r=>r.slice());SW=SW0.map(a=>a.slice());upd()};upd();
+/* --- ukázka D: razítka --- */
+let tk=0;const vin=n=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i*n+j+1));
+function stp(){const N=+$('tn').value,F=+$('tf').value,S=+$('ts').value,x=vin(N),w=ones(F),{y,c,M}=tconv(x,w,S,tk),full=tconv(x,w,S),s=Math.min(26,Math.floor(250/M)),cur=tk?[Math.floor((tk-1)/N),(tk-1)%N]:null;
+ const hl=(r,k)=>cur&&r>=cur[0]*S&&r<cur[0]*S+F&&k>=cur[1]*S&&k<cur[1]*S+F?'var(--bias)':0;
+ let h=T(8,16,`vstup ${N}×${N}`,'start')+grid(x,8,26,26,{heat:N*N,hl:(r,k)=>cur&&r==cur[0]&&k==cur[1]?'var(--bias)':0})+T(8,156,`filtr ${F}×${F}`,'start')+grid(w,8,166,22,{heat:1});
+ h+=T(170,16,`výstup ${M}×${M}`,'start')+grid(y,170,26,s,{heat:Math.max(1,...full.y.flat()),fs:Math.min(13,s*.62),hl});
+ const cm=Math.max(...full.c.flat());h+=T(170,26+M*s+22,'kolik kopií','start','class="t2"')+grid(c,300,26+M*s+8,Math.min(9,Math.floor(100/M)),{fill:()=>'var(--var)',op:(r,k,v)=>(v/cm*.9+.04).toFixed(2),notext:1});
+ $('st').setAttribute('viewBox',`0 0 440 ${Math.max(270,M*s+140)}`);$('st').innerHTML=h;
+ const counts={};full.c.flat().forEach(v=>counts[v]=(counts[v]||0)+1);
+ $('stsay').innerHTML=`Velikost: (${N} − 1) · ${S} + ${F} = <b>${M}</b>. Razítko ${tk} z ${N*N}.`+(cur?` Vstup ${x[cur[0]][cur[1]]} × filtr se přičetl do oranžových políček.`:'')+`<br>Po všech razítkách: ${Object.entries(counts).map(([k,v])=>`${v} ${v==1?'políčko má':v<5?'políčka mají':'políček má'} ${k} ${k==1?'kopii':k>=2&&k<=4?'kopie':'kopií'}`).join(', ')}.`;
+ $('tnext').disabled=tk>=N*N}
+$('tnext').onclick=()=>{tk++;stp()};$('tall').onclick=()=>{tk=(+$('tn').value)**2;stp()};$('tres').onclick=()=>{tk=0;stp()};['tn','tf','ts'].forEach(i=>$(i).onchange=()=>{tk=0;stp()});stp();
+/* --- ukázka E: matice C --- */
+const W3=[[1,2,3],[4,5,6],[7,8,9]],C=[];for(let i=0;i<2;i++)for(let j=0;j<2;j++){const row=Array(16).fill(0);for(let u=0;u<3;u++)for(let v=0;v<3;v++)row[(i+u)*4+j+v]=W3[u][v];C.push(row)}
+let cr=0;
+function cm(){const i=cr>>1,j=cr&1,s=22;let h=T(8,16,'C (4 řádky × 16 sloupců), klikni na řádek','start');
+ h+=grid(C.map(r=>r.map(v=>v||'·')),8,26,s,{fill:(r,c,v)=>C[r][c]?'var(--var)':'var(--card)',op:(r,c)=>C[r][c]?(r==cr?'.55':'.18'):'1',fs:12});
+ for(let r=0;r<4;r++)h+=`<rect data-r="${r}" class="cell" x="8" y="${26+r*s}" width="${16*s}" height="${s}" fill="transparent" stroke="${r==cr?'var(--bias)':'none'}" stroke-width="3"/>`+T(8+16*s+8,26+r*s+16,'z'+'₁₂₃₄'[r],'start');
+ const X4=blank(4).map((r,a)=>r.map((_,b)=>C[cr][a*4+b]||''));h+=T(8,140,`okénko řádku z${'₁₂₃₄'[cr]} na vstupu 4×4`,'start')+grid(X4,8,150,30,{fill:(a,b)=>X4[a][b]?'var(--var)':'var(--card)',op:(a,b)=>X4[a][b]?'.35':'1',hl:(a,b)=>a==i&&b==j?'var(--bias)':0});
+ const Ct=C[0].map((_,c)=>C.map(r=>r[c]));h+=T(236,140,'Cᵀ (16×4)','start')+grid(Ct.map(r=>r.map(v=>v||'·')),236,150,11,{fill:(r,c)=>Ct[r][c]?'var(--var)':'var(--card)',op:(r,c)=>Ct[r][c]?(c==cr?'.7':'.18'):'1',notext:1})+R(236+cr*11,150,11,176,'none','var(--bias)','stroke-width="2.5"');
+ h+=T(300,200,'sloupec = razítko','start','class="t2"')+T(300,224,'pro z'+'₁₂₃₄'[cr],'start','class="t2"')+T(8,300,'ten samý tvar 4×4','start','class="t2"');
+ $('cm').innerHTML=h;const w=C[cr].map((v,k)=>v?`${v}·x${k+1}`:'').filter(Boolean);
+ $('cmsay').innerHTML=`z<sub>${cr+1}</sub> = ${w.join(' + ')}. Sloupce, které řádek nečte, jsou nuly.`}
+$('cm').onclick=e=>{const r=e.target.dataset.r;if(r!=null){cr=+r;cm()}};cm();
+/* --- vzorec --- */
+eqbar('eqd','eqdsay',{z:'Jedno číslo výstupní mapy na místě (i, j), střed okénka.',s:'Přes všech devět poloh filtru: u i v od −1 do +1.',x:'Pixel, který se čte. Od středu je vzdálený o δ krát víc než u obyčejné konvoluce. S δ = 1 je to obyčejná konvoluce.',w:'Váha filtru. Je jich stejně bez ohledu na δ.'},'x');
+/* --- kvíz --- */
+quiz([['Tři konvoluce 3×3 s dilatacemi <b>1, 2, 4</b>. Receptivní pole a počet vah na jeden kanál?',['15×15, 27 vah','7×7, 27 vah','15×15, 225 vah'],0,'1 + 2·(1+2+4) = 15, vah 3·9 = 27.'],
+ ['Transponovaná konvoluce 1D: vstup <b>[2, 4]</b>, filtr [1, 2, 1], stride 2.',['[2, 4, 6, 8, 4]','[2, 8, 4]','[2, 4, 2, 4, 8, 4]'],0,'Kopie [2, 4, 2] a [4, 8, 4] posunuté o 2: [2, 4, 6, 8, 4].'],
+ ['Transponovaná konvoluce <b>N = 3, F = 3, S = 2</b> bez paddingu. Velikost výstupu?',['6×6','7×7','9×9'],1,'(3 − 1)·2 + 3 = 7.'],
+ ['Konvoluční matice pro vstup <b>8×8</b> se stride 2. Rozměr?',['64×64','16×64','64×16'],1,'Řádků ⌈8/2⌉² = 16, sloupců 8² = 64.'],
+ ['Která metoda zvětšení <b>má učitelné váhy</b>?',['bilinear','unpooling','transponovaná konvoluce'],2,'Jen transponovaná konvoluce. Ostatní mají pevné pravidlo.']]);
+/* --- kreslení --- */
+const e7=(x,y,d,c='var(--var)')=>{let s='';for(const u of[-1,0,1])for(const v of[-1,0,1])s+=R(x+(3+u*d)*20+3,y+(3+v*d)*20+3,14,14,c,'none');return s};
+const e0=(x,y)=>grid(blank(7).map(r=>r.map(()=>'')),x,y,20,{notext:1});
+stepper([
+ [[e0(20,40)+T(90,30,'δ = 1')+e7(20,40,1),'Mřížka pixelů a devět vah těsně u sebe.'],[e0(250,40)+T(320,30,'δ = 2')+e7(250,40,2),'Totéž s mezerou 1 mezi váhami. Pořád devět vah.'],[R(60,80,60,60,'none','var(--bias)','stroke-width="3"')+R(270,60,100,100,'none','var(--bias)','stroke-width="3"')+T(90,206,'okénko 3×3')+T(320,206,'okénko 5×5'),'Okénko je (F−1)·δ+1 široké. Obrázek se nezmenšil.'],[T(210,250,'pole: 1,2,4 → 3, 7, 15')+T(210,280,'obyčejně → 3, 5, 7')+T(210,310,'stejná δ všude → díry','middle','class="t2"'),'Řekni, jak roste receptivní pole, a zmiň gridding.']],
+ Object.assign([[T(210,18,'2×2')+grid(IN,176,28,34),'Malá mapa 2 × 2.'],[T(84,130,'nearest')+grid(nearest(IN),20,140,32),'Nearest: každé číslo zkopíruj na čtyři.'],[T(322,130,'bilinear')+grid(bilin(IN),258,140,32),'Bilinear: mezi čísly udělej plynulý přechod.'],[T(84,300,'unpooling')+grid(unpool(IN,SW0),20,310,32),'Unpooling: čísla na zapamatovaná místa, jinde nuly.'],[T(322,300,'transponovaná')+grid(tconv(IN,K2,2).y,258,310,32,{fs:12}),'Transponovaná: naučený filtr. Jen ta má parametry.']],{h:450}),
+ [[T(20,30,'vstup [a, b], filtr [1, 2, 1], S = 2','start'),'Napiš vstup a filtr.'],[grid([['a','2a','a']],60,60,44,solid('var(--var)',()=>.3)),'První kopie: a krát filtr.'],[grid([['b','2b','b']],148,120,44,solid('var(--bias)',()=>.3)),'Druhá kopie: b krát filtr, posunutá o stride 2.'],[L(60,176,280,176,'var(--ink)')+grid([['a','2a','a+b','2b','b']],60,190,44,{hl:(r,c)=>c==2?'var(--focus)':0,fs:13}),'Sečti po sloupcích. Uprostřed a + b.'],[T(170,272,'víc příspěvků → výraznější flek')+T(170,300,'2D: počty 1, 2, 4 = šachovnice'),'Řekni, odkud se bere šachovnice.']],
+ [[T(20,30,'konvoluce: vec(Z) = C · vec(X)','start')+R(40,50,200,60,'var(--var)','var(--ink2)','fill-opacity=".25"')+T(140,86,'C: málo řádků')+R(258,50,26,110,'var(--noise)','var(--ink2)','fill-opacity=".3"')+T(271,184,'X')+T(312,86,'=')+R(334,50,26,60,'var(--bias)','var(--ink2)','fill-opacity=".3"')+T(347,134,'Z'),'Široká matice: z dlouhého sloupce udělá krátký.'],
+  [T(20,216,'transponovaná: vec(Y) = Cᵀ · vec(Z)','start')+R(40,232,60,90,'var(--var)','var(--ink2)','fill-opacity=".25"')+T(70,282,'Cᵀ')+R(122,232,26,60,'var(--bias)','var(--ink2)','fill-opacity=".3"')+T(180,268,'=')+R(210,232,26,90,'var(--noise)','var(--ink2)','fill-opacity=".3"')+T(252,282,'Y','start'),'Překlopená matice: z krátkého zase dlouhý.'],
+  [T(300,310,'Y ≠ X!','start','font-weight="600"'),'Vrátí se tvar, ne hodnoty. Proto to není „dekonvoluce“.']]]);
+/* --- otázky --- */
+cards([['Co násobí dilatace δ ve vzorci a co by dělala druhá možnost?','Násobí posuny u, v uvnitř filtru, takže roztahuje filtr. Kdyby násobila polohu (i, j), výstup by se podvzorkoval.','část 4.1','s41'],
+ ['Řetězec 3×3 konvolucí s δ = 1, 2, 4: jaké je receptivní pole a kolik vah?','15×15 a 27 vah. Obyčejný řetězec má 7×7.','část 2.3','s23'],
+ ['Co je gridding artefakt a jak mu předejít?','Se stejnou dilatací (nebo se společným dělitelem) některé pixely výstup nevidí. Dilatace se střídají, např. 1, 2, 3.','část 2.4','s24'],
+ ['Jaké jsou metody up-samplingu a která se učí?','Nearest, bilinear, unpooling, transponovaná konvoluce. Učí se jen ta poslední.','část 2.5','s25'],
+ ['Co jsou switch variables? Kolik čísel z 4×4 přežije pooling 2×2?','Zapamatované polohy maxim pro unpooling. Přežijí 4 ze 16.','část 2.6','s26'],
+ ['Jak funguje transponovaná konvoluce? Spočítej [a, b] s filtrem [1, 2, 1] a stride 2.','Kopie filtru násobené vstupem, posunuté o stride a sečtené: [a, 2a, a+b, 2b, b].','část 2.7','s27'],
+ ['Proč je „dekonvoluce“ špatný název?','Obnoví se jen rozměr, ne hodnoty. Násobí se transponovanou maticí, ne inverzní.','část 2.8','s28'],
+ ['Jak velká je matice C pro M = 8 se stride 1 a 2 a proč druhou nejde invertovat?','64×64 a 16×64. Obdélníková matice inverzi nemá.','část 4.2','s42'],
+ ['Kde se bere šachovnicový artefakt a jak ho potlačit?','Kopie se překrývají nestejně (filtr není dělitelný stridem): 1, 2, 4 příspěvky. Dělitelný filtr, nebo bilinear + konvoluce.','část 2.9','s29']],'mlr-B09');
+</script></body></html>

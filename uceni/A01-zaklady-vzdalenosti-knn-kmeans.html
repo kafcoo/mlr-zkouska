@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A1 · Základy ML, vzdálenosti, k-NN, k-means</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:break-word}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:26px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}li{max-width:66ch}.lead{font-size:20px}.meta,.small{color:var(--ink2);font-size:14.5px}a{color:var(--var)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;max-width:660px;height:auto;margin:0 auto}svg text{fill:var(--ink);font:var(--fs,14px) system-ui,sans-serif}svg .t2{fill:var(--ink2)}svg .b{font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:disabled{opacity:.45;cursor:default}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c,var(--line))}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2);display:block;line-height:1.35}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:17px;line-height:1.3;margin-bottom:4px}.mem span{font-size:15px;color:var(--ink2);line-height:1.45;display:block}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+.def{border-left:4px solid var(--noise);padding:2px 0 2px 14px;margin:12px 0}
+.f{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;overflow-x:auto;font-size:19px;text-align:center}math{font-size:1.08em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0;margin:0}
+pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}code{font-size:.94em}
+@media(max-width:560px){.mem,.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}table{font-size:14.5px}th,td{padding:7px 6px}.card{padding:12px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast A (Vičar) · přednáška 1, snímky 10–26 a 49–75</p>
+<h1>Základy ML, vzdálenosti, k-NN, k-means</h1>
+<p class="lead">Co to znamená, že se počítač něco „naučí“? Jak změřit, že jsou si dvě věci podobné? A jak z té podobnosti udělat první dva algoritmy?</p>
+<p class="toc">Jak to číst: je to tvoje první téma, takže nic nepředpokládá. Části 1–3 popořadě. Část 4 (matematika) je slovníček, ke kterému se budeš vracet. Části 5–6 jsou dva algoritmy. Od části 7 trénink na zkoušku.</p>
+<p class="toc"><a href="#s1">1 Příběh</a> · <a href="#s2">2 Čtyři druhy učení</a> · <a href="#s3">3 Vzdálenosti</a> · <a href="#s4">4 Algebra a derivace</a> · <a href="#s5">5 k-NN</a> · <a href="#s6">6 k-means</a> · <a href="#s7">7 Poznej to</a> · <a href="#s8">8 Kresby</a> · <a href="#s9">9 Ústní odpověď</a> · <a href="#s10">10 Otázky</a></p>
+
+<h2 id="s1">1 · Příběh: první den v třídírně ovoce</h2>
+<p>Jsi na brigádě v třídírně. Na pásu jezdí ovoce a ty máš říct, jestli je to <b>jablko</b>, nebo <b>hruška</b>. Nic o ovoci nevíš a vidíš jen dvě čísla z čidla: <b>šířku</b> a <b>výšku</b> plodu v centimetrech.</p>
+<p>Mistr ti dá krabici lístků. Na každém je změřený kus a mistrova poznámka, co to bylo: „7,8 × 7,1 cm, jablko“. „6,2 × 9,4 cm, hruška“. Po chvíli si všimneš, že hrušky bývají <b>vyšší než širší</b>. Nikdo ti to pravidlo neřekl. <b>Našel ho v příkladech sám.</b></p>
+<p>Přesně tohle dělá strojové učení.</p>
+<div class="card"><svg id="p1" viewBox="0 0 520 370" role="img" aria-label="Graf šířka krát výška: jablka a hrušky ze štítků a jeden nový kus s otazníkem"></svg>
+<div class="key"><span>● jablko (mistr řekl)</span><span>▲ hruška (mistr řekl)</span><span><b>?</b> nový kus na pásu</span></div></div>
+<p>Každý lístek je jeden bod v obrázku. Nový kus (otazník) posoudíš podle toho, kde leží. Teď ta samá věc ve slovech, která budeš u zkoušky potřebovat:</p>
+<div class="scroll"><table><tr><th>V třídírně</th><th>V machine learningu</th><th>Značka</th></tr>
+<tr><td>jeden kus ovoce</td><td><b>vzorek</b> (sample)</td><td></td></tr>
+<tr><td>jeho šířka a výška</td><td><b>příznaky</b> (features): čísla, která vzorek popisují</td><td><b>x</b> = (šířka, výška)</td></tr>
+<tr><td>„jablko“ / „hruška“</td><td><b>štítek</b> (label): správná odpověď</td><td>y</td></tr>
+<tr><td>krabice lístků od mistra</td><td><b>trénovací data</b></td><td></td></tr>
+<tr><td>to, co máš v hlavě („vysoké = hruška“)</td><td><b>model</b></td><td>f</td></tr>
+<tr><td>chvíle, kdy se díváš na lístky a učíš se</td><td><b>trénování</b> (training, učení)</td><td></td></tr>
+<tr><td>tvůj tip u nového kusu</td><td><b>predikce</b></td><td>ŷ („ypsilon se stříškou“) = f(<b>x</b>)</td></tr>
+<tr><td>jiné kusy, které na lístcích nebyly</td><td><b>testovací data</b></td><td></td></tr></table></div>
+<p>Cílem <b>není</b> umět lístky zpaměti. Cílem je správně tipovat <b>nové</b> kusy. Tomu se říká <b>generalizace</b> (zobecnění).</p>
+
+<h3>Klasické programování × strojové učení</h3>
+<div class="card"><svg id="p2" viewBox="0 0 520 250" role="img" aria-label="Klasický program: pravidla a data dávají odpovědi. Strojové učení: data a odpovědi dávají pravidla."></svg></div>
+<div class="def"><b>Klasické programování:</b> člověk napíše pravidla, počítač je použije na data a vydá odpovědi (daně, řazení, filtr signálu).<br><b>Strojové učení:</b> člověk dá data a správné odpovědi, počítač najde pravidla = model (spam filtr, rozpoznání obrázku, LLM).</div>
+<p>Je to <b>prohozený vstup a výstup</b>. Používá se tam, kde pravidla neumíme napsat: zkus popsat programem, jak vypadá kočka na fotce.</p>
+
+<h3>AI, ML, DL: tři kruhy v sobě</h3>
+<div class="card"><svg id="p3" viewBox="0 0 520 280" role="img" aria-label="Umělá inteligence obsahuje strojové učení, to obsahuje hluboké učení, datová věda se překrývá"></svg></div>
+<ul>
+<li><b>AI (umělá inteligence)</b> je zastřešující pojem: cokoli, co plní úkoly, na které je u člověka potřeba inteligence. Patří sem i ručně psaná pravidla (expertní systémy), které se nic neučí.</li>
+<li><b>ML (strojové učení)</b> je jeden způsob, jak AI dělat: učit se vzory z dat.</li>
+<li><b>DL (deep learning, hluboké učení)</b> je ML s <b>neuronovými sítěmi o mnoha vrstvách</b>. Hlavní rozdíl: v klasickém ML vybírá příznaky (šířku, výšku) <b>člověk</b>, síť si je najde <b>sama</b> z celé fotky. Platí za to potřebou velkého množství dat a výkonu.</li></ul>
+<details><summary>Navíc: narrow AI, AGI a Turingův test (jedna věta ke každému)</summary>
+<p><b>Narrow (weak) AI</b> = jeden systém na jeden úkol (spam filtr, klasifikátor). Všechno v tomhle předmětu je narrow AI. <b>AGI</b> (obecná umělá inteligence) = zatím hypotetický systém, který by zvládl libovolný intelektuální úkol jako člověk. <b>Turingův test</b> (1950): když hodnotitel z odpovědí nepozná stroj od člověka, stroj se chová inteligentně. Test měří chování, ne porozumění.</p></details>
+<details class="ask"><summary>Zkus si: co je v třídírně x, co y a co model?</summary><p>x jsou šířka a výška, y je „jablko“ nebo „hruška“, model je to, co ti z x udělá odhad y.</p></details>
+<details class="ask"><summary>Zkus si: je každá AI strojové učení?</summary><p>Ne. Ručně napsaná pravidla jsou AI bez učení. ML je jen jedna cesta k AI a DL je jen část ML.</p></details>
+
+<h2 id="s2">2 · Čtyři druhy učení</h2>
+<p>Druhy se neliší algoritmem, ale tím, <b>jakou informaci dostaneš</b>: správné odpovědi, nic, odměnu, nebo odpovědi vyrobené ze samotných dat.</p>
+
+<h3>A · Supervised learning (učení s učitelem) → mistr píše na lístky odpověď</h3>
+<p>Dostaneš vstupy <b>x</b> <b>i</b> správné odpovědi y. Hledáš funkci f, která z x udělá y, a to i pro nová data. Podle toho, čím je y, se dělí na dvě úlohy:</p>
+<div class="two">
+<div class="card"><svg id="reg" viewBox="0 0 300 250" role="img" aria-label="Regrese: přímka proložená body, odhaduje se číslo"></svg><p class="small"><b>Regrese:</b> y je <b>spojité číslo</b>. „Podle šířky odhadni, kolik plod váží.“ Hledá se čára (nebo plocha) co nejblíž bodům. Jiný příklad: cena domu, hladina cholesterolu.</p></div>
+<div class="card"><svg id="cls" viewBox="0 0 300 250" role="img" aria-label="Klasifikace: hranice oddělující dvě třídy bodů"></svg><p class="small"><b>Klasifikace:</b> y je <b>jedna z několika tříd</b>. „Jablko, nebo hruška?“ Hledá se hranice, která třídy oddělí. Jiný příklad: kočka × pes, zdravý × nemocný.</p></div></div>
+<p class="def"><b>Regrese předpovídá číslo, klasifikace předpovídá třídu.</b> To je celý rozdíl. Klasifikátor si uvnitř často spočítá spojité skóre (třeba pravděpodobnost) a třídu z něj udělá až <b>práh</b> (hranice, nad kterou řekne „ano“).</p>
+
+<h3>B · Unsupervised learning (bez učitele) → bedna bez lístků</h3>
+<p>Přijde bedna neznámého ovoce. Žádné lístky, jen naměřená x. Ty v ní přesto můžeš <b>hledat strukturu</b>. Tři typické úlohy:</p>
+<div class="card"><svg id="clu" viewBox="0 0 520 220" role="img" aria-label="Vlevo body bez barvy, vpravo tytéž body rozdělené do tří skupin"></svg></div>
+<ul>
+<li><b>Shlukování</b> (clustering): rozdělit vzorky do skupin tak, aby si v jedné skupině byly podobné. Nikdo neřekne, kolik skupin je ani co znamenají. Příklad: k-means v <a href="#s6">části 6</a>.</li>
+<li><b>Redukce dimenzionality</b>: nahradit mnoho příznaků několika málo a zachovat strukturu, třeba 200 čísel do 2D obrázku. (Podrobně A7.)</li>
+<li><b>Generativní modely</b>: naučit se, jak data vypadají (jejich rozdělení), a vyrábět <b>nové</b> podobné vzorky.</li></ul>
+<p>Pozor na háček: bez štítků <b>nejde objektivně ověřit</b>, jestli je výsledek správně.</p>
+
+<h3>C · Reinforcement learning (posilované učení) → mzda podle výsledku</h3>
+<p>Žádné lístky se správnou odpovědí. Jen po práci přijde pochvala nebo pokuta a ty si sám musíš odvodit, co jsi udělal dobře.</p>
+<div class="card"><svg id="rl" viewBox="0 0 520 190" role="img" aria-label="Smyčka: agent posílá prostředí akci, prostředí vrací stav a odměnu"></svg></div>
+<div class="def"><b>Agent</b> pozoruje <b>stav</b> prostředí, provede <b>akci</b> a dostane <b>odměnu</b>. Cílem je <b>strategie</b> (policy, pravidlo „v tomhle stavu udělej tohle“), která maximalizuje <b>součet odměn</b>.</div>
+<p>Příklady: robot v bludišti, AlphaGo, hry Atari. Těžké je, že odměna přijde pozdě (v šachu až na konci partie) a je potřeba ji rozdělit mezi všechny tahy. <b>V tomhle předmětu se neprobírá</b>, objeví se jen jménem jako RLHF (ladění chatbotů podle hodnocení od lidí).</p>
+
+<h3>D · Self-supervised learning → odpověď si vyrobíš z dat sám</h3>
+<p>Vezmeš fotku ovoce, kus zakryješ a zkoušíš ho uhodnout. Správnou odpověď máš: je to ten zakrytý kus. Nikdo nemusel nic psát na lístky.</p>
+<div class="card"><svg id="ss" viewBox="0 0 520 230" role="img" aria-label="Zakryté slovo ve větě a kontrastivní učení: podobné k sobě, různé od sebe"></svg></div>
+<div class="def"><b>Self-supervised:</b> ze samotných dat se vyrobí <b>pseudo-štítky</b> a model řeší cvičnou úlohu (<b>pretext task</b>). Cílem není ta cvičná úloha, ale to, že se model naučí dobrou <b>reprezentaci</b> (popis dat čísly), na kterou pak stačí málo lístků.</div>
+<p>Příklady cvičných úloh: doplnit zakryté slovo nebo pixely, <b>kontrastivní učení</b> (dva pohledy na tentýž obrázek mají vyjít blízko, jiný obrázek daleko), další snímek videa, <b>další slovo ve větě</b>. Tak se trénují velké jazykové modely. V medicíně je to oblíbené: dat je hodně, popsaných málo.</p>
+
+<div class="mem" style="--n:4"><div style="--c:var(--var)"><b>Supervised = lístky s odpovědí</b><span>x i y. Regrese nebo klasifikace.</span></div><div style="--c:var(--noise)"><b>Unsupervised = bedna bez lístků</b><span>Jen x. Hledám strukturu.</span></div><div style="--c:var(--bias)"><b>Reinforcement = mzda</b><span>Akce a odměna. Strategie.</span></div><div style="--c:var(--focus)"><b>Self-supervised = schované slovo</b><span>y vyrobím z x.</span></div></div>
+<p class="small">Na mapě v přednášce je ještě <b>semi-supervised</b>: trochu dat se štítky a hodně bez nich. Otázka ho nejmenuje.</p>
+<details class="ask"><summary>Zkus si: odhad věku z fotky. Jaký druh a jaká úloha?</summary><p>Supervised (potřebuju fotky se známým věkem), regrese (věk je číslo).</p></details>
+<details class="ask"><summary>Zkus si: rozdělit zákazníky do skupin, které předem neznám?</summary><p>Unsupervised, shlukování.</p></details>
+<details class="ask"><summary>Zkus si: čím se liší self-supervised od unsupervised, když ani jeden nemá lidské štítky?</summary><p>Self-supervised si štítky vyrobí z dat a pak trénuje stejně jako supervised (má správnou odpověď). Unsupervised žádnou správnou odpověď nemá a hledá strukturu.</p></details>
+
+<h2 id="s3">3 · Vzdálenosti a normy: co znamená „podobný“</h2>
+<p>Nový kus na pásu posoudíš podle toho, kterým lístkům je <b>nejpodobnější</b>. Podobný znamená, že v obrázku leží <b>blízko</b>. Jenže „blízko“ se dá měřit několika způsoby.</p>
+<h3>Vektor a norma</h3>
+<p><b>Vektor</b> je seznam čísel, třeba <b>x</b> = (3, 4). Dá se nakreslit jako šipka. <b>Norma</b> ‖<b>x</b>‖ je <b>délka</b> té šipky. <b>Vzdálenost</b> dvou bodů <b>a</b> a <b>b</b> je délka jejich rozdílu: <b>x</b> = <b>a</b> − <b>b</b>. Norma a vzdálenost jsou tedy jeden pojem, ne dva.</p>
+<p>Představ si město se čtvercovou sítí ulic. Z rohu A na roh B se můžeš „měřit“ takhle:</p>
+<div class="card"><svg id="dd" viewBox="0 0 520 390" role="img" aria-label="Dva body a různé cesty mezi nimi podle zvolené vzdálenosti" style="touch-action:none"></svg>
+<div class="ctl" id="dm"><button data-m="2" class="on">L2 · vzdušnou čarou</button><button data-m="1">L1 · po ulicích</button><button data-m="i">L∞ · delší strana</button><button data-m="c">kosinová · úhel</button></div>
+<div class="nums"><div style="--c:var(--var)"><b id="d2"></b><span>L2 (eukleidovská)</span></div><div style="--c:var(--bias)"><b id="d1"></b><span>L1 (manhattanská)</span></div><div style="--c:var(--noise)"><b id="di"></b><span>L∞ (Čebyševova)</span></div><div style="--c:var(--focus)"><b id="dc"></b><span>kosinová vzdálenost</span></div></div>
+<p class="say" id="dsay2" aria-live="polite"></p>
+<p class="small">Táhni body A a B prstem nebo myší. Zkus: (1) dej B přesně vodorovně od A a porovnej čísla, (2) dej B šikmo, (3) přepni na kosinovou a posouvej B dál od rohu po stejném směru.</p></div>
+<div class="scroll"><table><tr><th>Název</th><th>Vzorec</th><th>Přečti jako</th></tr>
+<tr><td><b>L2</b> eukleidovská</td><td><math><msqrt><mrow><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></mrow></msqrt></math></td><td>Pythagorova věta: umocni složky, sečti, odmocni.</td></tr>
+<tr><td><b>L1</b> manhattanská</td><td><math><munder><mo>∑</mo><mi>i</mi></munder><mo>|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>|</mo></math></td><td>Sečti velikosti rozdílů (bez znaménka).</td></tr>
+<tr><td><b>L∞</b> Čebyševova</td><td><math><munder><mi>max</mi><mi>i</mi></munder><mo>|</mo><msub><mi>x</mi><mi>i</mi></msub><mo>|</mo></math></td><td>Rozhoduje jen největší rozdíl.</td></tr>
+<tr><td><b>Lp</b> Minkowského</td><td><math><msup><mrow><mo>(</mo><munder><mo>∑</mo><mi>i</mi></munder><mo>|</mo><msub><mi>x</mi><mi>i</mi></msub><msup><mo>|</mo><mi>p</mi></msup><mo>)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mi>p</mi></mrow></msup></math></td><td>Společný vzorec: p = 1 je L1, p = 2 je L2, velké p se blíží L∞.</td></tr>
+<tr><td><b>kosinová</b></td><td><math><mn>1</mn><mo>−</mo><mfrac><mrow><msup><mi mathvariant="bold">a</mi><mo>⊤</mo></msup><mi mathvariant="bold">b</mi></mrow><mrow><mo>‖</mo><mi mathvariant="bold">a</mi><mo>‖</mo><mo>‖</mo><mi mathvariant="bold">b</mi><mo>‖</mo></mrow></mfrac></math></td><td>Jedna minus kosinus úhlu mezi šipkami. Délku ignoruje, proto se hodí na texty.</td></tr></table></div>
+<p class="small">∑ = „sečti přes všechny složky i“. Svislé čáry |·| = velikost čísla bez znaménka.</p>
+<p><b>Příklad ze Slides:</b> <b>a</b> = (1, 1), <b>b</b> = (2, 3), rozdíl <b>x</b> = <b>a</b> − <b>b</b> = (−1, −2). L2 = √(1 + 4) = √5 ≈ <b>2,24</b>. L1 = 1 + 2 = <b>3</b>. L∞ = <b>2</b>. Kosinová vzdálenost ≈ <b>0,019</b> (šipky míří skoro stejně).</p>
+
+<h3>Jednotková „koule“: všechny body ve vzdálenosti 1</h3>
+<p>Nakresli všechny body, které jsou od středu přesně 1. Podle normy z toho vyleze jiný tvar. To je nejrychlejší obrázek na papír, který rozdíl norem ukáže.</p>
+<div class="card"><svg id="ball" viewBox="0 0 360 300" role="img" aria-label="Jednotková koule pro zvolené p" style="max-width:420px"></svg>
+<div class="ctl"><label>p <input type="range" id="pp" min="1" max="12" step="0.5" value="2"><b id="ppv">2</b></label><button id="pinf">p = ∞</button></div>
+<p class="small">p = 1 kosočtverec, p = 2 kruh, p = ∞ čtverec.</p></div>
+<p class="def"><b>Pozor na jednotky.</b> Kdyby šířka byla v milimetrech (78) a výška v metrech (0,071), o vzdálenosti rozhodne skoro jen šířka. Proto se příznaky před počítáním vzdáleností <b>škálují</b> na srovnatelný rozsah (A4). A volba vzdálenosti mění výsledek každého algoritmu, který ji používá.</p>
+<details class="ask"><summary>Zkus si: a = (0, 0), b = (3, 4). L2, L1, L∞?</summary><p>L2 = √(9 + 16) = 5. L1 = 3 + 4 = 7. L∞ = 4.</p></details>
+
+<h2 id="s4">4 · Lineární algebra a derivace: jen to, co potřebuješ</h2>
+<p>Otázka jmenuje i „basic linear algebra and derivatives“. Stačí umět každý pojem říct jednou větou a ukázat na malém příkladu.</p>
+
+<h3>Tabulka dat je matice</h3>
+<p>Když zapíšeš všechny lístky pod sebe, vznikne tabulka čísel = <b>matice</b> <b>X</b>. Řádek je jeden vzorek, sloupec jeden příznak. <b>X</b> ∈ ℝ<sup>n×d</sup> čti „n řádků (vzorků) a d sloupců (příznaků)“. Značení: <i>x</i> číslo (skalár), <b>x</b> vektor (sloupec), <b>X</b> matice. <b>x</b><sup>⊤</sup> je <b>transpozice</b>: sloupec položený na řádek.</p>
+
+<h3>Skalární součin: jak moc míří dvě šipky stejným směrem</h3>
+<div class="f"><math><msup><mi mathvariant="bold">a</mi><mo>⊤</mo></msup><mi mathvariant="bold">b</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub><mo>=</mo><mo>‖</mo><mi mathvariant="bold">a</mi><mo>‖</mo><mspace width=".2em"/><mo>‖</mo><mi mathvariant="bold">b</mi><mo>‖</mo><mspace width=".2em"/><mi>cos</mi><mi>θ</mi></math></div>
+<p>Vynásob složky po dvojicích a sečti. Vyjde <b>jedno číslo</b>. θ („théta“) je úhel mezi šipkami.</p>
+<div class="card"><svg id="dot" viewBox="0 0 520 300" role="img" aria-label="Vektory a a b, průmět vektoru a na směr b"></svg></div>
+<p><b>Příklad:</b> <b>a</b> = (3, 1), <b>b</b> = (2, 4). <b>a</b><sup>⊤</sup><b>b</b> = 3·2 + 1·4 = <b>10</b>. Délky √10 a √20, takže cos θ = 10 / √200 = 0,707, θ = 45°. „Stín“ <b>a</b> na směr <b>b</b> (<b>průmět</b>) má délku 10 / √20 = 2,24.</p>
+<ul><li>cos θ = 1 stejný směr, 0 kolmé, −1 opačný.</li><li>Lineární model <b>w</b><sup>⊤</sup><b>x</b> + b, PCA i attention v transformerech jsou skalární součiny.</li></ul>
+
+<h3>Násobení matic a tvary</h3>
+<p>V součinu <b>AB</b> je prvek v řádku i a sloupci j = <b>i-tý řádek A krát j-tý sloupec B</b>. Vnitřní rozměry musí sedět: <b>(n × d)(d × k) = (n × k)</b>.</p>
+<div class="f"><math><mrow><mo>(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable><mo>)</mo></mrow><mrow><mo>(</mo><mtable><mtr><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>−1</mn></mtd></mtr></mtable><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mn>1·1 + 2·(−1)</mn></mtd></mtr><mtr><mtd><mn>3·1 + 4·(−1)</mn></mtd></mtr></mtable><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mn>−1</mn></mtd></mtr><mtr><mtd><mn>−1</mn></mtd></mtr></mtable><mo>)</mo></mrow></math></div>
+<ul>
+<li><b>AB ≠ BA</b> (na pořadí záleží), (<b>AB</b>)<sup>⊤</sup> = <b>B</b><sup>⊤</sup><b>A</b><sup>⊤</sup>.</li>
+<li>Vrstva neuronové sítě je <b>Wx</b>: pro 3 vstupy a 4 výstupy má <b>W</b> tvar 4 × 3 (s posunem navíc 16 parametrů).</li>
+<li><b>Inverzní matice</b> <b>A</b><sup>−1</sup>: taková, že <b>A</b><sup>−1</sup><b>A</b> = <b>I</b> (jednotková matice, „nic nedělá“). Existuje jen pro čtvercovou matici s nenulovým determinantem. Pro 2 × 2: prohoď diagonálu, u zbylých dvou změň znaménko a vyděl <i>ad − bc</i>.</li></ul>
+<div class="f"><math><msup><mrow><mo>(</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><mfrac><mn>1</mn><mrow><mi>a</mi><mi>d</mi><mo>−</mo><mi>b</mi><mi>c</mi></mrow></mfrac><mrow><mo>(</mo><mtable><mtr><mtd><mi>d</mi></mtd><mtd><mrow><mo>−</mo><mi>b</mi></mrow></mtd></mtr><mtr><mtd><mrow><mo>−</mo><mi>c</mi></mrow></mtd><mtd><mi>a</mi></mtd></mtr></mtable><mo>)</mo></mrow></math></div>
+<p class="small">V kódu se inverze nepočítá, soustava <b>Ax</b> = <b>b</b> se řeší přímo (<code>np.linalg.solve</code>): je to rychlejší a přesnější.</p>
+
+<h3>Lineární × afinní funkce</h3>
+<p><b>Lineární:</b> f(x₁ + x₂) = f(x₁) + f(x₂) a f(a·x) = a·f(x). Vždy se dá zapsat jako <b>Wx</b>, takže f(0) = 0. <b>Afinní:</b> <b>Wx</b> + <b>b</b>, tedy lineární plus posun.</p>
+<p><b>Příklad:</b> f(x) = 2x + 1. f(1 + 1) = 5, ale f(1) + f(1) = 6. Takže <b>není lineární, je afinní</b>. „Lineární model“ v ML je skoro vždy afinní, jen se mu tak neříká. A složení afinních funkcí je zase afinní, proto neuronová síť potřebuje mezi vrstvami nelinearitu.</p>
+
+<h3>Vlastní vektory a vlastní čísla</h3>
+<div class="f"><math><mi mathvariant="bold">A</mi><mi mathvariant="bold">v</mi><mo>=</mo><mi>λ</mi><mi mathvariant="bold">v</mi><mo>,</mo><mspace width=".8em"/><mi mathvariant="bold">v</mi><mo>≠</mo><mn>0</mn></math></div>
+<p>Matice obecně šipku otočí i natáhne. <b>Vlastní vektor</b> <b>v</b> je šipka, kterou <b>neotočí</b>, jen natáhne λ-krát (λ, „lambda“, je <b>vlastní číslo</b>; záporné ji převrátí).</p>
+<div class="card"><svg id="eig" viewBox="0 0 520 280" role="img" aria-label="Matice změní kruh na elipsu, vlastní vektory se neotočí"></svg></div>
+<p><b>Příklad:</b> <b>A</b> = (2 1; 1 2) (první řádek 2, 1; druhý 1, 2). <b>A</b>(1, 1) = (3, 3), takže λ₁ = 3. <b>A</b>(1, −1) = (1, −1), takže λ₂ = 1. Šipka (1, 0) jde na (2, 1), otočila se, vlastní není.</p>
+<ul><li>Hledají se z rovnice det(<b>A</b> − λ<b>I</b>) = 0, tady (2 − λ)² − 1 = 0.</li>
+<li><b>Symetrická</b> matice (stejná po překlopení přes diagonálu) má reálná λ a vlastní vektory se dají zvolit navzájem kolmé.</li>
+<li><b>Pozitivně semidefinitní</b> = symetrická a <b>x</b><sup>⊤</sup><b>Ax</b> ≥ 0 pro každé <b>x</b>, což je totéž jako všechna λ ≥ 0. Takové jsou kovarianční a kernelové matice. PCA (A7) bere vlastní vektory kovarianční matice.</li></ul>
+
+<h3>Derivace a gradient</h3>
+<p><b>Derivace</b> f′(x) je <b>sklon</b> křivky v bodě x: o kolik se změní f, když x o kousek zvětším. Kladná = jde to nahoru, záporná = dolů, nula = vodorovně (třeba dno).</p>
+<div class="scroll"><table><tr><th>Funkce</th><th>Derivace</th></tr>
+<tr><td>x<sup>k</sup></td><td>k·x<sup>k−1</sup></td></tr><tr><td>e<sup>x</sup></td><td>e<sup>x</sup></td></tr><tr><td>ln x</td><td>1/x</td></tr><tr><td>f(x)·g(x)</td><td>f′g + fg′</td></tr><tr><td>f(g(x)) (složená funkce)</td><td>f′(g(x))·g′(x) = <b>řetězové pravidlo</b></td></tr></table></div>
+<p><b>Rozcvička ze Slides:</b> kde má 3x² + 5x + 1 minimum? Derivace 6x + 5 = 0 dá x = −5/6. Druhá derivace 6 > 0 (křivka je „mísa“), takže je to minimum.</p>
+<p><b>Gradient</b> je derivace pro víc proměnných: <b>vektor</b> parciálních derivací (derivuju podle jedné proměnné a ostatní držím pevné). Má <b>tolik složek, kolik je proměnných</b>, a ukazuje <b>směrem nejrychlejšího růstu</b>.</p>
+<div class="f"><math><mo>∇</mo><mi>f</mi><mo>(</mo><mi mathvariant="bold">w</mi><mo>)</mo><mo>=</mo><mrow><mo>(</mo><mfrac><mrow><mo>∂</mo><mi>f</mi></mrow><mrow><mo>∂</mo><msub><mi>w</mi><mn>1</mn></msub></mrow></mfrac><mo>,</mo><mo>…</mo><mo>,</mo><mfrac><mrow><mo>∂</mo><mi>f</mi></mrow><mrow><mo>∂</mo><msub><mi>w</mi><mi>d</mi></msub></mrow></mfrac><mo>)</mo></mrow></math></div>
+<p class="small">∇ čti „nabla“ nebo prostě „gradient“. ∂ je parciální derivace.</p>
+
+<h3>Řetězové pravidlo na grafu</h3>
+<p>Jeden neuron, jeden vzorek: w = 1, x = 2, y = 3, chyba L = (wx − y)². Dopředu spočítám mezivýsledky, dozadu <b>násobím dílčí derivace</b>.</p>
+<div class="card"><svg id="chain" viewBox="0 0 520 190" role="img" aria-label="Výpočetní graf: dopředný a zpětný průchod"></svg></div>
+<p>∂L/∂w = 2r · 1 · x = (−2)·1·2 = <b>−4</b>. Záporná derivace říká: <b>zvětši w</b>. Opravdu, při w = 1,5 je chyba nula. Tohle je celý princip backpropagation (B4, B5).</p>
+
+<h3>Derivace s vektory, které se budou hodit</h3>
+<div class="scroll"><table><tr><th>Funkce</th><th>Gradient</th><th>Obyčejná obdoba</th></tr>
+<tr><td><b>a</b><sup>⊤</sup><b>w</b></td><td><b>a</b></td><td>(a·w)′ = a</td></tr>
+<tr><td>‖<b>w</b>‖² = <b>w</b><sup>⊤</sup><b>w</b></td><td>2<b>w</b></td><td>(w²)′ = 2w</td></tr>
+<tr><td><b>w</b><sup>⊤</sup><b>Aw</b> (<b>A</b> symetrická)</td><td>2<b>Aw</b></td><td>(a·w²)′ = 2aw</td></tr>
+<tr><td>‖<b>Xw</b> − <b>y</b>‖²</td><td>2<b>X</b><sup>⊤</sup>(<b>Xw</b> − <b>y</b>)</td><td>řetězové pravidlo pro všech n vzorků naráz</td></tr></table></div>
+<p>Kontrola tvarů: gradient má vždy <b>stejný tvar jako to, podle čeho derivuju</b> (tady <b>w</b>). Poslední řádek, položený rovný nule, dá metodu nejmenších čtverců (A8).</p>
+<p class="small">Appendix 1 přednášky má i pravděpodobnost (snímky 58–64). Znění téhle otázky ji nejmenuje; Bayesovo pravidlo se ti bude hodit u metrik v A3.</p>
+
+<h2 id="s5">5 · k-NN: zeptej se nejbližších sousedů</h2>
+<p>Nový kus na pásu. Najdeš v krabici <b>k lístků, které jsou mu nejblíž</b>, a necháš je hlasovat. To je celý algoritmus <b>k-nejbližších sousedů</b> (k-Nearest Neighbors).</p>
+<div class="card"><svg id="knn13" viewBox="0 0 520 230" role="img" aria-label="Stejný nový bod posouzený jedním a třemi sousedy"></svg></div>
+<div class="def"><b>1-NN:</b> okopíruj štítek nejbližšího trénovacího bodu: ŷ(<b>x</b><sub>∗</sub>) = y<sub>(1)</sub>. (<b>x</b><sub>∗</sub> je nový bod, y<sub>(1)</sub> štítek prvního nejbližšího.)<br><b>k-NN:</b> vezmi k nejbližších. <b>Klasifikace:</b> vyhraje většina. <b>Regrese:</b> zprůměruj jejich hodnoty.</div>
+<p>Příklad regrese: tři nejbližší kusy vážily 150, 160 a 170 g, odhad je 160 g.</p>
+<ul>
+<li><b>Netrénuje se</b> (lazy learning, „líné učení“): data se jen uloží. Cena se platí až při predikci, protože se musí spočítat vzdálenost ke všem. Pro velké n pomáhá stromová struktura pro hledání (kd-tree).</li>
+<li><b>Citlivé</b> na šum, na odlehlé body a na <b>škálování</b> příznaků.</li>
+<li><b>k je hyperparametr</b>: nastavuješ ho ty, algoritmus se ho neučí.</li></ul>
+
+<h3>Ručně, přesně jako ve Slides</h3>
+<p>Šest trénovacích bodů, nový bod (2, 3), k = 3. Stačí L2 ke každému, seřadit a spočítat hlasy.</p>
+<div class="two"><div class="card"><svg id="hand" viewBox="0 0 300 300" role="img" aria-label="Šest bodů dvou tříd a nový bod"></svg></div>
+<div class="scroll"><table><tr><th>bod</th><th>třída</th><th class="num">vzdálenost k (2, 3)</th></tr>
+<tr><td>(1,5; 1,8)</td><td>A</td><td class="num"><b>1,30</b></td></tr><tr><td>(1; 2)</td><td>A</td><td class="num"><b>1,41</b></td></tr><tr><td>(1; 0,6)</td><td>A</td><td class="num"><b>2,60</b></td></tr><tr><td>(5; 8)</td><td>B</td><td class="num">5,83</td></tr><tr><td>(8; 8)</td><td>B</td><td class="num">7,81</td></tr><tr><td>(9; 11)</td><td>B</td><td class="num">10,63</td></tr></table></div></div>
+<p>Jeden výpočet nahlas: z (2, 3) do (1,5; 1,8) jsou rozdíly 0,5 a 1,2, takže √(0,25 + 1,44) = 1,30. Tři nejbližší jsou A, A, A → <b>třída A</b>. Pro k = 5 je to 3 : 2, pořád A.</p>
+
+<h3>Zkus si to: co dělá k</h3>
+<p>Do třídírny přibyly i <b>asijské hrušky (nashi)</b>, které jsou kulaté. Hrušky teď leží na dvou místech (vlevo nahoře a vpravo dole) a jablka mezi nimi, takže jednou rovnou čarou je oddělit nejde.</p>
+<ol><li>Nech <b>k = 1</b>. Hranice je zubatá a kolem osamělých bodů jsou ostrůvky. Chyba na trénovacích datech je 0 %.</li>
+<li>Posuň na <b>k = 9</b>: hranice je hladká a chyba na nových kusech klesne. Pak na <b>39</b>: hlasuje už většina krabice, skupinka kulatých hrušek se ztratí a chyba vyskočí.</li>
+<li>Táhni hvězdičku (nový kus) a sleduj, kdo hlasuje. Přepni vzdálenost: hranice se pohne, i když se body nehnuly.</li></ol>
+<div class="card"><svg id="knn" viewBox="0 0 520 400" role="img" aria-label="Rozhodovací oblasti k-NN pro jablka a hrušky" style="touch-action:none"></svg>
+<div class="ctl"><label>k <input type="range" id="k" min="1" max="39" step="2" value="1"><b id="kv">1</b></label><label>vzdálenost <select id="met"><option value="2">L2</option><option value="1">L1</option><option value="i">L∞</option></select></label></div>
+<div class="ctl" id="addm"><button data-a="q" class="on">táhnu hvězdičku</button><button data-a="0">přidat jablko</button><button data-a="1">přidat hrušku</button><button id="kres">původní data</button></div>
+<div class="nums" style="grid-template-columns:1fr 1fr"><div><b id="etr"></b><span>chyba na trénovacích datech</span></div><div style="--c:var(--bias)"><b id="ete"></b><span>chyba na 400 nových kusech</span></div></div>
+<p class="say" id="ksay" aria-live="polite"></p></div>
+<p class="def"><b>k řídí složitost modelu.</b> Malé k: rozhoduje jediný bod, hranice obkresluje i náhodné chyby (velká <b>variance</b>, přeučení). Velké k: hlas se zprůměruje přes velké okolí, hranice je hladká, ale přehlédne detaily (velký <b>bias</b>, podučení). V krajním případě k = počet všech bodů vyjde vždy nejčastější třída. Víc v B1.</p>
+<details class="ask"><summary>Zkus si: proč je chyba 1-NN na trénovacích datech nulová, a proč to nic neznamená?</summary><p>Nejbližší soused trénovacího bodu je on sám. Na nových datech takový soused není, takže skutečná chyba může být velká.</p></details>
+
+<h2 id="s6">6 · k-means: rozděl bednu na hromádky</h2>
+<p>Teď přišla <b>bedna bez lístků</b> a mistr chce: „Udělej z toho 3 hromádky podobných kusů.“ Ty neznáš správné odpovědi, takže tohle je <b>shlukování</b>, unsupervised.</p>
+<p><b>k-means</b> (k průměrů) každou hromádku popíše jejím <b>středem</b> (<b>centroid</b> = průměr bodů v ní). Postup (Lloydův algoritmus):</p>
+<ol><li><b>Start:</b> zvol k středů, třeba k náhodných kusů.</li><li><b>Přiřaď</b> každý bod k nejbližšímu středu.</li><li><b>Posuň</b> každý střed do průměru jeho bodů.</li><li>Opakuj 2 a 3, dokud se něco mění.</li></ol>
+<div class="card"><svg id="km" viewBox="0 0 520 380" role="img" aria-label="Průběh algoritmu k-means krok po kroku"></svg>
+<div class="ctl"><label>k <input type="range" id="kk" min="2" max="6" value="3"><b id="kkv">3</b></label><button id="kstep">Krok</button><button id="krun">Dokončit</button><button id="knew">Nový start</button></div>
+<div class="nums" style="grid-template-columns:1fr 1fr"><div><b id="jv"></b><span>J = součet čtverců vzdáleností</span></div><div style="--c:var(--noise)"><b id="jbest"></b><span>nejnižší J po konvergenci (pro toto k)</span></div></div>
+<p class="say" id="kmsay" aria-live="polite"></p>
+<p class="small">Zkus: (1) klikej „Krok“ a sleduj, že J nikdy nevzroste. (2) Dej několikrát „Nový start“ a „Dokončit“: někdy skončí s horším J, to je lokální minimum. (3) Zvětši k: J klesá, i když skupiny nedávají smysl.</p></div>
+
+<h3>Co přesně minimalizuje</h3>
+<div class="f"><math><mi>J</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><mspace width=".3em"/><munder><mo>∑</mo><mrow><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>∈</mo><msub><mi>C</mi><mi>j</mi></msub></mrow></munder><msubsup><mrow><mo>‖</mo><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>−</mo><msub><mi mathvariant="bold">μ</mi><mi>j</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math></div>
+<p>Zevnitř ven: vzdálenost bodu od středu <b>jeho</b> hromádky (μ<sub>j</sub>, „mí“), umocnit, sečíst přes body v hromádce C<sub>j</sub>, pak přes všech k hromádek. Říká se tomu <b>inertia</b> (inercie). Malé J = těsné hromádky.</p>
+<ul><li>Oba kroky můžou J jen <b>snížit</b> (nebo nechat), proto algoritmus vždy skončí.</li>
+<li>Skončí ale jen v <b>lokálním minimu</b> (nejlepší v okolí, ne nutně nejlepší vůbec). <b>Záleží na startu</b>, proto se spouští vícekrát a bere se nejmenší J.</li>
+<li><b>k musíš zadat předem.</b> Algoritmus ho sám nenajde.</li></ul>
+
+<h3>Jeden krok ručně, stejná data jako u k-NN</h3>
+<p>Teď štítky zapomeň. k = 2, počáteční středy μ₁ = (1; 2) a μ₂ = (5; 8).</p>
+<div class="scroll"><table><tr><th>bod</th><th class="num">k μ₁</th><th class="num">k μ₂</th><th>hromádka</th></tr>
+<tr><td>(1; 2)</td><td class="num">0,00</td><td class="num">7,21</td><td>1</td></tr><tr><td>(1,5; 1,8)</td><td class="num">0,54</td><td class="num">7,12</td><td>1</td></tr><tr><td>(1; 0,6)</td><td class="num">1,40</td><td class="num">8,41</td><td>1</td></tr><tr><td>(5; 8)</td><td class="num">7,21</td><td class="num">0,00</td><td>2</td></tr><tr><td>(8; 8)</td><td class="num">9,22</td><td class="num">3,00</td><td>2</td></tr><tr><td>(9; 11)</td><td class="num">12,04</td><td class="num">5,00</td><td>2</td></tr></table></div>
+<p>J po přiřazení: 0 + 0,29 + 1,96 + 0 + 9 + 25 = <b>36,25</b>. Nové středy jsou průměry: μ₁ = ((1 + 1,5 + 1)/3; (2 + 1,8 + 0,6)/3) = <b>(1,17; 1,47)</b>, μ₂ = ((5 + 8 + 9)/3; (8 + 8 + 11)/3) = <b>(7,33; 9,00)</b>. J klesne na <b>15,98</b>. Další přiřazení už nic nezmění → <b>hotovo</b>.</p>
+
+<details id="upgma"><summary>Navíc: UPGMA, druhé shlukování (umět postup na papíře)</summary>
+<p>Vyučující k tomu píše „exactly this may come up in the exam“, i když v seznamu témat UPGMA výslovně není. <b>UPGMA</b> (Unweighted Pair Group Method with Arithmetic Mean) je <b>hierarchické</b> shlukování: nezadáváš k, postupně spojuješ, až zbude jedna skupina, a výsledkem je strom (<b>dendrogram</b>).</p>
+<ol><li>Každý vzorek je sám svým shlukem. Spočítej tabulku vzdáleností.</li><li>Spoj dva nejbližší shluky (nejmenší číslo v tabulce).</li><li>Přepočítej vzdálenosti nového shluku ke zbylým jako <b>průměr</b>.</li><li>Opakuj, dokud nezbude jeden.</li></ol>
+<div class="f"><math><mi>d</mi><mo>(</mo><msub><mi>C</mi><mrow><mi>i</mi><mo>∪</mo><mi>j</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mi>k</mi></msub><mo>)</mo><mo>=</mo><mfrac><mrow><mo>|</mo><msub><mi>C</mi><mi>i</mi></msub><mo>|</mo><mspace width=".2em"/><mi>d</mi><mo>(</mo><msub><mi>C</mi><mi>i</mi></msub><mo>,</mo><msub><mi>C</mi><mi>k</mi></msub><mo>)</mo><mo>+</mo><mo>|</mo><msub><mi>C</mi><mi>j</mi></msub><mo>|</mo><mspace width=".2em"/><mi>d</mi><mo>(</mo><msub><mi>C</mi><mi>j</mi></msub><mo>,</mo><msub><mi>C</mi><mi>k</mi></msub><mo>)</mo></mrow><mrow><mo>|</mo><msub><mi>C</mi><mi>i</mi></msub><mo>|</mo><mo>+</mo><mo>|</mo><msub><mi>C</mi><mi>j</mi></msub><mo>|</mo></mrow></mfrac></math></div>
+<p>|C| je počet vzorků ve shluku. Je to vážený průměr, takže vyjde průměr všech dvojic vzorek–vzorek.</p>
+<p><b>Příklad ze snímku 74</b> (čtyři body A, B, C, D):</p>
+<div class="scroll"><table><tr><th></th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">D</th></tr><tr><th>A</th><td class="num">–</td><td class="num">1,12</td><td class="num">1,32</td><td class="num">1,70</td></tr><tr><th>B</th><td class="num">1,12</td><td class="num">–</td><td class="num">1,42</td><td class="num"><b>0,92</b></td></tr><tr><th>C</th><td class="num">1,32</td><td class="num">1,42</td><td class="num">–</td><td class="num">1,12</td></tr><tr><th>D</th><td class="num">1,70</td><td class="num">0,92</td><td class="num">1,12</td><td class="num">–</td></tr></table></div>
+<p><b>1.</b> Nejmenší je 0,92 → spojím B a D. d(A, BD) = (1,12 + 1,70)/2 = 1,41. d(C, BD) = (1,42 + 1,12)/2 = 1,27.<br><b>2.</b> V tabulce A, C, BD je nejmenší 1,27 → spojím C s BD. d(A, BCD) = (1·1,32 + 2·1,41)/3 = 1,38 (váhy 1 a 2 = počty vzorků).<br><b>3.</b> Zbývá A a BCD → spojím ve výšce 1,38.</p>
+<p>Kresba po tazích je v <a href="#s8">části 8, záložka E</a>. Výška spojnice v dendrogramu = vzdálenost, při které se spojovalo. Vodorovným řezem stromu dostaneš libovolný počet skupin.</p></details>
+
+<h2 id="s7">7 · Poznej, co to je</h2>
+<p>U zkoušky se rádi ptají „jaký druh učení to je“ a „k-NN, nebo k-means?“.</p>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="r">Regrese</button><button data-a="k">Klasifikace</button><button data-a="u">Unsupervised</button><button data-a="f">Reinforcement</button><button data-a="s">Self-supervised</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+<div class="scroll"><table><tr><th></th><th>k-NN</th><th>k-means</th></tr>
+<tr><td><b>Druh</b></td><td>supervised (klasifikace, regrese)</td><td>unsupervised (shlukování)</td></tr>
+<tr><td><b>Co je k</b></td><td>počet sousedů, kteří hlasují</td><td>počet skupin</td></tr>
+<tr><td><b>Štítky</b></td><td>potřebuje je</td><td>nemá je</td></tr>
+<tr><td><b>Trénování</b></td><td>žádné, jen uložení dat</td><td>iterace přiřaď ↔ posuň</td></tr>
+<tr><td><b>Společné</b></td><td colspan="2">oba stojí na vzdálenosti, takže záleží na její volbě a na škálování</td></tr></table></div>
+
+<h2 id="s8">8 · Obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň a říkej větu pod obrázkem nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0">A · Mapa</button><button data-d="1">B · Normy</button><button data-d="2">C · k-NN</button><button data-d="3">D · k-means</button><button data-d="4">E · UPGMA</button></div>
+<div class="card"><svg id="draw" viewBox="0 0 520 360" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2 id="s9">9 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Otázka je široká. Nejdřív řekni osnovu („druhy učení, vzdálenosti, trocha matematiky, dva algoritmy“) a pak jdi popořadě. Věty jsou jen ukázka, řekni je po svém.</p>
+<ol class="oral">
+<li><b>Co je strojové učení.</b><p class="say2">V klasickém programu napíšu pravidla já. V ML dám počítači data a správné odpovědi a on si pravidla, tedy model, najde. Zajímá mě, jak funguje na nových datech. ML je část AI a deep learning je část ML.</p></li>
+<li><b>Čtyři druhy učení</b> (kresba A).<p class="say2">Supervised má vstupy i odpovědi a dělí se na regresi, kde předpovídám číslo, a klasifikaci, kde předpovídám třídu. Unsupervised má jen vstupy a hledá strukturu. Reinforcement se učí z odměn. Self-supervised si štítky vyrobí ze samotných dat, třeba schovaným slovem.</p></li>
+<li><b>Vzdálenosti</b> (kresba B).<p class="say2">Podobnost měřím vzdáleností, to je norma rozdílu dvou vektorů. L2 je vzdušná čára, L1 součet absolutních rozdílů, L nekonečno největší rozdíl, kosinová porovnává jen směr.</p></li>
+<li><b>Algebra a derivace</b> (stručně).<p class="say2">Data jsou matice n krát d. Skalární součin je základ lineárního modelu. Gradient je vektor parciálních derivací, ukazuje nejrychlejší růst, a proto se při učení jde proti němu.</p></li>
+<li><b>k-NN</b> (kresba C).<p class="say2">Najdu k nejbližších trénovacích bodů a nechám je hlasovat, u regrese průměruju. Netrénuje se. Malé k přeučuje, velké k podučuje. Vadí mu různé měřítko příznaků.</p></li>
+<li><b>k-means</b> (kresba D).<p class="say2">Shlukování bez štítků. Zvolím k středů, střídavě přiřazuju body a posouvám středy do průměru. Minimalizuje součet čtverců vzdáleností od středů, vždy skončí, ale jen v lokálním minimu.</p></li></ol>
+
+<h2 id="s10">10 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2 id="s11">11 · Kde se dá uklouznout</h2>
+<ul>
+<li><b>k-NN × k-means.</b> Podobné jméno, úplně jiná věc: k-NN má štítky, k-means ne.</li>
+<li><b>LLM ve Slides stojí pod „unsupervised“</b> (snímek 24), ale zároveň se o nich říká, že jsou self-supervised (snímky 24 a 26). Obojí: žádné lidské štítky, štítek je další slovo z textu. Řekni to takhle.</li>
+<li><b>„Lichá k, aby nebyla remíza“</b> (snímek 69) platí pro dvě třídy. Se třemi a více třídami může být remíza i při lichém k.</li>
+<li><b>k-means konverguje</b> neznamená, že najde nejlepší rozdělení.</li>
+<li><b>Výška v dendrogramu:</b> tady je to přímo vzdálenost spojení. V bioinformatice se u UPGMA někdy kreslí polovina.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 1 (Slides), snímky 10–26 a 49–75. Příběh s ovocem, obrázky s ovocem, data v ukázkách k-NN a k-means a příklad vah 150/160/170 g jsou vlastní. Číselné příklady vzdáleností, skalárního součinu, matic, vlastních čísel, řetězového pravidla, k-NN, k-means a UPGMA jsou ze Slides.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=2)=>v.toFixed(d).replace('.',',').replace('-','−');
+const L=(x1,y1,x2,y2,c='--ink',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="2" ${o}/>`;
+const T=(x,y,t,a='middle',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const C_=(x,y,r,c,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(${c})" ${o}/>`;
+const R_=(x,y,w,h,c='--ink2',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="var(${c})" stroke-width="2" ${o}/>`;
+const P_=(d,c,w=2.5,o='')=>`<path d="${d}" fill="none" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+const AR=(x1,y1,x2,y2,c='--ink',w=2)=>{const a=Math.atan2(y2-y1,x2-x1),p=(d,s)=>(x2-d*Math.cos(a+s)).toFixed(1)+' '+(y2-d*Math.sin(a+s)).toFixed(1);return `<path d="M${x1} ${y1}L${(x2-6*Math.cos(a)).toFixed(1)} ${(y2-6*Math.sin(a)).toFixed(1)}" stroke="var(${c})" stroke-width="${w}" fill="none"/><path d="M${x2} ${y2}L${p(12,.45)}L${p(12,-.45)}Z" fill="var(${c})"/>`};
+const TRI=(x,y,r,c,o='')=>`<path d="M${x} ${y-r*1.2}L${x+r*1.1} ${y+r*.8}L${x-r*1.1} ${y+r*.8}Z" fill="var(${c})" ${o}/>`;
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+/* bod v souřadnicích viewBoxu z události ukazatele */
+const svgPt=(s,e)=>{const p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(s.getScreenCTM().inverse());return[q.x,q.y]};
+/* písmo v grafech: na úzkém displeji se zvětší, aby nekleslo pod 11 px */
+function fitText(){document.querySelectorAll('svg[viewBox]').forEach(s=>{const w=s.viewBox.baseVal.width,c=s.getBoundingClientRect().width;if(c)s.style.setProperty('--fs',Math.max(14,11.3*w/c).toFixed(1)+'px')})}
+addEventListener('resize',fitText);addEventListener('load',fitText);document.addEventListener('toggle',fitText,true);
+/* kreslení po tazích */
+function drawing(DR){let di=0,ds=1;const r=()=>{const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').innerHTML=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+ $('next').onclick=()=>{ds++;r()};$('prev').onclick=()=>{ds--;r()};$('all').onclick=()=>{ds=DR[di].length;r()};$('tabs').onclick=e=>{const d=e.target.dataset.d;if(d!=null){di=+d;ds=1;r()}};r()}
+/* případy „poznej, co to je" */
+function quiz(Q){let i=0;const show=()=>{$('qz').innerHTML=Q[i][0];$('qzs').textContent='Vyber odpověď.'};
+ $('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){i=(i+1)%Q.length;show()}else if(a)$('qzs').innerHTML=(a==Q[i][1]?'<b>Správně.</b> ':'<b>Ne.</b> ')+Q[i][2]};show()}
+/* otázky zkoušejících */
+function cards(C,KEY){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: <a href="#${c[2]}">${c[3]}</a></p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=R.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`};
+ $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+
+const PATH=a=>a.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+/* --- 1: ovoce --- */
+const APP=[[7.3,7.0],[7.9,7.4],[8.2,7.1],[7.6,6.5],[8.0,7.9],[7.1,7.5],[8.5,7.8],[6.9,6.6]],PEA=[[6.2,9.4],[6.6,8.8],[5.9,8.6],[6.8,9.8],[6.3,8.1],[5.6,9.1],[7.0,9.1],[6.0,10.0]];
+(()=>{const X=v=>60+(v-5)*110,Y=v=>320-(v-6)*66;let h=L(60,320,500,320)+L(60,320,60,20);
+ for(const v of[5,6,7,8,9])h+=T(X(v),340,v,'middle','class="t2"');for(const v of[6,7,8,9,10])h+=T(50,Y(v)+5,v,'end','class="t2"');
+ h+=T(280,364,'šířka (cm)')+`<text x="18" y="170" text-anchor="middle" transform="rotate(-90 18 170)">výška (cm)</text>`;
+ h+=APP.map(([a,b])=>C_(X(a),Y(b),8,'--bias')).join('')+PEA.map(([a,b])=>TRI(X(a),Y(b),8,'--var')).join('');
+ h+=C_(X(6.5),Y(9.0),15,'--card',`stroke="var(--ink)" stroke-width="2.5"`)+T(X(6.5),Y(9.0)+6,'?','middle','class="b"')+T(X(8.0),Y(6.2),'jablka')+T(X(7.0),Y(10.05),'hrušky');
+ $('p1').innerHTML=h})();
+/* --- klasicke programovani vs ML --- */
+(()=>{const box=(x,y,w,t,c)=>R_(x,y,w,44,c,'rx="10"')+T(x+w/2,y+28,t);
+ let h=T(8,20,'Klasický program','start','class="b"')+box(8,30,110,'pravidla','--var')+box(8,82,110,'data','--ink2')+box(215,56,120,'počítač','--ink')+box(410,56,104,'odpovědi','--bias')+AR(118,52,212,70)+AR(118,104,212,88)+AR(335,78,408,78);
+ h+=T(8,152,'Strojové učení','start','class="b"')+box(8,160,110,'data','--ink2')+box(8,210,110,'odpovědi','--bias')+box(215,186,120,'počítač','--ink')+box(410,186,104,'pravidla','--var')+AR(118,182,212,200)+AR(118,232,212,218)+AR(335,208,408,208);
+ $('p2').setAttribute('viewBox','0 0 520 262');$('p2').innerHTML=h})();
+/* --- AI ML DL --- */
+(()=>{const E=(cx,cy,rx,ry,c,d='')=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="var(${c})" stroke-width="3" ${d}/>`;
+ $('p3').innerHTML=E(215,140,205,134,'--ink2')+E(235,166,150,97,'--var')+E(245,200,88,50,'--bias')+E(415,190,98,72,'--noise','stroke-dasharray="8 6"')+T(215,36,'AI','middle','class="b"')+T(215,96,'ML','middle','class="b"')+T(245,197,'DL','middle','class="b"')+T(245,221,'mnoho vrstev','middle','class="t2"')+T(450,185,'data')+T(450,207,'science')})();
+/* --- regrese, klasifikace --- */
+(()=>{const ax=(a,b)=>L(40,215,285,215)+L(40,215,40,15)+T(162,240,a)+`<text x="20" y="115" text-anchor="middle" transform="rotate(-90 20 115)">${b}</text>`;
+ let h=ax('šířka','váha (g)');[[60,188],[85,175],[100,180],[120,150],[145,142],[165,128],[180,105],[205,100],[230,78],[255,62]].forEach(([x,y])=>h+=C_(x,y,6,'--ink2'));h+=L(52,196,272,54,'--var','style="stroke-width:3.5"');$('reg').innerHTML=h;
+ h=ax('šířka','výška');[[200,160],[230,180],[215,130],[250,150],[180,190],[255,185]].forEach(([x,y])=>h+=C_(x,y,7,'--bias'));[[75,60],[105,45],[90,100],[125,85],[60,130],[150,40]].forEach(([x,y])=>h+=TRI(x,y,7,'--var'));h+=P_('M55 190Q170 130 260 30','--ink',3,'stroke-dasharray="7 5"')+T(100,202,'hranice','start','class="t2"');$('cls').innerHTML=h})();
+/* --- shlukovani --- */
+(()=>{const r=rng(4),g=[[60,70],[140,160],[190,55]],pts=[];g.forEach(([x,y],k)=>{for(let i=0;i<16;i++)pts.push([x+gauss(r)*17,y+gauss(r)*15,k])});
+ let h=pts.map(p=>C_(p[0],p[1],4.5,'--ink2')).join('')+AR(235,105,285,105)+pts.map(p=>[C_,TRI,(x,y,q,c)=>`<rect x="${x-4.5}" y="${y-4.5}" width="9" height="9" fill="var(${c})"/>`][p[2]](p[0]+290,p[1],4.8,['--bias','--var','--noise'][p[2]])).join('');
+ h+=g.map(([x,y])=>`<path d="M${x+283} ${y-7}l14 14m0 -14l-14 14" stroke="var(--ink)" stroke-width="3.5"/>`).join('');
+ h+=T(115,210,'dostaneš','middle','class="t2"')+T(405,210,'vrátíš','middle','class="t2"');$('clu').innerHTML=h})();
+/* --- RL a SSL --- */
+(()=>{const box=(x,y,w,t,c)=>R_(x,y,w,54,c,'rx="12"')+T(x+w/2,y+33,t,'middle','class="b"');
+ $('rl').innerHTML=box(30,70,130,'agent','--var')+box(360,70,130,'prostředí','--noise')+P_('M110 70C150 10 370 10 420 66','--ink')+AR(405,50,423,68)+T(262,20,'akce')+P_('M420 124C370 184 150 184 100 128','--ink')+AR(120,148,97,125)+T(262,188,'stav a odměna');
+ const chip=(x,y,w,t,c='--line',d='')=>`<rect x="${x}" y="${y}" width="${w}" height="34" rx="8" fill="none" stroke="var(${c})" stroke-width="2" ${d}/>`+T(x+w/2,y+23,t);
+ let h=T(8,20,'Schované slovo','start','class="b"')+chip(8,32,80,'Zralá')+chip(96,32,90,'hruška')+chip(194,32,48,'je')+chip(250,32,80,'?','--focus','stroke-dasharray="5 4"')+AR(336,49,372,49)+chip(378,32,110,'sladká','--noise');
+ h+=T(8,104,'Kontrastivní učení','start','class="b"')+C_(70,150,22,'--bias')+T(70,196,'fotka','middle','class="t2"')+C_(180,150,19,'--bias','opacity=".65"')+T(180,196,'její výřez','middle','class="t2"')+TRI(430,152,21,'--var')+T(430,196,'jiná fotka','middle','class="t2"');
+ h+=AR(98,142,152,142,'--noise',3)+AR(152,160,98,160,'--noise',3)+T(125,126,'k sobě')+AR(330,150,388,150,'--bias',3)+AR(288,150,230,150,'--bias',3)+T(309,126,'od sebe');$('ss').innerHTML=h})();
+/* --- vzdalenosti --- */
+let A=[2,2],B=[7,5],dm='2',drag=null;
+const DX=x=>30+x*48,DY=y=>356-y*48,fmt=v=>cz(v,Math.abs(v-Math.round(v))<1e-9?0:2);
+function dist(){const dx=B[0]-A[0],dy=B[1]-A[1],ax=Math.abs(dx),ay=Math.abs(dy),d2=Math.hypot(dx,dy),na=Math.hypot(...A),nb=Math.hypot(...B),cos=na&&nb?(A[0]*B[0]+A[1]*B[1])/(na*nb):1,dc=Math.max(0,1-cos);
+ let h='';for(let x=0;x<=10;x++)h+=L(DX(x),DY(0),DX(x),DY(7),'--line');for(let y=0;y<=7;y++)h+=L(DX(0),DY(y),DX(10),DY(y),'--line');
+ for(const x of[0,2,4,6,8,10])h+=T(DX(x),DY(0)+22,x,'middle','class="t2"');for(const y of[2,4,6])h+=T(DX(0)-8,DY(y)+5,y,'end','class="t2"');
+ const ln=(p,q,c,w=4,o='')=>`<line x1="${DX(p[0])}" y1="${DY(p[1])}" x2="${DX(q[0])}" y2="${DY(q[1])}" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+ if(dm=='2')h+=ln(A,B,'--var');
+ if(dm=='1')h+=ln(A,[B[0],A[1]],'--bias')+ln([B[0],A[1]],B,'--bias')+ln(A,B,'--ink2',1.5,'stroke-dasharray="4 4"');
+ if(dm=='i'){const hor=ax>=ay;h+=ln(A,[B[0],A[1]],hor?'--noise':'--ink2',hor?5:1.5)+ln([B[0],A[1]],B,hor?'--ink2':'--noise',hor?1.5:5)+ln(A,B,'--ink2',1.5,'stroke-dasharray="4 4"')}
+ if(dm=='c'){h+=AR(DX(0),DY(0),DX(A[0]),DY(A[1]),'--focus',3)+AR(DX(0),DY(0),DX(B[0]),DY(B[1]),'--focus',3);const a1=Math.atan2(A[1],A[0]),a2=Math.atan2(B[1],B[0]),R=55;h+=P_(PATH(Array.from({length:21},(_,i)=>{const a=a1+(a2-a1)*i/20;return[DX(0)+R*Math.cos(a),DY(0)-R*Math.sin(a)]})),'--focus',2)+T(DX(0)+(R+14)*Math.cos((a1+a2)/2),DY(0)-(R+14)*Math.sin((a1+a2)/2)+5,'θ')}
+ for(const[p,n]of[[A,'A'],[B,'B']])h+=C_(DX(p[0]),DY(p[1]),11,'--ink','style="cursor:grab"')+T(DX(p[0]),DY(p[1])+(p[1]<(n=='A'?B:A)[1]&&p[1]>=1?31:-17),`${n} (${fmt(p[0])}; ${fmt(p[1])})`,p[0]<1.5?'start':p[0]>8.5?'end':'middle','class="b"');
+ $('dd').innerHTML=h;$('d2').textContent=fmt(d2);$('d1').textContent=fmt(ax+ay);$('di').textContent=fmt(Math.max(ax,ay));$('dc').textContent=cz(dc,3);
+ $('dsay2').textContent=dm=='2'?`L2: √(${fmt(ax)}² + ${fmt(ay)}²) = ${fmt(d2)}. Nejkratší možná cesta.`:dm=='1'?`L1: ${fmt(ax)} vodorovně + ${fmt(ay)} svisle = ${fmt(ax+ay)}. Jako taxík ve městě s pravoúhlými ulicemi.`:dm=='i'?`L∞: větší z čísel ${fmt(ax)} a ${fmt(ay)} je ${fmt(Math.max(ax,ay))}. Ten kratší rozdíl se vůbec nepočítá.`:`Kosinová: 1 − cos θ = ${cz(dc,3)}. Když posuneš B dál po stejné šipce, úhel i tahle vzdálenost zůstanou.`}
+const snap=v=>Math.round(v*2)/2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const movePt=e=>{if(!drag)return;const[x,y]=svgPt($('dd'),e),p=[clamp(snap((x-30)/48),0,10),clamp(snap((356-y)/48),0,7)];if(drag=='A')A=p;else B=p;dist()};
+$('dd').onpointerdown=e=>{const[x,y]=svgPt($('dd'),e),q=p=>Math.hypot(DX(p[0])-x,DY(p[1])-y);drag=q(A)<q(B)?'A':'B';$('dd').setPointerCapture(e.pointerId);movePt(e)};
+$('dd').onpointermove=movePt;$('dd').onpointerup=$('dd').onpointercancel=()=>drag=null;
+$('dm').onclick=e=>{const m=e.target.dataset.m;if(m){dm=m;document.querySelectorAll('#dm button').forEach(b=>b.classList.toggle('on',b.dataset.m==m));dist()}};dist();
+/* --- jednotkova koule --- */
+function ball(p){const R=110,cx=180,cy=145,pts=Array.from({length:401},(_,i)=>{const a=i/400*2*Math.PI,c=Math.cos(a),s=Math.sin(a),n=p==Infinity?Math.max(Math.abs(c),Math.abs(s)):Math.pow(Math.abs(c)**p+Math.abs(s)**p,1/p);return[cx+R*c/n,cy-R*s/n]});
+ $('ball').innerHTML=L(30,cy,330,cy,'--line')+L(cx,10,cx,280,'--line')+P_(PATH(pts)+'Z','--var',3.5)+T(cx+R+6,cy+20,'1','start','class="t2"')+T(cx+8,cy-R-8,'1','start','class="t2"');
+ $('ppv').textContent=p==Infinity?'∞':cz(p,p%1?1:0);$('pinf').classList.toggle('on',p==Infinity)}
+$('pp').oninput=e=>ball(+e.target.value);$('pinf').onclick=()=>ball(Infinity);ball(2);
+/* --- skalarni soucin --- */
+(()=>{const X=v=>110+v*62,Y=v=>265-v*56;let h=L(40,265,500,265,'--line')+L(110,20,110,290,'--line');
+ h+=AR(X(0),Y(0),X(3),Y(1),'--var',3.5)+AR(X(0),Y(0),X(2),Y(4),'--bias',3.5)+L(X(3),Y(1),X(1),Y(2),'--ink2','stroke-dasharray="5 5"')+L(X(0),Y(0),X(1),Y(2),'--noise','style="stroke-width:6;opacity:.8"');
+ h+=T(X(3)+10,Y(1)+4,'a = (3, 1)','start')+T(X(2)+10,Y(4)+6,'b = (2, 4)','start')+T(X(1)-12,Y(2)-2,'průmět 2,24','end')+P_(`M${X(.75)} ${Y(.25)}Q${X(.72)} ${Y(.75)} ${X(.36)} ${Y(.72)}`,'--ink',2)+T(X(.9),Y(.72),'θ = 45°','start');$('dot').innerHTML=h})();
+/* --- vlastni vektory --- */
+(()=>{const S=38,draw=(cx,M,cap)=>{const P=(x,y)=>[cx+S*x,140-S*y],ap=(x,y)=>P(M[0]*x+M[1]*y,M[2]*x+M[3]*y),s=Math.SQRT1_2;let h=L(cx-115,140,cx+115,140,'--line')+L(cx,25,cx,255,'--line')+P_(PATH(Array.from({length:81},(_,i)=>{const a=i/80*2*Math.PI;return ap(Math.cos(a),Math.sin(a))})),'--ink2',2);
+  for(const[v,c]of[[[s,s],'--bias'],[[s,-s],'--noise'],[[1,0],'--ink2']]){const q=ap(...v);h+=AR(cx,140,q[0],q[1],c,3)}return h+T(cx,275,cap,'middle','class="t2"')};
+ let h=draw(125,[1,0,0,1],'před: kruh')+draw(385,[2,1,1,2],'po vynásobení A')+AR(228,70,282,70);
+ h+=T(160,103,'v₁','start')+T(160,188,'v₂','start')+T(500,45,'3·v₁','end')+T(424,190,'1·v₂','start')+T(478,136,'otočil se','middle','class="t2"');$('eig').innerHTML=h})();
+/* --- retezove pravidlo --- */
+(()=>{const n=(x,t,v)=>C_(x,80,30,'--card','stroke="var(--ink)" stroke-width="2"')+T(x,86,t,'middle','class="b"')+T(x,135,v,'middle','class="t2"');
+ let h=n(45,'w','1')+n(185,'z = wx','2')+n(325,'r = z−y','−1')+n(465,'L = r²','1');for(const x of[78,218,358])h+=AR(x,80,x+74,80);
+ h+=T(8,20,'dopředu: spočítej hodnoty →','start')+T(8,178,'← zpět: násob derivace','start')+T(115,160,'× 2 (= x)')+T(255,160,'× 1')+T(395,160,'× 2r = −2');$('chain').innerHTML=h})();
+/* --- 1-NN vs 3-NN --- */
+(()=>{const q=[120,115],N=[[150,100,0],[70,100,1],[115,165,1],[200,60,0],[40,60,1],[210,170,0],[45,185,1]];const d=p=>Math.hypot(p[0]-q[0],p[1]-q[1]),S=N.slice().sort((a,b)=>d(a)-d(b));
+ let h='';for(const[off,k,cap]of[[0,1,'k = 1: rozhodne jablko'],[270,3,'k = 3: 2 hrušky proti 1']]){S.slice(0,k).forEach(p=>h+=L(q[0]+off,q[1],p[0]+off,p[1]));h+=`<circle cx="${q[0]+off}" cy="${q[1]}" r="${d(S[k-1])+10}" fill="none" stroke="var(--ink2)" stroke-dasharray="5 5"/>`;N.forEach(p=>h+=p[2]?TRI(p[0]+off,p[1],9,'--var'):C_(p[0]+off,p[1],9,'--bias'));h+=T(q[0]+off,q[1]+7,'★','middle','style="font-size:24px"')+T(120+off,222,cap)}
+ $('knn13').innerHTML=h})();
+/* --- rucni priklad --- */
+(()=>{const X=v=>30+v*26,Y=v=>265-v*22;let h=L(30,265,292,265)+L(30,265,30,10);for(const v of[0,2,4,6,8,10])h+=T(X(v),285,v,'middle','class="t2"');for(const v of[2,4,6,8,10])h+=T(22,Y(v)+5,v,'end','class="t2"');
+ for(const p of[[1.5,1.8],[1,2],[1,.6]])h+=L(X(2),Y(3),X(p[0]),Y(p[1]),'--ink2');for(const p of[[1,2],[1.5,1.8],[1,.6]])h+=C_(X(p[0]),Y(p[1]),6,'--bias');for(const p of[[5,8],[8,8],[9,11]])h+=TRI(X(p[0]),Y(p[1]),7,'--var');
+ h+=T(X(2),Y(3)+6,'★','middle','style="font-size:22px"')+T(X(2)+12,Y(3)-6,'(2, 3)','start')+T(X(2.3),Y(.9),'A','start','class="b"')+T(X(6.5),Y(9.4),'B','middle','class="b"');$('hand').innerHTML=h})();
+/* --- k-NN hriste --- */
+const KX=x=>40+(x-4.5)*96,KY=y=>360-(y-5)*54,IX=px=>4.5+(px-40)/96,IY=py=>5+(360-py)/54;
+const gen=(seed,n)=>{const r=rng(seed),o=[];for(let i=0;i<n;i++){o.push([clamp(7.1+.62*gauss(r),4.6,9.4),clamp(7.9+.7*gauss(r),5.1,11.4),0]);const nashi=i%3==2;o.push([clamp((nashi?8.4:6.0)+(nashi?.42:.55)*gauss(r),4.6,9.4),clamp((nashi?6.3:9.4)+(nashi?.5:.7)*gauss(r),5.1,11.4),1])}return o};
+const TR0=gen(7,30),TE=gen(99,200);let tr=TR0.slice(),qp=[7.9,7.0],mode='q',qd=false;
+const dd=(a,x,y,m)=>{const dx=Math.abs(a[0]-x),dy=Math.abs(a[1]-y);return m=='2'?dx*dx+dy*dy:m=='1'?dx+dy:Math.max(dx,dy)};
+function nearest(x,y,k,m){return tr.map(p=>[dd(p,x,y,m),p]).sort((a,b)=>a[0]-b[0]).slice(0,k).map(v=>v[1])}
+const vote=(x,y,k,m)=>{const n=nearest(x,y,k,m),s=n.reduce((a,p)=>a+p[2],0);return s*2>n.length?1:0};
+let bg='';
+function kgrid(){const k=+$('k').value,m=$('met').value;let h='';for(let px=40;px<520;px+=8)for(let py=12;py<360;py+=6){const c=vote(IX(px+4),IY(py+3),k,m);h+=`<rect x="${px}" y="${py}" width="8.3" height="6.3" fill="var(${c?'--var':'--bias'})" opacity=".2"/>`}bg=h;
+ const err=S=>S.filter(p=>vote(p[0],p[1],k,m)!=p[2]).length/S.length*100;$('etr').textContent=cz(err(tr),1)+' %';$('ete').textContent=cz(err(TE),1)+' %';$('kv').textContent=k;kdraw()}
+function kdraw(){const k=+$('k').value,m=$('met').value,n=nearest(qp[0],qp[1],k,m),one=n.reduce((a,p)=>a+p[2],0);let h=bg+L(40,360,520,360)+L(40,360,40,12);
+ for(const v of[5,6,7,8,9])h+=T(KX(v),378,v,'middle','class="t2"');for(const v of[6,7,8,9,10,11])h+=T(34,KY(v)+5,v,'end','class="t2"');h+=T(280,398,'šířka (cm)','middle','class="t2"')+T(6,17,'↑ výška (cm)','start','class="t2"');
+ if(k<=15)n.forEach(p=>h+=L(KX(qp[0]),KY(qp[1]),KX(p[0]),KY(p[1]),'--ink2'));
+ const set=new Set(n);tr.forEach(p=>{const o=set.has(p)?'stroke="var(--ink)" stroke-width="2.5"':'';h+=p[2]?TRI(KX(p[0]),KY(p[1]),6,'--var',o):C_(KX(p[0]),KY(p[1]),6,'--bias',o)});
+ h+=T(KX(qp[0]),KY(qp[1])+9,'★','middle','style="font-size:30px;paint-order:stroke;stroke:var(--card);stroke-width:4px"');$('knn').innerHTML=h;
+ const c=one*2>n.length;$('ksay').textContent=`Sousedé hvězdičky (k = ${n.length}): ${n.length-one}× jablko, ${one}× hruška → ${c?'hruška':'jablko'}. Pozadí ukazuje, co by model řekl v každém místě.`}
+const kmv=e=>{const[x,y]=svgPt($('knn'),e);qp=[clamp(IX(x),4.5,9.5),clamp(IY(y),5,11.4)];kdraw()};
+$('knn').onpointerdown=e=>{if(mode=='q'){qd=true;$('knn').setPointerCapture(e.pointerId);kmv(e)}else{const[x,y]=svgPt($('knn'),e);if(x>40&&y<360){tr=tr.concat([[IX(x),IY(y),+mode]]);kgrid()}}};
+$('knn').onpointermove=e=>{if(qd)kmv(e)};$('knn').onpointerup=$('knn').onpointercancel=()=>qd=false;
+$('addm').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='kres'){tr=TR0.slice();kgrid()}else if(a!=null){mode=a;$('knn').style.touchAction=a=='q'?'none':'auto';document.querySelectorAll('#addm button').forEach(b=>b.classList.toggle('on',b.dataset.a==a))}};
+$('k').oninput=$('met').onchange=kgrid;kgrid();
+/* --- k-means --- */
+const KM=(()=>{const r=rng(8),o=[];for(const[x,y]of[[2.3,4.9],[5.2,1.9],[7.9,4.8]])for(let i=0;i<40;i++)o.push([clamp(x+gauss(r)*.75,.2,9.8),clamp(y+gauss(r)*.65,.2,6.8)]);return o})();
+const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
+let mr=rng(3),mu=[],lab=null,phase=0,done=false,best={},steps=0,prev=null;
+const assign=m=>KM.map(p=>m.reduce((b,c,j)=>d2(p,c)<d2(p,m[b])?j:b,0));
+const update=(m,l)=>m.map((c,j)=>{const g=KM.filter((_,i)=>l[i]==j);return g.length?[g.reduce((s,p)=>s+p[0],0)/g.length,g.reduce((s,p)=>s+p[1],0)/g.length]:c});
+const J=(m,l)=>KM.reduce((s,p,i)=>s+d2(p,m[l[i]]),0);
+const COL=['--bias','--var','--noise','--focus','--ink','--ink2'];
+const MK=[(x,y,c)=>C_(x,y,5,c),(x,y,c)=>TRI(x,y,5.4,c),(x,y,c)=>`<rect x="${x-4.5}" y="${y-4.5}" width="9" height="9" fill="var(${c})"/>`,(x,y,c)=>`<path d="M${x} ${y-7}l7 7l-7 7l-7 -7z" fill="var(${c})"/>`,(x,y,c)=>`<path d="M${x-5} ${y-5}l10 10m0 -10l-10 10" stroke="var(${c})" stroke-width="2.5"/>`,(x,y,c)=>`<path d="M${x-6} ${y}h12m-6 -6v12" stroke="var(${c})" stroke-width="2.5"/>`];
+const MX=x=>10+x*50,MY=y=>365-y*50;
+function kmdraw(msg){let h=R_(10,15,500,350,'--line');KM.forEach((p,i)=>h+=lab?MK[lab[i]](MX(p[0]),MY(p[1]),COL[lab[i]]):C_(MX(p[0]),MY(p[1]),5,'--ink2','opacity=".7"'));
+ if(prev)mu.forEach((c,j)=>{if(d2(c,prev[j])>.01)h+=AR(MX(prev[j][0]),MY(prev[j][1]),MX(c[0]),MY(c[1]),'--ink',2.5)});
+ mu.forEach((c,j)=>h+=C_(MX(c[0]),MY(c[1]),13,'--card','stroke="var(--ink)" stroke-width="3"')+T(MX(c[0]),MY(c[1])+6,j+1,'middle','class="b"'));
+ $('km').innerHTML=h;$('jv').textContent=lab?cz(J(mu,lab),1):'–';const k=mu.length;$('jbest').textContent=best[k]!=null?cz(best[k],1):'–';$('kmsay').textContent=msg;$('kstep').disabled=$('krun').disabled=done;fitText()}
+function kmnew(){const k=+$('kk').value;$('kkv').textContent=k;const idx=new Set();while(idx.size<k)idx.add(Math.floor(mr()*KM.length));mu=[...idx].map(i=>KM[i].slice());lab=null;phase=0;done=false;steps=0;prev=null;kmdraw(`Start: ${k} náhodných bodů jsou první středy. Body zatím nepatří nikam.`)}
+function kmstep(){let msg;if(phase!=1){const l=assign(mu);prev=null;if(lab&&l.every((v,i)=>v==lab[i])){done=true;const k=mu.length,j=J(mu,lab);best[k]=best[k]==null?j:Math.min(best[k],j);msg=`Hotovo: přiřazení se už nezměnilo. J = ${cz(j,1)}.`+(j>best[k]*1.05?' To je horší než nejlepší dosažené: tenhle start skončil v lokálním minimu.':'')}else{lab=l;phase=1;steps++;msg='Přiřazení: každý bod dostal nejbližší střed.'}}else{const m=update(mu,lab);prev=mu;mu=m;phase=2;msg='Posun: každý střed skočil do průměru svých bodů (šipky).'}kmdraw(msg)}
+$('kstep').onclick=kmstep;$('krun').onclick=()=>{let n=0;while(!done&&n++<100)kmstep()};$('knew').onclick=kmnew;$('kk').oninput=kmnew;kmnew();
+/* --- poznej --- */
+quiz([['Z EKG signálu odhadni věk pacienta v letech. Máš záznamy se známým věkem.','r','Cíl je spojité číslo a máš správné odpovědi: regrese.'],
+['Rozliš e-maily na spam a ne-spam podle tisíců označených příkladů.','k','Štítek je jedna ze dvou tříd: klasifikace.'],
+['Máš měření buněk bez popisků a chceš zjistit, jestli tvoří nějaké skupiny.','u','Žádné štítky, hledá se struktura (shlukování).'],
+['Robot zkouší chodit. Za každý metr dostane body, za pád ztrácí.','f','Žádné správné odpovědi, jen odměna za akce.'],
+['Model dostane miliony vět a má uhodnout schované slovo.','s','Štítek (schované slovo) se vyrobil ze samotných dat.'],
+['Z 200 příznaků pacienta udělej 2D obrázek, ve kterém si podobní zůstanou blízko.','u','Redukce dimenzionality je unsupervised.'],
+['Odhadni cenu bytu podle plochy a lokality z prodaných bytů.','r','Cena je číslo a u prodaných bytů ji znáš.']]);
+/* --- kresby --- */
+(()=>{const ell=(x,y,t,c)=>`<rect x="${x-78}" y="${y-22}" width="156" height="44" rx="22" fill="none" stroke="var(${c})" stroke-width="2.5"/>`+T(x,y+6,t);
+ const ax=L(60,310,480,310)+L(60,310,60,30);
+ const ptsA=[[120,240],[155,262],[145,205],[175,230]],ptsB=[[340,100],[390,85],[360,140],[420,125]],all=()=>ptsA.map(p=>C_(p[0],p[1],8,'--bias')).join('')+ptsB.map(p=>TRI(p[0],p[1],8,'--var')).join('');
+ const xx=(x,y,c)=>`<path d="M${x-9} ${y-9}l18 18m0 -18l-18 18" stroke="var(${c})" stroke-width="4"/>`;
+ const U={A:[0,0],B:[1.105,.175],C:[.623,-1.163],D:[1.592,-.604]},P=k=>[50+U[k][0]*120,185+U[k][1]*105],lb=k=>{const[x,y]=P(k);return C_(x,y,8,'--ink')+T(x+(k=='A'?-20:20),y+5,k,'middle','class="b"')},ln=(a,b,c='--var')=>L(a[0],a[1],b[0],b[1],c,'style="stroke-width:3"'),mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ const dx={A:300,C:355,B:415,D:470},hy=d=>325-d*190,u=(x1,h1,x2,h2,d)=>P_(`M${x1} ${h1}V${hy(d)}H${x2}V${h2}`,'--var',3),bd=mid(P('B'),P('D')),bcd=[(P('B')[0]+P('C')[0]+P('D')[0])/3,(P('B')[1]+P('C')[1]+P('D')[1])/3];
+ drawing([
+ [[ell(260,180,'strojové učení','--ink'),'Doprostřed „strojové učení“. Kolem budou čtyři větve podle toho, jakou informaci dostanu.'],
+  [L(215,160,150,110)+ell(105,96,'supervised','--var')+T(105,40,'x i y','middle','class="t2"'),'Supervised: mám vstupy i správné odpovědi.'],
+  [T(105,64,'regrese, klasifikace'),'Dělí se na regresi (číslo) a klasifikaci (třída).'],
+  [L(305,160,370,110)+ell(415,96,'unsupervised','--noise')+T(415,40,'jen x','middle','class="t2"')+T(415,64,'hledá strukturu'),'Unsupervised: jen vstupy, hledám strukturu (shluky, méně příznaků, generování).'],
+  [L(190,200,130,268)+ell(105,290,'reinforcement','--bias')+T(105,338,'akce → odměna','middle','class="t2"'),'Reinforcement: agent jedná a dostává odměny.'],
+  [L(330,200,390,268)+ell(415,290,'self-supervised','--focus')+T(415,338,'y vyrobím z x','middle','class="t2"'),'Self-supervised: štítky si vyrobím ze samotných dat, například schovaným slovem.']],
+ [[L(20,100,180,100,'--line')+L(100,20,100,180,'--line')+P_('M100 40L160 100L100 160L40 100Z','--bias',3)+T(100,205,'L1: kosočtverec'),'Jednotková koule L1: všechny body, kde |x₁| + |x₂| = 1. Kosočtverec.'],
+  [L(180,100,340,100,'--line')+L(260,20,260,180,'--line')+`<circle cx="260" cy="100" r="60" fill="none" stroke="var(--var)" stroke-width="3"/>`+T(260,205,'L2: kruh'),'L2: kruh. To je obyčejná vzdálenost.'],
+  [L(340,100,500,100,'--line')+L(420,20,420,180,'--line')+R_(360,40,120,120,'--noise','style="stroke-width:3"')+T(420,205,'L∞: čtverec'),'L nekonečno: čtverec. Počítá se jen větší z obou složek.'],
+  [C_(100,320,8,'--ink')+C_(340,240,8,'--ink')+T(82,326,'a','end','class="b"')+T(358,246,'b','start','class="b"')+L(100,320,340,240,'--var','style="stroke-width:3"')+T(200,262,'L2','middle'),'Teď dva body. L2 je přímá čára mezi nimi.'],
+  [L(100,320,340,320,'--bias','style="stroke-width:3"')+L(340,320,340,240,'--bias','style="stroke-width:3"')+T(220,345,'L1 = vodorovně + svisle')+T(262,312,'L∞ = delší strana'),'L1 je cesta po stranách trojúhelníku, L nekonečno je jen ta delší strana.']],
+ [[ax+all(),'Body dvou tříd ve dvou příznacích. Kolečka A, trojúhelníky B.'],
+  [T(225,197,'★','middle','style="font-size:34px"'),'Nový bod (hvězdička), neznám jeho třídu.'],
+  [`<circle cx="225" cy="185" r="112" fill="none" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="6 5"/>`+L(225,185,145,205)+L(225,185,175,230)+L(225,185,155,262),'k = 3: najdu tři nejbližší. Všechny jsou kolečka → třída A.'],
+  [P_('M140 40Q290 180 450 300','--ink',3,'stroke-dasharray="9 6"')+T(385,295,'hranice','end'),'Když to udělám pro každé místo, vznikne rozhodovací hranice. Malé k ji dělá zubatou, velké hladkou.']],
+ [[ax+[...ptsA,...ptsB].map(p=>C_(p[0],p[1],8,'--ink2')).join(''),'Body bez štítků.'],
+  [xx(150,100,'--bias')+xx(330,265,'--var'),'1. Zvolím k = 2 středy, klidně špatně.'],
+  [ptsA.map(p=>L(p[0],p[1],150,100,'--line')+C_(p[0],p[1],8,'--bias')).join('')+ptsB.map(p=>L(p[0],p[1],330,265,'--line')+TRI(p[0],p[1],8,'--var')).join('')+L(157,285,323,82,'--ink2','stroke-dasharray="7 6"'),'2. Každý bod přiřadím k bližšímu středu. Hranice je osa mezi středy.'],
+  [AR(150,100,149,226,'--bias',3)+AR(330,265,376,121,'--var',3)+xx(149,235,'--bias')+xx(378,112,'--var'),'3. Středy posunu do průměru jejich bodů.'],
+  [T(120,292,'μ₁')+T(410,175,'μ₂')+T(270,345,'opakuj 2 a 3, dokud se něco mění'),'4. Opakuju přiřazení a posun, dokud se něco mění. J (součet čtverců vzdáleností) nikdy nevzroste.']],
+ [[lb('A')+lb('B')+lb('C')+lb('D')+L(285,325,500,325)+Object.entries(dx).map(([k,x])=>T(x,348,k)).join(''),'Čtyři body. Vpravo si připravím osu pro strom: dole jména vzorků.'],
+  [ln(P('B'),P('D'))+u(dx.B,325,dx.D,325,.92)+T(478,hy(.92)+5,'0,92','start'),'Nejmenší vzdálenost je B–D, 0,92. Spojím je, spojnice stromu je ve výšce 0,92.'],
+  [ln(P('C'),bd)+u(dx.C,325,442,hy(.92),1.27)+T(449,hy(1.27)+5,'1,27','start'),'Přepočítám průměry. Teď je nejblíž C k dvojici BD: (1,42 + 1,12)/2 = 1,27.'],
+  [ln(P('A'),bcd)+u(dx.A,325,398,hy(1.27),1.38)+T(349,hy(1.38)-8,'1,38'),'Zbývá A: (1·1,32 + 2·1,41)/3 = 1,38. Hotový dendrogram. Vodorovným řezem dostanu skupiny.']]])})();
+/* --- otazky --- */
+cards([
+['Jaké vstupy a výstupy má klasické programování a jaké strojové učení?','Klasické programování: dovnitř pravidla a data, ven odpovědi. Strojové učení: dovnitř data a odpovědi, ven pravidla, tedy model.','s1','část 1'],
+['Co je nadmnožina: AI, ML, nebo DL? Čím se liší ML a DL?','AI obsahuje ML a ML obsahuje DL. DL používá neuronové sítě s mnoha vrstvami a příznaky se učí samo, v klasickém ML je vybírá člověk. DL potřebuje víc dat a výkonu.','s1','část 1'],
+['Uveď úlohu pro supervised, unsupervised, reinforcement a self-supervised.','Supervised: spam filtr. Unsupervised: seskupení buněk bez popisků. Reinforcement: AlphaGo nebo robot v bludišti. Self-supervised: doplnění schovaného slova.','s2','část 2'],
+['Regrese × klasifikace: co se v které předpovídá?','Regrese spojité číslo, klasifikace jednu z konečně mnoha tříd.','s2','část 2'],
+['Čím se liší norma a vzdálenost? Napiš L2, L1 a L∞.','Vzdálenost dvou bodů je norma jejich rozdílu x = a − b. L2 = odmocnina ze součtu čtverců, L1 = součet absolutních hodnot, L∞ = největší absolutní hodnota.','s3','část 3'],
+['Kdy použiješ kosinovou vzdálenost?','Když nezáleží na délce vektoru, jen na směru. Typicky texty a embeddingy, kde dlouhý a krátký dokument o tomtéž mají být blízko.','s3','část 3'],
+['Vrstva má 3 vstupy a 4 výstupy. Jaký tvar má W?','4 × 3, protože Wx musí z vektoru délky 3 udělat vektor délky 4. S posunem má vrstva 4·3 + 4 = 16 parametrů.','s4','část 4'],
+['Je f(x) = 3x + 2 lineární, afinní, nebo ani jedno?','Afinní. Lineární by musela dát f(0) = 0, ale dává 2.','s4','část 4'],
+['Gradient: skalár, nebo vektor? Co je ∇‖Xw − y‖² a jaký má tvar?','Vektor s tolika složkami, kolik je proměnných. ∇‖Xw − y‖² = 2X<sup>⊤</sup>(Xw − y), tvar d × 1, stejný jako w.','s4','část 4'],
+['Jaká jsou vlastní čísla a vektory matice (2 0; 0 5)?','2 a 5, vlastní vektory jsou směry os. Diagonální matice osy jen natahuje.','s4','část 4'],
+['1-NN × k-NN: jak se liší predikce a co ovlivňuje k?','1-NN zkopíruje nejbližšího souseda, k-NN nechá hlasovat k sousedů (u regrese průměruje). Malé k: velká variance, velké k: velký bias.','s5','část 5'],
+['Kolik je trénovací přesnost 1-NN a je to dobrá zpráva?','100 %, protože nejbližší soused trénovacího bodu je on sám. O nových datech to nic neříká.','s5','část 5'],
+['Proč u k-NN záleží na škálování příznaků?','Rozhoduje vzdálenost. Příznak s velkými čísly (milimetry) přebije příznak s malými (metry), i když není důležitější.','s3','část 3'],
+['Co k-means minimalizuje a na co je citlivý?','Součet čtverců vzdáleností bodů od středu jejich shluku (inertia). Je citlivý na inicializaci, najde jen lokální minimum, a k musím zadat předem.','s6','část 6'],
+['Proč k-means vždycky skončí?','Přiřazení i posun středů můžou J jen snížit nebo nechat a možných rozdělení bodů je konečně mnoho. Skončí ale v lokálním minimu.','s6','část 6'],
+['UPGMA: jak spočítáš vzdálenost k nově spojenému shluku?','Vážený průměr dvou starých vzdáleností, váhy jsou počty vzorků ve spojovaných shlucích. Totéž jako průměr všech dvojic.','upgma','část 6, Navíc']
+],'mlr-A01');
+document.querySelectorAll('a[href="#upgma"]').forEach(a=>a.onclick=()=>$('upgma').open=true);
+$('cards').addEventListener('click',e=>{if(e.target.getAttribute('href')=='#upgma')$('upgma').open=true});
+fitText();
+</script></body></html>

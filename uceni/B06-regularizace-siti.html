@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B6 · Regularizace neuronových sítí</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+svg{max-width:680px;margin:0 auto}svg text{font-size:14px}svg .b{font-weight:600}svg .cf{fill:var(--var)}svg .cb{fill:var(--bias)}svg .cg{fill:var(--noise)}svg .cp{fill:var(--focus)}svg .inv{fill:var(--card)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}.fr>span:last-child{padding:0 4px}
+.hat,.til{position:relative;display:inline-block}.fr .hat{margin-top:.22em}.hat::before,.til::before{position:absolute;left:0;right:0;top:-.22em;line-height:1;text-align:center;font-style:normal;font-weight:400}.hat::before{content:"ˆ"}.til::before{content:"˜"}
+.f{font-size:19px;background:var(--soft);border-radius:8px;padding:12px 14px;margin:12px 0;overflow-x:auto;line-height:1.9}.f .small{line-height:1.5;display:block}
+.fw{color:var(--var);font-weight:600}.bw{color:var(--bias);font-weight:600}
+pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:14.5px/1.7 ui-monospace,Menlo,monospace;margin:12px 0}
+.code button{display:block;width:100%;text-align:left;font:14.5px/1.5 ui-monospace,Menlo,monospace;border:0;border-left:4px solid var(--c,var(--line));border-radius:0;background:var(--card);padding:7px 12px;white-space:pre-wrap;min-height:0}.code button.on{background:var(--soft);color:var(--ink);border-color:var(--focus)}
+.link{border-left:4px solid var(--var);padding:2px 0 2px 14px;margin:12px 0}.link p{margin:4px 0}
+.nums.three{grid-template-columns:repeat(3,1fr)}table.m td,table.m th{text-align:right;font-variant-numeric:tabular-nums}table.m td:first-child,table.m th:first-child{text-align:left}
+@media(max-width:560px){.mem{grid-template-columns:1fr}.nums,.nums.three{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:18px}svg .s{font-size:16px}.f{font-size:17px}.card{padding:12px}.code button{font-size:13px;padding:7px 8px;overflow-wrap:anywhere}td,th{padding:7px 6px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast B (Chmelík) · přednáška 7, snímky 36–52</p>
+<h1>Regularizace neuronových sítí</h1>
+<p class="lead">Velká síť si umí trénovací data zapamatovat nazpaměť. Regularizace je pět způsobů, jak jí to překazit, aby se místo toho něco naučila.</p>
+<p class="toc">Jak to číst: části 1–3 popořadě, v klidu, skoro bez vzorců. Vzorce přijdou v části 4. Navazuje na B1 (overfitting) a na partu z B4.</p>
+
+<h2>1 · Příběh: parta se učí nazpaměť</h2>
+<p>Parta z B4 má sešit se 40 minulými výlety. U každého je zapsané počasí, délka a jestli se povedl. Mezitím se rozrostla a má spoustu členů. A začala podvádět: místo obecného pravidla („delší výlety se většinou povedly, kratší ne“) si pamatuje <b>jednotlivé výlety</b>. „Tenhle s počasím 1,3 a délkou 17 km se nepovedl.“</p>
+<p>Jenže některé výlety se pokazily náhodou, třeba kvůli prasklé pneumatice. O dalším výletu to neříká nic.</p>
+<div class="card"><svg id="p1" viewBox="0 0 520 306" role="img" aria-label="Dvě mapy rozhodnutí: vlevo členité ostrůvky kolem jednotlivých bodů, vpravo hladká hranice"></svg><div class="key"><span class="fw">● povedlo se</span><span class="bw">● nepovedlo se</span><span>barva plochy = co by síť předpověděla</span></div></div>
+<p>Obě mapy jsou skutečně natrénované sítě na stejných 40 výletech. Vlevo se hranice kroutí kolem jednotlivých bodů. Vpravo je hladká a pár bodů v klidu obětuje. <b>Na nových výletech je lepší ta vpravo.</b></p>
+<p><b>Overfitting</b> (přeučení, otázka B1) = <b>model umí trénovací data, ale na nových selhává.</b> V řeči B1 má vysokou <b>varianci</b>: s jinými 40 výlety by hranice vypadala úplně jinak.</p>
+<p><b>Regularizace</b> = <b>jakýkoli zásah, který síti ztíží učení nazpaměť, aby se líp chovala na nových datech.</b> Snižuje varianci a platí za to trochou biasu.</p>
+<div class="scroll"><table><tr><th>Co udělá parta</th><th>Metoda</th></tr>
+<tr><td>Kdo moc křičí, platí pokutu.</td><td><b>L2</b> (weight decay)</td></tr>
+<tr><td>Za každé slovo se platí stejně. Kdo nemá co říct, mlčí.</td><td><b>L1</b></td></tr>
+<tr><td>Na každou poradu někdo náhodně nepřijde.</td><td><b>dropout</b></td></tr>
+<tr><td>Všichni hodnotí na stejné stupnici.</td><td><b>batch normalization</b></td></tr>
+<tr><td>Přestat biflovat, když se přestane zlepšovat odhad nových výletů.</td><td><b>early stopping</b></td></tr></table></div>
+<p class="small">Kde příběh přestává platit: batch normalization vznikla kvůli rychlejšímu učení. Proti přeučení pomáhá jen mírně a mimochodem.</p>
+
+<h2>2 · Pojmy po jednom</h2>
+<h3>L2 (weight decay): pokuta za křik</h3>
+<p><b>Váha</b> říká, jak moc neuron na vstup reaguje. Aby se hranice mohla prudce zkroutit kolem jednoho bodu, musí síť na malou změnu vstupu reagovat prudce, a na to potřebuje <b>velké váhy</b>. Malé váhy znamenají hladkou, klidnou funkci.</p>
+<p><b>L2 regularizace</b> = <b>ke ztrátě přičtu součet druhých mocnin všech vah krát λ.</b> Síť teď chce dvě věci zároveň: trefovat data a mít malé váhy. λ („lambda“) určuje, jak přísná je pokuta.</p>
+<p>V každém kroku se tím každá váha o malé procento <b>zmenší</b>. Proto název <b>weight decay</b>, „chátrání vah“. Váha, kterou data opravdu potřebují, se udrží. Váha, kterou nepotřebuje nic, vyprchá.</p>
+<h3>L1: kdo nemá co říct, mlčí</h3>
+<p><b>L1 regularizace</b> = <b>přičtu součet velikostí vah (absolutních hodnot) krát λ.</b></p>
+<div class="card"><svg id="p2" viewBox="0 0 520 260" role="img" aria-label="Tři váhy na začátku, po L2 a po L1. L2 všechny zmenší na polovinu, L1 ubere všem stejně a nejmenší skončí na nule"></svg></div>
+<p>Porovnej prostřední a pravou skupinu. <b>L2 ubírá procenta</b>: velké hodně, malé málo, takže na nulu se nikdo nedostane. <b>L1 ubírá všem stejný kus</b>, takže malé váhy skončí <b>přesně na nule</b>. Říká se tomu <b>řídké řešení</b> (sparse) a funguje to i jako výběr vstupů.</p>
+<div class="link"><p><b>Jak souvisí s overfittingem:</b> menší váhy = hladší funkce = na jiných datech by vyšla podobná = menší variance. Moc velké λ váhy umlčí úplně a vznikne underfitting.</p></div>
+
+<h3>Dropout: na každou poradu někdo nepřijde</h3>
+<p>V B2 je myšlenka: víc modelů dohromady je lepší než jeden (bagging). Trénovat deset sítí je ale drahé. Dropout to obejde.</p>
+<p>U každého trénovacího výletu si každý člen hodí mincí. Komu padne „ne“, ten <b>dnes nepřijde</b>, ani se nic neučí. Příště se hází znovu.</p>
+<div class="card"><svg id="p3" viewBox="0 0 520 250" role="img" aria-label="Síť 3-5-2 s několika vypnutými neurony, jejich spoje jsou přerušované"></svg><p class="small">Síť ze Slides: 3 vstupy, 5 skrytých, 2 výstupní neurony. Vypnuté jsou n<sub>0,1</sub>, n<sub>1,2</sub> a n<sub>1,3</sub>. První číslo je vrstva, druhé pořadí v ní.</p></div>
+<p><b>Dropout</b> = <b>při trénování se pro každý příklad náhodně vypnou některé neurony i se všemi spoji. Každý zůstane s pravděpodobností p.</b></p>
+<p>Nikdo se tak nemůže spolehnout, že „tohle si pamatuje Karel“, protože Karel tam možná nebude. Každý se musí naučit něco užitečného sám. Zároveň se pokaždé trénuje <b>jiná menší podsíť</b>, a všechny <b>sdílejí stejné váhy</b>.</p>
+<p><b>Trénink × předpověď:</b></p>
+<div class="scroll"><table><tr><th></th><th>Trénink</th><th>Předpověď (test)</th></tr>
+<tr><td><b>Kdo je tam</b></td><td>náhodná část neuronů</td><td>všichni</td></tr>
+<tr><td><b>Úprava výstupů</b></td><td>přítomní se <b>dělí p</b>, tedy mluví hlasitěji</td><td>nic</td></tr>
+<tr><td><b>Výstupní vrstva</b></td><td>nikdy se nevypíná</td><td>beze změny</td></tr></table></div>
+<p><b>Proč se dělí p.</b> Když přijde jen polovina lidí, je v místnosti poloviční hluk a další vrstva by byla zvyklá na něj. Při předpovědi přijdou všichni a hluk by se zdvojnásobil. Proto na tréninku přítomní mluví dvakrát hlasitěji (děleno 0,5) a <b>průměrná hlasitost je stejná</b>.</p>
+<div class="link"><p><b>Jak souvisí s overfittingem:</b> chová se přibližně jako bagging, tedy průměr mnoha podsítí. A průměrování snižuje varianci. Není to přesný bagging, protože podsítě sdílejí váhy.</p></div>
+
+<h3>Batch normalization: všichni na stejné stupnici</h3>
+<p>Každý člen party hodnotí jinak. Jeden rozdává 2 až 8, druhý 100 až 200. A během učení se jejich stupnice navíc pořád posouvají. Kdo je poslouchá, musí si neustále zvykat.</p>
+<p>Řešení: vezmi hodnocení jednoho člena pro <b>několik výletů naráz</b> (mini-batch), odečti jejich průměr a vyděl jejich obvyklým rozptylem.</p>
+<div class="card"><svg id="p4" viewBox="0 0 520 300" role="img" aria-label="Čtyři hodnoty 2, 4, 6, 8 na čtyřech číselných osách: původní, vystředěné, znormované a po roztažení a posunu"></svg></div>
+<p><b>Batch normalization (BN)</b> = <b>pro každý neuron zvlášť se hodnoty v mini-batchi posunou na průměr 0 a přeškálují na rozptyl 1. Pak je síť může roztáhnout číslem γ a posunout číslem β, která se sama naučí.</b></p>
+<p><b>K čemu γ a β:</b> co když následující vrstva jinou stupnici opravdu potřebuje? Díky nim si ji může nastavit. Může dokonce normalizaci úplně zrušit.</p>
+<p><b>Trénink × předpověď.</b> Při tréninku se průměr a rozptyl berou <b>z aktuální skupinky</b>. Při předpovědi ale přijde třeba jediný výlet a z něj se rozptyl spočítat nedá. Proto se během tréninku ukládá <b>klouzavý průměr</b> obou čísel a při předpovědi se použije ten.</p>
+<div class="link"><p><b>Jak souvisí s overfittingem:</b> jen mírně. Výstup pro jeden výlet závisí na tom, kdo další je náhodou ve skupince. To je trochu šumu, který biflování kazí. Hlavní přínos je rychlejší a stabilnější trénink.</p></div>
+
+<h3>Early stopping: přestat včas</h3>
+<p>Síť se nejdřív učí hlavní pravidlo a teprve později výjimky nazpaměť. Bokem si proto necháme <b>validační data</b>, tedy výlety, ze kterých se síť neučí, a průběžně na nich měříme chybu.</p>
+<div class="card"><svg id="p5" viewBox="0 0 520 270" role="img" aria-label="Trénovací ztráta stále klesá, validační po minimu roste"></svg></div>
+<p>Zpočátku klesají obě křivky. Pak <b>validační začne růst</b>, i když trénovací dál klesá. Od té chvíle síť jen bifluje.</p>
+<p><b>Early stopping</b> = <b>učení ukončím, když se validační výsledek už několik kontrol po sobě nezlepšil, a vrátím se k nejlepším vahám.</b> Kolik kontrol počkám, je <b>patience</b> (trpělivost).</p>
+<div class="link"><p><b>Jak souvisí s overfittingem:</b> čím déle trénuji, tím členitější funkci síť zvládne, podobně jako když v B1 zvyšuji složitost. Zastavit včas znamená zůstat poblíž dna U-křivky.</p></div>
+<h3>A nejprostší možnost: menší síť</h3>
+<p>Méně vrstev, méně neuronů nebo úzké hrdlo uprostřed (<b>bottleneck</b>), kterým projde jen to podstatné. Kdo má malý sešit, nemůže si zapsat všechno.</p>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--var)"><b>L2 / L1 = pokuta</b><span>L2 ubírá procenta, všichni ztichnou. L1 ubírá stejný kus, někdo zmlkne úplně.</span></div><div style="--c:var(--bias)"><b>Dropout = absence</b><span>Trénink: někdo chybí a ostatní se dělí p. Test: všichni.</span></div><div style="--c:var(--noise)"><b>BN = stejná stupnice</b><span>Trénink: čísla ze skupinky. Test: uložený průměr.</span></div></div>
+<details class="ask"><summary>Zkus si: trénovací chyba 1 %, validační 20 %. Pomůže regularizace?</summary><p>Ano. Velká mezera znamená vysokou varianci a tu regularizace snižuje.</p></details>
+<details class="ask"><summary>Zkus si: trénovací chyba 25 %, validační 26 %. Pomůže větší λ?</summary><p>Ne, uškodí. Síť nezvládá ani trénovací data, to je bias. Regularizaci je potřeba naopak ubrat nebo síť zvětšit.</p></details>
+<details class="ask"><summary>Zkus si: zapomněl jsem při předpovědi vypnout dropout. Co se stane?</summary><p>Pro stejný vstup vyjde pokaždé něco jiného, protože se náhodně vypínají neurony. A výsledky jsou v průměru horší.</p></details>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<h3>Ukázka 1: zastav přeučení</h3>
+<p>V prohlížeči se doopravdy trénuje síť 2–20–20–1 na 40 výletech. Validačních je 400. Osy jsou počasí a délka, přepočítané tak, že 0 je střed.</p>
+<ol><li>Nech všechno vypnuté. Trénovací ztráta jde k nule, validační po chvíli <b>roste</b>. Mapa je členitá.</li>
+<li>Posuň <b>λ</b> na 0,01. Mapa se vyhladí a validační ztráta zůstane dole.</li>
+<li>Posuň <b>λ</b> až na 0,3. Síť je umlčená, nezvládá ani trénovací data. To je underfitting.</li>
+<li>Vrať λ na 0 a zapni <b>dropout</b>. Trénovací křivka je horší, validační lepší.</li>
+<li>Vypni dropout a zapni <b>early stopping</b>. Křivka se utne a použijí se váhy z hvězdičky.</li></ol>
+<div class="card"><div class="ctl"><label>L2: λ = <input type="range" id="lam" min="0" max="6" step="1" value="0"><b id="lamv"></b></label></div><div class="ctl"><button id="dro">Dropout p = 0,5</button><button id="ear">Early stopping</button><button id="dat">Jiná data</button></div>
+<svg id="mp" viewBox="0 0 520 300" role="img" aria-label="Mapa předpovědí sítě a trénovací body"></svg><div class="key"><span class="fw">● povedlo se</span><span class="bw">● nepovedlo se</span></div>
+<svg id="cu" viewBox="0 0 520 270" role="img" aria-label="Trénovací a validační ztráta podle epochy"></svg>
+<div class="nums"><div style="--c:var(--var)"><b id="nt"></b><span>trénovací ztráta</span></div><div style="--c:var(--bias)"><b id="nv"></b><span>validační ztráta</span></div><div style="--c:var(--bias)"><b id="na"></b><span>správně na nových</span></div><div style="--c:var(--focus)"><b id="nw"></b><span>součet w²</span></div></div>
+<p class="say" id="dems" aria-live="polite"></p></div>
+<h3>Ukázka 2: L1 proti L2</h3>
+<p>Dvě váhy. Křížek je místo, kde je nejmenší ztráta na datech. Regularizace táhne řešení k nule. Zvětšuj λ a sleduj, <b>kdy se L1 dotkne vodorovné osy</b>. Tam je w<sub>2</sub> přesně nula. (Při malém λ jsou kružnice i kosočtverec větší než výřez.)</p>
+<div class="card"><div class="ctl"><label>λ <input type="range" id="l12" min="0" max="3" step="0.02" value="0.5"><b id="l12v"></b></label></div><svg id="ll" viewBox="0 0 520 300" role="img" aria-label="Vrstevnice ztráty s kružnicí L2 a kosočtvercem L1"></svg><p class="say" id="lls" aria-live="polite"></p></div>
+<h3>Ukázka 3: dropout a dělení p</h3>
+<p>Pět skrytých neuronů, každý má výstup 1. Další vrstva vidí jejich součet. Klepnutím na neuron ho vypneš nebo zapneš.</p>
+<ol><li>Začínáš příkladem ze Slides: maska (1, 0, 0, 1, 1). Tři přítomní pošlou každý 2, součet je 6.</li><li>Dej <b>+1000 porad</b>. Průměr se usadí kolem 5, přesně jako když přijdou všichni.</li><li>Vypni <b>dělení p</b>. Průměr spadne na 2,5 a při předpovědi by další vrstva dostala dvojnásobek toho, na co je zvyklá.</li></ol>
+<div class="card"><svg id="dp" viewBox="0 0 520 330" role="img" aria-label="Pět neuronů a rozdělení součtu přes mnoho masek"></svg><div class="ctl"><button id="d1">Nová maska</button><button id="dk">+1000 porad</button><button id="dd" class="on">Dělit p</button><button id="dr0">Od začátku</button></div><div class="ctl"><label>p (kdo přijde) <input type="range" id="dpp" min="0.2" max="1" step="0.1" value="0.5"><b id="dppv"></b></label></div><p class="say" id="dps" aria-live="polite"></p></div>
+<h3>Ukázka 4: batch normalization</h3>
+<ol><li>Změň γ a β. Prostřední řádek se nehne, mění se jen spodní.</li><li>Dej γ = 2, β = 1 a posuň <b>první</b> výlet z 2 na 0. Sleduj <b>čtvrtý</b>: jeho vstup je pořád 8, ale výstup se změní z 3,68 na 3,37. Závisí na ostatních ve skupince.</li><li>Přepni na <b>Předpověď</b>. Čtvrtý se vrátí na 3,68 a na ostatních už nezávisí.</li></ol>
+<div class="card"><div class="ctl" id="bx"></div><div class="ctl"><label>γ <input type="range" id="bg" min="-1" max="4" step="0.25" value="2"><b id="bgv"></b></label><label>β <input type="range" id="bb" min="-3" max="3" step="0.25" value="1"><b id="bbv"></b></label></div><div class="ctl" id="bm"><button data-k="t" class="on">Trénink</button><button data-k="p">Předpověď (uložené μ = 5, σ² = 5)</button></div><svg id="bn" viewBox="0 0 520 260" role="img" aria-label="Hodnoty před normalizací, po ní a po roztažení a posunu"></svg><p class="say" id="bns" aria-live="polite"></p></div>
+
+<h2>4 · Vzorce po kouscích</h2>
+<h3>Krok 1: L2 a L1</h3>
+<div class="f">W<sup>(t+1)</sup> = W<sup>(t)</sup> − η ∇<sub>W</sub>( 𝓛 + λ ‖W<sup>(t)</sup>‖<sub>F</sub>² ), &nbsp; ‖W‖<sub>F</sub>² = Σ<sub>j,i</sub> w<sub>ji</sub>²</div>
+<p>‖W‖<sub>F</sub>² čti „Frobeniova norma na druhou“. Znamená jen: <b>všechny váhy umocni a sečti.</b> Zbytek je obyčejný krok z B5.</p>
+<p>Derivace w² je 2w, takže pro jednu váhu s gradientem dat g:</p>
+<div class="f">L2: w ← w − η(g + 2λw) = <b>(1 − 2ηλ)</b> w − ηg<br>L1: w ← w − η(g + λ sign(w)) = w − ηg − <b>ηλ sign(w)</b></div>
+<p>sign(w) je jen znaménko, tedy +1 nebo −1. V prvním řádku se váha <b>násobí</b> číslem o trochu menším než 1. Ve druhém se od ní <b>odečítá stálý kus</b>.</p>
+<ul><li><b>Pohodářova váha</b> 0,5 s gradientem −0,046 (z B4), η = 1, λ = 0,01. Bez L2 vyjde 0,546. S L2 je to 0,98 · 0,5 + 0,046 = <b>0,536</b>.</li>
+<li><b>Nepotřebná váha</b> (g = 0), η = 0,1, λ = 0,01: násobí se 1 − 2 · 0,1 · 0,01 = <b>0,998</b> v každém kroku. Po tisíci krocích zbude 0,998<sup>1000</sup> = <b>0,135</b>. Na polovinu klesne asi za 347 kroků.</li></ul>
+<p><b>Geometricky.</b> Všechna místa se stejnou pokutou tvoří u L2 <b>kružnici</b>, u L1 <b>kosočtverec</b>. Řešení je tam, kde se jich dotkne vrstevnice ztráty. Kosočtverec má <b>rohy na osách</b>, takže se dotyk často trefí do rohu, a tam je jedna váha nula.</p>
+<p>Je to totéž co ridge (L2) a LASSO (L1) u lineární regrese (A8), jen pro všechny váhy sítě. Biasy se obvykle neregularizují.</p>
+
+<h3>Krok 2: dropout</h3>
+<div class="f">trénink: <span class="til">h</span><sub>j</sub> = <span class="fr"><span>m<sub>j</sub> · h<sub>j</sub></span><span>p</span></span>, &nbsp; m<sub>j</sub> = 1 s pravděpodobností p, jinak 0<br>předpověď: <span class="til">h</span><sub>j</sub> = h<sub>j</sub></div>
+<p>m je <b>maska</b>, hod mincí pro každý neuron. Průměrně vyjde m rovno p, takže p · h / p = <b>h</b>. Průměr sedí s předpovědí, proto se při ní nemusí nic přepočítávat. (Starší verze při tréninku nedělila a při předpovědi musela <b>násobit</b> p.)</p>
+<p><b>Příklad ze Slides:</b> výstupy (1, 1, 1, 1, 1), p = 0,5, maska (1, 0, 0, 1, 1). Po dělení (2, 0, 0, 2, 2), součet 6. Jiná maska dá 4 nebo 8. Průměr přes všech 2<sup>5</sup> = 32 masek je přesně <b>5</b>.</p>
+<p><b>Zpětný průchod:</b> vypnutý neuron nemá výstup, a tak nedostane ani gradient. Stačí vynásobit stejnou maskou. Mění se jen váhy mezi přítomnými.</p>
+<p><b>Kolik je podsítí:</b> každý neuron, který jde vypnout, je buď zapnutý, nebo vypnutý, tedy <b>2<sup>M</sup></b>. V síti 3–5–2 je M = 3 + 5 = 8, tedy 256 podsítí za cenu parametrů jedné. S p = 0,9 na vstupu a 0,5 ve skryté vrstvě je průměrně aktivních 3 · 0,9 + 5 · 0,5 + 2 = <b>7,2</b> neuronu z deseti.</p>
+
+<h3>Krok 3: batch normalization v sedmi krocích</h3>
+<p>Všechno platí pro <b>jeden neuron</b> j (jednu veličinu). i je číslo výletu ve skupince B, b je velikost skupinky.</p>
+<div class="f"><b>1.</b> μ<sub>B</sub> = <span class="fr"><span>1</span><span>b</span></span> Σ<sub>i</sub> x<sup>(i)</sup>, &nbsp; σ²<sub>B</sub> = <span class="fr"><span>1</span><span>b</span></span> Σ<sub>i</sub> (x<sup>(i)</sup> − μ<sub>B</sub>)²<br>
+<span class="small">a uložit do klouzavého průměru: μ<sub>D</sub> = ρ μ<sub>D</sub> + (1 − ρ) μ<sub>B</sub>, stejně tak σ²<sub>D</sub></span>
+<b>2.</b> <span class="til">x</span><sup>(i)</sup> = <span class="fr"><span>x<sup>(i)</sup> − μ<sub>B</sub></span><span>√(σ²<sub>B</sub> + ϵ)</span></span><br>
+<b>3.</b> <span class="til">h</span><sup>(i)</sup> = γ <span class="til">x</span><sup>(i)</sup> + β</div>
+<p><b>4.</b> Pošli výsledek dál. <b>5.</b> γ a β se učí zpětným průchodem jako váhy. <b>6.</b> Opakuj pro každou skupinku. <b>7.</b> Po tréninku přepni na uložená čísla.</p>
+<div class="scroll"><table><tr><th>Značka</th><th>Význam</th></tr><tr><td>μ<sub>B</sub>, σ²<sub>B</sub></td><td>průměr a rozptyl ve skupince (B jako batch)</td></tr><tr><td>μ<sub>D</sub>, σ²<sub>D</sub></td><td>uložený odhad pro všechna data (D jako dataset), používá se při předpovědi</td></tr><tr><td>ρ</td><td>kolik si nechat ze starého odhadu</td></tr><tr><td>ϵ</td><td>malé číslo, aby se nedělilo nulou, když jsou všechny hodnoty stejné</td></tr><tr><td>γ, β</td><td>roztažení a posun, učí se</td></tr></table></div>
+<p><b>Ručně podle Slides:</b> Sportovec dal čtyřem výletům součty x = (2, 4, 6, 8), γ = 2, β = 1, ϵ zanedbáme.</p>
+<div class="scroll"><table><tr><th>Krok</th><th>Výpočet</th><th>Výsledek</th></tr>
+<tr><td>průměr</td><td>(2 + 4 + 6 + 8) / 4</td><td><b>5</b></td></tr>
+<tr><td>rozptyl</td><td>odchylky −3, −1, 1, 3, čtverce (9 + 1 + 1 + 9) / 4</td><td><b>5</b></td></tr>
+<tr><td>normalizace</td><td>odchylky děleno √5 = 2,236</td><td><b>(−1,342; −0,447; 0,447; 1,342)</b></td></tr>
+<tr><td>roztáhnout a posunout</td><td>krát 2 plus 1</td><td><b>(−1,68; 0,11; 1,89; 3,68)</b></td></tr></table></div>
+<p><b>Kontrola:</b> po normalizaci je součet 0 a průměr čtverců (1,8 + 0,2 + 0,2 + 1,8) / 4 = 1.</p>
+<p><b>Předpověď.</b> Všechna čísla už jsou pevná, takže se normalizace i roztažení složí do <b>jednoho násobení a jednoho přičtení</b>:</p>
+<div class="f">γ<sup>pred</sup> = <span class="fr"><span>γ</span><span>√(σ²<sub>D</sub> + ϵ)</span></span> = <span class="fr"><span>2</span><span>2,236</span></span> = <b>0,894</b><br>β<sup>pred</sup> = β − <span class="fr"><span>γ μ<sub>D</sub></span><span>√(σ²<sub>D</sub> + ϵ)</span></span> = 1 − <span class="fr"><span>10</span><span>2,236</span></span> = <b>−3,472</b></div>
+<p>Pro x = 8: 0,894 · 8 − 3,472 = <b>3,68</b>, totéž co předtím. Tahle dvě čísla se dají rovnou započítat do vah předchozí vrstvy, takže BN při předpovědi <b>nestojí skoro nic</b>.</p>
+<details><summary>Zkus si z kvízu ve Slides: normalizuj (1, 3, 5, 7)</summary><p>Průměr 4, odchylky −3, −1, 1, 3, rozptyl zase 5. Vyjde stejná čtveřice (−1,342; −0,447; 0,447; 1,342). Posun všech hodnot o stejné číslo normalizace smaže.</p></details>
+
+<h3>Krok 4: early stopping</h3>
+<p>Tady vzorec není, jen pravidlo. V příkladu ze Slides byla nejlepší validační úspěšnost 0,843 v epoše 6. S trpělivostí 10 se učení zastaví v epoše 16 a vezmou se váhy z epochy 6. Bez zastavení by úspěšnost klesla na 0,767.</p>
+
+<h2>5 · Jak to použiješ v praxi</h2>
+<div class="scroll"><table><tr><th>Metoda</th><th>Co ladím</th><th>Trénink × předpověď</th><th>Vliv na bias a varianci</th></tr>
+<tr><td><b>L2</b></td><td>λ, typicky 10<sup>−5</sup> až 10<sup>−2</sup></td><td>jen v tréninku, v krocích</td><td>variance klesá, při velkém λ roste bias</td></tr>
+<tr><td><b>L1</b></td><td>λ</td><td>jen v tréninku</td><td>totéž, navíc nuly</td></tr>
+<tr><td><b>dropout</b></td><td>p: vstup skoro 1 (0,9), skryté 0,5, výstup 1</td><td>trénink maska a dělení p, předpověď všichni</td><td>variance klesá jako u baggingu</td></tr>
+<tr><td><b>BN</b></td><td>velikost skupinky</td><td>trénink statistiky skupinky, předpověď uložené</td><td>jen mírný vliv na varianci</td></tr>
+<tr><td><b>early stopping</b></td><td>patience</td><td>jen v tréninku</td><td>brání růstu variance</td></tr></table></div>
+<ul><li><b>Metody se dají kombinovat.</b> Dropout s L2 ano. <b>Dropout s BN opatrně:</b> dropout mění rozptyl mezi tréninkem a předpovědí, takže uložená čísla v BN pak nesedí (variance shift). Když už, tak dropout až za poslední BN.</li>
+<li><b>V konvolučních sítích</b> (B7) dropout po jednotlivých bodech skoro nefunguje. Sousední body obrázku nesou stejnou informaci, takže ji síť najde vedle. Vypínají se celé kanály (SpatialDropout) nebo souvislé bloky (DropBlock). Častěji stačí BN.</li>
+<li><b>BN potřebuje dost velkou skupinku.</b> Z 2 až 4 příkladů je průměr i rozptyl náhodné číslo. Náhradou jsou layer norm (dnes standard v transformerech), group norm nebo instance norm.</li>
+<li><b>BN dovolí větší learning rate</b> a síť je méně citlivá na počáteční váhy.</li>
+<li><b>V PyTorchi</b> přepíná trénink a předpověď <code>model.train()</code> a <code>model.eval()</code>. Zapomenout přepnout je klasická chyba.</li>
+<li><b>S Adamem</b> L2 ve ztrátě není totéž co weight decay: pokuta se taky vydělí √v̂, takže váhy s velkými gradienty chátrají míň. <b>AdamW</b> proto ubírá váhy přímo v kroku, mimo ztrátu.</li></ul>
+<h3>Kdy přestat trénovat</h3>
+<p>Slides jmenují: předem daný počet epoch, ruční zastavení během tréninku, počet kontrol bez zlepšení, tvar křivky učení a mezera mezi trénovací a validační křivkou.</p>
+<h3>Zkus poznat, co udělat</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="p">Přidat regularizaci</button><button data-a="u">Ubrat regularizaci</button><button data-a="e">Zastavit dřív</button><button data-a="m">Přepnout na eval</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Čtyři obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň s tím a říkej větu pod obrázkem nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0">A · Early stopping</button><button data-d="1">B · L1 a L2</button><button data-d="2">C · Dropout</button><button data-d="3">D · Batch norm</button></div>
+<div class="card"><svg id="draw" viewBox="0 0 520 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Neuč se věty nazpaměť. Přečti si je, zavři stránku a řekni to po svém.</p>
+<ol class="oral">
+<li><b>Proč regularizace.</b> Nakreslím obrázek A.<p class="say2">Síť má tolik parametrů, že si trénovací data zapamatuje. Trénovací chyba klesá, validační začne růst. To je overfitting, tedy vysoká variance. Regularizace varianci snižuje a trochu zvyšuje bias.</p></li>
+<li><b>L2 a L1.</b> Obrázek B.<p class="say2">Ke ztrátě přičtu lambda krát součet čtverců vah. Gradient je dvě lambda w, takže se váha v každém kroku o kousek zmenší, proto weight decay. L1 bere absolutní hodnoty a některé váhy dá přesně na nulu. Menší váhy znamenají hladší funkci.</p></li>
+<li><b>Dropout.</b> Obrázek C.<p class="say2">Při tréninku pro každý příklad nechám neuron s pravděpodobností p a výstup dělím p, aby zůstala stejná střední hodnota. Při předpovědi jsou aktivní všechny a nic neupravuji. Je to levná náhrada baggingu: 2 na M podsítí, které sdílejí váhy.</p></li>
+<li><b>Batch normalization.</b> Obrázek D.<p class="say2">Pro každý neuron spočítám průměr a rozptyl přes mini-batch, normalizuji na nulu a jedničku a pak použiji naučené gamma a beta. Při předpovědi se používají uložené klouzavé průměry, takže je to jen jedna lineární transformace.</p></li>
+<li><b>Příklad.</b><p class="say2">Hodnoty 2, 4, 6, 8 mají průměr 5 a rozptyl 5. Po normalizaci minus 1,34, minus 0,45, 0,45 a 1,34.</p></li>
+<li><b>Early stopping a velikost.</b><p class="say2">Sleduji validační chybu. Když se několik kontrol nezlepší, skončím a vrátím se k nejlepším vahám. Pomůže i menší síť.</p></li>
+<li><b>Na co pozor.</b><p class="say2">Přepnout síť do režimu předpovědi, mít dost velký batch pro BN a nekombinovat bezmyšlenkovitě BN s dropoutem. Moc regularizace vede k underfittingu.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>p je pravděpodobnost, že neuron zůstane.</b> Tak to mají Slides. V PyTorchi je v <code>nn.Dropout(p)</code> naopak pravděpodobnost <b>vypnutí</b>, tedy 1 − p.</li>
+<li><b>Dropout se při předpovědi nepoužívá.</b> Zapomenout to říct je podle poznámek typická chyba.</li>
+<li><b>„L2 = weight decay“</b> (snímek 37) platí přesně jen pro obyčejné SGD. S Adamem ne, viz AdamW.</li>
+<li><b>„Průměr všech podsítí“</b> je u sítě s nelinearitami jen přibližný. Přesně sedí střední hodnota vstupu do další vrstvy.</li>
+<li><b>Proč BN funguje, není uzavřené.</b> Původně se mluvilo o „internal covariate shift“, tedy že se vrstvám mění vstupy pod rukama. Podle poznámek ve Slides je to zpochybněné a hlavní důvod je hladší krajina ztráty.</li>
+<li><b>BN není náhrada regularizace.</b> Její účinek proti přeučení je jen vedlejší.</li>
+<li><b>Slovo batch.</b> V BN se průměruje přes <b>výlety ve skupince</b> pro jeden neuron, ne přes neurony jednoho výletu. To druhé dělá layer norm.</li>
+<li><b>β a γ</b> mají v B5 jiný význam (paměť Adamu a momenta).</li>
+<li><b>Validační data už nejsou „nová“.</b> Podle nich jsem vybral, kdy skončit. Konečný výsledek se měří na zvláštních testovacích datech.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 7 (Slides). Ze Slides jsou příklady 0,998, maska (1, 0, 0, 1, 1), síť 3–5–2, BN pro (2, 4, 6, 8) i kvíz (1, 3, 5, 7) a čísla early stoppingu. Vlastní jsou příběh, trénovaná síť a její data, příklad s Pohodářovou vahou a mapa pro L1 a L2 (jiná ztráta než ve Slides, proto se w<sub>2</sub> vynuluje při jiném λ).</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=3)=>{let s=v.toFixed(d);if(+s==0)s=s.replace('-','');return s.replace('.',',').replace('-','−')};
+let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(2*Math.PI*rnd()),sg=z=>1/(1+Math.exp(-z));
+/* --- kreslici pomucky --- */
+const L=(x1,y1,x2,y2,c='--ink',w=2,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="${w}" ${o}/>`,
+T=(x,y,t,a='middle',k='',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${o}>${t}</text>`,
+O=(x,y,r,f='--card',s='--ink',w=2,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f=='none'?'none':`var(${f})`}" stroke="var(${s})" stroke-width="${w}" ${o}/>`,
+R=(x,y,w,h,f='--soft',s='--ink',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f=='none'?'none':`var(${f})`}" stroke="var(${s})" stroke-width="1.6" ${o}/>`,
+P=(pts,c='--ink',w=2.5,o='')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')}" fill="none" stroke="var(${c})" stroke-width="${w}" stroke-linejoin="round" ${o}/>`,
+A=(x1,y1,x2,y2,c='--ink',w=2,o='')=>{const a=Math.atan2(y2-y1,x2-x1),h=5+w*2,q=(s)=>[x2-h*Math.cos(a+s),y2-h*Math.sin(a+s)];return L(x1,y1,x2-h*.7*Math.cos(a),y2-h*.7*Math.sin(a),c,w,o)+`<path d="M${x2} ${y2}L${q(.42)}L${q(-.42)}z" fill="var(${c})"/>`},
+span=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n),dash='stroke-dasharray="7 5"';
+const pick=(id,v,k='k')=>[...$(id).querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset[k]==v));
+const onpick=(id,f,k='k')=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset[k]!=null){pick(id,b.dataset[k],k);f(b.dataset[k])}});
+/* --- kresby na papir --- */
+function drawer(DR){let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;pick('tabs',di,'d')}
+ $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};onpick('tabs',d=>{di=+d;ds=1;dr()},'d');dr()}
+/* --- otazky --- */
+function cards(KEY,C){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}const H=['Umím','Váhám','Nevím'];
+ $('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${H.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=H.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
+ $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+/* --- spolecna mala sit: 2 vstupy, Pohodar + Sportovec, Vedouci --- */
+const W10=[[.5,-.25],[.5,.25]],W20=[1.5,-1],X0=[1,2];
+function pass(W1,W2,x=X0,y=1){const z1=W1.map(w=>w[0]*x[0]+w[1]*x[1]),h=z1.map(sg),z2=W2[0]*h[0]+W2[1]*h[1],yh=sg(z2),L=.5*(yh-y)**2,fp2=yh*(1-yh),d2=(yh-y)*fp2,gW2=h.map(v=>d2*v),gh=W2.map(w=>w*d2),fp1=h.map(v=>v*(1-v)),d1=gh.map((g,i)=>g*fp1[i]),gW1=d1.map(d=>x.map(v=>d*v));return{z1,h,z2,yh,L,fp2,d2,gW2,gh,fp1,d1,gW1}}
+/* --- skutecne trenovana sit 2-20-20-1, ReLU, Adam, cely trenovaci set naraz --- */
+const H=20,DIM=[2,H,H,1],EP=600,PATI=60,truthP=x=>.1+.8*sg(5*(x[1]-.75*Math.sin(2.2*x[0])));
+const samp=n=>Array.from({length:n},()=>{const x=[4*rnd()-2,4*rnd()-2];return[x,rnd()<truthP(x)?1:0]});
+function fwd(W,x,mask){const h=[x];for(let k=0;k<3;k++){const d=DIM[k],m=DIM[k+1],o=new Float64Array(m),a=h[k];for(let j=0;j<m;j++){const s=j*(d+1);let z=W[k][s+d];for(let i=0;i<d;i++)z+=W[k][s+i]*a[i];o[j]=k<2?(z>0?z:0)*(mask?mask[k][j]:1):sg(z)}h.push(o)}return h}
+function lossOf(W,D){let s=0,c=0;for(const[x,y]of D){const q=Math.min(1-1e-9,Math.max(1e-9,fwd(W,x)[3][0]));s-=Math.log(y?q:1-q);c+=(q>.5)==y}return[s/D.length,c/D.length]}
+const isB=(k,i)=>i%(DIM[k]+1)==DIM[k];
+function train(D,V,l2,p){seed=1;const ini=(m,d,g)=>Float64Array.from({length:m*(d+1)},(_,i)=>i%(d+1)==d?0:g*gauss()/Math.sqrt(d)),W=[ini(H,2,1.4),ini(H,H,1.4),ini(1,H,1)],M=W.map(w=>new Float64Array(w.length)),Q=W.map(w=>new Float64Array(w.length)),log=[];let best={v:1e9};
+ for(let t=1;t<=EP;t++){const G=W.map(w=>new Float64Array(w.length));
+  for(const[x,y]of D){const mask=p<1?[0,1].map(()=>Float64Array.from({length:H},()=>rnd()<p?1/p:0)):null,h=fwd(W,x,mask);let dz=[h[3][0]-y];
+   for(let k=2;k>=0;k--){const d=DIM[k],n=new Float64Array(d);for(let j=0;j<DIM[k+1];j++){if(!dz[j])continue;const s=j*(d+1);for(let i=0;i<d;i++){G[k][s+i]+=dz[j]*h[k][i]/D.length;n[i]+=W[k][s+i]*dz[j]}G[k][s+d]+=dz[j]/D.length}
+    if(k){for(let i=0;i<d;i++)n[i]*=h[k][i]>0?(mask?mask[k-1][i]:1):0;dz=n}}}
+  for(let k=0;k<3;k++)for(let i=0;i<W[k].length;i++){const g=G[k][i]+(isB(k,i)?0:2*l2*W[k][i]);M[k][i]=.9*M[k][i]+.1*g;Q[k][i]=.999*Q[k][i]+.001*g*g;W[k][i]-=.005*M[k][i]/(1-.9**t)/(Math.sqrt(Q[k][i]/(1-.999**t))+1e-8)}
+  if(t%5==0||t==1){const a=lossOf(W,D),b=lossOf(W,V);log.push([t,a[0],b[0],b[1]]);if(b[0]<best.v)best={v:b[0],t,tr:a[0],acc:b[1],W:W.map(w=>w.slice())}}}
+ return{W,log,best,stop:(()=>{let b=1e9,bt=0;for(const r of log){if(r[2]<b){b=r[2];bt=r[0]}else if(r[0]-bt>=PATI)return[r[0],bt]}return null})()}}
+const norm=W=>W.reduce((s,w,k)=>s+w.reduce((a,v,i)=>a+(isB(k,i)?0:v*v),0),0);
+const SETS=[202,303,505],cache={};let di0=0;const data=s=>{seed=s;return{D:samp(40),V:samp(400)}},DS=SETS.map(data);
+const get=(d,l,p)=>cache[[d,l,p]]||(cache[[d,l,p]]=train(DS[d].D,DS[d].V,l,p));
+/* rez vahami k nejlepsi epose pri early stoppingu: best az do zastaveni */
+function atStop(d,l,p,r){if(!r.stop)return null;const row=r.log.find(q=>q[0]==r.stop[1]);return{W:r.best.t==r.stop[1]?r.best.W:null,tr:row[1],v:row[2],acc:row[3],t:row[0]}}
+function map(W,D,x0,y0,s,n=30){let h='';const c=s/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=fwd(W,[-2+4*(i+.5)/n,2-4*(j+.5)/n])[3][0];h+=`<rect x="${(x0+i*c).toFixed(1)}" y="${(y0+j*c).toFixed(1)}" width="${c.toFixed(1)}" height="${c.toFixed(1)}" shape-rendering="crispEdges" fill="var(${q>.5?'--var':'--bias'})" opacity="${(.06+.5*Math.abs(q-.5)*1.3).toFixed(2)}"/>`}
+ return h+D.map(([x,y])=>O(x0+(x[0]+2)/4*s,y0+(2-x[1])/4*s,5.5,y?'--var':'--bias','--card',1.5)).join('')+`<rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="none" stroke="var(--line)"/>`}
+const CX=t=>60+t/EP*430,CY=v=>225-Math.min(v,1.75)*112;
+function curves(r,o={}){let h=[0,.5,1,1.5].map(v=>L(60,CY(v),490,CY(v),v?'--line':'--ink2',1.2)+T(52,CY(v)+5,cz(v,1),'end','t2 s')).join('')+[0,200,400,600].map(t=>T(CX(t),245,t,'middle','t2 s')).join('')+T(275,264,'epocha','middle','t2')+T(60,20,'ztráta','start','t2');
+ const end=o.stop?o.stop[0]:EP,g=(k,c)=>P(r.log.filter(q=>q[0]<=end).map(q=>[CX(q[0]),CY(q[k])]),c,3.5)+(end<EP?P(r.log.filter(q=>q[0]>=end).map(q=>[CX(q[0]),CY(q[k])]),c,2,'stroke-dasharray="3 6" opacity=".5"'):'');
+ h+=g(1,'--var')+g(2,'--bias');const last=r.log[r.log.length-1],mx=Math.max(...r.log.map(q=>q[2]));if(mx>1.75)h+=T(490,16,`↑ až ${cz(mx,1)}`,'end','cb b');
+ const sep=Math.abs(CY(last[1])-CY(last[2]))<40;h+=T(488,CY(last[1])+(sep?22:last[1]<.18?-10:22),'trénovací','end','cf b')+T(488,Math.max(38,CY(last[2])-(sep?12:14)),'validační','end','cb b');
+ if(o.stop){const v=r.log.find(q=>q[0]==o.stop[1])[2];h+=L(CX(end),40,CX(end),225,'--focus',2,dash)+T(CX(end)+6,52,'stop','start','cp b')+T(CX(o.stop[1]),CY(v)+7,'★','middle','cp','style="font-size:24px"')}return h}
+{const a=get(0,0,1),b=get(0,.01,1);$('p1').innerHTML=map(a.W,DS[0].D,10,40,240)+map(b.W,DS[0].D,270,40,240)+T(130,26,'nazpaměť','middle','b')+T(390,26,'s regularizací','middle','b')+T(130,298,'počasí →','middle','t2 s')+T(390,298,'počasí →','middle','t2 s');$('p5').innerHTML=curves(a,{stop:a.stop})}
+/* --- ukazka 1 --- */
+const LAM=[0,.001,.003,.01,.03,.1,.3];let dro=0,ear=0;
+function demo(){const l=LAM[+$('lam').value],p=dro?.5:1,r=get(di0,l,p),D=DS[di0].D,s=ear?atStop(di0,l,p,r):null,last=r.log[r.log.length-1],W=s&&s.W?s.W:r.W,tr=s?s.tr:last[1],v=s?s.v:last[2],acc=s?s.acc:last[3];
+ $('lamv').textContent=(''+l).replace('.',',');$('mp').innerHTML=map(W,D,128,8,264)+T(260,293,'počasí →','middle','t2')+T(112,140,'délka →','middle','t2','transform="rotate(-90 112 140)"');$('cu').innerHTML=curves(r,{stop:s?r.stop:null});
+ $('nt').textContent=cz(tr,2);$('nv').textContent=cz(v,2);$('na').textContent=Math.round(acc*100)+' %';$('nw').textContent=cz(norm(W),0);
+ $('dems').textContent=(ear?(s?`Zastaveno v epoše ${r.stop[0]}, použity váhy z epochy ${r.stop[1]}. `:'Validační ztráta se za celou dobu nepřestala zlepšovat na tak dlouho, aby se učení zastavilo. '):'')+(v-tr>.35?'Velká mezera mezi trénovací a validační ztrátou: overfitting, síť bifluje.':tr>.5?'Vysoká už trénovací ztráta: underfitting, síť je moc svázaná.':'Mezera je malá a validační ztráta nízká. Síť se naučila hlavní pravidlo.')}
+$('lam').oninput=demo;$('dro').onclick=e=>{dro^=1;e.target.classList.toggle('on',!!dro);demo()};$('ear').onclick=e=>{ear^=1;e.target.classList.toggle('on',!!ear);demo()};$('dat').onclick=()=>{di0=(di0+1)%SETS.length;demo()};demo();
+/* --- vahy po L2 a L1 --- */
+{const w=[1,.5,.1],g=[['na začátku',v=>v,'--ink2'],['po L2',v=>v*.5,'--var'],['po L1',v=>Math.max(0,v-.15),'--bias']],Y=v=>205-v*150;$('p2').innerHTML=L(20,205,500,205,'--ink2',1.5)+g.map(([n,f,c],k)=>{const x0=35+k*160;return T(x0+66,28,n,'middle','b')+w.map((v,i)=>{const q=f(v),x=x0+i*46;return(q>0?`<rect x="${x}" y="${Y(q)}" width="38" height="${q*150}" rx="3" fill="var(${c})"/>`:'')+T(x+19,Y(q)-8,cz(q,2),'middle',q?'s':'b cb s')+T(x+19,226,'w'+'₁₂₃'[i],'middle','t2 s')}).join('')}).join('')+T(260,252,'L2: vše × 0,5   ·   L1: vše − 0,15','middle','t2')}
+/* --- dropout obrazek --- */
+const DL=[[75,[50,125,200]],[255,[25,75,125,175,225]],[440,[85,165]]];
+function dnet(mask,y0=0,k=1){const on=(l,i)=>l==2||mask[l][i],q=y=>y0+y*k;let h='';for(const l of[0,1])DL[l][1].forEach((y,i)=>DL[l+1][1].forEach((z,j)=>{const ok=on(l,i)&&on(l+1,j);h+=L(DL[l][0],q(y),DL[l+1][0],q(z),ok?'--var':'--line',ok?1.8:1.2,ok?'':'stroke-dasharray="4 5"')}));
+ DL.forEach(([x,ys],l)=>ys.forEach((y,i)=>{h+=O(x,q(y),17,on(l,i)?'--card':'--soft',on(l,i)?'--var':'--line',on(l,i)?3:2,on(l,i)?'':'stroke-dasharray="4 4"');if(!on(l,i))h+=L(x-9,q(y)-9,x+9,q(y)+9,'--bias',2.5)+L(x-9,q(y)+9,x+9,q(y)-9,'--bias',2.5)}));return h}
+$('p3').innerHTML=dnet([[0,1,1],[1,0,0,1,1]])+T(75,245,'p₀ = 0,9','middle','t2 s')+T(440,205,'nikdy','middle','t2 s')+T(440,225,'nevypínat','middle','t2 s')+T(350,40,'děleno p₁ = 0,5','start','t2 s');
+/* --- BN obrazek --- */
+const NLX=v=>260+v*25,axis=(y,lo=-9,hi=9)=>L(NLX(lo),y,NLX(hi),y,'--ink2',1.3)+[-8,-4,0,4,8].map(v=>L(NLX(v),y-4,NLX(v),y+4,'--ink2',1.3)).join('');
+{const x=[2,4,6,8],r5=Math.sqrt(5),rows=[['1 · původně, průměr 5',x],['2 · odečtu průměr',x.map(v=>v-5)],['3 · vydělím √5: průměr 0, rozptyl 1',x.map(v=>(v-5)/r5)],['4 · krát γ = 2, plus β = 1',x.map(v=>2*(v-5)/r5+1)]];$('p4').innerHTML=rows.map(([n,v],k)=>{const y=52+k*70,m=v.reduce((a,b)=>a+b)/4;return T(35,y-24,n,'start','s b')+axis(y)+[-8,-4,0,4,8].map(q=>T(NLX(q),y+21,(''+q).replace('-','−'),'middle','t2 s')).join('')+v.map((q,i)=>O(NLX(q),y,8,i==3?'--bias':'--var','--card')).join('')+L(NLX(m),y-14,NLX(m),y+12,'--noise',3)}).join('')}
+/* --- L1 a L2 --- */
+function l12(){const l=+$('l12').value,a=1+2*l,d=a*a-.16,l2=[(a*2.32-.4*1.6)/d,(a*1.6-.4*2.32)/d],st=(v,t)=>Math.sign(v)*Math.max(0,Math.abs(v)-t),S1=q=>{let x=[2,.8];for(let k=0;k<400;k++){x[0]=st(2.32-.4*x[1],q);x[1]=st(1.6-.4*x[0],q)}return x},l1=S1(l),S2=q=>{const a=1+2*q,d=a*a-.16;return[(a*2.32-.4*1.6)/d,(a*1.6-.4*2.32)/d]};$('l12v').textContent=cz(l,2);
+ const F=(x,y)=>.5*((x-2)**2+(y-.8)**2+.8*(x-2)*(y-.8)),k=68;let h='';for(const[n,o,w,SS,c]of[['L2',[55,215],l2,S2,'--var'],['L1',[320,215],l1,S1,'--bias']]){const X=v=>o[0]+v*k,Y=v=>o[1]-v*k,cl='c'+n;h+=`<clipPath id="${cl}"><rect x="${o[0]-50}" y="40" width="240" height="235"/></clipPath><g clip-path="url(#${cl})">`;
+  const el=(q,at)=>P(span(0,2*Math.PI,80).map(t=>{const u=Math.sqrt(2*q/1.4)*Math.cos(t)/Math.SQRT2,v=Math.sqrt(2*q/.6)*Math.sin(t)/Math.SQRT2;return[X(2+u+v),Y(.8+u-v)]}),'--ink2',at?2:1.2,at?dash:'opacity=".45"');
+  for(const q of[.08,.3,.7,1.3,2.1])h+=el(q);h+=el(Math.max(.0005,F(...w)),1)+L(X(-1),Y(0),X(3),Y(0),'--ink',1.5)+L(X(0),Y(-1),X(0),Y(2.6),'--ink',1.5);
+  h+=P(span(0,l,50).map(SS).map(q=>[X(q[0]),Y(q[1])]),c,3);const R0=n=='L2'?Math.hypot(...w):Math.abs(w[0])+Math.abs(w[1]);h+=n=='L2'?O(X(0),Y(0),R0*k,'none',c,2.5):P([[X(R0),Y(0)],[X(0),Y(R0)],[X(-R0),Y(0)],[X(0),Y(-R0)],[X(R0),Y(0)]],c,2.5);
+  h+='</g>'+T(X(2),Y(.8)+7,'×','middle','cg b','style="font-size:24px"')+O(X(w[0]),Y(w[1]),7,c,'--card')+T(o[0]+70,28,n=='L2'?'L2: kružnice':'L1: kosočtverec','middle','b')+T(o[0]+70,294,`w = (${cz(w[0],2)}; ${cz(w[1],2)})`,'middle','b')}
+ $('ll').innerHTML=h;$('lls').textContent=l==0?'Bez regularizace jsou obě řešení přesně v křížku.':l1[0]==0?'λ je už tak velké, že L1 vynulovala obě váhy. L2 je jen zmenšila.':l1[1]==0?'L1 je v rohu kosočtverce: w₂ je přesně 0. L2 obě váhy jen zmenšuje, na nulu nedosáhne.':'Obě řešení se posunula k nule. Čárkovaná vrstevnice se dotýká kružnice a kosočtverce.'}
+$('l12').oninput=l12;l12();
+/* --- dropout pokus --- */
+let mk,cnt,tot,ndiv=true;function dreset(){mk=[1,0,0,1,1];cnt=Array(6).fill(0);tot=0;seed=42;dp()}
+function dp(){const p=+$('dpp').value,q=ndiv?1/p:1,s=mk.reduce((a,b)=>a+b)*q;$('dppv').textContent=cz(p,1);let h='';mk.forEach((m,i)=>{const y=32+i*38;h+=`<g data-i="${i}" style="cursor:pointer">`+(m?A(68,y,206,108,'--var',2.2):L(68,y,190,108,'--line',1.5,dash))+O(48,y,17,m?'--card':'--soft',m?'--var':'--line',3)+T(48,y+5,m?'1':'–')+'</g>'});h+=O(232,108,25)+T(232,113,'Σ','middle','b')+T(232,155,'dnes','middle','t2 s')+T(232,178,cz(s,s%1?2:0),'middle','b cf')+T(118,222,m2(q),'middle','t2 s');
+ const mx=5/p,M=ndiv?Math.max(8,mx):5,X=v=>300+v/M*195,mean=tot?cnt.reduce((a,c,i)=>a+c*i*q,0)/tot:null,top=Math.max(1,...cnt);h+=L(290,240,505,240,'--ink2',1.5)+cnt.map((c,i)=>`<rect x="${X(i*q)-9}" y="${240-c/top*150}" width="18" height="${c/top*150}" fill="var(--var)" opacity=".55"/>`).join('');
+ h+=L(X(5),70,X(5),240,'--noise',3)+T(Math.min(X(5),452),60,'předpověď: 5','middle','cg b s');[0,1,2,3,4,5].forEach(i=>{h+=T(X(i*q),260,cz(i*q,q*10%10?1:0),'middle','t2 s')});h+=T(398,282,'součet pro další vrstvu','middle','t2 s');if(mean!=null)h+=L(X(mean),86,X(mean),240,'--bias',3,dash)+T(398,30,`průměr tréninku: ${cz(mean,2)}`,'middle','cb b s');
+ $('dp').innerHTML=h;$('dps').textContent=`Maska (${mk.join(', ')}): ${mk.reduce((a,b)=>a+b)} přítomní, každý pošle ${cz(q,2)}, součet ${cz(s,2)}. `+(tot?`Po ${tot} poradách je průměr ${cz(mean,2)}, přesná střední hodnota je ${cz(5*p*q,2)}. ${ndiv?'Trénink i předpověď sedí.':p<1?'Předpověď dá 5, tedy víc, než na co je další vrstva zvyklá.':''}`:'')}
+const m2=q=>q==1?'každý pošle 1':`každý pošle 1/p = ${cz(q,2)}`;
+$('dp').onclick=e=>{const g=e.target.closest('g[data-i]');if(g){mk[g.dataset.i]^=1;dp()}};const mask=()=>mk=mk.map(()=>rnd()<+$('dpp').value?1:0);$('d1').onclick=()=>{mask();cnt[mk.reduce((a,b)=>a+b)]++;tot++;dp()};$('dk').onclick=()=>{for(let i=0;i<1000;i++){mask();cnt[mk.reduce((a,b)=>a+b)]++;tot++}dp()};$('dd').onclick=e=>{ndiv=!ndiv;e.target.classList.toggle('on',ndiv);dp()};$('dr0').onclick=()=>{$('dpp').value=.5;ndiv=true;$('dd').classList.add('on');dreset()};$('dpp').oninput=()=>{cnt=Array(6).fill(0);tot=0;dp()};dreset();
+/* --- BN pokus --- */
+let bm='t';$('bx').innerHTML=[2,4,6,8].map((v,i)=>`<label>výlet ${i+1} <input type="range" id="x${i}" min="0" max="10" step="0.5" value="${v}" style="width:100px"><b id="x${i}v"></b></label>`).join('');
+function bn(){const x=[0,1,2,3].map(i=>+$('x'+i).value),g=+$('bg').value,b=+$('bb').value,mB=x.reduce((a,c)=>a+c)/4,vB=x.reduce((a,c)=>a+(c-mB)**2,0)/4,m=bm=='t'?mB:5,v=bm=='t'?vB:5,z=x.map(q=>(q-m)/Math.sqrt(v+1e-5)),o=z.map(q=>g*q+b);x.forEach((q,i)=>$(`x${i}v`).textContent=cz(q,1));$('bgv').textContent=cz(g,2);$('bbv').textContent=cz(b,2);
+ const lim=13,X=v=>260+Math.max(-lim,Math.min(lim,v))*18;$('bn').innerHTML=[['vstup x',x],['po normalizaci',z],['po γ a β',o]].map(([n,r],k)=>{const y=50+k*82;return T(26,y-26,n,'start','b s')+L(26,y,494,y,'--ink2',1.3)+[-12,-8,-4,0,4,8,12].map(q=>L(X(q),y-4,X(q),y+4,'--ink2',1.3)+T(X(q),y+22,(''+q).replace('-','−'),'middle','t2 s')).join('')+r.map((q,i)=>O(X(q),y,i==3?9:7,i==3?'--bias':'--var','--card')).join('')+T(494,y-26,cz(r[3],2),'end','cb b s')}).join('');
+ $('bns').textContent=(bm=='t'?`Ze skupinky: μ = ${cz(mB,2)}, σ² = ${cz(vB,2)}. `:'Uložená čísla: μ = 5, σ² = 5. ')+`Výstupy: ${o.map(q=>cz(q,2)).join('; ')}. Oranžový je čtvrtý výlet: vstup ${cz(x[3],1)} → výstup ${cz(o[3],2)}.`+(bm=='t'&&vB<1e-9?' Všechny vstupy jsou stejné, rozptyl je 0. Bez ϵ by se dělilo nulou.':'')}
+for(const i of['x0','x1','x2','x3','bg','bb'])$(i).oninput=bn;onpick('bm',k=>{bm=k;bn()});bn();
+/* --- pripady --- */
+const Q=[['Trénovací úspěšnost 99 %, validační 78 %. Síť má miliony vah a 500 obrázků.','p','Velká mezera, vysoká variance. Pomůže L2, dropout, menší síť nebo víc dat.'],['λ = 1. Trénovací úspěšnost 55 %, validační 54 %, váhy jsou skoro nulové.','u','Underfitting. Pokuta síť umlčela, takže nezvládá ani trénovací data.'],['Validační ztráta byla nejlepší v epoše 12, teď je epocha 80 a pořád roste.','e','Od epochy 12 síť jen bifluje. Early stopping s návratem k vahám z epochy 12.'],['Stejný obrázek pošlu do hotové sítě dvakrát a pokaždé vyjde jiná předpověď.','m','Dropout je pořád zapnutý. Při předpovědi musí být aktivní všechny neurony (model.eval()).']];let qi=0;
+function qz(){$('qz').textContent=Q[qi][0];$('qzs').textContent='Vyber odpověď.'}$('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){qi=(qi+1)%Q.length;qz()}else if(a)$('qzs').textContent=(a==Q[qi][1]?'Správně. ':'Ne. ')+Q[qi][2]};qz();
+/* --- kresby --- */
+const CV=(f,c,w=3.5)=>P(span(0,1,60).map(u=>[60+u*430,f(u)]),c,w),vl=u=>60+175*(1-Math.exp(-9*u))-150*Math.max(0,u-.25)**1.1;
+/* presna geometrie: ztrata s minimem (2; 0,8), L2 pro λ = 1, L1 pro λ = 1,4 */
+const KB=66,EA=(q)=>[Math.sqrt(2*q/1.4),Math.sqrt(2*q/.6)],Lq=(x,y)=>.5*((x-2)**2+(y-.8)**2+.8*(x-2)*(y-.8)),arc=(o,q,t0,t1,c='--ink2',w=1.5,z='')=>{const[a,b]=EA(q);return P(span(t0,t1,60).map(t=>{const u=a*Math.cos(t)/Math.SQRT2,v=b*Math.sin(t)/Math.SQRT2;return[o+(2+u+v)*KB,240-(.8+u-v)*KB]}),c,w,z)},touch=(o,x,y)=>{const q=Lq(x,y),[a,b]=EA(q),dx=x-2,dy=y-.8,t=Math.atan2((dx-dy)/Math.SQRT2/b,(dx+dy)/Math.SQRT2/a);return arc(o,q,t-.55,t+.55,'--ink2',2.2,dash)};
+const T2=[(3*2.32-.4*1.6)/8.84,(3*1.6-.4*2.32)/8.84],R2=Math.hypot(...T2)*KB,T1=.92,R1=T1*KB;
+const NL=(y,t,v,c='--var')=>L(150,y,500,y,'--ink2',1.5)+T(10,y+5,t,'start','b s')+v.map(q=>O(325+q*19,y,7,c,'--card')).join('');
+drawer([[
+[L(60,300,500,300)+L(60,300,60,24)+T(500,322,'epocha','end')+T(70,34,'chyba','start'),'Osy: vodorovně epochy (jak dlouho učím), svisle chyba.'],
+[CV(u=>60+225*(1-Math.exp(-6*u)),'--var')+T(488,274,'trénovací','end','cf b'),'Trénovací chyba pořád klesá. Síť se data učí čím dál přesněji.'],
+[CV(vl,'--bias')+T(488,96,'validační','end','cb b'),'Validační nejdřív klesá taky, pak se otočí a roste.'],
+[T(60+.27*430,vl(.27)+8,'★','middle','cp','style="font-size:26px"')+L(60+.27*430,vl(.27)+12,60+.27*430,300,'--focus',1.5,dash)+T(60+.27*430,322,'nejlepší váhy','middle','cp b'),'Hvězdička na minimu validační chyby. Tyhle váhy si uložím.'],
+[L(296,60,296,300,'--focus',2.5,dash)+T(296,50,'stop','middle','cp b')+A(182,150,290,150,'--focus')+T(238,140,'patience','middle','cp'),'Ještě chvíli čekám, jestli se to nezlepší. To je patience. Pak skončím.'],
+[A(440,162,440,254,'--ink')+A(440,254,440,162,'--ink')+T(430,203,'mezera','end','b')+T(430,225,'= overfitting','end','b'),'Mezera mezi křivkami ukazuje na varianci. Regularizace ji zmenšuje.']],
+[[L(20,240,240,240)+L(70,300,70,60)+L(280,240,500,240)+L(330,300,330,60)+T(236,262,'w₁','end')+T(80,72,'w₂','start')+T(496,262,'w₁','end')+T(340,72,'w₂','start')+T(140,30,'L2','middle','b')+T(400,30,'L1','middle','b'),'Dvě soustavy os vedle sebe: vlevo L2, vpravo L1. Osy jsou dvě váhy.'],
+[[70,330].map(o=>T(o+2*KB,240-.8*KB+6,'×','middle','cg b')+arc(o,.05,0,2*Math.PI)+arc(o,.2,0,2*Math.PI)).join(''),'V obou stejné vrstevnice ztráty. Křížek je nejlepší řešení pro trénovací data.'],
+[O(70,240,R2,'none','--var',3),'L2: všechna místa se stejnou pokutou tvoří kružnici.'],
+[P([[330+R1,240],[330,240-R1],[330-R1,240],[330,240+R1],[330+R1,240]],'--bias',3),'L1: kosočtverec s rohy na osách.'],
+[touch(70,...T2)+O(70+T2[0]*KB,240-T2[1]*KB,7,'--var','--card')+T(112,292,'obě malé','start','cf b s'),'Zvětšuji vrstevnici (čárkovaně), až se dotkne kružnice. Dotyk je na boku: obě váhy jsou malé, ale nenulové.'],
+[touch(330,T1,0)+O(330+R1,240,7,'--bias','--card')+T(404,300,'w₂ = 0','start','cb b s'),'U kosočtverce se často trefí do rohu. Roh leží na ose, takže jedna váha je přesně nula.'],
+[T(260,326,'menší váhy = hladší funkce = menší variance','middle','b'),'Proto to pomáhá proti overfittingu.']],
+[[dnet([[1,1,1],[1,1,1,1,1]],10),'Síť 3–5–2, každý s každým.'],
+[`<rect x="50" y="8" width="230" height="250" fill="var(--card)" opacity="0"/>`+[[75,60],[255,85],[255,135]].map(([x,y])=>L(x-15,y-15,x+15,y+15,'--bias',4)+L(x-15,y+15,x+15,y-15,'--bias',4)).join(''),'Pro tenhle příklad škrtnu náhodné neurony. S nimi zmizí i všechny jejich spoje.'],
+[T(75,262,'p = 0,9','middle','b')+T(255,273,'p = 0,5','middle','b')+T(440,220,'nikdy','middle','b')+T(440,240,'nevypínat','middle','b'),'Pravděpodobnost, že neuron zůstane: vstup skoro 1, skryté 0,5. Výstupní vrstva se nevypíná.'],
+[T(350,32,'výstupy : p','start','cf b'),'Kdo zůstal, dělí svůj výstup p. Průměrný součet pro další vrstvu se tak nezmění.'],
+[T(20,298,'trénink: náhodná maska, dělit p','start','cf b')+T(20,324,'předpověď: všichni, nic neupravovat','start','cg b'),'Hlavní rozdíl. Při předpovědi jsou aktivní všichni.'],
+[T(500,298,'2ᴹ podsítí','end','cb b')+T(500,324,'≈ bagging','end','cb b'),'Pokaždé jiná podsíť, společné váhy. Přibližně bagging, a proto menší variance.']],
+[[NL(60,'x',[2,4,6,8])+T(325,28,'jeden neuron, čtyři příklady: 2, 4, 6, 8','middle','t2 s')+L(325,52,325,68,'--ink2')+T(325,88,'0','middle','t2 s'),'Číselná osa a hodnoty jednoho neuronu pro čtyři příklady ze skupinky.'],
+[L(420,42,420,78,'--noise',4)+T(420,98,'μ = 5, σ² = 5','middle','cg b s'),'Spočítám průměr a rozptyl skupinky. Oboje vyjde 5.'],
+[NL(140,'− μ, : σ',[-1.342,-.447,.447,1.342])+T(325,170,'průměr 0, rozptyl 1','middle','cg b s'),'Odečtu průměr a vydělím odmocninou z rozptylu.'],
+[NL(215,'· γ, + β',[-1.68,.11,1.89,3.68],'--bias')+T(344,245,'γ = 2, β = 1 (učí se)','middle','cb b s'),'Naučené γ roztáhne, β posune. Síť si tak může stupnici upravit.'],
+[T(20,290,'trénink: μ, σ² ze skupinky','start','cf b')+T(20,318,'předpověď: uložené klouzavé průměry','start','cg b'),'Trénink bere statistiky ze skupinky, předpověď uložené. Proto je při předpovědi BN jen jedno násobení a přičtení.']]]);
+cards('mlr-B06',[['Co udělá weight decay s vahami v každém kroku a proč to pomáhá?','Vynásobí je číslem 1 − 2ηλ, tedy o malé procento zmenší. Menší váhy znamenají hladší funkci, která tolik nereaguje na náhodu v datech, takže menší varianci.','část 4, krok 1'],
+['Proč L1 váhy vynuluje a L2 ne?','L2 táhne k nule silou úměrnou váze, takže u malé váhy skoro přestane. L1 táhne pořád stejně, takže ji dotáhne až na nulu. Geometricky: kosočtverec má rohy na osách.','část 2, L1; ukázka 2'],
+['Popiš dropout ve třech fázích.','Dopředu: každý neuron zůstane s pravděpodobností p, výstup se dělí p. Zpátky: gradient jde jen přes aktivní neurony, stejnou maskou. Předpověď: všechny neurony aktivní, bez úprav.','část 4, krok 2'],
+['Proč se při tréninku dělí p a co by se muselo dělat jinak?','Aby další vrstva viděla v průměru stejně velký vstup jako při předpovědi. Bez dělení by se při předpovědi muselo násobit p.','část 2, dropout; ukázka 3'],
+['Kolik podsítí dropout kombinuje a kolik to stojí parametrů?','2<sup>M</sup>, kde M je počet neuronů, které jdou vypnout. Pro 3–5–2 je to 2⁸ = 256. Parametry má jen jedna síť, protože je podsítě sdílejí.','část 4, krok 2'],
+['Je dropout totéž co bagging?','Ne, jen se mu podobá. Podsítě sdílejí váhy a každá vidí jen zlomek dat. U baggingu jsou modely samostatné a každý se dotrénuje.','část 2, dropout'],
+['Vyjmenuj kroky batch normalization. K čemu γ a β?','Průměr a rozptyl skupinky (a uložit klouzavý průměr), normalizace, γ a β, poslat dál, učit γ a β, opakovat, po tréninku přepnout na uložené hodnoty. γ a β vracejí síti možnost mít jinou stupnici než 0 a 1.','část 4, krok 3'],
+['Kdy by BN neudělala vůbec nic?','Když se naučí γ = √(σ²<sub>B</sub> + ϵ) a β = μ<sub>B</sub>. Tím normalizaci přesně vrátí zpátky.','část 2, batch normalization'],
+['Proč BN při předpovědi nestojí nic?','Průměr, rozptyl, γ i β jsou pevná čísla. Složí se do jednoho násobení a přičtení a ty se dají započítat do vah předchozí vrstvy.','část 4, krok 3'],
+['Proč nestačí normalizovat jen vstupní data jednou na začátku?','Váhy se během učení mění, takže se mění i rozsah hodnot uvnitř sítě. BN je srovnává v každé vrstvě a pro každou skupinku znovu.','část 2, batch normalization'],
+['Kdy je BN špatná volba?','S velmi malou skupinkou, kdy jsou průměr a rozptyl náhodné. Také v kombinaci s dropoutem. Místo ní se používá layer norm nebo group norm.','část 5'],
+['Jak poznáš, že je čas přestat trénovat?','Validační chyba se několik kontrol nezlepšila (patience), křivka učení je plochá nebo se mezera mezi trénovací a validační křivkou rozevírá. Vrátím se k nejlepším vahám.','části 2 a 5'],
+['Co se stane s biasem a variancí, když regularizaci přeženu?','Variance klesne skoro na nulu, ale bias vyroste a převáží. Síť nezvládne ani trénovací data, tedy underfitting.','ukázka 1, bod 3'],
+['V čem se liší L2 a weight decay u Adamu?','Gradient pokuty 2λw Adam vydělí √v̂ jako každý jiný, takže váhy s velkými gradienty chátrají méně. AdamW ubírá váhy přímo, mimo ztrátu.','část 5']]);
+</script></body></html>

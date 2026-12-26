@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B1 · Bias–variance tradeoff</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.mem{grid-template-columns:1fr}}
+@media(max-width:560px){.nums{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:16px}#p1 text,#p2 text,#p3 text,#p4 text,#fit text,#u text,#walk text{font-size:22px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast B (Chmelík) · přednáška 6, snímky 4–10 a 26–28</p>
+<h1>Bias–variance tradeoff</h1>
+<p class="lead">Proč se model, který vypadá dobře, na nových datech splete? Jsou jen tři důvody. Celé téma je o tom umět je pojmenovat, poznat a vědět, co s nimi.</p>
+<p class="toc">Jak to číst: části 1–3 popořadě, v klidu, bez vzorců. Vzorec přijde až v části 4, kdy už budeš vědět, co znamená. Části 5–8 jsou trénink na zkoušku.</p>
+
+<h2>1 · Příběh: spolužáci měří teplotu</h2>
+<p>Zapomeň na chvíli na strojové učení. Během jednoho dne se teplota venku mění: k ránu je zima, odpoledne teplo. Ta <b>skutečná křivka</b> existuje, ale nikdo ji nezná.</p>
+<p>Každý spolužák dostane levný teploměr, během dne změří <b>16 hodnot</b> a podle nich nakreslí <b>svou křivku</b>. Podle ní pak odhaduje teplotu v libovolnou hodinu.</p>
+<div class="card"><svg id="p1" viewBox="0 0 800 366" role="img" aria-label="Skutečná teplota během dne a 16 měření jednoho spolužáka"></svg>
+<div class="key"><span><i style="border-color:var(--truth)"></i>skutečná teplota (nikdo ji nevidí)</span><span>● co naměřil jeden spolužák</span></div></div>
+<p>A tohle přesně dělá strojové učení, jen s jinými slovy:</p>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>16 naměřených hodnot jednoho spolužáka</td><td><b>trénovací data</b></td></tr>
+<tr><td>křivka, kterou podle nich nakreslí</td><td><b>model</b></td></tr>
+<tr><td>jiná měření, která při kreslení neviděl</td><td><b>testovací data</b></td></tr>
+<tr><td>o kolik se křivka splete v nových měřeních</td><td><b>testovací chyba</b> (ta nás zajímá nejvíc)</td></tr>
+<tr><td>jak moc klikatou křivku smí kreslit</td><td><b>složitost modelu</b></td></tr></table></div>
+<p><b>Nejdůležitější myšlenka:</b> každý spolužák měřil v jiné chvíle, takže má jiné body, a proto i <b>jinou křivku</b>. Výsledný model závisí na tom, jaká data zrovna náhodou dostal.</p>
+
+<h2>2 · Tři důvody, proč se křivka splete</h2>
+<h3>Důvod 1: Skupina s pravítkem → bias</h3>
+<p>První skupina smí kreslit jen <b>rovnou čáru</b>. Teplota ale během dne stoupá i klesá, takže rovná čára ji vystihnout nemůže, ať se snaží sebevíc.</p>
+<div class="card"><svg id="p2" viewBox="0 0 800 366" role="img" aria-label="Rovné čáry mnoha spolužáků, všechny míjejí pravdu podobně"></svg>
+<div class="key"><span><i style="border-color:var(--truth)"></i>pravda</span><span><i style="border-color:var(--var)"></i>čáry 10 spolužáků</span><span><i style="border-color:var(--bias);border-top-style:dashed"></i>průměrná čára celé skupiny</span></div></div>
+<p>Všimni si dvou věcí. Čáry jsou si <b>podobné</b>, spolužáci se skoro shodnou. A všechny jsou <b>špatně stejným způsobem</b>: odpoledne ukazují málo, večer moc. Nepomůže ani udělat z nich průměr, protože i oranžový průměr je vedle.</p>
+<p><b>Bias</b> (česky vychýlení, systematická chyba) = <b>i průměr celé skupiny míjí pravdu.</b> Model je moc jednoduchý. Říká se tomu taky <b>underfitting</b>, podučení.</p>
+
+<h3>Důvod 2: Skupina, co chce trefit každý bod → variance</h3>
+<p>Druhá skupina smí kreslit hodně klikatě a snaží se projít co nejblíž <b>každému</b> svému bodu. Jenže levný teploměr občas ukáže o dva stupně jinak a oni poctivě obkreslí i tuhle chybu.</p>
+<div class="card"><svg id="p3" viewBox="0 0 800 366" role="img" aria-label="Klikaté křivky mnoha spolužáků, každá jiná, jejich průměr je blízko pravdy"></svg>
+<div class="key"><span><i style="border-color:var(--truth)"></i>pravda</span><span><i style="border-color:var(--var)"></i>křivky 10 spolužáků</span><span><i style="border-color:var(--bias);border-top-style:dashed"></i>průměrná křivka celé skupiny</span></div></div>
+<p>Teď je to obráceně. <b>Průměr skupiny je skoro správně</b>, takže bias je malý. Ale jednotlivé křivky <b>lítají každá jinam</b>. Ty ve skutečnosti máš jen jednu z nich a nevíš, jestli zrovna tu dobrou.</p>
+<p><b>Variance</b> (rozptyl) = <b>jak moc se křivky spolužáků liší mezi sebou.</b> Model je moc složitý a naučil se nazpaměť i náhodné chyby měření. Říká se tomu taky <b>overfitting</b>, přeučení.</p>
+
+<h3>Důvod 3: Levný teploměr → šum</h3>
+<p>I kdyby někdo znal skutečnou křivku úplně přesně, nové měření stejně netrefí, protože teploměr pokaždé ukáže trochu jinak. Na jeho křivce už není co zlepšit.</p>
+<div class="card"><svg id="p4" viewBox="0 0 800 366" role="img" aria-label="Měření odskakují od skutečné křivky, svislé čárky ukazují šum"></svg>
+<div class="key"><span><i style="border-color:var(--truth)"></i>pravda</span><span>● měření</span><span><i style="border-color:var(--noise)"></i>o kolik se teploměr spletl</span></div></div>
+<p><b>Šum</b> (noise) = <b>náhodná chyba v datech samotných.</b> Žádný model ji neodstraní.</p>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--bias)"><b>Bias = pravítko</b><span>Všichni se shodnou, ale všichni jsou vedle. Moc jednoduché.</span></div><div style="--c:var(--var)"><b>Variance = obkreslování</b><span>Každý má něco jiného. Moc složité.</span></div><div style="--c:var(--noise)"><b>Šum = teploměr</b><span>Chyba v datech. Nejde s ní nic dělat.</span></div></div>
+<h3>A proč „tradeoff“</h3>
+<p>Tradeoff je „něco za něco“. Když povolíš klikatější křivky, bias klesne (umí zachytit tvar), ale variance vzroste (obkreslují i chyby). Když je zjednodušíš, je to naopak. Hledá se <b>střed</b>, kde je součet obou nejmenší.</p>
+<details class="ask"><summary>Zkus si: všichni nakreslili skoro stejnou křivku, ale v poledne ukazují o 4 °C míň, než je pravda. Co to je?</summary><p>Bias. Shodnou se (malá variance), ale systematicky jsou vedle.</p></details>
+<details class="ask"><summary>Zkus si: každému vyšlo něco úplně jiného, ale průměr třídy sedí. Co to je?</summary><p>Variance. V průměru dobře, ale na jednu konkrétní křivku se nedá spolehnout.</p></details>
+<details class="ask"><summary>Zkus si: pomůže proti pravítku, když každý změří 1000 hodnot místo 16?</summary><p>Ne. Rovná čára zůstane rovnou čarou. Víc dat pomáhá proti varianci, ne proti biasu.</p></details>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<p>Tady jsi třída ty. „Nová data“ znamená, že měří další spolužák. Složitost určuje, jak klikatou křivku smí kreslit: 1 je rovná čára, 9 hodně klikatá.</p>
+<ol><li>Nech složitost <b>1</b> a dej „Přidat 20×“. To je skupina s pravítkem.</li><li>Dej složitost <b>9</b> a zase „Přidat 20×“. To je skupina, co obkresluje.</li><li>Zkus <b>3</b>. Křivky drží u sebe a zároveň sedí na pravdě. To je ten střed.</li></ol>
+<div class="card">
+ <div class="ctl"><button id="new">Nová data</button><button id="many">Přidat 20×</button><button id="clr">Smazat</button>
+ <label>Složitost (stupeň polynomu) <input type="range" id="deg" min="1" max="9" value="1"><b id="degv">1</b></label></div>
+ <svg id="fit" viewBox="0 0 800 380" role="img" aria-label="Modely natrénované na různých datech, jejich průměr a pravda"></svg>
+ <div class="key"><span><i style="border-color:var(--truth)"></i>pravda</span><span><i style="border-color:var(--var)"></i>křivky spolužáků</span><span><i style="border-color:var(--bias);border-top-style:dashed"></i>průměr skupiny</span><span>● body posledního spolužáka</span></div>
+ <p class="say" id="fitsay" aria-live="polite"></p>
+</div>
+
+<h3>Totéž změřené</h3>
+<p>Na obrázku nahoře jsi to viděl okem. Tady je to spočítané. Vodorovně je složitost křivky, svisle velikost chyby. <b>Oranžová</b> (bias) s rostoucí složitostí padá, <b>modrá</b> (variance) roste, <b>zelená</b> (šum) se nemění. <b>Černá</b> je jejich součet a má tvar písmene U. Nejlepší model je tam, kde je černá nejníž.</p>
+<div class="card">
+ <div class="ctl"><label>Měření na spolužáka n <input type="range" id="n" min="12" max="60" step="4" value="16"><b id="nv">16</b></label><label>Chyba teploměru σ <input type="range" id="sig" min="0.5" max="3" step="0.25" value="1.75"><b id="sigv">1,75</b> °C</label></div>
+ <svg id="u" viewBox="0 0 800 340" role="img" aria-label="Bias na druhou, variance, šum a celková chyba podle stupně polynomu"></svg>
+ <div class="nums"><div style="--c:var(--bias)"><b id="nb"></b><span>bias²</span></div><div style="--c:var(--var)"><b id="nvv"></b><span>variance</span></div><div style="--c:var(--noise)"><b id="nn"></b><span>šum σ²</span></div><div style="--c:var(--ink)"><b id="nt"></b><span>celková chyba</span></div></div>
+ <p class="small">Simulace: 300 spolužáků pro každou složitost, chyby jsou v °C². Kliknutím do grafu vybereš složitost. Zvyš n a sleduj, že klesne variance, ale bias prakticky ne.</p>
+ <details><summary>Tabulka hodnot</summary><div class="scroll"><table id="tab"></table></div></details>
+</div>
+
+
+<h2>4 · Vzorec po kouscích</h2>
+<p>Vzorec neříká nic nového. Je to přesně tenhle příběh, jen zapsaný značkami. Postavíme ho ve čtyřech krocích.</p>
+<h3>Krok 1: značky jsou jen zkratky</h3>
+<div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>V příběhu</th></tr>
+<tr><td>T</td><td>„té“</td><td>měření jednoho konkrétního spolužáka</td></tr>
+<tr><td>h<sub>T</sub>(x)</td><td>„há té v bodě x“</td><td>co jeho křivka říká pro hodinu x</td></tr>
+<tr><td><span class="o">h</span>(x)</td><td>„há s pruhem“</td><td>průměr křivek <b>celé skupiny</b> v hodině x</td></tr>
+<tr><td>ȳ(x)</td><td>„ypsilon s pruhem“</td><td>skutečná teplota v hodině x</td></tr>
+<tr><td>y</td><td>„ypsilon“</td><td>co ukázal teploměr (i s jeho chybou)</td></tr></table></div>
+<p><b>Pruh nad písmenem znamená průměr.</b> Proto <span class="o">h</span> je průměrná křivka. A ȳ je taky průměr: kdybys ve stejnou hodinu měřil tisíckrát, chyby teploměru by se vyrušily a vyšla by skutečná teplota.</p>
+<p>Přesněji: ȳ je nejlepší možná předpověď, jakou jde pro dané x udělat.</p>
+
+<h3>Krok 2: cesta od křivky k měření</h3>
+<p>Je 16:00. Spolužák Petr podle své křivky tvrdí 21 °C. Teploměr ukázal 17,5 °C. Petr se spletl o 3,5 °C. Kde se ta chyba vzala?</p>
+<div class="card"><svg id="walk" viewBox="0 0 800 250" role="img" aria-label="Číselná osa: měření 17,5, pravda 18, průměr skupiny 20, Petr 21"></svg></div>
+<ul><li><b>21 → 20:</b> Petr má o 1 °C víc než průměr skupiny. To je jeho osobní odchylka. Z ní vzniká <b>variance</b>.</li>
+<li><b>20 → 18:</b> celá skupina je v průměru o 2 °C vedle. Z toho je <b>bias</b>.</li>
+<li><b>18 → 17,5:</b> teploměr ukázal o 0,5 °C míň. To je <b>šum</b>.</li></ul>
+<p>Celý vzorec je tahle cesta: <b>h<sub>T</sub> → <span class="o">h</span> → ȳ → y</b>. Tři kroky, tři členy.</p>
+
+<h3>Krok 3: proč je tam druhá mocnina a E</h3>
+<p><b>Druhá mocnina:</b> někdo se splete o +2 a někdo o −2. Kdybys to jen zprůměroval, vyjde 0, jako by se nespletl nikdo. Po umocnění jsou obě chyby +4 a nevyruší se.</p>
+<p><b>E[ … ]</b> znamená <b>průměr z toho, co je v závorce</b> (z anglického <i>expected value</i>, střední hodnota). Tady průměr přes všechny spolužáky, všechny hodiny a všechna měření.</p>
+<p>Takže zápis E[(h<sub>T</sub> − y)²] přečteš jako: „vezmi rozdíl mezi křivkou a měřením, umocni ho a zprůměruj přes všechny“.</p>
+
+<h3>Krok 4: celý vzorec</h3>
+<p>Klikni na každý kus. Nejdřív si zkus říct, co znamená, a pak si to přečti.</p>
+<div class="card">
+ <div class="eq" id="eq">
+ <button data-k="t" style="--c:var(--ink)"><math><mi>E</mi><mo>[</mo><msup><mrow><mo>(</mo><msub><mi>h</mi><mi>T</mi></msub><mo>−</mo><mi>y</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></math><small>testovací chyba</small></button>=
+ <button data-k="v" style="--c:var(--var)"><math><mi>E</mi><mo>[</mo><msup><mrow><mo>(</mo><msub><mi>h</mi><mi>T</mi></msub><mo>−</mo><mover><mi>h</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></math><small>variance</small></button>+
+ <button data-k="b" style="--c:var(--bias)"><math><mi>E</mi><mo>[</mo><msup><mrow><mo>(</mo><mover><mi>h</mi><mo>¯</mo></mover><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></math><small>bias²</small></button>+
+ <button data-k="n" style="--c:var(--noise)"><math><mi>E</mi><mo>[</mo><msup><mrow><mo>(</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>−</mo><mi>y</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></math><small>šum</small></button></div>
+ <p class="say" id="eqsay" aria-live="polite"></p>
+</div>
+<p><b>Celé jednou větou:</b> průměrná chyba na nových datech = jak moc se křivky liší mezi sebou + jak moc je vedle jejich průměr + jak moc šumí data.</p>
+
+<h3>Ověření na číslech</h3>
+<p>Skutečná teplota v 16:00 je ȳ = <b>18</b>. Čtyři spolužáci tvrdí <b>19, 21, 20, 20</b>. Teploměr ukazuje napůl 17,5 a napůl 18,5.</p>
+<div class="scroll"><table><tr><th>Co počítám</th><th>Jak</th><th class="num">Výsledek</th></tr>
+<tr><td>průměr skupiny <span class="o">h</span></td><td>(19 + 21 + 20 + 20) / 4</td><td class="num"><b>20</b></td></tr>
+<tr><td>variance</td><td>odchylky od 20 jsou −1, +1, 0, 0. Umocním a zprůměruju: (1 + 1 + 0 + 0) / 4</td><td class="num"><b>0,5</b></td></tr>
+<tr><td>bias²</td><td>průměr skupiny je vedle o 20 − 18 = 2, umocním</td><td class="num"><b>4</b></td></tr>
+<tr><td>šum</td><td>teploměr je vždy vedle o 0,5, umocním</td><td class="num"><b>0,25</b></td></tr>
+<tr><td>součet</td><td>0,5 + 4 + 0,25</td><td class="num"><b>4,75</b></td></tr></table></div>
+<p>Kontrola přímo: vezmu všech 8 dvojic (4 spolužáci × 2 měření), u každé spočítám (křivka − měření)² a zprůměruju. Vyjde 38 / 8 = <b>4,75</b>. Totéž.</p>
+<p>Co z toho plyne: skoro celou chybu dělá bias. Průměrovat víc spolužáků nemá cenu, musí začít kreslit jinou křivku.</p>
+<details><summary>Navíc: proč se ty tři kusy dají prostě sečíst (odvození)</summary>
+<p>Při prvním čtení klidně přeskoč.</p>
+<p>Je to trik „něco přičtu a hned to zase odečtu“. Do rozdílu h<sub>T</sub> − y vložím průměr skupiny:</p>
+<p>h<sub>T</sub> − y = (h<sub>T</sub> − <span class="o">h</span>) + (<span class="o">h</span> − y)</p>
+<p>Umocním podle vzorečku ze střední školy (a + b)² = a² + 2ab + b². Vznikne prostřední člen 2ab, který ve výsledku není. Kam zmizel?</p>
+<p>Podívej se na odchylky spolužáků od průměru skupiny: −1, +1, 0, 0. <b>Jejich součet je nula.</b> To platí vždycky, protože průměr leží přesně uprostřed. A když je průměr a nula, je nula i průměr celého 2ab. Druhý činitel b totiž nezávisí na tom, kterého spolužáka jsem vybral.</p>
+<p>Pak udělám totéž ještě jednou, jen vložím ȳ. Chyby teploměru se v průměru taky vyruší, takže prostřední člen zase zmizí.</p>
+<p>Pozor: sčítá se to jen <b>v průměru</b>. Pro samotného Petra je 3,5² = 12,25, ale 1² + 2² + 0,5² = 5,25.</p></details>
+
+<h2>5 · Jak to poznáš v praxi</h2>
+<p>V praxi máš jen <b>jednu</b> křivku, takže rozptyl spolužáků nevidíš a skutečnou teplotu neznáš. Bias ani varianci proto přímo nezměříš. Poznáš je ale podle dvou čísel, která máš vždycky:</p>
+<ul><li><b>trénovací chyba:</b> jak moc se křivka splete na bodech, podle kterých vznikla,</li><li><b>testovací chyba:</b> jak moc se splete na nových bodech.</li></ul>
+<p>K tomu si řekneš, jaká chyba je pro tebe ještě přijatelná. V přednášce se značí <b>ε</b> (epsilon). Neplyne z dat, určuje ji to, k čemu model potřebuješ.</p>
+<p><b>Student, co se učí nazpaměť.</b> Příklady ze cvičení umí na 100 %, ale u zkoušky dostane jiné a propadne. Malá trénovací chyba, velká testovací: <b>variance</b>.</p>
+<p><b>Student, co látku nepochopil.</b> Neumí ani příklady ze cvičení, a u zkoušky je to stejné. Velká trénovací i testovací chyba: <b>bias</b>.</p>
+<div class="scroll"><table><tr><th></th><th>Režim 1: vysoká variance</th><th>Režim 2: vysoký bias</th></tr>
+<tr><td><b>Poznám</b></td><td>trénovací chyba nízká (pod ε), testovací vysoká (nad ε), velká mezera</td><td>už trénovací chyba je nad ε a testovací je blízko ní</td></tr>
+<tr><td><b>Říká se</b></td><td>overfitting, přeučení</td><td>underfitting, podučení</td></tr>
+<tr><td><b>Pomůže</b></td><td>víc dat, jednodušší model, bagging</td><td>složitější model, lepší příznaky, boosting</td></tr>
+<tr><td><b>Nepomůže</b></td><td>složitější model</td><td>víc dat (křivky už se potkaly, jen na špatném místě)</td></tr></table></div>
+<p class="small"><b>Bagging</b> = natrénuju mnoho modelů na různých výběrech dat a zprůměruju je. <b>Boosting</b> = skládám slabé modely za sebe, každý další se soustředí na to, co ty předchozí pokazily. Podrobně bude v otázce B2, sem stačí tyhle dvě věty.</p>
+<h3>Co se stane, když přidávám data (learning curves)</h3>
+<p>Vezmi pravítko a <b>dva</b> body. Rovná čára projde přesně oběma, takže trénovací chyba je 0. Nové body ale nejspíš mine o hodně. Teď mu dej <b>sto</b> bodů. Všechny už netrefí, takže <b>trénovací chyba vzroste</b>. Čára ale lépe vystihuje celek, takže <b>testovací chyba klesne</b>. Obě se k sobě blíží.</p>
+<p>Když se potkají <b>pod</b> ε, je hotovo. Když se potkají <b>nad</b> ε, další data už nepomůžou a je potřeba jiný model. Nakreslené je to v části 6, obrázek C.</p>
+<h3>Zkus poznat, co je špatně</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="v">Variance</button><button data-a="b">Bias</button><button data-a="o">V pořádku</button><button data-a="x">Obojí</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Tři obrázky na papír</h2>
+<p>U zkoušky dostaneš papír a nemáš čas na přípravu. Tyhle tři obrázky otázku pokryjí a zároveň ti připomenou, co říkat dál. Klikej „Další tah“, kresli zároveň s tím a říkej větu pod obrázkem nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0" class="on">A · Terče</button><button data-d="1">B · U-křivka</button><button data-d="2">C · Learning curves</button></div>
+<div class="card"><svg id="draw" viewBox="0 0 640 400" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Tučně je kostra, pod ní příklad, jak to může znít. Neuč se věty nazpaměť. Přečti si je, zavři stránku a řekni to po svém.</p>
+<ol class="oral">
+<li><b>O co jde.</b><p class="say2">Zajímá nás, jak se model splete na nových datech. Trénovací data jsou náhodný výběr. S jinými daty bych dostal jiný model, takže i model je vlastně náhodný.</p></li>
+<li><b>Tři části chyby.</b> Napíšu vzorec.<p class="say2">Chyba se dá rozložit na varianci, bias na druhou a šum. Variance říká, jak moc se modely z různých dat liší mezi sebou. Bias říká, jak daleko je jejich průměr od pravdy. Šum je v datech samotných a neodstraním ho.</p></li>
+<li><b>Obrázek A, terče.</b><p class="say2">Střed je pravda a každá tečka je jeden model natrénovaný na jiných datech. Když jsou tečky u sebe, ale mimo střed, je to bias. Když jsou rozházené kolem středu, je to variance.</p></li>
+<li><b>Obrázek B, U-křivka.</b><p class="say2">Se složitostí modelu bias klesá a variance roste. Součet má někde minimum a to hledám. Vlevo je underfitting, vpravo overfitting.</p></li>
+<li><b>Obrázek C, jak to poznám.</b><p class="say2">Porovnám trénovací a testovací chybu. Nízká trénovací a vysoká testovací znamená vysokou varianci. Když je vysoká už trénovací, je to vysoký bias.</p></li>
+<li><b>Co s tím.</b><p class="say2">Proti varianci pomůže víc dat, jednodušší model nebo bagging. Proti biasu složitější model, lepší příznaky nebo boosting. Víc dat proti biasu nepomůže.</p></li>
+<li><b>Příklad na závěr.</b><p class="say2">Hluboký rozhodovací strom má malý bias, ale velkou varianci. Proto se stromy průměrují, a tak vznikne bagging a random forest.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Tohle je zkouška, ne výklad. Když nevíš, u odpovědi je napsané, ke které části se vrátit. Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>Bias a variance nejsou vlastnost jednoho natrénovaného modelu.</b> Jsou to průměry přes mnoho možných trénovacích sad.</li>
+<li><b>Šum na U-křivce v přednášce chybí</b> (snímek 7 sčítá jen bias² a varianci). Ve vzorci ale je. Celkovou křivku jen posune nahoru, optimum neposune.</li>
+<li><b>„Mezera mezi křivkami je přesně variance“</b> stojí v poznámkách k přednášce (snímek 8). Ber to jako zjednodušení: mezera je rozdíl testovací a trénovací chyby, na varianci ukazuje, ale obecně se jí nerovná.</li>
+<li><b>Tento přesný rozklad platí pro kvadratickou chybu.</b> Pro klasifikační chybu existuje podobný, ale méně čistý.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 6 (Slides). Příběh s teplotou, simulace a číselný příklad jsou vlastní, v přednášce nejsou.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=3)=>v.toFixed(d).replace('.',',');
+/* --- simulace --- */
+const truth=x=>15+4.5*Math.sin(3*x+.5);let seed=7;
+const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(2*Math.PI*rnd());
+const sample=(n,s)=>Array.from({length:n},(_,i)=>{const x=-1+2*(i+rnd())/n;return[x,truth(x)+s*gauss()]});
+const basis=(x,d)=>{const b=[1,x];for(let k=2;k<=d;k++)b[k]=((2*k-1)*x*b[k-1]-(k-1)*b[k-2])/k;return b.slice(0,d+1)};
+function fit(pts,d){const m=d+1,A=Array.from({length:m},()=>new Float64Array(m+1));
+ for(const[x,y]of pts){const b=basis(x,d);for(let i=0;i<m;i++){for(let j=0;j<m;j++)A[i][j]+=b[i]*b[j];A[i][m]+=b[i]*y}}
+ for(let i=0;i<m;i++){let p=i;for(let r=i+1;r<m;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];
+  for(let r=0;r<m;r++)if(r!==i){const f=A[r][i]/A[i][i];for(let c=i;c<=m;c++)A[r][c]-=f*A[i][c]}}
+ return A.map((r,i)=>r[m]/r[i])}
+const GX=Array.from({length:61},(_,i)=>-1+i/30),pred=(w,x)=>basis(x,w.length-1).reduce((s,b,i)=>s+b*w[i],0);
+const B=Array.from({length:10},(_,d)=>GX.map(x=>basis(x,Math.max(d,1))));
+const curve=w=>B[w.length-1].map(b=>{let s=0;for(let i=0;i<w.length;i++)s+=b[i]*w[i];return s});
+function decompose(n,s,reps=300){const out=[];const sets=Array.from({length:reps},()=>sample(n,s));
+ for(let d=1;d<=9;d++){const m=new Float64Array(61),q=new Float64Array(61);
+  for(const t of sets){curve(fit(t,d)).forEach((v,i)=>{m[i]+=v;q[i]+=v*v})}
+  let b=0,v=0;GX.forEach((x,i)=>{const h=m[i]/reps;b+=(h-truth(x))**2;v+=q[i]/reps-h*h});out.push({d,b:b/61,v:v/61,n:s*s,t:b/61+v/61+s*s})}
+ return out}
+const axes=b=>{let h='';for(const v of[5,10,15,20,25])h+=`<line x1="40" x2="780" y1="${FY(v)}" y2="${FY(v)}" stroke="var(--line)"/><text class="t2" x="34" y="${FY(v)+5}" text-anchor="end">${v}°</text>`;for(const k of[0,6,12,18,24])h+=`<text class="t2" x="${FX(k/12-1)}" y="${b+18}" text-anchor="${k==24?'end':'middle'}">${k}:00</text>`;return h};
+const N=()=>+$('n').value,S=()=>+$('sig').value,D=()=>+$('deg').value;let models=[],pts=[],dec=[];
+const FX=x=>40+(x+1)*370,FY=y=>180-Math.max(-60,Math.min(60,y-15))*15;
+const path=(ys,fx=FX,fy=FY)=>ys.map((y,i)=>(i?'L':'M')+fx(GX[i]).toFixed(1)+' '+fy(y).toFixed(1)).join('');
+/* --- obrazky k pribehu --- */
+function story(){const S0=seed;seed=21;const one=sample(16,1.75),tr=`<path d="${path(GX.map(truth))}" fill="none" stroke="var(--truth)" stroke-width="2.5"/>`,dot=p=>p.map(([x,y])=>`<circle cx="${FX(x)}" cy="${FY(y)}" r="5" fill="var(--ink2)"/>`).join('');
+ $('p1').innerHTML='<clipPath id="pc"><rect x="40" y="8" width="741" height="338"/></clipPath>'+axes(338)+tr+dot(one);
+ $('p4').innerHTML=axes(338)+one.map(([x,y])=>`<line x1="${FX(x)}" x2="${FX(x)}" y1="${FY(y)}" y2="${FY(truth(x))}" stroke="var(--noise)" stroke-width="3"/>`).join('')+tr+dot(one);
+ for(const[id,d]of[['p2',1],['p3',8]]){const c=Array.from({length:200},()=>curve(fit(sample(16,1.75),d))),m=GX.map((_,i)=>c.reduce((s,q)=>s+q[i],0)/200);
+  $(id).innerHTML=axes(338)+c.slice(0,10).map(q=>`<path clip-path="url(#pc)" d="${path(q)}" fill="none" stroke="var(--var)" stroke-width="1.6" opacity=".6"/>`).join('')+tr+`<path clip-path="url(#pc)" d="${path(m)}" fill="none" stroke="var(--bias)" stroke-width="3.5" stroke-dasharray="9 6"/>`}
+ seed=S0;
+ const X=v=>90+(v-17)*155;let h=`<line x1="50" x2="760" y1="150" y2="150" stroke="var(--ink2)" stroke-width="2"/>`;
+ for(const[v,a,b,c]of[[17.5,'17,5 °C','teploměr y','--ink2'],[18,'18 °C','pravda ȳ','--truth'],[20,'20 °C','průměr skupiny','--bias'],[21,'21 °C','Petr','--var']])h+=`<circle cx="${X(v)}" cy="150" r="8" fill="var(${c})"/><text x="${X(v)+(v==17.5?-8:v==18?8:0)}" y="180" text-anchor="${v==17.5?'end':v==18?'start':'middle'}" font-weight="600">${a}</text><text class="t2" x="${X(v)+(v==17.5?-8:v==18?8:0)}" y="202" text-anchor="${v==17.5?'end':v==18?'start':'middle'}">${b}</text>`;
+ for(const[f,g,y,n,c]of[[21,20,110,'1 · variance','--var'],[20,18,110,'2 · bias','--bias'],[18,17.5,110,'3 · šum','--noise']])h+=`<path d="M${X(f)-3} ${y}H${X(g)+9}" stroke="var(${c})" stroke-width="4"/><path d="M${X(g)+3} ${y}l11 -7v14z" fill="var(${c})"/><text x="${(X(f)+X(g))/2}" y="${y-16}" text-anchor="middle">${n}</text>`;
+ $('walk').innerHTML=h}
+function add(k){for(let i=0;i<k;i++){pts=sample(N(),S());models.push(curve(fit(pts,D())))}if(models.length>60)models=models.slice(-60);drawFit()}
+function drawFit(){const K=models.length,mean=GX.map((_,i)=>models.reduce((s,m)=>s+m[i],0)/K),xi=40,x0=FX(GX[xi]);let h='';
+ h+=axes(350)+`<line x1="${x0}" x2="${x0}" y1="14" y2="350" stroke="var(--ink2)" stroke-dasharray="3 4"/><text class="t2" x="${x0+8}" y="24">v 16:00</text>`;
+ models.forEach((m,i)=>h+=`<path clip-path="url(#pc)" d="${path(m)}" fill="none" stroke="var(--var)" stroke-width="${i==K-1?2.5:1.2}" opacity="${i==K-1?1:.28}"/>`);
+ pts.forEach(([x,y])=>h+=`<circle cx="${FX(x)}" cy="${FY(y)}" r="4" fill="var(--ink2)"/>`);
+ h+=`<path d="${path(GX.map(truth))}" fill="none" stroke="var(--truth)" stroke-width="2.5"/>`;
+ if(K>1)h+=`<path clip-path="url(#pc)" d="${path(mean)}" fill="none" stroke="var(--bias)" stroke-width="3" stroke-dasharray="9 6"/>`;
+ models.forEach(m=>h+=`<circle clip-path="url(#pc)" cx="${x0}" cy="${FY(m[xi])}" r="4" fill="var(--var)" stroke="var(--card)"/>`);
+ $('fit').innerHTML=h;$('degv').textContent=D();
+ const r=dec[D()-1];$('fitsay').textContent=K<5?`Zatím ${K==1?'měřil 1 spolužák':'měřili '+K+' spolužáci'}. Přidej další, ať je vidět, jak moc se jejich křivky liší. Sleduj modré tečky na svislé čáře v 16:00.`:
+ r.b>1.5*r.v?`${K} spolužáků: křivky jsou si podobné, ale oranžový průměr míjí pravdu. Převažuje bias.`:r.v>1.5*r.b?`${K} spolužáků: křivky se od sebe hodně liší, a právě to dělá většinu chyby. Převažuje variance.`:`${K} spolužáků: bias a variance jsou tu zhruba vyrovnané.`}
+function drawU(){const X=d=>70+(d-1)*82,mx=Math.max(...dec.map(r=>Math.min(r.t,3*dec.reduce((a,c)=>Math.min(a,c.t),1e9))))*1.08,Y=v=>290-Math.min(v/mx,3)*265;let h='';
+ for(let k=0;k<=4;k++){const v=mx*k/4;h+=`<line x1="60" x2="735" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t2" x="52" y="${Y(v)+5}" text-anchor="end">${cz(v,1)}</text>`}
+ h+=`<clipPath id="cl"><rect x="55" y="22" width="690" height="272"/></clipPath><rect x="${X(D())-20}" y="20" width="40" height="270" fill="var(--soft)"/>`;
+ for(const[k,c,w]of[['n','--noise',2],['b','--bias',2.5],['v','--var',2.5],['t','--ink',3]]){h+=`<path d="${dec.map((r,i)=>(i?'L':'M')+X(r.d)+' '+Y(r[k])).join('')}" clip-path="url(#cl)" fill="none" stroke="var(${c})" stroke-width="${w}"/>`;dec.forEach(r=>{if(r[k]>mx){if(k=='t')h+=`<text class="t2" x="${X(r.d)}" y="16" text-anchor="middle">↑ ${cz(r.t,1)}</text>`}else h+=`<circle cx="${X(r.d)}" cy="${Y(r[k])}" r="4" fill="var(${c})" stroke="var(--card)"/>`})}
+ for(let d=1;d<=9;d++)h+=`<text class="t2" x="${X(d)}" y="310" text-anchor="middle">${d}</text><rect data-d="${d}" x="${X(d)-41}" y="10" width="82" height="300" fill="transparent" style="cursor:pointer"/>`;
+ h+=`<text class="t2" x="398" y="334" text-anchor="middle">složitost křivky (stupeň polynomu)</text>`;$('u').innerHTML=h;
+ const r=dec[D()-1];$('nb').textContent=cz(r.b,2);$('nvv').textContent=cz(r.v,2);$('nn').textContent=cz(r.n,2);$('nt').textContent=cz(r.t,2);
+ $('tab').innerHTML='<tr><th>stupeň</th><th>bias²</th><th>variance</th><th>šum</th><th>celkem</th></tr>'+dec.map(r=>`<tr><td>${r.d}</td><td>${cz(r.b,2)}</td><td>${cz(r.v,2)}</td><td>${cz(r.n,2)}</td><td>${cz(r.t,2)}</td></tr>`).join('')}
+function reset(){models=[];add(1);drawU()}function recalc(){$('nv').textContent=N();$('sigv').textContent=cz(S(),2);dec=decompose(N(),S());reset()}
+$('new').onclick=()=>add(1);$('many').onclick=()=>add(20);$('clr').onclick=reset;$('deg').oninput=reset;$('n').oninput=$('sig').oninput=recalc;
+$('u').onclick=e=>{const d=e.target.dataset.d;if(d){$('deg').value=d;reset()}};
+/* --- vzorec --- */
+const EQ={t:'Křivka minus měření, umocnit, zprůměrovat. Říká, jak moc se spolužáci v průměru spletou v nových měřeních. Tohle číslo chceme mít co nejmenší.',v:'Petrova křivka minus průměr skupiny. Říká, jak moc se křivky liší mezi sebou. Když všichni nakreslí totéž, je to nula. Velké je to u skupiny, která obkresluje každý bod.',b:'Průměr skupiny minus pravda. Říká, jak moc je vedle skupina jako celek. Velké je to u skupiny s pravítkem.',n:'Skutečná teplota minus to, co ukázal teploměr. Křivka tu vůbec nevystupuje (není tu žádné h). Proto s tím žádný model nic neudělá.'};
+function eq(k){document.querySelectorAll('#eq button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));$('eqsay').textContent=EQ[k]}
+$('eq').onclick=e=>{const b=e.target.closest('button');if(b)eq(b.dataset.k)};eq('v');
+/* --- kresleni --- */
+const L=(x1,y1,x2,y2,c='--ink',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="2" ${o}/>`,T=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const F=(f,c,o='')=>{let p='';for(let i=0;i<=60;i++){const u=i/60;p+=(i?'L':'M')+(70+u*520)+' '+(340-f(u))}return`<path d="${p}" fill="none" stroke="var(${c})" stroke-width="3" ${o}/>`};
+const tgt=(x,y)=>[66,44,22].map(r=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--ink2)" stroke-width="1.5"/>`).join('')+`<circle cx="${x}" cy="${y}" r="5" fill="var(--bias)"/>`;
+const dots=(x,y,s)=>[[-.9,.2],[.5,.8],[.1,-.9],[.9,-.3],[-.4,-.5],[-.2,.6],[.4,.1],[-.7,.9],[.7,-.8]].map(([a,b])=>`<circle cx="${x+a*s}" cy="${y+b*s}" r="4" fill="var(--var)"/>`).join('');
+const bi=u=>175*Math.exp(-4*u)+8,va=u=>8+190*u**2.6,no=()=>28,to=u=>bi(u)+va(u)+no();let ub=0;for(let u=0;u<=1;u+=.005)if(to(u)<to(ub))ub=u;
+const te=u=>120+190*Math.exp(-5*u),tr=u=>112-100*Math.exp(-4*u),ax=(a,b)=>L(70,340,600,340)+L(70,340,70,24)+T(335,372,a)+`<text x="40" y="190" text-anchor="middle" transform="rotate(-90 40 190)">${b}</text>`;
+const DR=[[
+[T(250,24,'nízká variance')+T(450,24,'vysoká variance')+T(110,118,'nízký bias')+T(110,298,'vysoký bias')+tgt(250,112)+tgt(450,112)+tgt(250,292)+tgt(450,292),'Čtyři terče. Střed je pravda, tedy nejlepší možná předpověď. Každá tečka bude jeden model natrénovaný na jiných datech, tedy jeden spolužák.'],
+[dots(250,112,11),'Nízký bias, nízká variance: ideál. Modely se shodnou a mají pravdu.'],
+[dots(450,112,44),'Nízký bias, vysoká variance: v průměru správně, ale každý model je jinde. Typicky hluboký strom.'],
+[dots(215,262,11),'Vysoký bias, nízká variance: modely se shodnou, ale na špatném místě. Typicky přímka na zakřivená data.'],
+[dots(418,262,38),'Vysoký bias i variance: rozházené a ještě vedle.']],
+[[ax('složitost modelu →','chyba'),'Osy: vodorovně složitost modelu, svisle chyba na nových datech.'],
+[F(bi,'--bias')+T(84,264,'bias²','start'),'Bias² klesá: složitější model lépe vystihne skutečný tvar dat.'],
+[F(va,'--var')+T(598,232,'variance','end'),'Variance roste: složitější model víc reaguje na náhodu v trénovacích datech.'],
+[F(no,'--noise','stroke-dasharray="6 5"')+T(78,306,'šum','start'),'Šum je konstantní, na modelu nezávisí.'],
+[F(to,'--ink')+T(450,130,'celkem','end'),'Součet má tvar písmene U.'],
+[L(70+ub*520,340,70+ub*520,50,'--ink2','stroke-dasharray="4 5"')+T(70+ub*520,40,'optimum')+T(130,70,'underfitting')+T(400,70,'overfitting'),'Minimum je sweet spot. Vlevo od něj je underfitting (převažuje bias), vpravo overfitting (převažuje variance).']],
+[[ax('počet trénovacích dat →','chyba'),'Pozor, jiná vodorovná osa: teď je to počet trénovacích dat, model je pořád stejný.'],
+[L(70,255,600,255,'--ink2','stroke-dasharray="7 5"')+T(594,278,'přijatelná chyba ε','end'),'Čárkovaně ε: jakou chybu si aplikace může dovolit. Zadává se zvenku.'],
+[F(tr,'--var')+T(170,318,'trénovací chyba','start'),'Trénovací chyba s daty roste: málo bodů se model naučí nazpaměť, hodně už ne.'],
+[F(te,'--bias')+T(172,120,'testovací chyba','start'),'Testovací chyba klesá. Obě křivky se k sobě blíží.'],
+[`<ellipse cx="112" cy="195" rx="36" ry="150" fill="none" stroke="var(--focus)" stroke-width="2"/>`+T(156,60,'1: vysoká variance','start'),'Režim 1, vlevo: velká mezera, trénovací pod ε, testovací nad ε. Pomůže víc dat, jednodušší model, bagging.'],
+[`<ellipse cx="510" cy="222" rx="80" ry="26" fill="none" stroke="var(--focus)" stroke-width="2"/>`+T(510,184,'2: vysoký bias'),'Režim 2, vpravo: křivky se potkaly, ale nad ε. Víc dat nepomůže. Pomůže složitější model, příznaky, boosting.']]];
+let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))}
+$('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr();
+/* --- rezimy --- */
+const Q=[[1,25,10,'v','Trénovací 1 % je hluboko pod ε, testovací 25 % vysoko nad ním. Velká mezera, tedy vysoká variance.'],[22,24,10,'b','Už trénovací chyba 22 % je nad ε a testovací je hned vedle. Vysoký bias, víc dat nepomůže.'],[5,8,10,'o','Testovací chyba 8 % je pod ε. Model splňuje požadavek.'],[15,40,10,'x','Trénovací je nad ε (bias) a mezera 25 procentních bodů je velká (variance). Ukázkové režimy z přednášky se tu míchají.'],[0,18,5,'v','Nulová trénovací chyba a 18 % na testu: model si data zapamatoval. Vysoká variance.']];let qi=0;
+function qz(){const q=Q[qi];$('qz').innerHTML=`Trénovací chyba <b>${q[0]} %</b>, testovací <b>${q[1]} %</b>, přijatelná ε = <b>${q[2]} %</b>. Co je špatně?`;$('qzs').textContent='Vyber odpověď.'}
+$('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){qi=(qi+1)%Q.length;qz()}else if(a)$('qzs').textContent=(a==Q[qi][3]?'Správně. ':'Ne. ')+Q[qi][4]};qz();
+/* --- otazky --- */
+const C=[['Který ze tří členů umíme ovlivnit a jak?','Bias a varianci. Šum ne, protože v něm žádný model nevystupuje. Varianci snížím víc daty, jednodušším modelem nebo průměrováním modelů (bagging). Bias snížím složitějším modelem, lepšími příznaky nebo boostingem.','části 2 a 5'],
+['Co přesně je <span class="o">h</span>(x) a co ȳ(x)?','<span class="o">h</span> je průměr předpovědí všech modelů, které by vznikly z různých trénovacích dat (průměrná křivka skupiny). ȳ je nejlepší možná předpověď, tedy střední hodnota y pro dané x (skutečná teplota). Rozdíl mezi nimi je bias.','část 4, krok 1'],
+['Proč v odvození vypadne prostřední člen?','Protože odchylky od průměru se vždycky vyruší. Spolužáci mají od průměru skupiny odchylky třeba −1, +1, 0, 0 a jejich součet je nula. Zapsáno: E[h<sub>T</sub> − <span class="o">h</span>] = 0. Ve druhém kroku se stejně vyruší chyby teploměru.','část 4, odvození'],
+['Trénovací chyba je nad ε. Pomůže víc dat?','Ne. Model nezvládá ani data, která viděl. S více daty trénovací chyba spíš ještě vzroste a testovací klesne jen k ní. Je potřeba složitější model, lepší příznaky nebo boosting.','část 5'],
+['Proč bagging snižuje varianci, ale ne bias?','Průměruje mnoho modelů. Když jeden ustřelí nahoru a druhý dolů, vyruší se to, takže variance klesne. Když jsou ale všechny vedle stejným směrem, je tam i jejich průměr, takže bias zůstane.','část 2, obrázky u důvodů 1 a 2'],
+['Klesne variance u 50 modelů padesátkrát?','To by platilo, jen kdyby byly modely úplně nezávislé: Var = σ²/M. Modely v baggingu ale vznikly ze stejných dat, takže jsou si podobné a chybují podobně. V přednášce vyšel u 50 stromů pokles jen 2,7krát. Random forest se proto snaží, aby si stromy byly méně podobné.','podrobně bude v B2 a B3'],
+['Uveď model s vysokým biasem a s vysokou variancí.','Vysoký bias: rovná čára na zakřivená data nebo strom s jedinou otázkou (stump). Vysoká variance: hluboký strom, který si data zapamatuje, nebo k-NN s k = 1.','část 2'],
+['Jak souvisí k v k-NN s tímto tématem?','k-NN rozhoduje podle k nejbližších sousedů. Při k = 1 rozhodne jediný bod, klidně i chybný, takže velká variance. Při velkém k se hlas zprůměruje přes velké okolí: variance klesne, ale model přehlédne detaily, takže roste bias.','podrobně bude v A1'],
+['Jak s tím souvisí regularizace?','Regularizace je brzda, která modelu nedovolí být moc klikatý. Trochu zvedne bias, ale o víc sníží varianci, takže testovací chyba klesne. Když brzdím moc, skončím u underfittingu.','podrobně bude v A8 a B6']];
+const KEY='mlr-B01';let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=R.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
+$('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate();
+story();recalc();
+</script></body></html>

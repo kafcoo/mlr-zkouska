@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B3 · Rozhodovací stromy a random forest</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2;--gold:#f2c14e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef;--gold:#c99a2e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:26px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+a{color:var(--var)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto;max-width:600px;margin:0 auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--var);vertical-align:-1px;margin-right:5px}
+.sq{display:inline-block;width:12px;height:12px;background:var(--bias);vertical-align:-1px;margin-right:5px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c,var(--ink2))}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.formula{overflow-x:auto;padding:4px 0;margin:8px 0}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem>div>b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.oobt{font-variant-numeric:tabular-nums;font-size:14px}.oobt td,.oobt th{text-align:center;padding:3px 2px;border:1px solid var(--line)}.oobt td.out{background:var(--gold);color:#191919}
+@media(max-width:560px){.mem{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:16.5px}th,td{padding:7px 6px}.oobt{font-size:12px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast B (Chmelík) · přednáška 6, snímky 11–23, 30–33 a 45–47</p>
+<h1>Rozhodovací stromy a random forest</h1>
+<p class="lead">Jak se z dat postaví řada otázek „ano, nebo ne“, která něco rozpozná. A proč je lepší nechat hlasovat stovky takových stromů než věřit jednomu.</p>
+<p class="toc">Jak to číst: části 1–5 popořadě stavějí jeden strom, část 6 z nich skládá les. Vzorce jsou posbírané v části 7. Části 8–11 jsou trénink na zkoušku. Souvisí <a href="B01-bias-variance.html">B1 (bias a variance)</a>, po téhle stránce pokračuj na <a href="B02-bagging-boosting.html">B2 (bagging a boosting)</a>.</p>
+
+<h2 id="s1">1 · Příběh: prodavačka melounů</h2>
+<p>Stojíš na trhu a chceš umět poznat <b>sladký meloun</b>, aniž bys ho rozřízl. Stará prodavačka to umí. Když ji pozoruješ, zjistíš, že se ptá pořád na to samé, a vždycky jen na věci s odpovědí ano, nebo ne:</p>
+<p><i>„Má dost žlutou skvrnu tam, kde ležel na zemi? Ano. Duní hodně dutě? Ne. Duní aspoň trochu? Ano. Tak ten je sladký.“</i></p>
+<p>Tohle je <b>rozhodovací strom</b>. Jen ho v ML nevymýšlí prodavačka z hlavy, ale <b>spočítá ho počítač z příkladů</b>. My máme 19 melounů, které už někdo rozřízl, takže víme, jestli byly sladké. U každého máme dvě čísla od 0 do 1: jak dutě duní (<b>x₁</b>) a jak žlutou má skvrnu (<b>x₂</b>).</p>
+<div class="card"><svg id="p1" viewBox="-20 0 500 380" role="img" aria-label="19 melounů: vodorovně dutost zvuku, svisle žlutost skvrny, modrá kolečka sladké, oranžové čtverce nesladké"></svg>
+<div class="key"><span><span class="dot"></span>sladký</span><span><span class="sq"></span>nesladký</span></div></div>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>jeden meloun</td><td><b>vzorek</b> (sample)</td></tr>
+<tr><td>dutost zvuku, žlutost skvrny</td><td><b>příznaky</b> (features), tedy to, co o vzorku měříme</td></tr>
+<tr><td>sladký / nesladký</td><td><b>třída</b> (to, co chceme uhodnout)</td></tr>
+<tr><td>19 rozříznutých melounů</td><td><b>trénovací data</b></td></tr>
+<tr><td>řada otázek</td><td><b>rozhodovací strom</b></td></tr>
+<tr><td>bedna, kam meloun po otázkách spadne</td><td><b>list</b> stromu</td></tr>
+<tr><td>jak moc jsou v bedně pomíchané sladké s nesladkými</td><td><b>nečistota</b> (impurity)</td></tr>
+<tr><td>stovky prodavaček, které hlasují</td><td><b>random forest</b> (náhodný les)</td></tr></table></div>
+
+<h2 id="s2">2 · Jak strom vypadá a jak se jím odpovídá</h2>
+<h3>Části stromu</h3>
+<p>Tohle je strom, který si počítač z těch 19 melounů postaví (přesně ten z přednášky). Čte se <b>shora dolů</b>, „ne“ jde vlevo, „ano“ vpravo.</p>
+<div class="card"><svg id="p2" viewBox="0 0 520 330" role="img" aria-label="Strom s pěti otázkami a šesti listy"></svg>
+<p class="small">x₁ = dutost zvuku, x₂ = žlutost skvrny. V listu je napsáno, kolik trénovacích melounů v něm skončilo.</p></div>
+<div class="scroll"><table><tr><th>Český pojem</th><th>Anglicky</th><th>Co to je</th></tr>
+<tr><td><b>kořen</b></td><td>root</td><td>první otázka úplně nahoře</td></tr>
+<tr><td><b>uzel</b></td><td>node</td><td>místo s otázkou</td></tr>
+<tr><td><b>větev</b></td><td>branch</td><td>jedna z odpovědí (ano / ne)</td></tr>
+<tr><td><b>list</b></td><td>leaf</td><td>konec, kde už se neptám a dávám odpověď</td></tr>
+<tr><td><b>hloubka</b></td><td>depth</td><td>nejdelší cesta od kořene k listu (kolik otázek nejvýš)</td></tr>
+<tr><td><b>velikost</b></td><td>size</td><td>počet otázek (dělení)</td></tr>
+<tr><td><b>pařez</b></td><td>stump</td><td>strom s jedinou otázkou</td></tr></table></div>
+<p>Strom nahoře má <b>velikost 5</b> a <b>hloubku 3</b>. <b>Předpověď</b> pro nový meloun je jen procházka od kořene k listu. Trvá to tolik otázek, jak je strom hluboký, a nezáleží na tom, z kolika melounů se strom učil.</p>
+<h3>Každá otázka je jeden rovný řez</h3>
+<p>Otázka „x₂ &gt; 0,25?“ rozřízne obrázek s melouny vodorovnou čarou. Otázka o x₁ ho rozřízne svislou čarou. Výsledkem jsou <b>obdélníky</b> a každý obdélník je jeden list. Barva obdélníku říká, co list odpovídá.</p>
+<div class="card"><svg id="p3" viewBox="-20 0 500 380" role="img" aria-label="Rovina rozdělená pěti řezy na šest obdélníků"></svg></div>
+<p>Řezy jsou vždy <b>rovnoběžné s osami</b>. Kdyby správná hranice byla šikmá, strom ji poskládá jen po schodech.</p>
+<details class="ask"><summary>Zkus si: meloun má zvuk x₁ = 0,3 a skvrnu x₂ = 0,6. Co odpoví strom?</summary><p>x₂ &gt; 0,25? Ano. x₁ &gt; 0,4? Ne. x₁ &gt; 0,2? Ano. List s pěti sladkými, tedy <b>sladký</b>.</p></details>
+<details class="ask"><summary>Zkus si: může mít stejnou odpověď víc listů?</summary><p>Ano. Sladké melouny tu najdeš ve třech různých listech. Strom nemusí udělat jednu souvislou oblast.</p></details>
+
+<h2 id="s3">3 · Která otázka je dobrá: nečistota</h2>
+<p>Počítač musí otázky vybrat sám. Potřebuje číslo, které řekne, jak dobrá otázka je. Dobrá otázka rozdělí melouny do beden tak, aby v každé byl <b>skoro jen jeden druh</b>.</p>
+<div class="card"><svg id="p4" viewBox="0 0 480 130" role="img" aria-label="Tři bedny: úplně čistá, napůl namíchaná a skoro čistá"></svg></div>
+<p><b>Nečistota</b> (impurity) = <b>jedno číslo, které říká, jak moc je bedna namíchaná.</b> Čistá bedna má 0, napůl namíchaná má nejvíc. Měří se třemi způsoby:</p>
+<div class="mem"><div style="--c:var(--ink2)"><b>Chyba</b><span>Celé bedně dám většinovou nálepku. Kolik melounů jsem popletl?</span></div><div style="--c:var(--var)"><b>Gini</b><span>Vytáhnu meloun a nálepku mu vylosuju podle složení bedny. Jak často se spletu?</span></div><div style="--c:var(--noise)"><b>Entropie</b><span>Jak moc mě překvapí, co vytáhnu. Měří se v bitech (kolik ano/ne otázek zbývá).</span></div></div>
+<p>Pro dvě třídy stačí vědět <b>p</b> = podíl sladkých v bedně (mezi 0 a 1). Tady jsou všechny tři míry najednou:</p>
+<div class="card"><svg id="p5" viewBox="0 0 480 300" role="img" aria-label="Chyba, Gini a entropie podle podílu sladkých v bedně"></svg>
+<div class="key"><span><i style="border-color:var(--ink2)"></i>chyba (podíl)</span><span><i style="border-color:var(--var)"></i>Gini</span><span><i style="border-color:var(--noise)"></i>entropie</span></div></div>
+<p>Všechny tři jsou na krajích nula a uprostřed nejvyšší. Chyba je <b>lomená čára se špičkou</b>, Gini a entropie jsou <b>oblé oblouky</b>. To má důsledek, který teď uvidíš na číslech.</p>
+
+<h3 id="hand">Spočítáme to ručně na osmi melounech</h3>
+<p>Jiný, maličký koš. U každého melounu víme dvě věci:</p>
+<div class="scroll"><table><tr><th>meloun</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+<tr><td>žlutá skvrna?</td><td>ano</td><td>ano</td><td>ano</td><td>ano</td><td>ne</td><td>ne</td><td>ne</td><td>ne</td></tr>
+<tr><td>váha (kg)</td><td>3,5</td><td>4,0</td><td>2,5</td><td>2,0</td><td>2,8</td><td>2,2</td><td>1,8</td><td>2,6</td></tr>
+<tr><td>sladký?</td><td><span class="dot"></span>ano</td><td><span class="dot"></span>ano</td><td><span class="dot"></span>ano</td><td><span class="sq"></span>ne</td><td><span class="dot"></span>ano</td><td><span class="sq"></span>ne</td><td><span class="sq"></span>ne</td><td><span class="sq"></span>ne</td></tr></table></div>
+<p>Celý koš je 4 sladké a 4 nesladké, takže p = 0,5 a <b>Gini = 2 · 0,5 · 0,5 = 0,5</b>. (Gini pro dvě třídy je 2·p·(1−p).) Porovnáme dvě otázky.</p>
+<div class="card"><svg id="p6" viewBox="0 0 480 270" role="img" aria-label="Dvě otázky rozdělí osm melounů do dvou beden"></svg></div>
+<div class="scroll"><table><tr><th></th><th>Otázka A: žlutá skvrna?</th><th>Otázka B: váha nad 3 kg?</th></tr>
+<tr><td>bedna „ano“</td><td>3 : 1 → Gini 0,375</td><td>2 : 0 → Gini 0</td></tr>
+<tr><td>bedna „ne“</td><td>1 : 3 → Gini 0,375</td><td>2 : 4 → Gini 0,444</td></tr>
+<tr><td><b>vážený průměr</b></td><td>(4·0,375 + 4·0,375) / 8 = <b>0,375</b></td><td>(2·0 + 6·0,444) / 8 = <b>0,333</b></td></tr>
+<tr><td>chyby (kolik popletu)</td><td>1 + 1 = <b>2</b></td><td>0 + 2 = <b>2</b></td></tr>
+<tr><td>entropie (vážená)</td><td>0,811 bitu</td><td>0,689 bitu</td></tr></table></div>
+<p><b>Vážený průměr</b> znamená: větší bedna má větší slovo. Bedna se šesti melouny se počítá šestkrát, bedna se dvěma dvakrát.</p>
+<p><b>Menší číslo vyhrává.</b> Gini i entropie dávají přednost otázce B, protože jedna bedna je úplně čistá. <b>Počet chyb mezi A a B nevidí rozdíl</b> (obě 2). Proto se v praxi používá Gini nebo entropie: reagují i na zlepšení, které na počtu chyb ještě není vidět.</p>
+<p class="small">O kolik entropie klesla, se jmenuje <b>informační zisk</b> (information gain): pro A je 1 − 0,811 = 0,19 bitu, pro B 1 − 0,689 = 0,31 bitu.</p>
+<details class="ask"><summary>Zkus si: v listu jsou 4 nesladké a 1 sladký. Kolik je chyba, Gini a entropie?</summary><p>p = 0,2 (sladkých). Chyba 1 meloun z 5, tedy 0,2. Gini = 2 · 0,2 · 0,8 = <b>0,32</b>. Entropie = −0,2·log₂0,2 − 0,8·log₂0,8 = <b>0,72</b> bitu. Totéž je na snímku 22 pro list 4 : 1. (<b>log₂</b> = kolikrát vynásobit dvojku, abych to číslo dostal. Víc v části 7.)</p></details>
+<details class="ask"><summary>Zkus si: bedna má 5 sladkých a 5 nesladkých. A bedna 7 sladkých a 0 nesladkých?</summary><p>5 : 5 je nejhorší možná: chyba 0,5, Gini 0,5, entropie 1. Čistá bedna 7 : 0 má všechny tři nula.</p></details>
+
+<h2 id="s4">4 · Jak strom vyroste</h2>
+<h3>Hledání prahu: zkusit všechno</h3>
+<p>U čísla (váha, dutost) musí strom zvolit <b>práh</b> (threshold): hranici „je to víc než s?“. Počítač to udělá hrubou silou. Vezme <b>každý příznak</b> a u něj <b>každý možný práh</b> (stačí zkusit hranice mezi sousedními hodnotami), spočítá nečistotu obou beden, sečte a vybere nejlepší dvojici (příznak, práh).</p>
+<p>Teď to udělej ty. Posouvej práh a dívej se, jak se mění obě bedny.</p>
+<ol><li>Vyber <b>x₂ (skvrna)</b>, míru <b>chyba</b> a dej práh na <b>0,25</b>. Uvidíš 5 chyb nahoře a 1 dole, dohromady 6. Lepší to nejde.</li><li>Přepni na <b>x₁ (zvuk)</b> a zkus to taky. Pod 8 chyb se nedostaneš.</li><li>Přepni na <b>Gini</b>. Křivka dole je jemnější a nemá tolik plochých míst.</li></ol>
+<div class="card">
+ <div class="ctl"><span class="seg" id="tf"><button data-f="0">x₁ zvuk</button><button data-f="1" class="on">x₂ skvrna</button></span><span class="seg" id="tm"><button data-m="e" class="on">chyba</button><button data-m="g">Gini</button><button data-m="h">entropie</button></span></div>
+ <div class="ctl"><label>Práh s <input type="range" id="th" min="0" max="1" step="0.025" value="0.5"><b id="thv">0,50</b></label></div>
+ <svg id="tp" viewBox="-20 0 500 380" role="img" aria-label="Melouny rozdělené zvoleným prahem"></svg>
+ <div class="nums"><div style="--c:var(--ink2)"><b id="tl"></b><span id="tlc"></span></div><div style="--c:var(--ink2)"><b id="tr"></b><span id="trc"></span></div><div style="--c:var(--focus)"><b id="ts"></b><span id="tsc"></span></div></div>
+ <svg id="tc" viewBox="0 0 480 240" role="img" aria-label="Nečistota po rozdělení pro všechny prahy obou příznaků"></svg>
+ <div class="key"><span><i style="border-color:var(--focus)"></i>řez podle x₁</span><span><i style="border-color:var(--noise)"></i>řez podle x₂</span></div>
+ <p class="say" id="tsay" aria-live="polite"></p>
+</div>
+
+<h3>Hladově: nejlepší teď a nikdy se nevracet</h3>
+<p>Po prvním řezu vzniknou dvě bedny. V každé se celé hledání <b>zopakuje</b>, jen s melouny, které v ní jsou. A tak pořád dál. Tomu se říká <b>hladový algoritmus</b> (greedy): v každém kroku vezme to nejlepší, co vidí právě teď, a své rozhodnutí už nikdy nezmění.</p>
+<p>Proč ne nejlepší možný strom najednou? Možných stromů je tolik, že projít všechny nejde (odborně: je to <b>NP-těžká</b> úloha). Hladový postup je kompromis, který v praxi funguje.</p>
+<ol><li>Mačkej „Další dělení“ a sleduj, jak se počet chyb mění <b>9 → 6 → 5 → 4 → 3 → 1</b> jako na snímku 17. Po každém řezu přibude uzel.</li><li>Zvedni největší hloubku na <b>4</b>. Poslední namíchaný list se rozřízne a chyb je 0.</li><li>Vrať hloubku na 3 a zvyš nejmenší list na <b>3</b>. Strom přestane stavět drobné ostrůvky.</li></ol>
+<div class="card">
+ <div class="ctl"><button id="gp">Zpět</button><button id="gn">Další dělení</button><button id="ga">Celý strom</button></div>
+ <div class="ctl"><label>Největší hloubka <input type="range" id="gd" min="1" max="6" value="3"><b id="gdv">3</b></label><label>Nejmenší list (melounů) <input type="range" id="gl" min="1" max="5" value="1"><b id="glv">1</b></label></div>
+ <svg id="gplane" viewBox="-20 0 500 380" role="img" aria-label="Postupné dělení roviny"></svg>
+ <svg id="gtree" viewBox="0 0 520 330" role="img" aria-label="Postupně rostoucí strom"></svg>
+ <div class="nums"><div style="--c:var(--bias)"><b id="ge"></b><span>chybně zařazených z 19</span></div><div style="--c:var(--var)"><b id="gg"></b><span>součet n·Gini přes listy</span></div><div style="--c:var(--ink2)"><b id="gs"></b><span>listů</span></div></div>
+ <p class="say" id="gsay" aria-live="polite"></p>
+</div>
+<p class="small">„Součet n·Gini“ je to, co ukazuje snímek 17: Gini každého listu krát počet melounů v něm, všechno sečtené. Vydělením 19 dostaneš vážený průměr. Vyhrává pořád stejný řez.</p>
+
+<h3 id="stop">Kdy přestat</h3>
+<p>Bez brzdy strom řeže tak dlouho, dokud v každém listu nezůstane jen jeden druh. Zapamatuje si každý meloun i s náhodami. Tomu se říká <b>přeučení</b> (overfitting): na trénovacích datech skvělé, na nových horší.</p>
+<p><b>Pravidla pro zastavení</b> (snímek 18):</p>
+<ol><li>v oblasti zbyl <b>jediný</b> vzorek,</li><li>v oblasti je <b>málo</b> vzorků (dělím jen, když jich je víc než n<sub>min</sub>),</li><li>v oblasti je <b>jen jedna třída</b> (není co zlepšovat),</li><li>dosažena <b>největší hloubka</b>,</li><li>dosažen <b>největší počet dělení</b> (velikost stromu).</li></ol>
+<p>Čísla jako hloubka nebo n<sub>min</sub> jsou <b>hyperparametry</b>: nastavení, které volím já, strom se je neučí. Ladí se na <b>validačních datech</b> (odložená část dat, na kterých se vybírá nastavení), ne na testovacích.</p>
+<p><b>Příklad z přednášky</b> (data o víně, dva příznaky): s hloubkou 10 má strom na trénovacích datech přesnost <b>1,00</b>, ale na testovacích <b>0,83</b>. S hloubkou 2 je test <b>0,87</b>. Když místo hloubky omezíš nejmenší list na 3 vzorky, vyjde trénink 0,95 a test 0,89. (Testovacích dat je jen 63, takže rozdíl o setiny neberte moc vážně.)</p>
+
+<h3 id="leaf">Co napsat do listu</h3>
+<p><b>Klasifikace</b> (hádám třídu): list dostane <b>většinovou třídu</b> vzorků, které do něj spadly. List 4 nesladké : 1 sladký tedy odpovídá „nesladký“, i když se u jednoho melounu splete.</p>
+<p><b>Regrese</b> (hádám číslo): list dostane <b>průměr</b> hodnot, které do něj spadly.</p>
+
+<h3 id="reg">Regresní strom</h3>
+<p>Teď nehádáme „sladký, ne“, ale <b>kolik má meloun cukru</b> (číslo). Postup je úplně stejný, jen nečistota se měří jinak: <b>součtem čtvercových odchylek</b> od průměru bedny. Bedna, kde jsou skoro stejná čísla, je „čistá“.</p>
+<p><b>Ručně:</b> čtyři melouny s cukrem <b>6, 7, 11, 12</b> (seřazené podle dutosti).</p>
+<div class="scroll"><table><tr><th>Kde řežu</th><th>Bedny (průměr)</th><th class="num">Součet čtverců odchylek</th></tr>
+<tr><td>vůbec (celý koš)</td><td>6, 7, 11, 12 (9)</td><td class="num">9 + 4 + 4 + 9 = <b>26</b></td></tr>
+<tr><td>po 1. melounu</td><td>6 (6) | 7, 11, 12 (10)</td><td class="num">0 + 14 = <b>14</b></td></tr>
+<tr><td>po 2. melounu</td><td>6, 7 (6,5) | 11, 12 (11,5)</td><td class="num">0,5 + 0,5 = <b>1</b> ← nejlepší</td></tr>
+<tr><td>po 3. melounu</td><td>6, 7, 11 (8) | 12 (12)</td><td class="num">14 + 0 = <b>14</b></td></tr></table></div>
+<p>A proč v listu zrovna průměr? Protože žádné jiné číslo nedá menší součet čtverců. Pro dvojici 6, 7: tip 6,5 dá 0,25 + 0,25 = 0,5, tip 6 dá už 0 + 1 = 1.</p>
+<p>Výsledná funkce je <b>schodiště</b>: v každém listu jedna konstanta. Pohni hloubkou. Pak si všimni, že za kraji dat zůstává čára vodorovná. Strom <b>nikdy nepředpoví číslo mimo rozsah</b> toho, co viděl (neumí extrapolovat, tedy pokračovat v trendu).</p>
+<div class="card">
+ <div class="ctl"><label>Hloubka stromu <input type="range" id="rd" min="1" max="6" value="2"><b id="rdv">2</b></label></div>
+ <svg id="rg" viewBox="0 0 480 300" role="img" aria-label="Regresní strom jako schodovitá funkce nad body"></svg>
+ <p class="say" id="rsay" aria-live="polite"></p>
+</div>
+<p class="small">Šedá oblast = tam, kde nejsou žádné trénovací body. Samostatný regresní strom se používá málo, teprve průměr mnoha stromů vypadá rozumně.</p>
+
+<h3 id="prune">Prořezávání</h3>
+<p>Druhá možnost než brzdit dopředu: <b>nechat strom vyrůst celý a pak ho ostříhat</b> (pruning). Větev, která na validačních datech nepomáhá, se nahradí jedním listem.</p>
+<div class="card"><svg id="pr" viewBox="0 0 480 230" role="img" aria-label="Před a po prořezání: větev se nahradí jedním listem"></svg></div>
+<p><b>Příklad:</b> do té větve přijde 10 validačních melounů. Celá větev jich poplete 4, jeden obyčejný list jen 2. Větev se odstřihne.</p>
+<p class="small">V knihovně scikit-learn se to jmenuje <i>cost-complexity pruning</i> (nastavení <code>ccp_alpha</code>): každý list navíc stojí pokutu, takže větev zůstane, jen když se vyplatí.</p>
+
+<h3>Proč stromy mít rád a proč ne</h3>
+<div class="scroll"><table><tr><th>Výhody</th><th>Nevýhody</th></tr>
+<tr><td>jednoduché, člověk je přečte (lékař, auditor)</td><td><b>nestabilní:</b> malá změna dat přepíše celý strom</td></tr>
+<tr><td>čísla i kategorie (barva, typ)</td><td><b>hluboký strom se přeučí</b></td></tr>
+<tr><td><b>nepotřebují škálování</b> (normalizaci): ptají se jen „víc než s?“</td><td>šikmé hranice jen po schodech</td></tr>
+<tr><td>zvládnou chybějící hodnoty (náhradní otázka, surrogate split) a provázané příznaky</td><td></td></tr></table></div>
+
+<h2 id="algs">5 · Další stromové algoritmy</h2>
+<p>To, co jsi právě viděl, je <b>CART</b> (Classification And Regression Trees, 1984): vždy dvě větve, klasifikace i regrese. Je nejrozšířenější. Jiné algoritmy dělají totéž s jiným kritériem:</p>
+<div class="scroll"><table><tr><th>Algoritmus</th><th>Čím vybírá</th><th>Co je na něm jiné</th></tr>
+<tr><td><b>ID3</b> (Quinlan 1986)</td><td>informační zisk (pokles entropie)</td><td>jen kategorie; tolik větví, kolik má příznak hodnot</td></tr>
+<tr><td><b>C4.5 / C5.0</b></td><td>upravený zisk (gain ratio)</td><td>vylepšený ID3, umí i čísla</td></tr>
+<tr><td><b>CHAID</b></td><td>statistický test chí-kvadrát</td><td>test, jestli rozdíl mezi větvemi není náhoda</td></tr>
+<tr><td><b>MARS</b></td><td>(regrese)</td><td>místo schodů lomené čáry</td></tr></table></div>
+<h3>ID3 ručně: na co se zeptat jako první?</h3>
+<p>Pět zvířat, každé je svá třída. Na snímku 47:</p>
+<div class="scroll"><table><tr><th>zvíře</th><th>povrch</th><th>nohy</th><th>oči</th><th>roztomilé</th></tr>
+<tr><td>kotě</td><td>srst</td><td>4</td><td>2</td><td>ano</td></tr><tr><td>had</td><td>šupiny</td><td>0</td><td>2</td><td>ne</td></tr><tr><td>pavouk</td><td>chitin</td><td>8</td><td>8</td><td>ne</td></tr><tr><td>zebra</td><td>srst</td><td>4</td><td>2</td><td>ne</td></tr><tr><td>kachna</td><td>peří</td><td>2</td><td>2</td><td>ne</td></tr></table></div>
+<ol><li>Na začátku je entropie log₂5 = <b>2,32 bitu</b> (pět stejně častých možností).</li>
+<li>Po otázce „kolik nohou?“: skupina {kotě, zebra} má ještě 1 bit, ostatní tři skupiny 0. Vážený průměr 2/5 · 1 = <b>0,4</b>.</li>
+<li>Informační zisk = 2,32 − 0,4 = <b>1,92 bitu</b>. Stejně vyjde povrch. Oči i roztomilost získají jen 0,72.</li>
+<li>Vyberu nohy (nebo povrch), a v namíchané skupině pokračuju.</li></ol>
+<p>Slabina ID3: má rád příznaky s mnoha hodnotami. Kdyby měl meloun „číslo lístku“, rozdělil by všechno čistě, ale k ničemu. C4.5 to opravuje tím, že zisk dělí tím, na kolik kusů otázka data rozdrobí.</p>
+
+<h2 id="rf">6 · Random forest: les místo jednoho stromu</h2>
+<p>Jeden strom má velkou <b>varianci</b> (rozptyl): s trochu jinými daty vyroste úplně jiný strom. Lék je jednoduchý: <b>postavit mnoho stromů na trochu různých datech a nechat je hlasovat</b>. Chyby jednotlivců se vyruší. (Proč přesně, je v <a href="B02-bagging-boosting.html">B2</a>.)</p>
+<h3>Náhoda č. 1: každý strom dostane svůj koš (bootstrap)</h3>
+<p>Nemáme stovky košů melounů, máme jeden. Proto z něj losujeme: vytáhnu meloun, zapíšu si ho a <b>vrátím zpátky</b>. To zopakuju tolikrát, kolik je melounů. Vznikne <b>bootstrap vzorek</b>: některé melouny v něm jsou dvakrát i třikrát, jiné vůbec. Trénovat stromy na takových vzorcích a zprůměrovat je, se jmenuje <b>bagging</b>.</p>
+<h3 id="rand">Náhoda č. 2: v každé otázce jen pár příznaků</h3>
+<p>Problém: když je jeden příznak hodně silný (třeba skvrna), <b>každý strom začne stejnou otázkou</b>. Stromy jsou si podobné, chybují podobně a hlasování moc nepomůže. <b>Random forest</b> proto při <b>každém dělení</b> vylosuje jen <b>několik příznaků</b> a jen mezi nimi hledá nejlepší řez. Typicky jich bere <b>√d</b> (d = počet všech příznaků; u 100 příznaků tedy 10).</p>
+<p>Vyzkoušej si to na 100 stromech a čtyřech příznacích, z nichž jeden je mnohem silnější než ostatní. Sleduj, <b>kterým příznakem stromy začínají</b>.</p>
+<div class="card">
+ <div class="ctl"><span class="seg" id="rm"><button data-k="4" class="on">vybírá ze všech 4 (bagging)</button><button data-k="2">vybírá ze 2 náhodných (random forest)</button></span><button id="rnew">Nová data</button></div>
+ <svg id="rb" viewBox="0 0 480 190" role="img" aria-label="Kolik stromů začíná kterým příznakem"></svg>
+ <p class="say" id="rbsay" aria-live="polite"></p>
+</div>
+<h3 id="forest">Les v akci</h3>
+<p>Tady je 120 melounů, správná hranice je <b>šikmá</b> a u desetiny melounů je nálepka spletená (naschvál, jako v reálu). Pozadí ukazuje, jak les hlasuje: sytější barva = jednoznačnější hlasování.</p>
+<ol><li>Dej <b>1 strom</b>: vidíš hranaté ostrůvky kolem spletených melounů.</li><li>Zvyš počet na <b>100</b>: hranice se uhladí a přiblíží šikmé čáře.</li><li>Sleduj dvě čísla: <b>chybu OOB</b> (spočítanou zadarmo z trénovacích dat, viz níž) a <b>chybu na 2000 nových melounech</b>. U velkého lesa jsou si blízko. (U pár stromů se OOB počítá jen z několika hlasů a je nespolehlivé.)</li></ol>
+<div class="card">
+ <div class="ctl"><label>Počet stromů <input type="range" id="fm" min="1" max="100" value="1"><b id="fmv">1</b></label><button id="fnew">Jiné losování</button></div>
+ <div class="ctl"><span class="seg" id="fk"><button data-k="1" class="on">1 náhodný příznak na dělení</button><button data-k="2">oba příznaky</button></span></div>
+ <svg id="fs" viewBox="-20 0 500 380" role="img" aria-label="Rozhodovací oblasti lesa"></svg>
+ <div class="nums"><div style="--c:var(--ink2)"><b id="f1"></b><span>chyba na trénovacích</span></div><div style="--c:var(--gold)"><b id="f2"></b><span>chyba OOB</span></div><div style="--c:var(--bias)"><b id="f3"></b><span>chyba na nových</span></div></div>
+ <p class="small">Čárkovaně je skutečná hranice (strom ji nezná). Kolečka jsou sladké, čtverce nesladké. Stromy rostou bez omezení, až do čistých listů.</p>
+</div>
+
+<h3 id="oob">Out-of-bag: testovací data zadarmo</h3>
+<p>Když losuješ s vracením, část melounů <b>nikdy nevytáhneš</b>. Pro daný strom jsou to <b>out-of-bag (OOB)</b> vzorky, „mimo pytel“. Vylosované jsou <b>InBag</b>, „v pytli“. Strom OOB melouny nikdy neviděl, takže na nich jde poctivě vyzkoušet.</p>
+<p><b>Kolik jich je? Odkud je těch 63 %:</b></p>
+<ol><li>Losuju jeden meloun z n. Že to <b>nebude</b> zrovna můj: pravděpodobnost 1 − 1/n.</li>
+<li>Losuju n-krát, pokaždé nezávisle. Že nepadne <b>ani jednou</b>: (1 − 1/n) · (1 − 1/n) · … = <b>(1 − 1/n)<sup>n</sup></b>.</li>
+<li>Pro n = 10 je to 0,35, pro n = 100 už 0,366. Pro velké n se blíží <b>1/e ≈ 0,37</b> (e je konstanta 2,718…).</li>
+<li>Mimo pytel je tedy asi <b>37 %</b> melounů, v pytli aspoň jednou asi <b>63 %</b>. Slidy to zaokrouhlují na „2/3 v pytli, 1/3 mimo“.</li></ol>
+<div class="card">
+ <div class="ctl"><button id="oa">Přidej strom</button><button id="o20">Až 20 stromů</button><button id="or">Smazat</button></div>
+ <div class="scroll"><table class="oobt" id="ot"></table></div>
+ <p class="say" id="os" aria-live="polite"></p>
+ <div class="ctl"><label>Velikost koše n <input type="range" id="on" min="2" max="500" value="10"><b id="onv">10</b></label><b id="opv"></b></div>
+</div>
+<p><b>Jak se z OOB udělá odhad chyby:</b> pro každý meloun se zeptám <b>jen těch stromů, které ho neviděly</b> (asi třetina lesa). Ty hlasují a já zkontroluju, jestli se trefily. Průměr přes všechny melouny je <b>OOB odhad</b>. Nepotřebuju schovávat data stranou ani dělat cross-validaci (opakované rozdělení dat na trénovací a zkušební díly).</p>
+<p>Protože hlasuje jen menší les, bývá OOB <b>mírně pesimistický</b>. Proto <b>nemíchej OOB a validační skóre</b>, když porovnáváš modely: pro všechny použij stejný způsob měření. V příkladu z přednášky ale vyšlo OOB 0,965, cross-validace 0,960 a nezávislý test 0,953, takže pesimismus je jen sklon, ne pravidlo.</p>
+
+<h3>Shrnutí lesa</h3>
+<div class="mem"><div style="--c:var(--var)"><b>Bootstrap</b><span>Každý strom má vlastní koš vylosovaný s vracením.</span></div><div style="--c:var(--noise)"><b>Náhodné příznaky</b><span>Každá otázka vybírá jen z pár příznaků. Stromy se méně podobají.</span></div><div style="--c:var(--gold)"><b>Hlasování + OOB</b><span>Třídu určí většina, číslo průměr. Kdo meloun neviděl, může ho zkoušet.</span></div></div>
+<div class="scroll"><table><tr><th>Výhody lesa</th><th>Nevýhody lesa</th></tr>
+<tr><td>jako strom: žádné škálování, čísla i kategorie</td><td>nikdo nepřečte 500 stromů (ztráta čitelnosti)</td></tr>
+<tr><td>lepší než jeden strom, srovnatelný s nejlepšími běžnými metodami</td><td>hodně hlubokých stromů = výpočetně a paměťově drahé</td></tr>
+<tr><td>OOB odhad chyby bez cross-validace, vhodný i pro malá data</td><td>na zašuměných a regresních datech se <b>může</b> přeučit</td></tr>
+<tr><td><b>důležitost příznaků:</b> buď kolik nečistoty jeho řezy odstranily (Gini importance), nebo o kolik klesne přesnost, když jeho hodnoty zamíchám (permutation importance)</td><td></td></tr>
+<tr><td>stromy jdou stavět paralelně (na sobě nezávisí), stabilní výsledek</td><td></td></tr></table></div>
+<details class="ask"><summary>Zkus si: kdyby strom v každém dělení vybíral ze všech příznaků, co bys dostal?</summary><p>Obyčejný bagging stromů. Random forest je bagging <b>plus</b> náhodný výběr příznaků.</p></details>
+<details class="ask"><summary>Zkus si: proč se nedá říct „tento strom jsem vyzkoušel na jeho vlastních datech“?</summary><p>Na InBag datech se učil, takže by si je jen pamatoval. Poctivá je zkouška jen na OOB vzorcích.</p></details>
+
+<h2 id="vz">7 · Vzorce po kouscích</h2>
+<p>Všechny vzorce z přednášky. Zpaměti je nepotřebuješ, ale musíš umět říct, co znamenají.</p>
+<div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>V příběhu</th></tr>
+<tr><td>x<sub>i</sub>, y<sub>i</sub></td><td>„iks i, ypsilon i“</td><td>i-tý meloun: jeho příznaky a jestli byl sladký</td></tr>
+<tr><td>x<sub>ij</sub></td><td>„iks i j“</td><td>j-tý příznak i-tého melounu (j = 1 zvuk, j = 2 skvrna)</td></tr>
+<tr><td>d</td><td>„dé“</td><td>počet příznaků</td></tr>
+<tr><td>s</td><td>„es“</td><td>práh</td></tr>
+<tr><td>R<sub>k</sub>, R<sub>k</sub><sup>C</sup></td><td>„er ká“, „er ká doplněk“</td><td>bedna „ano“ a bedna „ne“ (C = complement, zbytek)</td></tr>
+<tr><td>ŷ<sub>R</sub></td><td>„ypsilon se stříškou“</td><td>co bedna odpovídá (stříška = odhad)</td></tr>
+<tr><td>I( … )</td><td>„indikátor“</td><td>1, když je podmínka pravda, jinak 0 (počítadlo)</td></tr>
+<tr><td>Σ</td><td>„suma“</td><td>sečti všechno</td></tr>
+<tr><td>p<sub>R</sub>(y)</td><td>„pé“</td><td>jaký podíl bedny patří do třídy y</td></tr></table></div>
+
+<h3>Hledání řezu (snímek 16)</h3>
+<p>Klikni na každý kus.</p>
+<div class="card">
+ <div class="eq" id="eq">
+ <button data-k="e" style="--c:var(--ink)"><math><msub><mi>E</mi><mi>k</mi></msub></math><small>chyba uzlu k</small></button>=
+ <button data-k="m" style="--c:var(--focus)"><math><munder><mi>min</mi><mrow><mi>j</mi><mo>,</mo><mi>s</mi></mrow></munder></math><small>nejlepší volba</small></button>
+ <button data-k="y" style="--c:var(--var)"><math><msub><mi>E</mi><mrow><msub><mi>R</mi><mi>k</mi></msub><mo>(</mo><mi>j</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow></msub></math><small>bedna „ano“</small></button>+
+ <button data-k="n" style="--c:var(--bias)"><math><msub><mi>E</mi><mrow><msubsup><mi>R</mi><mi>k</mi><mi>C</mi></msubsup><mo>(</mo><mi>j</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow></msub></math><small>bedna „ne“</small></button></div>
+ <p class="say" id="eqsay" aria-live="polite"></p>
+</div>
+<p>Které vzorky do které bedny:</p>
+<div class="formula"><math display="block"><msub><mi>R</mi><mi>k</mi></msub><mo>(</mo><mi>j</mi><mo>,</mo><mi>s</mi><mo>)</mo><mo>=</mo><mo>{</mo><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>:</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&gt;</mo><mi>s</mi><mo>}</mo></math><math display="block"><msubsup><mi>R</mi><mi>k</mi><mi>C</mi></msubsup><mo>(</mo><mi>j</mi><mo>,</mo><mi>s</mi><mo>)</mo><mo>=</mo><mo>{</mo><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>:</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><mi>s</mi><mo>}</mo></math></div>
+<p>Čti: „bedna R jsou všechny vzorky, jejichž j-tý příznak je větší než s. Doplněk jsou ty ostatní.“</p>
+<p>Chyba jedné bedny (počet popletených):</p>
+<div class="formula"><math display="block"><msub><mi>E</mi><msub><mi>R</mi><mi>k</mi></msub></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>:</mo><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>∈</mo><msub><mi>R</mi><mi>k</mi></msub></mrow></munder><mi>I</mi><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>≠</mo><msub><mover><mi>y</mi><mo>^</mo></mover><msub><mi>R</mi><mi>k</mi></msub></msub><mo>)</mo></math></div>
+<p>„Projdi vzorky v bedně a za každý, jehož třída není většinová, přičti 1.“ U řezu x₂ &gt; 0,25 to dá 5 a 1.</p>
+
+<h3>Entropie a Gini (snímek 22)</h3>
+<div class="formula"><math display="block"><msub><mi>H</mi><mi>R</mi></msub><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mi>y</mi></munder><msub><mi>p</mi><mi>R</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mi>R</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo></math><math display="block"><msub><mi>G</mi><mi>R</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>y</mi></munder><msub><mi>p</mi><mi>R</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>R</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>)</mo></math></div>
+<p><b>Gini:</b> pro každou třídu „podíl krát zbytek“, sečteno. Bedna 4 : 1: 0,8 · 0,2 + 0,2 · 0,8 = 0,32.</p>
+<p><b>Entropie:</b> pro každou třídu „podíl krát logaritmus podílu“, sečteno a s minusem. <b>log₂</b> = kolikrát vynásobit dvojku, abych to číslo dostal (log₂ 8 = 3). Zlomek menší než 1 má logaritmus záporný, proto ten minus. Pro 4 : 1: 0,258 + 0,464 = 0,72.</p>
+<h3>Regrese (snímek 21)</h3>
+<div class="formula"><math display="block"><msub><mi>E</mi><msub><mi>R</mi><mi>k</mi></msub></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>:</mo><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>∈</mo><msub><mi>R</mi><mi>k</mi></msub></mrow></munder><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><msub><mi>R</mi><mi>k</mi></msub></msub><mo>)</mo></mrow><mn>2</mn></msup></math></div>
+<p>„Od každé hodnoty odečti průměr bedny, umocni a sečti.“ Pro bednu 6, 7: (6−6,5)² + (7−6,5)² = 0,5. Je to rozptyl v bedně krát počet vzorků.</p>
+<h3>Out-of-bag (snímek 32)</h3>
+<div class="formula"><math display="block"><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><mo>)</mo></mrow><mi>n</mi></msup><mo>→</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>≈</mo><mn>37</mn><mo>%</mo></math></div>
+<p>„Šance, že konkrétní vzorek nebude ani jednou vylosován z n pokusů“. Šipka znamená „s rostoucím n se blíží k“.</p>
+
+<h2 id="praxe">8 · Jak to poznáš v praxi</h2>
+<div class="scroll"><table><tr><th>Co vidím</th><th>Co to je</th><th>Co s tím</th></tr>
+<tr><td>trénovací přesnost 100 %, testovací výrazně horší; mnoho malých listů</td><td>strom se přeučil</td><td>menší hloubka, větší nejmenší list, prořezat, nebo les</td></tr>
+<tr><td>špatně už na trénovacích datech, strom má jednu dvě otázky</td><td>příliš brzděný strom</td><td>hlubší strom, lepší příznaky, boosting (skládání slabých modelů za sebe, <a href="B02-bagging-boosting.html">B2</a>)</td></tr>
+<tr><td>po přidání pár vzorků vyleze úplně jiný strom</td><td>nestabilita (variance)</td><td>bagging / random forest</td></tr>
+<tr><td>tabulková data, chci rychlý dobrý výsledek bez ladění</td><td></td><td>random forest je výborná první volba</td></tr>
+<tr><td>musím rozhodnutí vysvětlit člověku</td><td></td><td>jeden malý strom</td></tr></table></div>
+<p>Kód v praxi vypadá přibližně takto (jen na představu, nemusíš ho umět psát):</p>
+<div class="card"><pre style="margin:0;overflow-x:auto;font-size:14.5px">from sklearn.ensemble import RandomForestClassifier
+les = RandomForestClassifier(n_estimators=500,   # počet stromů
+                             max_features="sqrt", # √d příznaků na dělení
+                             oob_score=True)      # spočítej OOB
+les.fit(X, y)          # učení
+les.oob_score_         # přesnost z OOB vzorků</pre></div>
+
+<h2 id="kresby">9 · Čtyři obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň na papír a říkej větu pod obrázkem nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0" class="on">A · Strom a rovina</button><button data-d="1">B · Nečistoty</button><button data-d="2">C · Les</button><button data-d="3">D · Regrese</button></div>
+<div class="card"><svg id="draw" viewBox="0 0 480 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2 id="ustni">10 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Tučně je kostra, pod ní příklad, jak to může znít. Neuč se věty nazpaměť.</p>
+<ol class="oral">
+<li><b>Co je strom.</b> Nakresli obrázek A.<p class="say2">Strom je řada otázek ano–ne. Nahoře je kořen, vnitřní uzly jsou otázky na jeden příznak a práh, listy dávají odpověď. V rovině to jsou obdélníky se stranami rovnoběžnými s osami.</p></li>
+<li><b>Jak se učí.</b><p class="say2">CART postupuje hladově. V každém uzlu projde všechny příznaky a prahy, vybere dvojici, která nejvíc sníží nečistotu obou potomků, a v nich to opakuje. Globálně nejlepší strom by byl NP-těžký.</p></li>
+<li><b>Nečistota.</b> Obrázek B.<p class="say2">U klasifikace buď počet chyb, Gini, nebo entropie. Gini a entropie jsou oblé, takže reagují i na zlepšení, které počet chyb nevidí. U regrese je to součet čtverců odchylek od průměru listu.</p></li>
+<li><b>Zastavení a listy.</b><p class="say2">Zastavím podle hloubky, nejmenšího listu, počtu dělení nebo čistoty. Jinak se strom přeučí. Jiná možnost je nechat ho vyrůst a prořezat. V listu je většinová třída, u regrese průměr.</p></li>
+<li><b>Výhody, nevýhody, další algoritmy.</b><p class="say2">Je čitelný a nepotřebuje škálování, ale je nestabilní a přeučuje se. Jiné algoritmy jsou ID3 s informačním ziskem, C4.5 i pro čísla, CHAID a MARS.</p></li>
+<li><b>Random forest.</b> Obrázek C.<p class="say2">Je to bagging s jednou náhodou navíc. Každý strom dostane bootstrap vzorek a v každém dělení smí jen náhodnou podmnožinu příznaků, typicky √d. Stromy jsou méně korelované, a proto průměr víc sníží varianci.</p></li>
+<li><b>OOB.</b><p class="say2">Ze vzorku s vracením zůstane mimo zhruba 37 procent dat. Na těch se strom dá vyzkoušet, a tak mám odhad chyby zadarmo. Bývá mírně pesimistický.</p></li></ol>
+
+<h2 id="otazky">11 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>12 · Kde se dá uklouznout</h2>
+<ul><li><b>Kritérium na snímku 16 je počet chyb</b>, ale v praxi (scikit-learn) se standardně počítá Gini. Vzorec řezu je stejný, jen místo E dosadíš jinou nečistotu a u Gini a entropie váží počtem vzorků.</li>
+<li><b>Gini na snímku 17 je součet n·G</b>, ne vážený průměr. Vybírá stejný řez, jen čísla jsou 19krát větší.</li>
+<li><b>Animace na snímku 17 řeže po patrech</b> (napřed obě děti kořene). Text říká „vezmi nejlepší oblast“. Pořadí řezů se tím může lišit, výsledný strom je stejný.</li>
+<li><b>„Uzel“</b> v přednášce znamená místo s otázkou, list se počítá zvlášť (kreslený strom na snímku 13).</li>
+<li><b>„Les brání přeučení“</b> na snímku 33 je zjednodušení: les se přeučí mnohem hůř, ale může.</li>
+<li><b>OOB a InBag:</b> 63 % je podíl <b>různých</b> vzorků, které strom viděl. Sám koš má n kusů, jen s opakováním.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 6 (Slides), snímky 11–23, 30–33 a 45–47. Příběh s melouny, osm melounů, čtyři melouny s cukrem, příklad prořezání a interaktivní ukázky (kromě 19 bodů, které jsou ze snímků 15–17) jsou vlastní, v přednášce nejsou.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=2)=>v.toFixed(d).replace('.',',');
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* 19 melounu = 19 bodu ze snimku 15: [zvuk, skvrna, sladky] */
+const P=[[.075,.225,0],[.575,.225,0],[.425,.175,0],[.275,.025,0],[.225,.225,0],[.175,.875,0],[.425,.525,0],[.725,.725,0],[.825,.425,0],[.675,.575,0],
+[.625,.075,1],[.225,.625,1],[.375,.325,1],[.325,.875,1],[.275,.525,1],[.325,.425,1],[.675,.275,1],[.425,.775,1],[.975,.775,1]];
+/* --- necistoty --- */
+const pos=S=>S.reduce((a,p)=>a+p[2],0);
+const IMP={e:S=>Math.min(pos(S),S.length-pos(S)),
+ g:S=>{if(!S.length)return 0;const p=pos(S)/S.length;return 2*p*(1-p)},
+ h:S=>{if(!S.length)return 0;const p=pos(S)/S.length;return[p,1-p].reduce((a,q)=>a-(q>0?q*Math.log2(q):0),0)}};
+/* vazeny soucet: chyba = pocet chyb, Gini/entropie = prumer vazeny poctem */
+const score=(m,L,R)=>m=='e'?IMP.e(L)+IMP.e(R):(L.length*IMP[m](L)+R.length*IMP[m](R))/(L.length+R.length);
+const thr=(S,j)=>{const v=[...new Set(S.map(p=>p[j]))].sort((a,b)=>a-b);return v.slice(1).map((x,i)=>(x+v[i])/2)};
+/* --- CART --- */
+function bestSplit(S,feats,minLeaf,d){let best=null;for(const j of feats)for(const s of thr(S,j)){const L=[],R=[];for(const p of S)(p[j]>s?R:L).push(p);
+ if(L.length<minLeaf||R.length<minLeaf)continue;const v=(L.length*IMP.g(L)+R.length*IMP.g(R));if(!best||v<best.v-1e-9)best={j,s,v,L,R}}return best}
+/* strom po patrech; splits = kolik deleni pouzit */
+function grow(maxD,minLeaf,splits=99){const root={pts:P,box:[0,1,0,1],d:0};const q=[root];let n=0,total=0,cand=q.slice();
+ while(cand.length){const nd=cand.shift();if(nd.d>=maxD||IMP.g(nd.pts)===0)continue;const b=bestSplit(nd.pts,[0,1],minLeaf);if(!b)continue;total++;
+  if(n>=splits)continue;n++;const[x0,x1,y0,y1]=nd.box;Object.assign(nd,{j:b.j,s:b.s,
+  no:{pts:b.L,d:nd.d+1,box:b.j==0?[x0,b.s,y0,y1]:[x0,x1,y0,b.s]},yes:{pts:b.R,d:nd.d+1,box:b.j==0?[b.s,x1,y0,y1]:[x0,x1,b.s,y1]}});cand.push(nd.no,nd.yes)}
+ return{root,n,total}}
+const leaves=(nd,a=[])=>{if(nd.no){leaves(nd.no,a);leaves(nd.yes,a)}else a.push(nd);return a};
+const inner=(nd,a=[])=>{if(nd.no){a.push(nd);inner(nd.no,a);inner(nd.yes,a)}return a};
+const maj=S=>pos(S)*2>=S.length?1:0,col=c=>c?'var(--var)':'var(--bias)';
+/* --- kresleni bodu a roviny --- */
+const PX=x=>44+x*420,PY=y=>330-y*310;
+const mark=(x,y,c,r=6,extra='')=>c?`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--var)" ${extra}/>`:`<rect x="${x-r*.9}" y="${y-r*.9}" width="${r*1.8}" height="${r*1.8}" fill="var(--bias)" ${extra}/>`;
+const tk=v=>String(v).replace('.',',');
+const frame=(xl='x₁ dutost zvuku →',yl='x₂ žlutost skvrny →')=>{let h=`<path d="M44 20V330H464" fill="none" stroke="var(--ink2)" stroke-width="1.5"/>`;
+ for(const v of[0,.25,.5,.75,1])h+=`<text class="t2" x="${PX(v)}" y="348" text-anchor="${v==1?'end':'middle'}">${tk(v)}</text><text class="t2" x="38" y="${PY(v)+5}" text-anchor="end">${tk(v)}</text>`;
+ return h+`<text class="t2" x="254" y="372" text-anchor="middle">${xl}</text><text class="t2" x="-2" y="180" text-anchor="middle" transform="rotate(-90 -2 180)">${yl}</text>`};
+const dots=S=>S.map(p=>mark(PX(p[0]),PY(p[1]),p[2])).join('');
+const shade=(b,c,o=.16)=>`<rect x="${PX(b[0])}" y="${PY(b[3])}" width="${PX(b[1])-PX(b[0])}" height="${PY(b[2])-PY(b[3])}" fill="${col(c)}" opacity="${o}"/>`;
+function planeSVG(tree){let h=leaves(tree).map(l=>tree.no?shade(l.box,maj(l.pts)):'').join('');
+ for(const nd of inner(tree)){const[x0,x1,y0,y1]=nd.box,a=nd.j==0?[PX(nd.s),PY(y0),PX(nd.s),PY(y1)]:[PX(x0),PY(nd.s),PX(x1),PY(nd.s)];
+  h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="var(--ink)" stroke-width="2.5"/>`}
+ return frame()+h+dots(P)}
+function treeSVG(root){const ls=leaves(root),W=520,slot=W/ls.length;ls.forEach((l,i)=>l.x=slot*(i+.5));
+ const place=n=>{if(n.no){place(n.no);place(n.yes);n.x=(n.no.x+n.yes.x)/2}};place(root);
+ const Y=d=>24+d*70;let e='',b='';const walk=n=>{if(n.no){for(const[c,t]of[[n.no,'ne'],[n.yes,'ano']]){e+=`<line x1="${n.x}" y1="${Y(n.d)+14}" x2="${c.x}" y2="${Y(c.d)-14}" stroke="var(--ink2)" stroke-width="1.5"/><text class="t2" x="${(n.x+c.x)/2+(t=='ne'?-6:6)}" y="${(Y(n.d)+Y(c.d))/2+4}" text-anchor="${t=='ne'?'end':'start'}">${t}</text>`;walk(c)}
+   const t=`x${n.j==0?'₁':'₂'} > ${cz(n.s,n.s*100%10==0?1:2)}`;b+=`<rect x="${n.x-39}" y="${Y(n.d)-15}" width="78" height="30" rx="14" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><text x="${n.x}" y="${Y(n.d)+5}" text-anchor="middle">${t}</text>`}
+  else{const s=pos(n.pts),ns=n.pts.length-s,w=Math.min(68,slot-6);b+=`<rect x="${n.x-w/2}" y="${Y(n.d)-16}" width="${w}" height="40" rx="4" fill="${col(maj(n.pts))}" fill-opacity=".22" stroke="${col(maj(n.pts))}" stroke-width="2"/><text x="${n.x}" y="${Y(n.d)}" text-anchor="middle">${s} ano</text><text x="${n.x}" y="${Y(n.d)+17}" text-anchor="middle">${ns} ne</text>`}};walk(root);return e+b}
+/* --- cast 1-3: staticke obrazky --- */
+const full=grow(3,1).root;
+$('p1').innerHTML=frame()+dots(P);
+$('p2').innerHTML=treeSVG(full);
+$('p3').innerHTML=planeSVG(full);
+(()=>{const box=(x,n,m,t)=>{let h=`<rect x="${x}" y="8" width="130" height="80" rx="8" fill="none" stroke="var(--ink2)" stroke-width="2"/>`;const all=[...Array(n).fill(1),...Array(m).fill(0)];
+ all.forEach((c,i)=>h+=mark(x+25+(i%4)*27,30+Math.floor(i/4)*32,c,8));return h+`<text x="${x+65}" y="112" text-anchor="middle">${t}</text>`};
+ $('p4').innerHTML=box(10,8,0,'čistá: 0')+box(175,4,4,'napůl: nejvíc')+box(340,7,1,'skoro čistá: málo')})();
+(()=>{const X=p=>50+p*410,Y=v=>250-v*220,line=(f,c,w)=>`<path d="${Array.from({length:101},(_,i)=>(i?'L':'M')+X(i/100)+' '+Y(f(i/100)).toFixed(1)).join('')}" fill="none" stroke="var(${c})" stroke-width="${w}"/>`;
+ let h='';for(const v of[0,.25,.5,.75,1])h+=`<line x1="50" x2="460" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t2" x="42" y="${Y(v)+5}" text-anchor="end">${cz(v,v%.5?2:1)}</text>`;
+ for(const p of[0,.2,.5,.8,1])h+=`<text class="t2" x="${X(p)}" y="270" text-anchor="${p==1?'end':'middle'}">${cz(p,1)}</text>`;
+ h+=line(p=>Math.min(p,1-p),'--ink2',2.5)+line(p=>2*p*(1-p),'--var',2.5)+line(p=>p<=0||p>=1?0:-p*Math.log2(p)-(1-p)*Math.log2(1-p),'--noise',2.5);
+ h+=`<line x1="${X(.8)}" x2="${X(.8)}" y1="30" y2="250" stroke="var(--focus)" stroke-dasharray="4 4"/><text x="${X(.8)}" y="22" text-anchor="middle">list 4 : 1</text><text class="t2" x="255" y="294" text-anchor="middle">podíl sladkých v bedně p</text>`;
+ $('p5').innerHTML=h})();
+(()=>{const crate=(x,y,s,n,t)=>{const all=[...Array(s).fill(1),...Array(n).fill(0)];let h=`<rect x="${x}" y="${y}" width="100" height="58" rx="8" fill="none" stroke="var(--ink2)" stroke-width="1.5"/>`;
+  all.forEach((c,i)=>h+=mark(x+18+(i%4)*21,y+18+Math.floor(i/4)*22,c,7));return h+`<text x="${x+50}" y="${y+76}" text-anchor="middle">${t}</text>`};
+ let h='';for(const[x,title,a,b]of[[10,'A: žlutá skvrna?',[3,1],[1,3]],[250,'B: váha nad 3 kg?',[2,0],[2,4]]]){h+=`<text x="${x+110}" y="18" text-anchor="middle" font-weight="600">${title}</text>`+
+  `<line x1="${x+110}" y1="28" x2="${x+55}" y2="56" stroke="var(--ink2)"/><line x1="${x+110}" y1="28" x2="${x+165}" y2="56" stroke="var(--ink2)"/><text class="t2" x="${x+62}" y="40" text-anchor="end">ano</text><text class="t2" x="${x+158}" y="40">ne</text>`+
+  crate(x+5,60,...a,`${a[0]} : ${a[1]}`)+crate(x+115,60,...b,`${b[0]} : ${b[1]}`)}
+ h+=`<text class="t2" x="240" y="170" text-anchor="middle">čísla pod bednou = sladké : nesladké</text><text x="120" y="206" text-anchor="middle">Gini 0,375</text><text x="360" y="206" text-anchor="middle" font-weight="600">Gini 0,333 ✓</text><text class="t2" x="120" y="232" text-anchor="middle">chyby: 2</text><text class="t2" x="360" y="232" text-anchor="middle">chyby: 2</text><text class="t2" x="240" y="262" text-anchor="middle">Gini vidí rozdíl, počet chyb ne</text>`;
+ $('p6').innerHTML=h})();
+/* --- prah --- */
+let tf=1,tm='e';const NAME={e:'chyby',g:'Gini',h:'entropie'};
+const fmt=(m,v)=>m=='e'?String(v):cz(v,3);
+function drawTh(){const s=+$('th').value,L=P.filter(p=>p[tf]<=s),R=P.filter(p=>p[tf]>s);$('thv').textContent=cz(s,3);
+ const bl=tf==0?[0,s,0,1]:[0,1,0,s],br=tf==0?[s,1,0,1]:[0,1,s,1];
+ $('tp').innerHTML=frame()+(L.length?shade(bl,maj(L)):'')+(R.length?shade(br,maj(R)):'')+(tf==0?`<line x1="${PX(s)}" x2="${PX(s)}" y1="20" y2="330" stroke="var(--ink)" stroke-width="3"/>`:`<line x1="44" x2="464" y1="${PY(s)}" y2="${PY(s)}" stroke="var(--ink)" stroke-width="3"/>`)+dots(P);
+ const side=(S,id,t)=>{$(id).textContent=fmt(tm,IMP[tm](S));$(id+'c').textContent=`${t} → sladké: ${pos(S)}, nesladké: ${S.length-pos(S)}`};
+ side(L,'tl',`x${tf?'₂':'₁'} ≤ ${cz(s,3)}`);side(R,'tr',`x${tf?'₂':'₁'} > ${cz(s,3)}`);
+ const v=score(tm,L,R);$('ts').textContent=fmt(tm,v);
+ $('tsc').textContent=tm=='e'?'dohromady chyb':`vážený průměr (součet n·${tm=='g'?'G':'H'} = ${cz(v*19,2)})`;
+ const all=tm,X=x=>44+x*420,grid=Array.from({length:201},(_,i)=>i/200),ys=[0,1].map(j=>grid.map(t=>score(all,P.filter(p=>p[j]<=t),P.filter(p=>p[j]>t))));
+ const hi=score(all,P,[]),lo=Math.min(...ys[0],...ys[1]),a=all=='e'?lo-1:lo-.04,b=all=='e'?hi+1:hi+.04,Y=v=>190-(v-a)/(b-a)*170;
+ let h='';for(let k=0;k<=3;k++){const q=all=='e'?Math.round(lo+(hi-lo)*k/3):lo+(hi-lo)*k/3;h+=`<line x1="44" x2="464" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/><text class="t2" x="38" y="${Y(q)+5}" text-anchor="end">${all=='e'?q:cz(q,2)}</text>`}
+ [['--focus',0],['--noise',1]].forEach(([c,j])=>h+=`<path d="${ys[j].map((q,i)=>(i?'L':'M')+X(i/200)+' '+Y(q).toFixed(1)).join('')}" fill="none" stroke="var(${c})" stroke-width="${j==tf?3:1.8}" opacity="${j==tf?1:.55}"/>`);
+ h+=`<line x1="${X(s)}" x2="${X(s)}" y1="14" y2="190" stroke="var(--ink2)" stroke-dasharray="4 4"/><circle cx="${X(s)}" cy="${Y(v)}" r="6" fill="var(--ink)"/>`;
+ for(const t of[0,.25,.5,.75,1])h+=`<text class="t2" x="${X(t)}" y="208" text-anchor="${t==1?'end':'middle'}">${cz(t,t%.5?2:1)}</text>`;
+ h+=`<text class="t2" x="254" y="232" text-anchor="middle">práh s (svisle: ${tm=='e'?'počet chyb':'vážená '+(tm=='g'?'Gini':'entropie')})</text>`;$('tc').innerHTML=h;
+ const best=Math.min(...ys[tf]);$('tsay').textContent=Math.abs(v-lo)<1e-9?'Tohle je nejlepší řez ze všech (obou příznaků). Strom by ho použil jako kořen.':Math.abs(v-best)<1e-9?'Nejlepší možný práh pro tento příznak. Druhý příznak to ale umí lépe.':'Jde to lépe: hledej nejnižší místo čáry.';
+ document.querySelectorAll('#tf button').forEach(x=>x.classList.toggle('on',+x.dataset.f==tf));document.querySelectorAll('#tm button').forEach(x=>x.classList.toggle('on',x.dataset.m==tm))}
+$('th').oninput=drawTh;$('tf').onclick=e=>{if(e.target.dataset.f!=null){tf=+e.target.dataset.f;drawTh()}};$('tm').onclick=e=>{if(e.target.dataset.m){tm=e.target.dataset.m;drawTh()}};drawTh();
+/* --- rust stromu --- */
+let gk=0;
+function drawGrow(){const D=+$('gd').value,L=+$('gl').value;$('gdv').textContent=D;$('glv').textContent=L;const total=grow(D,L).total;gk=Math.max(0,Math.min(gk,total));const{root}=grow(D,L,gk);
+ const ls=leaves(root);$('gplane').innerHTML=planeSVG(root);$('gtree').innerHTML=treeSVG(root);
+ const err=ls.reduce((a,l)=>a+IMP.e(l.pts),0),gs=ls.reduce((a,l)=>a+l.pts.length*IMP.g(l.pts),0);
+ $('ge').textContent=err;$('gg').textContent=cz(gs,2);$('gs').textContent=ls.length;
+ $('gp').disabled=gk==0;$('gn').disabled=gk>=total;
+ $('gsay').textContent=gk==0?'Zatím jeden list: celý koš, většina je nesladká, takže poplete všech 9 sladkých.':gk<total?`Dělení ${gk} z ${total}. Pokračuj.`:err==0?'Všechny listy jsou čisté. Na trénovacích datech bez chyby, ale pozor na přeučení.':`Strom se zastavil po ${total} ${total==1?'dělení':'děleních'} (brzda: hloubka nebo nejmenší list). Zbývá chyb: ${err}.`}
+$('gn').onclick=()=>{gk++;drawGrow()};$('gp').onclick=()=>{gk--;drawGrow()};$('ga').onclick=()=>{gk=99;drawGrow()};$('gd').oninput=$('gl').oninput=()=>{gk=99;drawGrow()};drawGrow();
+/* --- regresni strom --- */
+const RG=(()=>{const r=rng(5),a=[];for(let i=0;i<22;i++){const x=.12+.66*(i+r())/22;a.push([x,8+3*Math.sin(x*7.2)+2*x+(r()-.5)*1.4])}return a})();
+function regTree(S,d){const mean=S.reduce((a,p)=>a+p[1],0)/S.length;if(d==0||S.length<2)return{v:mean};let best=null;
+ for(let i=1;i<S.length;i++){const L=S.slice(0,i),R=S.slice(i),sse=A=>{const m=A.reduce((a,p)=>a+p[1],0)/A.length;return A.reduce((a,p)=>a+(p[1]-m)**2,0)},v=sse(L)+sse(R);if(!best||v<best.v-1e-12)best={v,s:(S[i-1][0]+S[i][0])/2,L,R}}
+ return{s:best.s,no:regTree(best.L,d-1),yes:regTree(best.R,d-1)}}
+const regPred=(t,x)=>{while(t.no)t=x>t.s?t.yes:t.no;return t.v};
+function drawReg(){const d=+$('rd').value,t=regTree(RG,d),X=x=>44+x*420,Y=v=>250-(v-5)*26;$('rdv').textContent=d;
+ let h=`<rect x="${X(0)}" y="16" width="${X(RG[0][0])-X(0)}" height="234" fill="var(--soft)"/><rect x="${X(RG[RG.length-1][0])}" y="16" width="${X(1)-X(RG[RG.length-1][0])}" height="234" fill="var(--soft)"/>`;
+ for(const v of[6,8,10,12,14])h+=`<line x1="44" x2="464" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t2" x="38" y="${Y(v)+5}" text-anchor="end">${v}</text>`;
+ for(const v of[0,.5,1])h+=`<text class="t2" x="${X(v)}" y="268" text-anchor="${v==1?'end':'middle'}">${cz(v,v==.5?1:0)}</text>`;
+ h+=`<path d="${Array.from({length:421},(_,i)=>(i?'L':'M')+(44+i)+' '+Y(regPred(t,i/420)).toFixed(1)).join('')}" fill="none" stroke="var(--noise)" stroke-width="3"/>`;
+ h+=RG.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="var(--var)"/>`).join('')+`<text class="t2" x="254" y="292" text-anchor="middle">x dutost zvuku → (svisle: cukr)</text>`;$('rg').innerHTML=h;
+ const sse=RG.reduce((a,p)=>a+(p[1]-regPred(t,p[0]))**2,0);let n=0;const c=t=>t.no?(c(t.no),c(t.yes)):n++;c(t);
+ $('rsay').textContent=`${n} ${n<5?'listy':'listů'}, součet čtverců chyb na trénovacích datech ${cz(sse,1)}. ${d>=5?'Schody kopírují i náhodné výkyvy: přeučení.':d==1?'Jediná otázka, jen dva schody: moc hrubé.':'Schody sledují tvar dat.'}`}
+$('rd').oninput=drawReg;drawReg();
+/* --- prorezani --- */
+(()=>{const node=(x,y,t)=>`<rect x="${x-32}" y="${y-14}" width="64" height="28" rx="14" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle">${t}</text>`,
+ leaf=(x,y,c)=>`<rect x="${x-18}" y="${y-12}" width="36" height="24" rx="4" fill="${col(c)}" fill-opacity=".25" stroke="${col(c)}" stroke-width="2"/>`,ln=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="var(--ink2)" stroke-width="1.5"/>`;
+ let h=ln(115,40,60,100)+ln(115,40,170,100)+ln(170,100,125,160)+ln(170,100,215,160)+ln(125,160,100,205)+ln(125,160,150,205)+leaf(60,100,0)+leaf(215,160,1)+leaf(100,205,1)+leaf(150,205,0)+node(115,40,'?')+node(170,100,'?')+node(125,160,'?')+
+ `<rect x="78" y="78" width="160" height="148" rx="10" fill="none" stroke="var(--focus)" stroke-width="2" stroke-dasharray="6 4"/><text x="115" y="18" text-anchor="middle" font-weight="600">celý strom</text><text x="250" y="120" text-anchor="middle" font-size="22">✂ →</text>`+
+ ln(380,40,335,100)+ln(380,40,425,100)+leaf(335,100,0)+leaf(425,100,1)+node(380,40,'?')+`<text x="380" y="18" text-anchor="middle" font-weight="600">po prořezání</text><text class="t2" x="380" y="160" text-anchor="middle">větev nahradil</text><text class="t2" x="380" y="180" text-anchor="middle">jeden list</text>`;
+ $('pr').innerHTML=h})();
+/* --- ktery priznak je v koreni --- */
+let rk=4,rseed=11,RD;
+function mkRD(){const r=rng(rseed),g=()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());RD=Array.from({length:100},()=>{const y=r()<.5?1:0;return{y,f:[y*1.9+g(),y*.9+g(),y*.8+g(),y*.7+g()]}})}
+function rootFeat(S,feats){let best=null;for(const j of feats){const o=S.slice().sort((a,b)=>a.f[j]-b.f[j]),n=o.length,tot=o.reduce((a,p)=>a+p.y,0);let c=0;
+ for(let i=1;i<n;i++){c+=o[i-1].y;if(o[i].f[j]==o[i-1].f[j])continue;const pl=c/i,pr=(tot-c)/(n-i),v=i*pl*(1-pl)+(n-i)*pr*(1-pr);if(!best||v<best.v)best={v,j}}}return best.j}
+function drawRB(){const r=rng(rseed+99),cnt=[0,0,0,0];for(let t=0;t<100;t++){const S=Array.from({length:100},()=>RD[Math.floor(r()*100)]);let f=[0,1,2,3];
+  if(rk==2){const i=Math.floor(r()*4);let k=Math.floor(r()*3);if(k>=i)k++;f=[i,k]}cnt[rootFeat(S,f)]++}
+ const names=['skvrna (silný)','zvuk','váha','žilky'];$('rb').innerHTML=cnt.map((c,i)=>`<text x="128" y="${34+i*40}" text-anchor="end">${names[i]}</text><rect x="136" y="${18+i*40}" width="${c*3}" height="24" rx="3" fill="var(${i?'--var':'--bias'})"/><text x="${142+c*3}" y="${35+i*40}">${c}</text>`).join('')+`<text class="t2" x="240" y="184" text-anchor="middle">počet stromů (ze 100), které tímto příznakem začínají</text>`;
+ $('rbsay').textContent=rk==4?`${cnt[0]} ze 100 stromů začíná stejně. Stromy se sobě podobají, a tak hlasováním moc nezískáš.`:`Teď začíná silným příznakem jen ${cnt[0]} stromů, zbytek musel zkusit něco jiného. Stromy jsou různější.`;
+ document.querySelectorAll('#rm button').forEach(b=>b.classList.toggle('on',+b.dataset.k==rk))}
+$('rm').onclick=e=>{if(e.target.dataset.k){rk=+e.target.dataset.k;drawRB()}};$('rnew').onclick=()=>{rseed+=7;mkRD();drawRB()};mkRD();drawRB();
+/* --- les --- */
+const data=(n,r)=>Array.from({length:n},()=>{const a=r(),b=r();let c=a+b>1?1:0;if(r()<.1)c=1-c;return[a,b,c]});
+const FD=data(120,rng(3)),FT=data(2000,rng(77));let fseed=1,fk=1,FOR=[];
+function ftree(S,k,r){const p=pos(S);if(p==0||p==S.length)return{c:p?1:0};const f=k==2?[0,1]:[Math.floor(r()*2)];let b=bestSplit(S,f,1);if(!b)b=bestSplit(S,[1-f[0]],1);if(!b)return{c:maj(S)};return{j:b.j,s:b.s,no:ftree(b.L,k,r),yes:ftree(b.R,k,r)}}
+const tp=(t,p)=>{while(t.no)t=p[t.j]>t.s?t.yes:t.no;return t.c};
+function buildForest(){const r=rng(fseed*1000+fk);FOR=Array.from({length:100},()=>{const idx=Array.from({length:120},()=>Math.floor(r()*120)),inbag=new Set(idx);return{t:ftree(idx.map(i=>FD[i]),fk,r),inbag}})}
+function drawForest(){const M=+$('fm').value,F=FOR.slice(0,M);$('fmv').textContent=M;const vote=p=>F.reduce((a,f)=>a+tp(f.t,p),0)/M;
+ let h='';const nx=42,ny=31;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const v=vote([(i+.5)/nx,(j+.5)/ny]),c=v>.5?1:0,o=Math.abs(v-.5)*.9;h+=`<rect x="${44+i*10}" y="${PY((j+1)/ny).toFixed(1)}" width="10.3" height="10.3" fill="${col(c)}" opacity="${o.toFixed(2)}"/>`}
+ h+=`<line x1="${PX(0)}" y1="${PY(1)}" x2="${PX(1)}" y2="${PY(0)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 6"/>`+frame()+FD.map(p=>mark(PX(p[0]),PY(p[1]),p[2],4,'stroke="var(--card)" stroke-width="1"')).join('');$('fs').innerHTML=h;
+ const err=S=>S.filter(p=>(vote(p)>.5?1:0)!=p[2]).length/S.length;
+ let n=0,bad=0;FD.forEach((p,i)=>{const o=F.filter(f=>!f.inbag.has(i));if(!o.length)return;const v=o.reduce((a,f)=>a+tp(f.t,p),0)/o.length;n++;if((v>.5?1:0)!=p[2])bad++});
+ $('f1').textContent=cz(100*err(FD),1)+' %';$('f2').textContent=n?cz(100*bad/n,1)+' %':'–';$('f3').textContent=cz(100*err(FT),1)+' %';
+ document.querySelectorAll('#fk button').forEach(b=>b.classList.toggle('on',+b.dataset.k==fk))}
+$('fm').oninput=drawForest;$('fnew').onclick=()=>{fseed++;buildForest();drawForest()};$('fk').onclick=e=>{if(e.target.dataset.k){fk=+e.target.dataset.k;buildForest();drawForest()}};buildForest();drawForest();
+/* --- OOB tabulka --- */
+let ot=[],or_=rng(21);
+function drawOOB(){let h='<tr><th>strom</th>'+Array.from({length:10},(_,i)=>`<th>${i+1}</th>`).join('')+'<th>OOB</th></tr>';let out=0;const col_=Array(10).fill(0);
+ ot.forEach((row,t)=>{let k=0;h+=`<tr><th>${t+1}</th>`+row.map((c,i)=>{if(!c){k++;col_[i]++}return c?`<td>${c}</td>`:'<td class="out">0</td>'}).join('')+`<td>${k}</td></tr>`;out+=k});
+ if(ot.length)h+='<tr><th>mimo</th>'+col_.map(c=>`<td>${c}</td>`).join('')+'<td></td></tr>';$('ot').innerHTML=h;$('oa').disabled=$('o20').disabled=ot.length>=20;
+ $('os').textContent=ot.length?`Číslo = kolikrát strom meloun vylosoval, zlatá = nikdy (OOB). Po ${ot.length} stromech je zlatých ${cz(100*out/(ot.length*10),0)} % políček, teorie pro 10 melounů říká 35 %. Spodní řádek: kolik stromů smí ten meloun zkoušet.`:'10 melounů ve sloupcích, každý řádek je jeden strom. Klikni na „Přidej strom“.'}
+const addOOB=()=>{const c=Array(10).fill(0);for(let i=0;i<10;i++)c[Math.floor(or_()*10)]++;ot.push(c)};
+$('oa').onclick=()=>{addOOB();drawOOB()};$('o20').onclick=()=>{while(ot.length<20)addOOB();drawOOB()};$('or').onclick=()=>{ot=[];or_=rng(21);drawOOB()};drawOOB();
+const onv=()=>{const n=+$('on').value;$('onv').textContent=n;$('opv').textContent=`mimo koš: ${cz(100*(1-1/n)**n,1)} %`};$('on').oninput=onv;onv();
+/* --- vzorec --- */
+const EQ={e:'Chyba v uzlu k po nejlepším rozdělení. Uzel je jedna bedna, kterou právě řežeme.',m:'„Minimum přes j a s“: vyzkoušej každý příznak j (od 1 do d) a každý práh s, a vezmi nejmenší výsledek. Optimalizuje se přes dvojici (příznak, práh), ne jen přes práh.',y:'Chyba v bedně „ano“: kolik vzorků s j-tým příznakem větším než s nepatří do většinové třídy té bedny.',n:'Totéž pro zbytek (příznak nejvýš s). Sčítá se chyba obou beden, protože hodnotím celý řez, ne jednu stranu.'};
+function eq(k){document.querySelectorAll('#eq button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));$('eqsay').textContent=EQ[k]}
+$('eq').onclick=e=>{const b=e.target.closest('button');if(b)eq(b.dataset.k)};eq('m');
+/* --- kresleni --- */
+const L=(x1,y1,x2,y2,c='--ink',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="2" ${o}/>`,T=(x,y,t,a='middle',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`,
+ BOX=(x,y,w,h,t,c='--ink')=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="8" fill="var(--card)" stroke="var(${c})" stroke-width="2"/>`+T(x,y+5,t),
+ M=(x,y,c)=>mark(x,y,c,6);
+const curve=(f,c,x0,x1,y0,s)=>`<path d="${Array.from({length:61},(_,i)=>(i?'L':'M')+(x0+i/60*(x1-x0))+' '+(y0-f(i/60)*s).toFixed(1)).join('')}" fill="none" stroke="var(${c})" stroke-width="3"/>`;
+const DR=[[
+ [L(30,30,30,200)+L(30,200,200,200)+T(115,220,'x₁')+T(18,120,'x₂'),'Dvě osy: každý příznak jedna.'],
+ [M(60,60,1)+M(80,90,1)+M(100,50,1)+M(150,70,0)+M(175,110,0)+M(140,120,0)+M(60,170,0)+M(100,180,0)+M(160,175,1),'Pár bodů dvou tříd (kolečka a čtverce).'],
+ [L(30,145,200,145,'--ink','stroke-width="3"'),'První řez: vodorovná čára, x₂ > s₁.'],
+ [L(125,145,125,30,'--ink','stroke-width="3"'),'Druhý řez jen v horní části: svislá čára, x₁ > s₂.'],
+ [BOX(335,40,100,34,'x₂ > s₁')+L(305,57,270,105)+L(365,57,400,105)+T(275,80,'ne','end')+T(395,80,'ano','start'),'Vedle strom. Kořen je první řez.'],
+ [BOX(270,122,60,34,'■','--bias')+BOX(400,122,90,34,'x₁ > s₂')+L(375,139,345,195)+L(425,139,440,195)+BOX(345,212,60,34,'●','--var')+BOX(440,212,60,34,'■','--bias')+T(355,170,'ne','end')+T(437,170,'ano','start'),'Uzly jsou otázky, listy odpovědi. Každý obdélník v rovině = jeden list.'],
+ [T(240,280,'hloubka 2, velikost 2 · řezy rovnoběžné s osami')+T(240,310,'kořen → uzel → list'),'Řekni pojmy: kořen, uzel, větev, list, hloubka, velikost.']],
+ [[L(60,270,440,270)+L(60,270,60,30)+T(250,316,'p = podíl jedné třídy')+T(40,150,'I','middle')+T(60,292,'0')+T(250,292,'½')+T(440,292,'1'),'Vodorovně podíl jedné třídy od 0 do 1, svisle nečistota.'],
+  [`<path d="M60 270L250 170L440 270" fill="none" stroke="var(--ink2)" stroke-width="3"/>`+T(300,250,'chyba'),'Chyba: špičatý trojúhelník, vrchol 0,5.'],
+  [curve(p=>2*p*(1-p),'--var',60,440,270,200)+T(120,200,'Gini','end'),'Gini = 2p(1−p): oblouk, vrchol 0,5.'],
+  [curve(p=>p<=0||p>=1?0:-p*Math.log2(p)-(1-p)*Math.log2(1-p),'--noise',60,440,270,200)+T(250,55,'entropie (vrchol 1)'),'Entropie: oblouk nejvýš, vrchol 1 bit.'],
+  [T(250,337,'0 = čistá bedna, uprostřed nejhorší'),'Oblé křivky reagují i na zlepšení, které špičatá chyba nevidí.']],
+ [[BOX(240,28,190,36,'trénovací data (n)'),'Nahoře trénovací data.'],
+  [L(240,46,80,90)+L(240,46,240,90)+L(240,46,400,90)+BOX(80,110,130,38,'bootstrap 1')+BOX(240,110,130,38,'bootstrap 2')+BOX(400,110,130,38,'bootstrap M')+T(320,116,'…'),'M vzorků losovaných s vracením.'],
+  [[80,240,400].map(x=>L(x,129,x,155)+T(x,172,'strom')+L(x,185,x-22,215)+L(x,185,x+22,215)+L(x-22,215,x-34,240)+L(x-22,215,x-10,240)+`<circle cx="${x}" cy="185" r="6" fill="var(--ink)"/>`).join('')+T(160,200,'√d','middle','class="t2"')+T(320,200,'√d','middle','class="t2"'),'Na každém vzorku jeden strom; v každém dělení jen náhodných √d příznaků.'],
+  [L(80,245,215,290)+L(240,245,240,290)+L(400,245,265,290)+BOX(240,305,220,34,'hlasování / průměr'),'Výsledek: většinový hlas nebo průměr.'],
+  [T(410,34,'OOB ≈ 37 %','middle','class="t2"')+T(240,336,'OOB vzorek zkouší jen stromy, které ho neviděly','middle','class="t2"'),'Doplň OOB: co strom neviděl, slouží ke zkoušce.']],
+ [[L(50,270,450,270)+L(50,270,50,30)+T(250,298,'x')+T(32,150,'y'),'Osy: příznak x, hledané číslo y.'],
+  [[[80,220],[110,230],[140,212],[180,160],[220,150],[250,158],[300,110],[340,118],[390,60],[420,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="var(--var)"/>`).join(''),'Body: číslo roste skokově.'],
+  [L(160,270,160,40,'--ink2','stroke-dasharray="6 5"')+L(280,270,280,40,'--ink2','stroke-dasharray="6 5"')+L(365,270,365,40,'--ink2','stroke-dasharray="6 5"'),'Strom najde prahy tam, kde se hodnoty lámou.'],
+  [L(50,221,160,221,'--noise')+L(160,156,280,156,'--noise')+L(280,114,365,114,'--noise')+L(365,65,450,65,'--noise'),'V každém listu průměr: schodiště.'],
+  [T(250,330,'za krajem dat vodorovně: neextrapoluje'),'Kritérium je součet čtverců odchylek od průměru listu.']]];
+let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))}
+$('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr();
+/* --- otazky --- */
+const C=[['Vysvětli pojmy uzel, list, větev, velikost a hloubka. Co je stump?','Uzel je otázka, větev odpověď, list konec s odpovědí. Velikost je počet uzlů (dělení), hloubka nejdelší cesta od kořene k listu. Stump (pařez) je strom s jediným dělením.','s2','část 2'],
+['Zapiš kritérium dělení CART. Co se minimalizuje a přes co?','E_k = min přes j a s z [E(R_k) + E(R_k^C)]. Minimalizuje se součet chyb (nebo vážená nečistota) obou potomků přes dvojici příznak j a práh s. R_k jsou vzorky s x_ij > s, doplněk ostatní.','vz','část 7'],
+['Proč se růst nazývá hladový? Kolik by stála alternativa?','V každém kroku vezme lokálně nejlepší řez a nevrací se. Nalezení optimálního stromu je NP-těžké, počet možných stromů roste příliš rychle.','s4','část 4'],
+['Vyjmenuj pravidla zastavení. Co se stane bez nich?','Jeden vzorek v oblasti, málo vzorků (n_min), jen jedna třída, největší hloubka, největší počet dělení. Bez brzdy roste strom do čistých listů a přeučí se (velká variance).','stop','část 4, Kdy přestat'],
+['Porovnej chybu, entropii a Gini. Spočítej je pro list 4 : 1. Proč preferovat poslední dvě?','Chyba 0,2, Gini 0,32, entropie 0,72 bitu. Gini a entropie jsou hladké a ryze konkávní, reagují na každou změnu poměru tříd, chyba často zůstane stejná, i když se řez zlepšil.','s3','část 3'],
+['Čím se liší regresní strom od klasifikačního?','Kritérium: součet čtverců odchylek. Hodnota listu: průměr místo většinové třídy. Tvar: po částech konstantní (schodovitá) funkce, neextrapoluje mimo rozsah trénovacích hodnot.','reg','část 4, Regresní strom'],
+['Proč je v listu regrese zrovna průměr?','Protože průměr je číslo s nejmenším součtem čtverců odchylek. Vyplývá to přímo z minimalizace čtvercové chyby.','reg','část 4, Regresní strom'],
+['Uveď dvě výhody stromů oproti lineárním modelům při přípravě dat.','Nepotřebují škálování (normalizaci) a zvládají chybějící hodnoty a kategorie (surrogate splits).','s4','část 4, výhody'],
+['Čím se liší ID3, C4.5 a CART?','ID3: informační zisk, jen kategorie, více větví. C4.5/C5.0: ID3 i pro čísla, gain ratio. CART: dvě větve, Gini nebo entropie, i regrese.','algs','část 5'],
+['Co je prořezávání a jak se liší od pravidel zastavení?','Strom se nechá vyrůst celý a pak se odstřihnou větve, které nezlepšují chybu na validačních datech. Pravidla zastavení brzdí už během růstu.','prune','část 4, Prořezávání'],
+['Co přidává random forest navíc k baggingu a proč to pomáhá?','V každém dělení náhodnou podmnožinu příznaků (typicky √d). Silný příznak pak nevyhraje vždy, stromy jsou méně korelované a průměr sníží varianci víc.','rand','část 6, Náhoda č. 2'],
+['Co jsou OOB vzorky? Proč je jich asi třetina? Proč nemíchat OOB a validační skóre?','Vzorky, které se do bootstrap vzorku stromu nedostaly. Pravděpodobnost je (1−1/n)^n → 1/e ≈ 37 %. OOB hodnotí jen část lesa, takže bývá pesimistický; modely porovnávej stejnou metodou.','oob','část 6, Out-of-bag'],
+['Může se random forest přeučit?','Ano, hlavně na zašuměných a regresních datech, i když mnohem hůř než jeden strom. Tvrzení „zabraňuje přeučení“ je zjednodušení.','rf','část 6']];
+const KEY='mlr-B03';let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1].replace(/E_k/,'E<sub>k</sub>').replace(/R_k\^C/g,'R<sub>k</sub><sup>C</sup>').replace(/R_k/g,'R<sub>k</sub>').replace(/x_ij/g,'x<sub>ij</sub>').replace(/n_min/g,'n<sub>min</sub>').replace(/\)\^n/g,')<sup>n</sup>')}</p><p class="small">Vysvětlení: <a href="#${c[2]}">${c[3]}</a></p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=R.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
+$('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate();
+</script></body></html>

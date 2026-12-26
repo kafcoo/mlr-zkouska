@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B4 · Neuronové sítě</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+svg{max-width:680px;margin:0 auto}svg text{font-size:14px}svg .b{font-weight:600}svg .cf{fill:var(--var)}svg .cb{fill:var(--bias)}svg .cg{fill:var(--noise)}svg .cp{fill:var(--focus)}svg .inv{fill:var(--card)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}.fr>span:last-child{padding:0 4px}
+.hat,.til{position:relative;display:inline-block}.fr .hat{margin-top:.22em}.hat::before,.til::before{position:absolute;left:0;right:0;top:-.22em;line-height:1;text-align:center;font-style:normal;font-weight:400}.hat::before{content:"ˆ"}.til::before{content:"˜"}
+.f{font-size:19px;background:var(--soft);border-radius:8px;padding:12px 14px;margin:12px 0;overflow-x:auto;line-height:1.9}.f .small{line-height:1.5;display:block}
+.fw{color:var(--var);font-weight:600}.bw{color:var(--bias);font-weight:600}
+pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:14.5px/1.7 ui-monospace,Menlo,monospace;margin:12px 0}
+.code button{display:block;width:100%;text-align:left;font:14.5px/1.5 ui-monospace,Menlo,monospace;border:0;border-left:4px solid var(--c,var(--line));border-radius:0;background:var(--card);padding:7px 12px;white-space:pre-wrap;min-height:0}.code button.on{background:var(--soft);color:var(--ink);border-color:var(--focus)}
+.link{border-left:4px solid var(--var);padding:2px 0 2px 14px;margin:12px 0}.link p{margin:4px 0}
+.nums.three{grid-template-columns:repeat(3,1fr)}table.m td,table.m th{text-align:right;font-variant-numeric:tabular-nums}table.m td:first-child,table.m th:first-child{text-align:left}
+@media(max-width:560px){.mem{grid-template-columns:1fr}.nums,.nums.three{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:18px}svg .s{font-size:16px}.f{font-size:17px}.card{padding:12px}.code button{font-size:13px;padding:7px 8px;overflow-wrap:anywhere}td,th{padding:7px 6px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast B (Chmelík) · přednáška 7, snímky 3–14 a 33–35</p>
+<h1>Neuronové sítě</h1>
+<p class="lead">Neuron dělá jen dvě věci: sečte, co slyší, a zaujme postoj. Síť je hodně takových neuronů za sebou. Učí se tak, že si po každé chybě rozdělí vinu.</p>
+<p class="toc">Jak to číst: části 1–3 popořadě, v klidu, skoro bez vzorců. Vzorce přijdou až v části 4. Části 5–8 jsou trénink na zkoušku. Stejná parta a stejná čísla pokračují v otázkách B5 a B6.</p>
+
+<h2>1 · Příběh: parta rozhoduje o výletu</h2>
+<p>Parta zvažuje výlet. Ví o něm dvě věci: <b>jaké bude počasí</b> (x<sub>1</sub>, body 0 až 3) a <b>jak je dlouhý</b> (x<sub>2</sub>, v desítkách kilometrů). Dnes je počasí 1 a trasa 20 km, tedy 2.</p>
+<ul><li><b>Pohodář</b> má rád hezké počasí a nemá rád dálky.</li><li><b>Sportovec</b> má rád hezké počasí i dálky.</li><li><b>Vedoucí</b> o výletu sám nic neví. Poslechne si ty dva a řekne, jak moc věří, že se výlet povede: 0 = určitě ne, 1 = určitě ano.</li></ul>
+<div class="card"><svg id="p1" viewBox="0 0 520 270" role="img" aria-label="Dva vstupy vedou k Pohodáři a Sportovci, ti vedou k Vedoucímu a z něj vychází předpověď"></svg></div>
+<p>Pak na výlet jdou a zjistí, jak to dopadlo. Když se Vedoucí spletl, parta si řekne, <b>kdo za to mohl a jak moc</b>. Každý trochu změní, na co dá. Příště odhadnou líp. To je celé učení neuronové sítě.</p>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V neuronové síti</th></tr>
+<tr><td>počasí a délka trasy</td><td><b>vstupy</b> x<sub>1</sub>, x<sub>2</sub></td></tr>
+<tr><td>jeden kamarád</td><td><b>neuron</b></td></tr>
+<tr><td>jak moc na danou věc dá</td><td><b>váha</b> w (weight)</td></tr>
+<tr><td>Pohodář a Sportovec, kteří poslouchají totéž</td><td>jedna <b>vrstva</b> (layer)</td></tr>
+<tr><td>odhad Vedoucího</td><td><b>předpověď</b> ŷ („ypsilon se stříškou“)</td></tr>
+<tr><td>jak výlet opravdu dopadl</td><td><b>správná odpověď</b> y</td></tr>
+<tr><td>jak velká byla mýlka</td><td><b>ztráta</b> 𝓛 (loss)</td></tr>
+<tr><td>rozdělování viny odzadu</td><td><b>zpětný průchod</b> (backward pass, backpropagation)</td></tr></table></div>
+<p class="small">Kde příběh přestává platit: neurony nemají povahu ani názor. Jména jsme jim dali my. V opravdové síti váhy začínají náhodně a co který neuron „hlídá“, vznikne až učením.</p>
+
+<h2>2 · Pojmy po jednom</h2>
+<h3>Neuron: sečti a zaujmi postoj</h3>
+<p>Podívej se na Pohodáře. Na počasí dá +0,5, na délku −0,25. Záporné číslo znamená, že mu délka vadí.</p>
+<div class="card"><svg id="p2" viewBox="0 0 520 250" role="img" aria-label="Neuron: vstupy se vynásobí vahami, sečtou do čísla z a projdou aktivační funkcí"></svg></div>
+<p>Nejdřív každou informaci vynásobí tím, jak moc na ni dá, a vše sečte: 0,5 · 1 + (−0,25) · 2 = <b>0</b>. Klady a zápory se vyrušily, je mu to jedno. Pak číslo převede na postoj mezi 0 a 1. Nula znamená „napůl“, tedy <b>0,5</b>.</p>
+<p><b>Neuron</b> = <b>vážený součet vstupů a na výsledek jedna nelineární funkce.</b> Součtu se říká <b>z</b> (vnitřní potenciál, <i>pre-activation</i>). Té funkci <b>aktivační funkce</b> f.</p>
+<p><b>Práh a bias.</b> Někdo je od přírody nadšený, někdo se musí přemlouvat. K součtu se proto ještě přičte číslo, které na vstupech nezávisí. Jmenuje se <b>bias</b> b. Totéž se dá říct obráceně: <b>práh</b> ϑ (čti „théta“) je hranice, kterou musí součet překonat, a b = −ϑ. V našich číslech ho pro jednoduchost necháme nulový.</p>
+<p class="small">Pozor na stejné slovo: tenhle bias je jen číslo přičtené v neuronu. S biasem z otázky B1 (systematická chyba modelu) nemá nic společného.</p>
+
+<h3>Aktivační funkce: jak se ze součtu stane postoj</h3>
+<p>Nejznámější je <b>sigmoida</b> (značí se σ, „sigma“). Ať je součet jakkoli velký, výsledek se vejde mezi 0 a 1. Uprostřed reaguje citlivě, na krajích už skoro vůbec.</p>
+<div class="card"><svg id="p3" viewBox="0 0 520 270" role="img" aria-label="Sigmoida se saturovanými kraji a citlivým středem"></svg></div>
+<p>Podívej se na kraje. Když je Sportovec nadšený na 99 %, další kilometry navíc s ním nic neudělají. <b>Saturace</b> = <b>neuron je na plochém kraji funkce, takže malá změna vstupu nezmění výstup.</b></p>
+<p>Proč to vadí? Učení se ptá: „Kdybys trochu změnil váhu, změnil by se výsledek?“ Na plochém kraji je odpověď „skoro ne“. Neuron se proto skoro neučí. Říká se tomu <b>mizející gradient</b> (vanishing gradient).</p>
+<p><b>Gradient</b> je pro nás zatím jen tohle: <b>o kolik se změní chyba, když o kousíček změním váhu.</b> Pro jednu váhu je to obyčejná derivace, tedy sklon.</p>
+<p>Další důležitá funkce je <b>ReLU</b> (čti „relu“): <b>záporné číslo změní na nulu, kladné nechá, jak je.</b> V kladné části má pořád sklon 1, takže se tam nic neztrácí. Dnes je to výchozí volba uvnitř sítě. Má jednu vadu: neuron, kterému vychází pro všechna data záporný součet, má výstup 0 i sklon 0 a už se nikdy nepohne. To je <b>mrtvé ReLU</b> (dying ReLU).</p>
+
+<h3>Proč musí být nelineární</h3>
+<p>Představ si, že by kamarádi žádný postoj nezaujímali a jen předali svůj součet. Pohodář řekne 0,5·x<sub>1</sub> − 0,25·x<sub>2</sub>, Sportovec 0,5·x<sub>1</sub> + 0,25·x<sub>2</sub>. Vedoucí vezme 1,5krát prvního minus druhého. Po úpravě vyjde <b>0,25·x<sub>1</sub> − 0,625·x<sub>2</sub></b>.</p>
+<p>To je zase obyčejný vážený součet. Stejné číslo by řekl <b>jediný</b> kamarád s vahami 0,25 a −0,625. Ostatní dva jsou zbyteční.</p>
+<p><b>Bez nelinearity se libovolně hluboká síť smrskne na jedinou vrstvu.</b> Umí jen rovné čáry. Teprve ohyb (sigmoida, ReLU) dovolí skládat složitější tvary.</p>
+<div class="card"><div class="ctl" id="lnf"><button data-k="lin">Lineární</button><button data-k="relu" class="on">ReLU</button><button data-k="tanh">Tanh</button></div>
+<div class="ctl"><label>Počet skrytých vrstev <input type="range" id="lnd" min="1" max="6" value="3"><b id="lndv">3</b></label><button id="lnn">Jiná náhodná síť</button></div>
+<svg id="ln" viewBox="0 0 520 260" role="img" aria-label="Výstup náhodné sítě v závislosti na jednom vstupu"></svg><p class="say" id="lns" aria-live="polite"></p></div>
+<p>Zkus to: zvol <b>Lineární</b> a přidávej vrstvy. Pořád vychází přímka. Pak přepni na <b>ReLU</b>: objeví se zlomy. <b>Tanh</b> dělá hladké vlny.</p>
+
+<h3>Plně propojená vrstva</h3>
+<p>Pohodář i Sportovec slyší <b>obě</b> informace a každý má <b>vlastní</b> váhy. Přesně to znamená <b>plně propojená vrstva</b> (fully connected layer): <b>každý neuron je spojený s každým vstupem.</b></p>
+<p>Váhy se zapisují do tabulky (matice W). <b>Řádek = neuron, sloupec = vstup.</b></p>
+<div class="scroll"><table class="m"><tr><th>W<sub>1</sub></th><th>počasí x<sub>1</sub></th><th>délka x<sub>2</sub></th></tr><tr><td>Pohodář</td><td>0,5</td><td>−0,25</td></tr><tr><td>Sportovec</td><td>0,5</td><td>0,25</td></tr></table></div>
+<p>Počet vah je <b>počet neuronů × počet vstupů</b>. Se zapnutým biasem má každý neuron o jedno číslo víc. Naše síť má 2·2 + 1·2 = 6 vah, s biasy 9 parametrů.</p>
+<p>Vrstvy mezi vstupem a výstupem se jmenují <b>skryté</b> (hidden). Když je jich hodně, mluví se o hluboké síti (deep learning).</p>
+
+<h3>Dopředný průchod: <span class="fw">co si parta myslí</span></h3>
+<p><b>Dopředný průchod</b> (forward pass) = <b>informace projdou sítí zleva doprava a vypadne předpověď.</b> V každé vrstvě se opakuje totéž: součet, pak aktivace.</p>
+<div class="scroll"><table><tr><th>Kdo</th><th>Součet z</th><th class="num">Postoj</th></tr>
+<tr><td>Pohodář</td><td>0,5·1 − 0,25·2 = 0</td><td class="num">σ(0) = <b>0,5</b></td></tr>
+<tr><td>Sportovec</td><td>0,5·1 + 0,25·2 = 1</td><td class="num">σ(1) = <b>0,731</b></td></tr>
+<tr><td>Vedoucí</td><td>1,5·0,5 − 1·0,731 = 0,019</td><td class="num">σ(0,019) = <b>0,505</b></td></tr></table></div>
+<p>Vedoucí dá na Pohodáře (1,5) a Sportovcovo nadšení bere jako varování (−1). Vychází mu 0,505, tedy „nevím“. Výlet se ale povedl, y = 1. Chyba je na světě.</p>
+
+<h3>Ztrátová funkce: jak velká je mýlka</h3>
+<p><b>Ztrátová funkce</b> (loss) = <b>jedno číslo, které říká, jak moc je předpověď vedle.</b> Celé učení je snaha ho zmenšit. Volí se podle toho, co předpovídám.</p>
+<p><b>Předpovídám číslo (regrese)</b>, třeba kolik hodin výlet zabere:</p>
+<ul><li><b>L2</b>, čtvercová chyba: rozdíl umocním na druhou. Velké mýlky trestá mnohem víc než malé.</li><li><b>L1</b>, absolutní chyba: vezmu jen velikost rozdílu. Každá hodina navíc stojí stejně.</li></ul>
+<div class="card"><svg id="p4" viewBox="0 0 520 260" role="img" aria-label="Parabola L2 a lomená čára L1 podle velikosti chyby"></svg></div>
+<p>Čtyři výlety, chyby 1, 1, 1 a 10 hodin (poslední se někdo ztratil). L1 je 13 a ztracený výlet dělá 10 z 13. L2 je 103 a ztracený výlet dělá 100 ze 103. Proto je <b>L2 citlivá na odlehlé hodnoty</b> (outliers) a <b>L1 je odolnější</b>. L1 má zase v nule hrot, takže tam nemá derivaci.</p>
+<p><b>Předpovídám třídu (klasifikace)</b>, třeba kam jet: hory, koupaliště, nebo kino. Potřebuji dva kroky:</p>
+<ol><li><b>Softmax</b> = <b>z libovolných bodů udělá pravděpodobnosti, které dají dohromady 1.</b> Body před ním se jmenují <b>logity</b>.</li><li><b>Cross-entropy</b> (křížová entropie) = <b>podívá se jen na to, jakou pravděpodobnost dostala správná třída.</b> Dostala skoro 1: ztráta je skoro 0. Dostala skoro 0: ztráta je obrovská.</li></ol>
+<p>Segmentace obrázku (u každého pixelu rozhoduji, jestli patří k objektu) má často vlastní ztrátu, <b>Tversky loss</b>: jedna minus překryv předpovědi a pravdy. Podrobněji v části 4.</p>
+
+<h3>Zpětný průchod: <span class="bw">kdo za to mohl</span></h3>
+<p>Předpověď byla 0,505, mělo být 1. Vina se rozděluje <b>odzadu</b>:</p>
+<ol><li><b>Vedoucí</b> měl říct víc. Jeho součet měl být vyšší.</li><li>Na Pohodáře dává kladně, takže <b>Pohodář měl být nadšenější</b>. Na Sportovce dává záporně, takže <b>Sportovec měl být klidnější</b>.</li><li>Kdo má na Vedoucího <b>větší vliv</b>, dostane větší díl viny: Pohodář 1,5krát víc než Sportovec.</li><li>Teď každý z nich upraví <b>svoje</b> váhy. A víc u té informace, která byla větší (délka 2 proti počasí 1).</li></ol>
+<div class="card"><svg id="p5" viewBox="0 0 520 270" role="img" aria-label="Vina se posílá zprava doleva stejnými spoji"></svg></div>
+<p><b>Zpětný průchod</b> (backward pass, backpropagation) = <b>chyba se posílá sítí zprava doleva stejnými spoji a každá váha se dozví, o kolik a kterým směrem se má změnit.</b></p>
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--var)"><b>Tam: co si myslíme</b><span>Součet, aktivace, součet, aktivace. Na konci předpověď.</span></div><div style="--c:var(--noise)"><b>Loss: jak moc vedle</b><span>Jedno číslo. Pro čísla L1 a L2, pro třídy cross-entropy.</span></div><div style="--c:var(--bias)"><b>Zpátky: kdo za to mohl</b><span>Vina × sklon aktivace × co do váhy vešlo.</span></div></div>
+<details class="ask"><summary>Zkus si: vrstva má 3 vstupy a 2 neurony. Kolik má vah a kolik parametrů s biasy?</summary><p>Vah 2 × 3 = 6. Každý neuron má ještě jeden bias, takže 8 parametrů. Matice W má 2 řádky a 3 sloupce.</p></details>
+<details class="ask"><summary>Zkus si: Sportovec má součet z = 9. Bude se na tomhle výletu něco učit?</summary><p>Skoro ne. Je na plochém kraji sigmoidy, tedy saturovaný. Sklon je tam skoro nula, a tak je skoro nulová i oprava jeho vah.</p></details>
+<details class="ask"><summary>Zkus si: přidám do sítě deset vrstev bez aktivačních funkcí. Co tím získám?</summary><p>Nic nového. Vážený součet vážených součtů je zase jen vážený součet, tedy jedna vrstva.</p></details>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<h3>Ukázka 1: celá síť, tam i zpátky</h3>
+<ol><li>Klikej <b>Další krok</b>. <span class="fw">Modrá</span> čísla jdou doprava (postoje), <span class="bw">oranžová</span> doleva (vina).</li><li>U kroku „oprava“ sleduj, které váhy rostou a které klesají.</li><li>Pak dej <b>20 kol učení</b> a podívej se, jak ŷ leze k jedničce.</li></ol>
+<div class="card"><svg id="net" viewBox="0 0 520 330" role="img" aria-label="Síť s čísly v jednotlivých krocích dopředného a zpětného průchodu"></svg><p class="say" id="nets" aria-live="polite"></p>
+<div class="ctl"><button id="nb">Zpět</button><button id="nn">Další krok</button><button id="n20">20 kol učení</button><button id="nr">Od začátku</button><span class="small" id="nc"></span></div></div>
+<h3>Ukázka 2: jeden neuron a jeho aktivace</h3>
+<p>Vstupy jsou pořád x = (1, 2). Zelená čára je sklon v místě, kde neuron právě je. <b>Když je čára vodorovná, neuron se neučí.</b></p>
+<ol><li>Dej <b>Příklad ze Slides</b> a pak <b>Jeden krok</b>. Ztráta klesne z 0,125 na 0,061.</li><li>Dej <b>Saturace</b> a <b>10 kroků</b>. Ztráta se skoro nehne.</li><li>Dej <b>Mrtvé ReLU</b> a <b>10 kroků</b>. Nehne se vůbec.</li><li>Dej <b>Moc velký krok</b> a pětkrát <b>Jeden krok</b>. Ztráta místo klesání roste.</li></ol>
+<div class="card"><div class="ctl" id="pre"><button data-k="s">Příklad ze Slides</button><button data-k="sat">Saturace</button><button data-k="dead">Mrtvé ReLU</button><button data-k="big">Moc velký krok</button></div>
+<div class="ctl" id="act"><button data-k="lin">Lineární</button><button data-k="sig">Sigmoida</button><button data-k="tanh">Tanh</button><button data-k="relu">ReLU</button></div>
+<svg id="one" viewBox="0 0 520 280" role="img" aria-label="Aktivační funkce, její derivace a tečna v aktuálním bodě"></svg>
+<div class="key"><span><i style="border-color:var(--var)"></i>f(z)</span><span><i style="border-color:var(--bias);border-top-style:dashed"></i>sklon f′(z)</span><span><i style="border-color:var(--noise)"></i>tečna v aktuálním z</span></div>
+<div class="ctl"><label>w<sub>1</sub> <input type="range" id="w1" min="-3" max="3" step="0.05"><b id="w1v"></b></label><label>w<sub>2</sub> <input type="range" id="w2" min="-3" max="3" step="0.05"><b id="w2v"></b></label></div>
+<div class="ctl"><button id="s1">Jeden krok</button><button id="s10">10 kroků</button><span class="small" id="onei"></span></div>
+<div class="nums"><div style="--c:var(--var)"><b id="oz"></b><span>součet z</span></div><div style="--c:var(--var)"><b id="oy"></b><span>výstup ŷ</span></div><div style="--c:var(--bias)"><b id="of"></b><span>sklon f′(z)</span></div><div style="--c:var(--noise)"><b id="ol"></b><span>ztráta 𝓛</span></div></div>
+<p class="say" id="ones" aria-live="polite"></p></div>
+<h3>Ukázka 3: softmax a cross-entropy</h3>
+<p>Kam jet? Posuvníky jsou body (logity). Začíná se na číslech ze Slides: 2,0, 1,0 a 0,1. Zvedej jen „hory“ a sleduj, že <b>ostatní klesají, i když ses jich nedotkl</b>. Pak změň správnou odpověď na kino a sleduj ztrátu.</p>
+<div class="card"><div class="ctl"><label>hory <input type="range" id="q0" min="-3" max="5" step="0.1" value="2"><b id="q0v"></b></label><label>koupaliště <input type="range" id="q1" min="-3" max="5" step="0.1" value="1"><b id="q1v"></b></label><label>kino <input type="range" id="q2" min="-3" max="5" step="0.1" value="0.1"><b id="q2v"></b></label></div>
+<div class="ctl" id="cls"><span class="small">správně bylo:</span><button data-k="0" class="on">hory</button><button data-k="1">koupaliště</button><button data-k="2">kino</button></div>
+<svg id="sm" viewBox="0 0 520 220" role="img" aria-label="Pravděpodobnosti tří tříd po softmaxu"></svg><p class="say" id="sms" aria-live="polite"></p></div>
+
+<h2>4 · Vzorce po kouscích</h2>
+<h3>Krok 1: neuron</h3>
+<div class="f">ŷ = f( Σ<sub>i=1..d</sub> w<sub>i</sub> x<sub>i</sub> − ϑ ) = f( Σ<sub>i=0..d</sub> w<sub>i</sub> x<sub>i</sub> ), kde x<sub>0</sub> = 1 a w<sub>0</sub> = −ϑ</div>
+<div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>V příběhu</th></tr>
+<tr><td>Σ</td><td>„suma“, sečti přes všechna i</td><td>dej dohromady všechno, co víš</td></tr>
+<tr><td>w<sub>i</sub> x<sub>i</sub></td><td>váha krát vstup</td><td>jak moc na to dám × co slyším</td></tr>
+<tr><td>d</td><td>počet vstupů</td><td>dvě informace o výletu</td></tr>
+<tr><td>ϑ</td><td>„théta“, práh</td><td>kolik je potřeba, abych se zvedl z gauče</td></tr>
+<tr><td>f</td><td>aktivační funkce</td><td>převod na postoj</td></tr></table></div>
+<p>Oba tvary jsou totéž. Druhý je trik: práh se schová jako váha w<sub>0</sub> u <b>vstupu, který je pořád 1</b>. Celý neuron je pak jediný součet a s prahem se zachází jako s každou jinou váhou.</p>
+
+<h3>Krok 2: aktivační funkce vedle sebe</h3>
+<div class="scroll"><table><tr><th>Funkce</th><th>Předpis</th><th>Výstup</th><th>Derivace (sklon)</th><th>Kde se používá</th></tr>
+<tr><td><b>lineární</b></td><td>z</td><td>cokoli</td><td>1</td><td>výstup u regrese</td></tr>
+<tr><td><b>skok</b> (Heaviside), <b>signum</b></td><td>0 / 1, resp. −1 / 0 / 1</td><td>pár hodnot</td><td>všude 0, jen ve skoku „nekonečno“ (Diracův impuls δ, u signa 2δ)</td><td>historicky perceptron; gradientem se učit nedá</td></tr>
+<tr><td><b>sigmoida</b></td><td><span class="fr"><span>1</span><span>1 + e<sup>−z/T</sup></span></span></td><td>(0, 1)</td><td><span class="fr"><span>1</span><span>T</span></span> f(1 − f), nejvýš 0,25 při T = 1</td><td>výstup u dvou tříd</td></tr>
+<tr><td><b>tanh</b></td><td>2σ(2z) − 1</td><td>(−1, 1)</td><td>1 − f², nejvýš 1</td><td>skryté vrstvy; je souměrná kolem nuly, proto se učí líp než sigmoida</td></tr>
+<tr><td><b>ReLU</b></td><td>max(0, z)</td><td>⟨0, ∞)</td><td>0 pro z &lt; 0, 1 pro z &gt; 0</td><td>dnes výchozí ve skrytých vrstvách</td></tr>
+<tr><td><b>softmax</b></td><td><span class="fr"><span>e<sup>z<sub>i</sub></sup></span><span>Σ<sub>j</sub> e<sup>z<sub>j</sub></sup></span></span></td><td>(0, 1), součet 1</td><td>f<sub>i</sub>(1 − f<sub>i</sub>) pro vlastní bod, −f<sub>i</sub>f<sub>j</sub> pro cizí</td><td>výstup u více tříd</td></tr></table></div>
+<p><b>T je teplota.</b> Čím menší, tím je sigmoida strmější a víc připomíná skok. My počítáme s T = 1. U ReLU derivace přesně v nule neexistuje. V praxi se tam dosadí 0 nebo 1 a nic se neděje.</p>
+<p>Hezká vlastnost: derivaci sigmoidy i tanh spočítáš <b>z výstupu, který už máš</b>. Pohodář má f = 0,5, takže sklon je 0,5 · 0,5 = 0,25. Sportovec má 0,731, takže 0,731 · 0,269 = 0,197.</p>
+
+<h3>Krok 3: zpětný průchod na jednom neuronu</h3>
+<p>Chci vědět, jak se změní ztráta, když pohnu vahou w<sub>i</sub>. Váha ale na ztrátu nepůsobí přímo. Je to řetěz: <b>váha → součet z → výstup ŷ → ztráta 𝓛</b>. Vlivy v řetězu se <b>násobí</b>. Tomu se říká <b>řetízkové pravidlo</b> (chain rule).</p>
+<div class="f"><span class="bw"><span class="fr"><span>∂𝓛</span><span>∂w<sub>i</sub></span></span></span> = <span class="fr"><span>∂𝓛</span><span>∂ŷ</span></span> · <span class="fr"><span>∂ŷ</span><span>∂z</span></span> · <span class="fr"><span>∂z</span><span>∂w<sub>i</sub></span></span> = (ŷ − y) · f′(z) · x<sub>i</sub></div>
+<div class="scroll"><table><tr><th>Kus</th><th>Přečti jako</th><th>Na čem závisí</th></tr>
+<tr><td>∂𝓛/∂ŷ = ŷ − y</td><td>jak moc a kterým směrem je výstup vedle</td><td>na <b>ztrátové funkci</b></td></tr>
+<tr><td>∂ŷ/∂z = f′(z)</td><td>jak citlivě neuron právě reaguje</td><td>na <b>aktivační funkci</b></td></tr>
+<tr><td>∂z/∂w<sub>i</sub> = x<sub>i</sub></td><td>jak velká informace přes tu váhu tekla</td><td>na <b>vstupu</b></td></tr></table></div>
+<p>Zápis ∂𝓛/∂w čti „derivace el podle vé“: o kolik se změní 𝓛 na jednotku změny w. Ztráta je tady 𝓛 = ½(ŷ − y)². Polovina je tam jen proto, aby se po derivaci zkrátila dvojka.</p>
+<p><b>Příklad ze Slides ručně:</b> x = (1, 2), w = (0,5, −0,25), y = 1. To je náš Pohodář, kdyby rozhodoval sám. Součet z = 0.</p>
+<div class="scroll"><table><tr><th></th><th>Lineární aktivace</th><th>Sigmoida</th></tr>
+<tr><td>výstup ŷ</td><td>0</td><td>σ(0) = 0,5</td></tr>
+<tr><td>ztráta ½(ŷ − y)²</td><td>½ · (−1)² = <b>0,5</b></td><td>½ · (−0,5)² = <b>0,125</b></td></tr>
+<tr><td>chyba ŷ − y</td><td>−1</td><td>−0,5</td></tr>
+<tr><td>sklon f′(z)</td><td>1</td><td>0,5 · (1 − 0,5) = 0,25</td></tr>
+<tr><td>gradient pro w<sub>1</sub> (krát 1)</td><td><b>−1</b></td><td><b>−0,125</b></td></tr>
+<tr><td>gradient pro w<sub>2</sub> (krát 2)</td><td><b>−2</b></td><td><b>−0,25</b></td></tr></table></div>
+<p>Se sigmoidou je gradient <b>8krát menší</b>: dvakrát kvůli menší chybě, čtyřikrát kvůli sklonu. A to je sigmoida ve své nejcitlivější poloze.</p>
+<p><b>Oprava.</b> Gradient ukazuje, kudy ztráta <b>roste</b>. Jdu tedy proti němu: nová váha = stará − η · gradient. η („éta“) je délka kroku, <b>learning rate</b>. Se sigmoidou a η = 1:</p>
+<div class="f">w = (0,5 + 0,125, −0,25 + 0,25) = <b>(0,625, 0)</b> → z = 0,625 → ŷ = 0,651 → 𝓛 = <b>0,061</b></div>
+<p>Z 0,125 na 0,061 jedním krokem. Kdyby bylo z = 5, sklon by byl jen 0,0066 a skoro nic by se nestalo. To je mizející gradient na jednom neuronu.</p>
+
+<h3>Krok 4: celá vrstva najednou</h3>
+<p>Síť má K vrstev, číslují se k = 1 až K. Vstup se označí h<sub>0</sub> = x. Výstup vrstvy k je h<sub>k</sub> a poslední h<sub>K</sub> je předpověď ŷ.</p>
+<div class="f"><span class="fw">Tam:</span> <b>z</b><sub>k</sub> = W<sub>k</sub> <b>h</b><sub>k−1</sub>, <b>h</b><sub>k</sub> = f(<b>z</b><sub>k</sub>)<br>
+<span class="bw">Zpátky přes aktivaci:</span> ∇<sub>z<sub>k</sub></sub>𝓛 = ∇<sub>h<sub>k</sub></sub>𝓛 ⊙ f′(<b>z</b><sub>k</sub>)<br>
+<span class="bw">Zpátky přes váhy:</span> ∇<sub>h<sub>k−1</sub></sub>𝓛 = W<sub>k</sub><sup>⊤</sup> ∇<sub>z<sub>k</sub></sub>𝓛<br>
+<span class="bw">Co chci:</span> ∇<sub>W<sub>k</sub></sub>𝓛 = ∇<sub>z<sub>k</sub></sub>𝓛 · <b>h</b><sub>k−1</sub><sup>⊤</sup></div>
+<div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>V příběhu</th></tr>
+<tr><td>∇<sub>z</sub>𝓛</td><td>„gradient el podle zet“</td><td>vina za součet každého kamaráda</td></tr>
+<tr><td>⊙</td><td>násob po prvcích, první s prvním</td><td>vina každého × jeho vlastní citlivost</td></tr>
+<tr><td>W<sup>⊤</sup></td><td>„vé transponované“, prohozené řádky a sloupce</td><td>vina teče stejnými spoji, jen obráceně</td></tr>
+<tr><td>… · h<sup>⊤</sup></td><td>sloupec krát řádek, vznikne tabulka</td><td>vina každého × každá informace, kterou slyšel</td></tr></table></div>
+<p>Dosaď čísla z naší sítě (zaokrouhleno na tři místa):</p>
+<div class="scroll"><table><tr><th>Krok</th><th>Výpočet</th><th class="num">Výsledek</th></tr>
+<tr><td>chyba Vedoucího</td><td>0,505 − 1</td><td class="num">−0,495</td></tr>
+<tr><td>přes jeho sigmoidu</td><td>−0,495 · 0,25</td><td class="num"><b>−0,124</b></td></tr>
+<tr><td>gradient vah W<sub>2</sub></td><td>−0,124 · (0,5; 0,731)</td><td class="num"><b>(−0,062; −0,091)</b></td></tr>
+<tr><td>vina pro Pohodáře a Sportovce</td><td>(1,5; −1) · (−0,124)</td><td class="num">(−0,186; +0,124)</td></tr>
+<tr><td>přes jejich sigmoidy</td><td>(−0,186 · 0,25; 0,124 · 0,197)</td><td class="num"><b>(−0,046; +0,024)</b></td></tr>
+<tr><td>gradient vah Pohodáře</td><td>−0,046 · (1; 2)</td><td class="num"><b>(−0,046; −0,093)</b></td></tr>
+<tr><td>gradient vah Sportovce</td><td>0,024 · (1; 2)</td><td class="num"><b>(0,024; 0,049)</b></td></tr></table></div>
+<p>Znaménka sedí s příběhem: Pohodářovi váhy porostou (gradient je záporný a jdu proti němu), Sportovcovi klesnou. Po jednom kroku s η = 1 se ŷ zvedne z 0,505 na 0,557 a ztráta klesne z 0,123 na 0,098.</p>
+<p><b>Pomůcka: gradient má vždycky stejný tvar jako to, podle čeho derivuji.</b> Vrstva s d vstupy a m neurony má W<sub>k</sub> o rozměru m × d. Gradient je sloupec m čísel krát řádek d čísel, tedy zase m × d.</p>
+<p><b>Proč vina teče přes W<sup>⊤</sup>:</b> jeden vstup vede do více neuronů, takže se příspěvky od všech <b>sečtou</b>. Proto při zpětném průchodu sčítám přes neurony, zatímco dopředu jsem sčítal přes vstupy.</p>
+
+<h3>Krok 5: ztrátové funkce</h3>
+<div class="f">L1: 𝓛<sub>i</sub> = Σ<sub>d</sub> |ŷ<sub>d</sub> − y<sub>d</sub>| &nbsp;&nbsp; L2: 𝓛<sub>i</sub> = Σ<sub>d</sub> (ŷ<sub>d</sub> − y<sub>d</sub>)²</div>
+<p>Index i je číslo vzorku (výletu), d jde přes složky výstupu. Přes celou sadu se ztráty sečtou nebo zprůměrují. Průměr je lepší: velikost gradientu pak nezávisí na tom, kolik mám dat.</p>
+<p><b>Geometricky:</b> předpověď i pravda jsou dva body na mapě. L2 norma je vzdušná vzdálenost (L2 ztráta je její druhá mocnina). L1 je cesta po ulicích, tedy vodorovný kus plus svislý. Obojí je zvláštní případ normy L<sub>p</sub> = <sup>p</sup>√(Σ|x<sub>d</sub>|<sup>p</sup>).</p>
+<div class="f">Softmax: ŷ<sub>c</sub> = <span class="fr"><span>e<sup>z<sub>c</sub></sup></span><span>Σ<sub>j</sub> e<sup>z<sub>j</sub></sup></span></span> &nbsp;&nbsp; Cross-entropy: 𝓛<sub>i</sub> = − Σ<sub>c=1..C</sub> ω<sub>c</sub> y<sub>i,c</sub> log ŷ<sub>i,c</sub></div>
+<ul><li>e<sup>z</sup> udělá z každého bodu kladné číslo, dělení součtem zařídí, že dají dohromady 1.</li><li>y<sub>i,c</sub> je 1 u správné třídy a 0 jinde (<b>one-hot</b>). Ze sumy proto zbude <b>jediný člen: −log pravděpodobnosti správné třídy.</b></li><li>ω<sub>c</sub> („omega“) je váha třídy. Vzácné třídě ji zvednu, aby ji síť nepřehlížela. Se samými jedničkami je to obyčejná cross-entropy.</li></ul>
+<div class="scroll"><table><tr><th></th><th class="num">hory</th><th class="num">koupaliště</th><th class="num">kino</th></tr>
+<tr><td>bod z</td><td class="num">2,0</td><td class="num">1,0</td><td class="num">0,1</td></tr>
+<tr><td>e<sup>z</sup> (součet 11,21)</td><td class="num">7,39</td><td class="num">2,72</td><td class="num">1,11</td></tr>
+<tr><td>softmax ŷ</td><td class="num"><b>0,659</b></td><td class="num"><b>0,242</b></td><td class="num"><b>0,099</b></td></tr>
+<tr><td>ztráta, když je správná tahle třída</td><td class="num">0,417</td><td class="num">1,417</td><td class="num">2,317</td></tr>
+<tr><td>gradient ŷ − y, když jsou správně hory</td><td class="num">−0,341</td><td class="num">0,242</td><td class="num">0,099</td></tr></table></div>
+<p><b>Proč patří softmax a cross-entropy k sobě:</b> když se spojí, vyjde krásně jednoduchý gradient podle bodů: <b>∇<sub>z</sub>𝓛 = ŷ − y</b>. Žádné f′(z), které by se v saturaci ztratilo.</p>
+<details><summary>Navíc: proč vyjde zrovna ŷ − y</summary><p>Při prvním čtení klidně přeskoč.</p><p>Ztráta pro správnou třídu s je −log ŷ<sub>s</sub> = −z<sub>s</sub> + log Σ<sub>j</sub> e<sup>z<sub>j</sub></sup>. Zderivuji podle bodu z<sub>c</sub>. Druhý člen dá e<sup>z<sub>c</sub></sup> / Σe<sup>z<sub>j</sub></sup>, a to je přesně ŷ<sub>c</sub>. První člen dá −1 jen tehdy, když c = s, a to je přesně −y<sub>c</sub>. Dohromady ŷ<sub>c</sub> − y<sub>c</sub>.</p></details>
+<p><b>Tversky loss pro segmentaci.</b> TP = správně nalezené pixely objektu, FN = přehlédnuté, FP = navíc označené.</p>
+<div class="f">T = 1 − <span class="fr"><span>TP</span><span>TP + β·FN + α·FP</span></span></div>
+<p>α a β určují, která chyba bolí víc. Vyšší β víc trestá přehlédnutí, což je v medicíně obvykle to horší. Pro α = β = 0,5 vyjde 1 − Dice (Dice je totéž co F1), pro α = β = 1 vyjde 1 − Jaccard. Příklad: TP = 8, FN = 4, FP = 1. Pro 0,5 a 0,5 je T = 1 − 8 / 10,5 = <b>0,238</b>. Pro β = 0,9 a α = 0,1 je T = 1 − 8 / 11,7 = <b>0,316</b>, přehlédnuté pixely bolí víc.</p>
+
+<h2>5 · Jak to poznáš a použiješ v praxi</h2>
+<div class="scroll"><table><tr><th>Úloha</th><th>Poslední aktivace</th><th>Ztráta</th></tr>
+<tr><td><b>číslo</b> (regrese)</td><td>lineární</td><td>L2; při odlehlých hodnotách L1</td></tr>
+<tr><td><b>jedna z více tříd</b></td><td>softmax</td><td>cross-entropy, při nevyvážených třídách vážená</td></tr>
+<tr><td><b>ano / ne</b></td><td>sigmoida (nebo softmax se dvěma výstupy)</td><td>cross-entropy</td></tr>
+<tr><td><b>segmentace</b></td><td>softmax nebo sigmoida pro každý pixel</td><td>cross-entropy, Tversky / Dice</td></tr>
+<tr><td><b>uvnitř sítě</b></td><td>ReLU</td><td>–</td></tr></table></div>
+<ul><li><b>Ztráta stojí na místě:</b> saturované sigmoidy nebo mrtvá ReLU, případně moc malý krok.</li><li><b>Ztráta roste nebo skáče:</b> moc velký krok η.</li><li><b>Trénování spolkne víc paměti než předpověď:</b> všechna z<sub>k</sub> a h<sub>k</sub> se musí uchovat pro cestu zpátky.</li></ul>
+<h3>Zkus poznat, co se děje</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="s">Saturace</button><button data-a="d">Mrtvé ReLU</button><button data-a="e">Moc velký krok</button><button data-a="l">Chybí nelinearita</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Tři obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň s tím a říkej větu pod obrázkem nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0">A · Neuron</button><button data-d="1">B · Síť tam a zpátky</button><button data-d="2">C · Sigmoida a ReLU</button></div>
+<div class="card"><svg id="draw" viewBox="0 0 520 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Neuč se věty nazpaměť. Přečti si je, zavři stránku a řekni to po svém.</p>
+<ol class="oral">
+<li><b>Co je síť.</b><p class="say2">Neuronová síť je funkce s parametry, která ze vstupu udělá výstup. Parametry jsou váhy a biasy. Trénovat znamená najít takové, aby byla ztráta co nejmenší.</p></li>
+<li><b>Neuron.</b> Nakreslím obrázek A.<p class="say2">Neuron vynásobí vstupy vahami, sečte je a přičte bias. Výsledek z pošle do nelineární aktivační funkce. Bias můžu brát jako váhu u vstupu, který je pořád jedna.</p></li>
+<li><b>Aktivační funkce.</b> Nakreslím obrázek C.<p class="say2">Bez nelinearity by se všechny vrstvy složily do jedné lineární. Sigmoida má na krajích nulový sklon, takže gradient mizí. Proto se ve skrytých vrstvách používá ReLU. Na výstupu je podle úlohy lineární, sigmoida nebo softmax.</p></li>
+<li><b>Vrstva a dopředný průchod.</b><p class="say2">V plně propojené vrstvě vidí každý neuron všechny vstupy. Zapíšu to jako násobení maticí W, která má řádky neurony a sloupce vstupy. Dopředný průchod je v každé vrstvě z = W h a h = f(z).</p></li>
+<li><b>Ztráta.</b><p class="say2">Pro regresi L2 nebo L1, která je odolnější vůči odlehlým hodnotám. Pro klasifikaci cross-entropy, což je minus logaritmus pravděpodobnosti správné třídy ze softmaxu.</p></li>
+<li><b>Zpětný průchod.</b> Obrázek B.<p class="say2">Podle řetízkového pravidla jdu od ztráty zpátky. U každé vrstvy projdu nejdřív aktivací, to je násobení f′(z), pak maticí W transponovanou. Gradient váhy je chyba neuronu krát vstup, který tou vahou šel. Má stejný rozměr jako W.</p></li>
+<li><b>Krok a příklad.</b><p class="say2">Od vah odečtu learning rate krát gradient. Například sigmoida se vstupem (1, 2) a vahami (0,5, −0,25) má výstup 0,5, gradient (−0,125, −0,25) a po kroku klesne ztráta z 0,125 na 0,061.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. U odpovědi je napsané, kam se vrátit. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>Backpropagation není učení.</b> Jen spočítá gradient. Váhy mění až optimalizátor (otázka B5).</li>
+<li><b>⊙ není maticové násobení.</b> Násobí se jen prvky na stejné pozici.</li>
+<li><b>Softmax nemůžu brát po prvcích.</b> Každý výstup závisí na všech bodech, takže krok „krát f′(z)“ pro něj neplatí. Spolu s cross-entropy se rovnou použije ŷ − y.</li>
+<li><b>Polovina ve ztrátě.</b> U odvození mají Slides 𝓛 = ½(ŷ − y)² (snímek 10), v přehledu ztrát je L2 bez poloviny (snímek 34). Liší se jen násobkem, minimum je stejné.</li>
+<li><b>Součet, nebo průměr.</b> U regrese Slides uvádějí obojí, u cross-entropy jen součet (snímek 35). V praxi se skoro vždy průměruje.</li>
+<li><b>„L2“ má dva významy.</b> Tady je to ztráta mezi předpovědí a pravdou. V otázce B6 je to trest za velké váhy.</li>
+<li><b>Hranice 0,25 u sigmoidy</b> platí pro T = 1. Obecně je maximum sklonu 1/(4T).</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 7 (Slides). Ze Slides jsou neuron s vahami (0,5, −0,25), jeho gradienty a krok, logity 2,0 / 1,0 / 0,1 a tři pokusy v ukázce 2. Příběh s výletem, složená síť s Vedoucím, příklady ztrát L1, L2 a Tversky a ukázka s náhodnou sítí jsou vlastní.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=3)=>{let s=v.toFixed(d);if(+s==0)s=s.replace('-','');return s.replace('.',',').replace('-','−')};
+let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(2*Math.PI*rnd()),sg=z=>1/(1+Math.exp(-z));
+/* --- kreslici pomucky --- */
+const L=(x1,y1,x2,y2,c='--ink',w=2,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="${w}" ${o}/>`,
+T=(x,y,t,a='middle',k='',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${o}>${t}</text>`,
+O=(x,y,r,f='--card',s='--ink',w=2,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f=='none'?'none':`var(${f})`}" stroke="var(${s})" stroke-width="${w}" ${o}/>`,
+R=(x,y,w,h,f='--soft',s='--ink',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f=='none'?'none':`var(${f})`}" stroke="var(${s})" stroke-width="1.6" ${o}/>`,
+P=(pts,c='--ink',w=2.5,o='')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')}" fill="none" stroke="var(${c})" stroke-width="${w}" stroke-linejoin="round" ${o}/>`,
+A=(x1,y1,x2,y2,c='--ink',w=2,o='')=>{const a=Math.atan2(y2-y1,x2-x1),h=5+w*2,q=(s)=>[x2-h*Math.cos(a+s),y2-h*Math.sin(a+s)];return L(x1,y1,x2-h*.7*Math.cos(a),y2-h*.7*Math.sin(a),c,w,o)+`<path d="M${x2} ${y2}L${q(.42)}L${q(-.42)}z" fill="var(${c})"/>`},
+span=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n),dash='stroke-dasharray="7 5"';
+const pick=(id,v,k='k')=>[...$(id).querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset[k]==v));
+const onpick=(id,f,k='k')=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset[k]!=null){pick(id,b.dataset[k],k);f(b.dataset[k])}});
+/* --- kresby na papir --- */
+function drawer(DR){let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;pick('tabs',di,'d')}
+ $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};onpick('tabs',d=>{di=+d;ds=1;dr()},'d');dr()}
+/* --- otazky --- */
+function cards(KEY,C){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}const H=['Umím','Váhám','Nevím'];
+ $('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${H.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=H.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
+ $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+/* --- spolecna mala sit: 2 vstupy, Pohodar + Sportovec, Vedouci --- */
+const W10=[[.5,-.25],[.5,.25]],W20=[1.5,-1],X0=[1,2];
+function pass(W1,W2,x=X0,y=1){const z1=W1.map(w=>w[0]*x[0]+w[1]*x[1]),h=z1.map(sg),z2=W2[0]*h[0]+W2[1]*h[1],yh=sg(z2),L=.5*(yh-y)**2,fp2=yh*(1-yh),d2=(yh-y)*fp2,gW2=h.map(v=>d2*v),gh=W2.map(w=>w*d2),fp1=h.map(v=>v*(1-v)),d1=gh.map((g,i)=>g*fp1[i]),gW1=d1.map(d=>x.map(v=>d*v));return{z1,h,z2,yh,L,fp2,d2,gW2,gh,fp1,d1,gW1}}
+/* --- obrazky --- */
+const NX=[62,235,400],NY=[75,215],OY=145;
+function netBase(o={}){const{hi=()=>1,names=true}=o;let h='';for(const i of[0,1])for(const j of[0,1])h+=L(NX[0]+22,NY[i],NX[1]-26,NY[j],'--line',2.5);for(const j of[0,1])h+=L(NX[1]+26,NY[j],NX[2]-26,OY,'--line',2.5);return h}
+const nodes=(a,b,c)=>[0,1].map(i=>O(NX[0],NY[i],22,'--soft','--ink2')+T(NX[0],NY[i]+5,a[i])).join('')+[0,1].map(j=>O(NX[1],NY[j],26,'--card','--var',3)+T(NX[1],NY[j]+5,b[j])).join('')+O(NX[2],OY,26,'--card','--var',3)+T(NX[2],OY+5,c);
+$('p1').innerHTML=[0,1].map(i=>[0,1].map(j=>A(NX[0]+24,NY[i],NX[1]-28,NY[j],'--ink2',1.8)).join('')).join('')+[0,1].map(j=>A(NX[1]+28,NY[j],NX[2]-28,OY,'--ink2',1.8)).join('')+A(NX[2]+28,OY,490,OY,'--var',2.5)+nodes(['x₁','x₂'],['h₁','h₂'],'ŷ')
++T(62,38,'počasí')+T(62,262,'délka')+T(235,34,'Pohodář','middle','b')+T(235,264,'Sportovec','middle','b')+T(400,105,'Vedoucí','middle','b')+T(470,130,'odhad','middle','s');
+$('p2').innerHTML=A(70,60,196,112)+A(70,190,196,140)+O(45,60,22,'--soft','--ink2')+T(45,65,'1')+O(45,190,22,'--soft','--ink2')+T(45,195,'2')+T(45,28,'počasí')+T(45,234,'délka')+T(140,72,'× 0,5','start','b')+T(140,190,'× (−0,25)','start','b')+O(225,126,30)+T(225,133,'Σ','middle','b')+A(255,126,335,126)+T(295,114,'z = 0','middle','cf b')+R(337,96,60,60,'--card','--var')+P(span(-5,5,30).map(z=>[367+z*4.6,146-sg(z)*40]),'--var',3)+A(398,126,480,126,'--var',2.5)+T(440,114,'0,5','middle','cf b')+T(225,84,'sečti','middle','t2')+T(367,186,'zaujmi postoj','middle','t2');
+{const X=z=>260+z*36,Y=v=>220-v*170;$('p3').innerHTML=`<rect x="44" y="30" width="108" height="190" fill="var(--soft)"/><rect x="368" y="30" width="108" height="190" fill="var(--soft)"/>`+L(40,220,490,220,'--ink2',1.5)+L(260,220,260,36,'--line',1.5)+L(40,50,490,50,'--line',1.5,dash)+P(span(-6,6,80).map(z=>[X(z),Y(sg(z))]),'--var',3.5)+T(98,150,'plocho','middle','b')+T(98,170,'saturace','middle','t2')+T(422,110,'plocho','middle','b')+T(422,130,'saturace','middle','t2')+T(272,150,'citlivý střed','start','b')+T(34,55,'1','end','t2')+T(34,225,'0','end','t2')+[-6,-3,0,3,6].map(z=>T(X(z),240,(''+z).replace('-','−'),'middle','t2 s')).join('')+T(260,262,'součet z','middle','t2')+O(260,135,5,'--var','--card')}
+{const X=e=>260+e*62,Y=v=>215-v*19;$('p4').innerHTML=[0,3,6,9].map(v=>L(50,Y(v),470,Y(v),'--line',1)+T(42,Y(v)+5,v,'end','t2 s')).join('')+[-3,-2,-1,0,1,2,3].map(e=>T(X(e),235,(''+e).replace('-','−'),'middle','t2 s')).join('')+P(span(-3,3,60).map(e=>[X(e),Y(e*e)]),'--var',3.5)+P([[X(-3),Y(3)],[X(0),Y(0)],[X(3),Y(3)]],'--bias',3.5)+T(X(2.35),Y(7),'L2: chyba²','end','cf b')+T(X(3),Y(.9),'L1: |chyba|','end','cb b')+T(260,256,'chyba ŷ − y','middle','t2')}
+$('p5').innerHTML=[0,1].map(i=>[0,1].map(j=>A(NX[1]-28,NY[j],NX[0]+24,NY[i],'--bias',i?2.6:1.5)).join('')).join('')+A(NX[2]-27,OY-10,NX[1]+28,NY[0]+4,'--bias',4)+A(NX[2]-27,OY+10,NX[1]+28,NY[1]-4,'--bias',2.7)+A(490,OY,NX[2]+28,OY,'--bias',3)+nodes(['1','2'],['h₁','h₂'],'ŷ')+T(235,34,'měl říct víc ↑','middle','cb b')+T(235,264,'měl říct míň ↓','middle','cb b')+T(414,106,'málo ↑','middle','cb b')+T(462,190,'chyba','middle','cb')+T(318,82,'vliv 1,5','start','t2 s')+T(332,214,'vliv −1','start','t2 s');
+/* --- hloubka bez nelinearity --- */
+let LF='relu',lseed=4;const ACT={lin:z=>z,relu:z=>Math.max(0,z),tanh:Math.tanh};
+function deep(){const D=+$('lnd').value,H=8;$('lndv').textContent=D;seed=lseed;const lay=[];for(let k=0;k<=6;k++){const d=k?H:1;lay.push(Array.from({length:H},()=>({w:Array.from({length:d},()=>gauss()*1.5/Math.sqrt(d)),b:gauss()*.8})))}const out={w:Array.from({length:H},()=>gauss()/Math.sqrt(H)),b:0};
+ const F=x=>{let h=[x];for(let k=0;k<D;k++)h=lay[k].map(n=>ACT[LF](n.w.reduce((s,w,i)=>s+w*h[i],n.b)));return out.w.reduce((s,w,i)=>s+w*h[i],0)};
+ const xs=span(-3,3,240),y=xs.map(F),lo=Math.min(...y),hi=Math.max(...y),m=(hi-lo)*.08||1,Y=v=>215-(v-lo+m)/(hi-lo+2*m)*190,X=x=>260+x*70;
+ $('ln').innerHTML=L(50,215,470,215,'--ink2',1.5)+[-3,-2,-1,0,1,2,3].map(v=>T(X(v),234,(''+v).replace('-','−'),'middle','t2 s')).join('')+T(260,255,'vstup x','middle','t2')+T(26,120,'výstup','middle','t2','transform="rotate(-90 26 120)"')+P(xs.map((x,i)=>[X(x),Y(y[i])]),'--var',3.5);
+ const a=F(1)-F(0),b=F(0),kinks=y.slice(2).filter((v,i)=>Math.abs(v-2*y[i+1]+y[i])>1e-3*(hi-lo)).length;
+ $('lns').textContent=LF=='lin'?`${D} ${D==1?'vrstva':D<5?'vrstvy':'vrstev'} po 8 neuronech, a přesto je to přesně přímka: výstup = ${cz(a,2)} · x ${b<0?'−':'+'} ${cz(Math.abs(b),2)}. Dvě čísla by stačila.`:LF=='relu'?'Lomená čára. Každý zlom vznikl tam, kde některý neuron přešel ze záporného součtu do kladného.':'Hladká zvlněná křivka. Ohyby pocházejí z ohybů funkce tanh v jednotlivých neuronech.'}
+onpick('lnf',k=>{LF=k;deep()});$('lnd').oninput=deep;$('lnn').onclick=()=>{lseed+=7;deep()};deep();
+/* --- cela sit --- */
+let W1,W2,ns,round,G;const NS=9;
+function nreset(){W1=W10.map(r=>[...r]);W2=[...W20];ns=0;round=0;ndraw()}
+const upd=()=>{G=pass(W1,W2);W1=W1.map((r,i)=>r.map((w,j)=>w-G.gW1[i][j]));W2=W2.map((w,i)=>w-G.gW2[i]);round++};
+function ndraw(){G=pass(W1,W2);const f=v=>cz(v,2),f3=v=>cz(v,3),NX=[45,240,415],NY=[90,245],OY=167,E=(a,b,c)=>`var(${c})`;let h='';
+ const back=ns>=5,gw2=ns>=5,gw1=ns>=7;
+ const edge=(x1,y1,x2,y2,t,w,g,sw,sg_,on)=>{const mx=x1+(x2-x1)*t,my=y1+(y2-y1)*t;return{l:L(x1,y1,x2,y2,on==1?'--var':on==2?'--bias':'--line',on?3:2),t:`<rect x="${mx-23}" y="${my-(g==null?11:21)}" width="46" height="${g==null?21:40}" rx="4" fill="var(--card)"/>`+T(mx,my+(g==null?5:-5),f(w),'middle','cf s')+(g==null?'':T(mx,my+14,f3(g),'middle','cb s'))}};
+ const es=[];for(const j of[0,1])for(const i of[0,1])es.push(edge(NX[0]+20,NY[i],NX[1]-28,NY[j],i==j?.5:.3,W1[j][i],gw1?G.gW1[j][i]:null,0,0,ns==1?1:ns==7?2:0));
+ for(const j of[0,1])es.push(edge(NX[1]+28,NY[j],NX[2]-28,OY,.52,W2[j],gw2?G.gW2[j]:null,0,0,ns==2?1:ns==5||ns==6?2:0));
+ h+=es.map(e=>e.l).join('')+es.map(e=>e.t).join('');
+ for(const i of[0,1])h+=O(NX[0],NY[i],20,'--soft','--ink2')+T(NX[0],NY[i]+5,X0[i]);
+ h+=T(NX[0],58,'počasí','middle','t2 s')+T(NX[0],284,'délka','middle','t2 s');
+ for(const j of[0,1]){h+=O(NX[1],NY[j],28,'--card',ns==6||ns==7?'--bias':'--var',3)+T(NX[1],NY[j]+5,ns>=1?f3(G.h[j]):'?','middle','cf s');const y=j?NY[1]+47:NY[0]-38;h+=T(NX[1],j?y+20:y-20,['Pohodář','Sportovec'][j],'middle','b s');h+=ns>=6?T(NX[1],y,'vina '+f3(ns>=7?G.d1[j]:G.gh[j]),'middle','cb s'):ns>=1?T(NX[1],y,'z = '+f3(G.z1[j]),'middle','cf s'):''}
+ h+=O(NX[2],OY,28,'--card',ns>=4&&ns<6?'--bias':'--var',3)+T(NX[2],OY+5,ns>=2?f3(G.yh):'?','middle','cf s')+T(NX[2],OY-58,'Vedoucí','middle','b s')+(ns>=4?T(NX[2],OY-38,'vina '+f3(G.d2),'middle','cb s'):ns>=2?T(NX[2],OY-38,'z = '+f3(G.z2),'middle','cf s'):'');
+ h+=T(NX[2]+72,OY+5,'y = 1','middle','cg b s')+(ns>=3?T(NX[2]+20,OY+62,'ztráta '+f3(G.L),'middle','cg b'):'');
+ $('net').innerHTML=h;
+ const S=[`Začátek. Modrá čísla na spojích jsou váhy. Parta zná počasí 1 a délku 2.`,
+ `Tam, vrstva 1. Každý sečte „váha × vstup“ (z) a převede sigmoidou na postoj. Pohodář ${f3(G.h[0])}, Sportovec ${f3(G.h[1])}.`,
+ `Tam, vrstva 2. Vedoucí sečte postoje se svými vahami: z = ${f3(G.z2)}. Předpověď ŷ = ${f3(G.yh)}.`,
+ `Ztráta. Správně bylo 1, takže 𝓛 = ½ · (${f3(G.yh)} − 1)² = ${f3(G.L)}.`,
+ `Zpátky, Vedoucí. Chyba ${f3(G.yh-1)} krát sklon jeho sigmoidy ${f3(G.fp2)} je ${f3(G.d2)}. Minus znamená: součet měl být větší.`,
+ `Zpátky, váhy Vedoucího. Vina ${f3(G.d2)} krát to, co přes každou váhu přišlo. Oranžová čísla jsou gradienty: ${f3(G.gW2[0])} a ${f3(G.gW2[1])}.`,
+ `Zpátky k Pohodáři a Sportovci. Vina se násobí vahou spoje, tedy vlivem: ${f3(G.gh[0])} a ${f3(G.gh[1])}. Opačná znaménka: jeden měl přidat, druhý ubrat.`,
+ `Zpátky přes jejich sigmoidy (${f3(G.d1[0])} a ${f3(G.d1[1])}) a hned gradienty jejich vah: vina krát vstup. U délky jsou dvojnásobné, protože vstup je 2.`,
+ `Oprava. Nová váha = stará − η · gradient, tady η = 1. Klikni ještě jednou a změna se provede.`];
+ $('nets').textContent=S[ns];$('nc').textContent=`krok ${ns} z ${NS-1} · hotových kol učení: ${round}`;$('nb').disabled=ns<1;$('nn').textContent=ns==NS-1?'Provést opravu':'Další krok'}
+$('nn').onclick=()=>{if(ns==NS-1){const o=G.L;upd();ns=3;ndraw();$('nets').textContent=`Váhy se posunuly a nový průchod dá ŷ = ${cz(G.yh)}. Ztráta: ${cz(o)} → ${cz(G.L)}. Pokračuj dalším krokem.`}else{ns++;ndraw()}};
+$('nb').onclick=()=>{ns--;ndraw()};$('nr').onclick=nreset;$('n20').onclick=()=>{const o=pass(W1,W2).L;for(let i=0;i<20;i++)upd();ns=3;ndraw();$('nets').textContent=`Po ${round} kolech: ŷ = ${cz(G.yh)}, ztráta ${cz(o)} → ${cz(G.L)}. Sleduj váhy: Pohodáři rostou a Vedoucí na něj dá čím dál víc.`};nreset();
+/* --- jeden neuron --- */
+const F1={lin:[z=>z,()=>1],sig:[sg,z=>sg(z)*(1-sg(z))],tanh:[Math.tanh,z=>1-Math.tanh(z)**2],relu:[z=>Math.max(0,z),z=>z>0?1:0]};let on={k:'sig',w:[.5,-.25],y:1,e:1},hist=[];
+const PRE={s:{k:'sig',w:[.5,-.25],y:1,e:1},sat:{k:'sig',w:[3,1],y:0,e:1},dead:{k:'relu',w:[-1,-.5],y:1,e:1},big:{k:'lin',w:[.5,-.25],y:1,e:1}};
+const st1=()=>{const z=on.w[0]+2*on.w[1],[f,d]=F1[on.k],yh=f(z);return{z,yh,d:d(z),l:.5*(yh-on.y)**2}};
+const big=v=>Math.abs(v)>=1e9?'přes miliardu':Math.abs(v)>=100?Math.round(v).toLocaleString('cs').replace('-','−'):cz(v,Math.abs(v)<.01&&v!=0?4:3);
+function one(msg){const s=st1(),[f,d]=F1[on.k],X=z=>260+z*36,Y=v=>150-v*70,cl=v=>Math.max(-1.35,Math.min(1.75,v)),xs=span(-6,6,240),seg=g=>P(xs.filter(z=>g(z)<=1.75&&g(z)>=-1.35).map(z=>[X(z),Y(g(z))]),g==f?'--var':'--bias',g==f?3.5:2.5,g==f?'':dash);
+ const inside=Math.abs(s.z)<=6&&s.yh<=1.75&&s.yh>=-1.35;let t='';if(inside){const q=Math.hypot(1*36,s.d*70),k=60/q;t=L(X(s.z-k),Y(s.yh-k*s.d),X(s.z+k),Y(s.yh+k*s.d),'--noise',4)+O(X(s.z),Y(s.yh),6,'--noise','--card')}else t=T(476,240,'neuron je mimo graf, z = '+big(s.z),'end','cg b');
+ $('one').innerHTML=[-1,0,1].map(v=>L(44,Y(v),476,Y(v),v?'--line':'--ink2',1.2)+T(36,Y(v)+5,(''+v).replace('-','−'),'end','t2 s')).join('')+[-6,-4,-2,0,2,4,6].map(z=>T(X(z),262,(''+z).replace('-','−'),'middle','t2 s')).join('')+seg(d)+seg(f)+t+T(486,Y(0)-8,'z','end','t2');
+ for(const i of[1,2]){$('w'+i).value=on.w[i-1];$(`w${i}v`).textContent=cz(on.w[i-1],2)}pick('act',on.k);
+ $('oz').textContent=big(s.z);$('oy').textContent=big(s.yh);$('of').textContent=big(s.d);$('ol').textContent=big(s.l);$('onei').textContent=`správně y = ${on.y}, krok η = ${on.e}`;
+ const g=(s.yh-on.y)*s.d;$('ones').textContent=(msg?msg+' ':'')+`Gradient: (${big(s.yh-on.y)}) · ${big(s.d)} · x = (${big(g)}; ${big(2*g)}).`}
+function step1(n){const a=st1().l;for(let i=0;i<n;i++){const s=st1(),g=(s.yh-on.y)*s.d;on.w=[on.w[0]-on.e*g,on.w[1]-on.e*2*g]}const b=st1().l;pick('pre','');one(`Ztráta ${big(a)} → ${big(b)}.`+(b>a?' Krok přeskočil cíl a skončil dál.':b==a&&a>0?' Nic se nezměnilo.':a-b<.02*a&&a>1e-3?' Skoro žádná změna.':''))}
+onpick('pre',k=>{on={...PRE[k],w:[...PRE[k].w]};one()});onpick('act',k=>{on.k=k;pick('pre','');one()});for(const i of[1,2])$('w'+i).oninput=e=>{on.w[i-1]=+e.target.value;pick('pre','');one()};$('s1').onclick=()=>step1(1);$('s10').onclick=()=>step1(10);pick('pre','s');one();
+/* --- softmax --- */
+let sc=0;const CN=['hory','koupaliště','kino'];
+function soft(){const z=[0,1,2].map(i=>+$('q'+i).value),e=z.map(Math.exp),s=e.reduce((a,b)=>a+b),p=e.map(v=>v/s);z.forEach((v,i)=>$(`q${i}v`).textContent=cz(v,1));
+ $('sm').innerHTML=p.map((v,i)=>{const y=20+i*64;return T(112,y+27,CN[i],'end',i==sc?'b cg':'')+`<rect x="122" y="${y}" width="320" height="40" rx="6" fill="var(--soft)"/><rect x="122" y="${y}" width="${Math.max(2,320*v)}" height="40" rx="6" fill="var(${i==sc?'--noise':'--var'})"/>`+T(452,y+27,cz(v,3),'start','b')}).join('');
+ $('sms').textContent=`Součet je vždy 1. Správná třída (${CN[sc]}) dostala ${cz(p[sc])}, takže ztráta je −log ${cz(p[sc])} = ${cz(-Math.log(p[sc]))}. Gradient ŷ − y = (${p.map((v,i)=>cz(v-(i==sc))).join('; ')}).`}
+for(const i of[0,1,2])$('q'+i).oninput=soft;onpick('cls',k=>{sc=+k;soft()});soft();
+/* --- pripady --- */
+const Q=[['Neuron se sigmoidou má z = 8 a správná odpověď je 0. Ztráta je velká, ale po sto krocích je skoro stejná.','s','Sigmoida je na plochém kraji. Sklon je asi 0,0003, takže i velká chyba dá skoro nulový gradient.'],['Neuron ve skryté vrstvě dává pro úplně všechna data přesně 0 a jeho váhy se nemění.','d','Součet je vždy záporný, ReLU dá nulu i nulový sklon. Pomůže třeba Leaky ReLU, které má i v záporné části malý sklon.'],['Ztráta jde 0,5 → 8 → 128 → 2048.','e','Každý krok přeskočí cíl a skončí dál, než začal. Je potřeba menší learning rate.'],['Síť s deseti vrstvami odděluje dvě skupiny bodů vždycky jen rovnou čarou.','l','Vrstvy se složily do jediné lineární. Mezi nimi chybí nelineární aktivace.']];let qi=0;
+function qz(){$('qz').textContent=Q[qi][0];$('qzs').textContent='Vyber odpověď.'}$('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){qi=(qi+1)%Q.length;qz()}else if(a)$('qzs').textContent=(a==Q[qi][1]?'Správně. ':'Ne. ')+Q[qi][2]};qz();
+/* --- kresby --- */
+const sigP=(x0,y0,sx,sy)=>P(span(-6,6,60).map(z=>[x0+z*sx,y0-sg(z)*sy]),'--var',3);
+drawer([[
+[[['x₁',60],['x₂',130],['x₃',200]].map(([t,y])=>O(50,y,18,'--soft','--ink2')+T(50,y+5,t)).join(''),'Vstupy pod sebe. To jsou informace, které neuron dostane.'],
+[O(230,130,34)+T(230,138,'Σ','middle','b')+A(70,60,202,112)+A(70,130,194,130)+A(70,200,202,148)+T(140,72,'w₁','middle','b')+T(125,122,'w₂','middle','b')+T(140,192,'w₃','middle','b'),'Spoje do kroužku se sumou. U každého je váha: vstup krát váha a všechno sečíst.'],
+[O(230,255,18,'--soft','--ink2')+T(230,260,'1')+A(230,236,230,166)+T(242,208,'w₀ = b = −ϑ','start','b'),'Zdola konstantní jednička s vahou w₀. To je bias, tedy záporný práh.'],
+[A(264,130,336,130)+T(300,118,'z','middle','b'),'Výsledek součtu je z, vnitřní potenciál.'],
+[R(338,96,68,68,'--card','--var')+sigP(372,150,5,40),'Aktivační funkce. Musí být nelineární, jinak nemá smysl skládat vrstvy.'],
+[A(407,130,488,130,'--var')+T(450,118,'ŷ','middle','b'),'Výstup neuronu ŷ.'],
+[T(260,315,'ŷ = f( Σ wᵢxᵢ + b )','middle','b'),'Připiš vzorec. Každý jeho kus je na obrázku.']],
+[[[90,240].map((y,i)=>O(45,y,19,'--soft','--ink2')+T(45,y+5,'x'+'₁₂'[i])).join(''),'Dva vstupy.'],
+[[90,240].map((y,j)=>[90,240].map(v=>L(66,v,192,y,'--ink2',1.5)).join('')+O(218,y,26)+T(218,y+5,'h'+'₁₂'[j])).join('')+T(128,72,'W₁ (2×2)','middle','b'),'Skrytá vrstva. Každý s každým, proto plně propojená. W má řádky neurony, sloupce vstupy.'],
+[[90,240].map(y=>L(244,y,356,165,'--ink2',1.5)).join('')+O(380,165,26)+T(380,170,'ŷ')+T(318,100,'W₂ (1×2)','middle','b'),'Výstupní neuron.'],
+[A(60,30,400,30,'--var',3)+T(230,20,'tam: z = W h,  h = f(z)','middle','cf b'),'Dopředný průchod zleva doprava: v každé vrstvě součet a aktivace.'],
+[A(407,165,446,165,'--ink')+R(448,145,54,40,'--card','--noise')+T(475,170,'𝓛','middle','cg b')+T(475,205,'loss','middle','cg'),'Na konci ztráta porovná ŷ se správným y.'],
+[A(440,300,60,300,'--bias',3)+T(250,290,'zpátky: · f′(z),  · Wᵀ','middle','cb b'),'Zpětný průchod zprava doleva. Přes aktivaci násobím sklonem, přes váhy transponovanou maticí.'],
+[T(260,328,'gradient váhy = vina neuronu × co váhou přišlo','middle','cb b'),'To je výsledek, který chci. Má stejný rozměr jako W.']],
+[[L(30,150,240,150,'--ink2',1.5)+L(135,150,135,40,'--ink2',1.5)+L(290,150,500,150,'--ink2',1.5)+L(395,150,395,40,'--ink2',1.5)+T(135,26,'sigmoida','middle','b')+T(395,26,'ReLU','middle','b')+T(246,145,'z','start','t2')+T(508,145,'z','middle','t2'),'Dvoje osy vedle sebe, vodorovně součet z.'],
+[sigP(135,150,17,90)+L(30,60,240,60,'--line',1.5,dash)+T(148,56,'1','start','t2'),'Sigmoida: esíčko mezi 0 a 1. V nule má hodnotu 0,5.'],
+[P([[290,150],[395,150],[492,53]],'--var',3),'ReLU: vlevo nula, vpravo přímka se sklonem 1.'],
+[L(30,300,240,300,'--ink2',1.5)+L(135,300,135,195,'--ink2',1.5)+L(290,300,500,300,'--ink2',1.5)+L(395,300,395,195,'--ink2',1.5)+T(16,250,'sklon','middle','t2','transform="rotate(-90 16 250)"'),'Pod ně další osy, tentokrát pro sklon f′(z).'],
+[P(span(-6,6,60).map(z=>[135+z*17,300-sg(z)*(1-sg(z))*90]),'--bias',3)+T(143,260,'max 0,25','start','cb b'),'Sklon sigmoidy: malý kopeček, nejvýš jen čtvrtina. Na krajích nula.'],
+[T(52,290,'mizí','middle','cb')+T(220,290,'mizí','middle','cb'),'Na krajích gradient mizí. Přes více vrstev se tahle malá čísla násobí mezi sebou.'],
+[P([[290,300],[395,300]],'--bias',3.5)+P([[395,210],[492,210]],'--bias',3.5)+T(445,200,'1','middle','cb b')+T(342,288,'0 (mrtvé)','middle','cb'),'Sklon ReLU: vpravo stále 1, nic se neztrácí. Vlevo 0, neuron se tam neučí.']]]);
+cards('mlr-B04',[['Napiš výstup jednoho neuronu. Jak se z prahu stane váha?','ŷ = f(Σ w<sub>i</sub>x<sub>i</sub> − ϑ). Přidám vstup x<sub>0</sub> = 1 s vahou w<sub>0</sub> = −ϑ a mám jediný součet od i = 0. Práh se pak učí stejně jako ostatní váhy.','část 4, krok 1'],
+['Proč je síť s lineárními aktivacemi jen tak dobrá jako jeden neuron?','Lineární funkce lineární funkce je zase lineární. W<sub>2</sub>(W<sub>1</sub>x) = (W<sub>2</sub>W<sub>1</sub>)x, a to je jedna matice. Pro jeden výstup je to jeden neuron.','část 2, „Proč musí být nelineární“'],
+['Porovnej sigmoidu, tanh, ReLU a softmax.','Sigmoida (0, 1), sklon nejvýš 0,25, výstup u dvou tříd. Tanh (−1, 1), sklon nejvýš 1, souměrná kolem nuly. ReLU ⟨0, ∞), sklon 0 nebo 1, skryté vrstvy. Softmax z celé vrstvy udělá pravděpodobnosti se součtem 1, výstup u více tříd.','část 4, krok 2'],
+['Proč se skoková funkce nedá učit gradientem?','Její derivace je všude nula, jen v místě skoku je nekonečná (Diracův impuls). Gradient je tedy nula a krok taky. Perceptron se proto učil jiným pravidlem.','část 4, krok 2'],
+['Jaké tři činitele má gradient váhy a na čem každý závisí?','(ŷ − y) závisí na ztrátové funkci, f′(z) na aktivační funkci a x<sub>i</sub> je vstup. Tvar prvního činitele platí pro ztrátu ½(ŷ − y)².','část 4, krok 3'],
+['Jaký rozměr má gradient podle W<sub>k</sub> a proč?','Stejný jako W<sub>k</sub>, tedy počet neuronů × počet vstupů. Pro každou váhu potřebuji jedno číslo. Vzniká jako sloupec chyb (m) krát řádek vstupů (d).','část 4, krok 4'],
+['Proč se při zpětném průchodu objeví W transponovaná?','Jeden vstup ovlivnil všechny neurony další vrstvy, takže se jeho vina sčítá přes ně. Sčítání přes neurony místo přes vstupy je přesně násobení transponovanou maticí.','část 4, krok 4'],
+['Co je mizející gradient a jak mu předejít?','Zpětný průchod v každé vrstvě násobí sklonem aktivace. U sigmoidy je nejvýš 0,25, v saturaci skoro 0. Přes deset vrstev je to nejvýš asi milionina (nepočítám-li vliv vah). Pomůže ReLU, dobrá inicializace vah, batch normalization (B6) a skip connections, tedy zkratky přes vrstvy (B8).','část 2, aktivační funkce'],
+['L1, nebo L2 ztráta?','L2 umocňuje, takže je citlivá na odlehlé hodnoty. L1 je odolnější, ale nemá derivaci v nule. Kompromis je Huberova ztráta: u nuly kvadratická, dál lineární.','část 2, ztrátová funkce'],
+['Co zbude z cross-entropy, když je cíl one-hot? Co dělají váhy ω?','Jen −log pravděpodobnosti správné třídy (krát její váha). Váhy ω zvyšují cenu chyb u vzácných tříd.','část 4, krok 5'],
+['Co řídí α a β v Tversky loss?','α je váha za falešně označené pixely (FP), β za přehlédnuté (FN). Pro 0,5 a 0,5 je to 1 − Dice. Vyšší β vede k vyššímu recall, tedy méně přehlédnutým.','část 4, krok 5'],
+['Co uměl první perceptron a co mu chybělo?','Rosenblattův Mark I (postavený 1959) uměl třídy oddělit jen lineárně. Chyběly skryté vrstvy a způsob, jak je učit. To přinesla backpropagation (1986).','část 2, „Proč musí být nelineární“; perceptron bude v A10']]);
+</script></body></html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B11 · Transformery, self-attention, ViT</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+@media(max-width:560px){.mem{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}}
+.fig svg{max-width:620px;margin:0 auto}svg text{font-size:15px}svg .s{font-size:13px}svg .b{font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.f{font-size:19px;overflow-x:auto;padding:12px 16px}.f p{margin:4px 0}
+pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}code{font-size:.92em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{padding:4px 11px}.tok{display:inline-block;border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:1px 7px;margin:2px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+.tok.hi{border-color:var(--bias);box-shadow:inset 0 -3px var(--bias)}input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:40px}input[type=number]{width:78px}
+table.mx{width:auto}table.mx td,table.mx th{padding:6px 9px;text-align:center}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.3;margin:0 4px}.fr>span{padding:1px 6px}.fr>span:first-child{border-bottom:1.5px solid var(--ink)}
+canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border-radius:8px}
+.hat{position:relative;display:inline-block}.hat::before{content:"^";position:absolute;left:0;right:0;top:-.42em;text-align:center;line-height:1.6;font-weight:400}
+@media(max-width:560px){.fig{padding:12px 6px}.fig>:not(svg){margin-left:6px;margin-right:6px}main{padding-left:12px;padding-right:12px}}
+@media(max-width:560px){table{font-size:14px}th,td{padding:6px 7px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast B (Chmelík) · přednáška 11, snímky 10–46 a 49–51</p>
+<h1>Transformery, self-attention a vision transformer</h1>
+<p class="lead">Slovo „koruna“ znamená pokaždé něco jiného. Jak to má síť poznat? Podívá se na ostatní slova ve větě. Celý transformer je postavený kolem téhle jediné myšlenky.</p>
+<p class="toc">Jak to číst: části 1–3 popořadě, v klidu. Jediný velký vzorec je v části 4, a to až po ručním výpočtu. Části 5–8 jsou trénink na zkoušku. Navazuje stránka B12 se stejným příkladem.</p>
+
+<h2>1 · Příběh: porada u kulatého stolu</h2>
+<p>Přečti si tři věty:</p>
+<ul><li>Král si nasadil <b>korunu</b>.</li><li><b>Koruna</b> stromu roste.</li><li>Česká <b>koruna</b> posílila.</li></ul>
+<p>Jedno slovo, tři významy. Ty je rozlišíš hned, protože vidíš <b>sousední slova</b>. Tomu se říká <b>kontext</b>.</p>
+<p>Teď si slova věty představ jako <b>lidi na poradě u kulatého stolu</b>. Koruna přijde a neví, kdo vlastně je. Rozhlédne se: vedle sedí Strom a naproti Roste. „Aha, tady se mluví o přírodě.“ Z porady odchází jako <b>koruna stromu</b>.</p>
+<div class="card fig"><svg id="p1" viewBox="0 0 460 260" role="img" aria-label="Kulatý stůl se slovy Koruna, Stromu, Roste; Koruna nejvíc poslouchá Strom"></svg></div>
+<div class="scroll"><table><tr><th>Na poradě</th><th>V transformeru</th></tr>
+<tr><td>člověk u stolu</td><td><b>token</b>, tady jedno slovo</td></tr>
+<tr><td>co o sobě ví, když přijde</td><td><b>embedding</b> x: řada čísel, která slovo popisuje</td></tr>
+<tr><td>jak moc koho poslouchá</td><td><b>váhy attention</b>, dohromady dají 1</td></tr>
+<tr><td>s čím z porady odejde</td><td>nový vektor z, už podle kontextu</td></tr></table></div>
+<p><b>Nejdůležitější myšlenka:</b> každé slovo se přepíše na <b>vážený průměr</b> slov ve větě. Váhy si síť spočítá sama podle toho, kdo je pro koho důležitý.</p>
+<p>Jmenuje se to <b>self-attention</b>: attention je pozornost a self (samo na sebe) proto, že věta poslouchá sama sebe.</p>
+
+<h2>2 · Pojmy jeden po druhém</h2>
+<h3>Slovo jako místo na mapě</h3>
+<p>Síť umí jen čísla. Každé slovo proto dostane <b>embedding</b>, tedy pár čísel, a s nimi místo na mapě. Slova s podobným významem leží blízko sebe. (Jak mapa vznikne, je v otázce B12.)</p>
+<div class="card fig"><svg id="p2" viewBox="0 0 460 330" role="img" aria-label="Mapa slov se třemi shluky a slovem koruna mezi nimi"></svg></div>
+<p>Vidíš tři čtvrti: klenoty, peníze a rostliny. A <b>koruna</b> stojí mezi nimi, trochu blíž k penězům. Má totiž <b>jen jedno místo pro všechny tři významy</b>. Je to kompromis a pro každou konkrétní větu je špatně.</p>
+<p>Attention tenhle bod posune: ve větě o stromu k rostlinám, ve větě o bance k penězům.</p>
+
+<h3>Podobnost dvou slov: skalární součin</h3>
+<p>Kdo je pro koho důležitý? Změří se to <b>skalárním součinem</b> (dot product): vynásobím první čísla, vynásobím druhá čísla a sečtu. Třeba (1, 1) a (2, 0) dá 1·2 + 1·0 = 2.</p>
+<p><b>Velký skalární součin = vektory míří stejným směrem. Kolem nuly = nemají nic společného. Záporný = míří proti sobě.</b></p>
+
+<h3>Tři role: otázka, cedulka, obsah</h3>
+<p>Na poradě každý dělá tři věci najednou:</p>
+<div class="card fig"><svg id="p3" viewBox="0 0 460 200" role="img" aria-label="Z jednoho vektoru x vzniknou tři: query, key a value"></svg></div>
+<ul><li><b>Query</b> (dotaz, q) = <b>co hledám.</b> Koruna: „Mluví se tu o přírodě, nebo o penězích?“</li>
+<li><b>Key</b> (klíč, k) = <b>co nabízím.</b> Cedulka na klopě. Strom má na cedulce „příroda“.</li>
+<li><b>Value</b> (hodnota, v) = <b>co opravdu předám</b>, když mě někdo poslouchá.</li></ul>
+<p>Koruna porovná svůj dotaz se všemi cedulkami. Kde to sedí, tam poslouchá víc. Pak si odnese směs toho, co lidé řekli.</p>
+<p>Přednáška to přirovnává ke knihovně: lístek s přáním je query, štítek na šuplíku key, kniha uvnitř value. Rozdíl je, že attention <b>neotevře jeden šuplík, ale vezme si trochu z každého</b>.</p>
+<p>Proč nestačí jeden vektor pro všechno? Protože „co hledám“ a „co nabízím“ jsou jiné otázky. Koruna potřebuje Strom hodně, Strom korunu skoro vůbec. Navíc by si slovo bylo nejpodobnější samo a poslouchalo by hlavně sebe.</p>
+
+<h3>Víc hlav: víc porad najednou</h3>
+<p>„Královská koruna klesla na ceně.“ O čem je věta? O klenotu <b>i</b> o penězích. Jedna porada zvládne jen jedno téma, proto se jich vede víc naráz. Každá má vlastní dotazy a cedulky.</p>
+<div class="card fig"><svg id="p4" viewBox="0 0 460 170" role="img" aria-label="Dvě hlavy: první dává váhu slovu ceně, druhá slovu královská"></svg></div>
+<p><b>Multi-head attention = několik attention vedle sebe, každá se dívá jinak.</b> Výsledky se přilepí k sobě a smíchají jednou maticí. V přednášce se jedna hlava dívá na osu peněz a dá slovu „cena“ váhu 0,77, druhá na osu klenotů a dá slovu „královská“ 0,51.</p>
+
+<h3>Čísla židlí: poziční kódování</h3>
+<p>U kulatého stolu není vidět, kdo mluvil první. Pro attention jsou „auto minulo dítě“ a „dítě minulo auto“ stejná hromádka slov, protože součet na pořadí nezáleží.</p>
+<p>Proto každý dostane <b>číslo židle</b>: k vektoru slova se přičte vektor, který kóduje jeho pozici.</p>
+<div class="card fig"><svg id="p5" viewBox="0 0 460 210" role="img" aria-label="Vlny různých délek; každá pozice má jinou kombinaci hodnot"></svg></div>
+<p>Původní článek používá <b>vlny různých délek</b>. Je to jako hodiny: vteřinová ručička běhá rychle, hodinová pomalu, a dohromady poznáš každý okamžik. Tady poznáš každou pozici.</p>
+<p><b>Poziční kódování = informace o pořadí přičtená ke každému tokenu.</b></p>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--focus)"><b>Query: co hledám</b><span>Key je, co nabízím. Value je, co předám.</span></div><div style="--c:var(--var)"><b>Attention = vážený průměr</b><span>Váhy si síť počítá z podobnosti dotazu a klíče.</span></div><div style="--c:var(--bias)"><b>Pořadí se musí dodat</b><span>Attention sama je neví. Proto poziční kódování.</span></div></div>
+<details class="ask"><summary>Zkus si: ve větě „Banka zvýšila kurz koruny“ má token koruna největší váhu u slova banka. Co se stane s jeho vektorem?</summary><p>Posune se na mapě směrem k penězům, protože si do průměru přimíchá hlavně hodnotu slova banka.</p></details>
+<details class="ask"><summary>Zkus si: proč nejsou query a key totéž?</summary><p>Protože „co hledám“ a „co nabízím“ se liší. Bez toho by moje pozornost k tobě byla vždy stejná jako tvoje ke mně.</p></details>
+<details class="ask"><summary>Zkus si: přeházíš slova ve větě a poziční kódování vynecháš. Co se změní na výstupu?</summary><p>Jen pořadí výstupů. Každé slovo dostane přesně tentýž nový vektor jako předtím.</p></details>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<p>Mapa je z přednášky, slova jsou přeložená. Červená je koruna. Čáry ukazují, koho poslouchá: čím tlustší, tím víc. Kosočtverec je její nové místo.</p>
+<ol><li>Zvol větu <b>rostliny</b> a nech projekce <b>vypnuté</b> (query, key i value jsou tentýž vektor). Koruna dá 0,80 sama sobě a skoro se nepohne. Je pořád blíž penězům.</li><li><b>Zapni</b> naučené projekce W<sup>Q</sup> a W<sup>K</sup>. Teď poslouchá sousedy a skočí mezi rostliny.</li><li>Zkus <b>peníze</b> a <b>klenoty</b>. Stejné slovo, jiné místo.</li><li>Dej <b>Zamíchat pořadí</b>. Řádky v tabulce se přeházejí, ale výsledek se nezmění. Proto je potřeba poziční kódování.</li></ol>
+<div class="card fig"><div class="ctl" id="pre"><button data-s="0 1 5 2">klenoty</button><button data-s="9 8 5 10">peníze</button><button data-s="11 12 5 13">rostliny</button><button id="mix">Zamíchat pořadí</button></div>
+<div class="ctl"><button id="proj">Projekce W<sup>Q</sup>, W<sup>K</sup>: vypnuté</button></div>
+<p class="small">Vlastní věta: klikáním přidáš nebo ubereš slovo (nejvýš pět vedle koruny).</p><div class="chips" id="words"></div>
+<svg id="att" viewBox="0 0 460 330" role="img" aria-label="Mapa slov s pozorností slova koruna"></svg>
+<div class="scroll"><table class="mx" id="am"></table></div><p class="small">Řádek = kdo poslouchá, sloupec = koho. Každý řádek dá dohromady 1. V rámečku je koruna.</p><p class="say" id="asay" aria-live="polite"></p></div>
+
+<h2>4 · Vzorec po kouscích</h2>
+<h3>Nejdřív rukou: dva tokeny, bez projekcí</h3>
+<p>Zmenšíme mapu na dvě čísla: první říká „příroda“, druhé „peníze“. Koruna je napůl: <b>(1, 1)</b>. Strom je <b>(2, 0)</b>, banka <b>(0, 2)</b>. Věta: „koruna stromu“.</p>
+<ol><li><b>Podobnost.</b> Koruna s korunou: 1·1 + 1·1 = 2. Koruna se stromem: 1·2 + 1·0 = 2.</li>
+<li><b>Zmenšit a softmax.</b> Obojí vydělím √2, vyjde 1,41 a 1,41. Jsou stejná, takže váhy jsou <b>0,5 a 0,5</b>.</li>
+<li><b>Vážený průměr.</b> 0,5·(1, 1) + 0,5·(2, 0) = <b>(1,5; 0,5)</b>.</li></ol>
+<p>Koruna se posunula k přírodě. Kdyby vedle seděla banka, vyjde stejným postupem (0,5; 1,5). <b>Stejné slovo, dva různé vektory.</b></p>
+
+<h3>Značky</h3>
+<div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>Na poradě</th></tr>
+<tr><td>n</td><td>„en“</td><td>kolik lidí sedí u stolu (tokenů ve větě)</td></tr>
+<tr><td>X</td><td>„velké iks“</td><td>tabulka, řádek na člověka: jeho embedding</td></tr>
+<tr><td>W<sup>Q</sup>, W<sup>K</sup>, W<sup>V</sup></td><td>„vé kvé, vé ká, vé vé“</td><td>tři naučené tabulky čísel, které z embeddingu udělají otázku, cedulku a obsah</td></tr>
+<tr><td>Q, K, V</td><td>„kvé, ká, vé“</td><td>otázky, cedulky a obsahy všech lidí, řádek na člověka</td></tr>
+<tr><td>K<sup>⊤</sup></td><td>„ká transponované“</td><td>tabulka K otočená na bok, aby šla násobit</td></tr>
+<tr><td>d<sub>k</sub></td><td>„dé ká“</td><td>kolik čísel má jeden klíč</td></tr>
+<tr><td>A</td><td>„velké á“</td><td>tabulka n × n: kdo koho jak moc poslouchá</td></tr></table></div>
+<p>Násobení maticí tu znamená jediné: z vektoru udělám jiný vektor tak, že jeho čísla smíchám podle naučeného předpisu. Je to plně propojená vrstva bez aktivace.</p>
+
+<h3>Tři tokeny s query, key a value</h3>
+<p>Věta <b>„Koruna stromu roste“</b>. Roste má (1, 0). Hodnoty necháme stejné jako embeddingy, V = X. Naučené matice ať jsou:</p>
+<div class="card f"><p>W<sup>Q</sup>: q = (2 · peníze, 0) &nbsp;&nbsp;&nbsp; W<sup>K</sup>: k = (příroda − peníze, peníze)</p></div>
+<div class="scroll"><table><tr><th>Token</th><th>x (příroda, peníze)</th><th>q: co hledám</th><th>k: co nabízím</th></tr>
+<tr><td>koruna</td><td>(1, 1)</td><td><b>(2, 0)</b></td><td>(0, 1)</td></tr><tr><td>stromu</td><td>(2, 0)</td><td>(0, 0)</td><td>(2, 0)</td></tr><tr><td>roste</td><td>(1, 0)</td><td>(0, 0)</td><td>(1, 0)</td></tr></table></div>
+<p>Koruna se ptá: „Je tu někdo čistě přírodní?“ Její vlastní cedulka na to neodpovídá, stromova ano. Počítáme <b>řádek koruny</b>:</p>
+<div class="scroll"><table><tr><th>Krok</th><th class="num">koruna</th><th class="num">stromu</th><th class="num">roste</th></tr>
+<tr><td>1. skóre q · k</td><td class="num">2·0 + 0·1 = 0</td><td class="num">2·2 = 4</td><td class="num">2·1 = 2</td></tr>
+<tr><td>2. dělit √d<sub>k</sub> = √2</td><td class="num">0</td><td class="num">2,83</td><td class="num">1,41</td></tr>
+<tr><td>3. umocnit e<sup>…</sup></td><td class="num">1,00</td><td class="num">16,92</td><td class="num">4,11</td></tr>
+<tr><td>4. dělit součtem 22,03</td><td class="num"><b>0,05</b></td><td class="num"><b>0,77</b></td><td class="num"><b>0,19</b></td></tr></table></div>
+<p class="small">Po zaokrouhlení dají váhy 1,01, přesně je to 1.</p><p>5. Vážený průměr hodnot: 0,045·(1, 1) + 0,768·(2, 0) + 0,187·(1, 0) = <b>(1,77; 0,05)</b>.</p>
+<p>Koruna je teď skoro čistá příroda. Bez projekcí by vyšlo jen (1,40; 0,40), protože by 40 % pozornosti nechala sama sobě.</p>
+<p>Všimni si nesouměrnosti: koruna dává stromu skóre 4, strom koruně 0. (Strom má v našem příkladu nulový dotaz, takže poslouchá všechny stejně. Tahle hlava řeší jen dvojznačná slova.)</p>
+
+<h3>Celý vzorec</h3>
+<p>Klikni na každý kus. Nejdřív si zkus říct, co znamená.</p>
+<div class="card"><p class="f" style="padding:0">Attention(Q, K, V) =</p><div class="eq" id="eq"><button data-k="s" style="--c:var(--var)">QK<sup>⊤</sup><small>podobnosti</small></button>÷<button data-k="d" style="--c:var(--noise)">√d<sub>k</sub><small>zmenšení</small></button>→<button data-k="m" style="--c:var(--bias)">softmax<small>váhy A</small></button>·<button data-k="v" style="--c:var(--focus)">V<small>obsahy</small></button></div><p class="say" id="eqsay" aria-live="polite"></p>
+<p class="f" style="padding:0">Vcelku: softmax( <span class="fr"><span>QK<sup>⊤</sup></span><span>√d<sub>k</sub></span></span> ) V = A V</p></div>
+<p><b>Jednou větou:</b> porovnej každou otázku s každou cedulkou, udělej z toho váhy a podle nich zprůměruj obsahy.</p>
+
+<h3>Proč se dělí √d<sub>k</sub></h3>
+<p>Skalární součin je součet d<sub>k</sub> sčítanců. Čím delší vektory, tím větší čísla vyjdou. Přesně: když mají složky průměr 0 a rozptyl 1, má skóre rozptyl d<sub>k</sub>, tedy běžnou velikost √d<sub>k</sub>. Proto se dělí právě odmocninou.</p>
+<p>A proč to vadí? Softmax velké rozdíly přežene: jeden dostane skoro 1, ostatní nulu. Přestane se míchat a <b>gradient zmizí</b> (síť nepozná, jak se zlepšit). Vyzkoušej si to na příkladu z přednášky:</p>
+<div class="card"><div class="ctl"><label>Skóre 1 <input type="number" id="s0" value="112"></label><label>Skóre 2 <input type="number" id="s1" value="96"></label><label>Skóre 3 <input type="number" id="s2" value=""></label><label><span>d<sub>k</sub></span> <input type="number" id="dk" value="64" min="1"></label></div>
+<div class="ctl"><button id="sc" class="on">Dělit √d<sub>k</sub></button><button id="mk">Maska: dotaz je na pozici 2</button><button id="ex1">Příklad ze Slides</button><button id="ex2">Příklad s maskou</button></div><div class="scroll"><table class="mx" id="rt"></table></div><p class="say" id="rsay" aria-live="polite"></p></div>
+<ol><li>Skóre 112 a 96 vydělená osmi dají 14 a 12, váhy <b>0,88 a 0,12</b>.</li><li>Vypni dělení. Váhy skočí na 1 a 0.</li><li>Klikni na „Příklad s maskou“. Třetí skóre je nejvyšší, ale maska ho nahradí −∞ a váha je přesně 0.</li></ol>
+
+<h3>Více hlav</h3>
+<div class="card f"><p>MultiHead = Concat(head<sub>1</sub>, …, head<sub>h</sub>) W<sup>O</sup></p><p>head<sub>i</sub> = Attention(QW<sub>i</sub><sup>Q</sup>, KW<sub>i</sub><sup>K</sup>, VW<sub>i</sub><sup>V</sup>)</p></div>
+<p>Concat = přilepit vedle sebe. W<sup>O</sup> = matice, která názory hlav smíchá. Základní model má vektory délky d<sub>model</sub> = 512 a h = 8 hlav po 64. Protože 8 · 64 = 512, <b>stojí osm hlav stejně vah jako jedna široká</b>. Víc je jen tabulek n × n, osm místo jedné.</p>
+
+<h3>Poziční kódování</h3>
+<div class="card f"><p>PE<sub>(pos, 2i)</sub> = sin(pos / 10000<sup>2i/d</sup>)</p><p>PE<sub>(pos, 2i+1)</sub> = cos(pos / 10000<sup>2i/d</sup>)</p></div>
+<p>pos je číslo židle, i vybírá ručičku hodin (d je d<sub>model</sub>). Sudá místa vektoru mají sinus, lichá kosinus. Malé i = rychlá vlna, velké i = pomalá. Dvě pěkné vlastnosti: vektor má pořád <b>stejnou délku</b>, takže slovo nepřehluší, a podobnost dvou pozic závisí <b>jen na jejich vzdálenosti</b>.</p>
+<p class="small">Není to jediná možnost. BERT a ViT mají poziční vektory naučené. Dnešní velké jazykové modely používají většinou RoPE: místo přičítání otočí q a k o úhel podle pozice.</p>
+
+<h2>5 · Celý transformer a kde se používá</h2>
+<h3>Blok encoderu</h3>
+<p>Po poradě si každý sám v klidu promyslí, co slyšel. To je celý blok, jen se opakuje:</p>
+<div class="card fig"><svg id="p6" viewBox="0 0 460 390" role="img" aria-label="Blok encoderu a blok decoderu vedle sebe"></svg></div>
+<ul><li><b>Multi-head attention:</b> míchá informace <b>mezi</b> tokeny. To je porada.</li>
+<li><b>Feed-forward (FFN):</b> dvě plně propojené vrstvy s ReLU, na <b>každý token zvlášť</b>. To je přemýšlení doma. Vzorec: max(0, xW<sub>1</sub> + b<sub>1</sub>)W<sub>2</sub> + b<sub>2</sub>.</li>
+<li><b>Add &amp; Norm:</b> <b>Add</b> přičte původní vstup (residual jako v ResNetu, otázka B8): poznámky si doplním, nepřepíšu. <b>Norm</b> je layer normalization: čísla každého tokenu srovná na průměr 0 a rozptyl 1.</li></ul>
+<div class="card f"><p>LayerNorm(x + Sublayer(x))</p></div>
+<p>Sublayer je „to, co je v krabici“, tedy attention nebo FFN. Základní model skládá N = 6 bloků na sebe.</p>
+<h3>Blok decoderu</h3>
+<p>Decoder <b>píše</b> výstup, token po tokenu. Má proti encoderu dvě věci navíc:</p>
+<ul><li><b>Maskovaná attention.</b> Při učení má před sebou celou správnou větu. Kdyby koukal dopředu, opisoval by. Skóre budoucích slov se proto nastaví na −∞ <b>před</b> softmaxem: (2; 1; −∞) → (0,73; 0,27; 0).</li>
+<li><b>Cross-attention.</b> Dotazy klade decoder, klíče a hodnoty dodává encoder. Překladatel se ptá do vedlejší místnosti, kde znají původní větu.</li></ul>
+<p>Na konci je lineární vrstva a softmax přes celý slovník: pravděpodobnost každého možného dalšího tokenu.</p>
+<p><b>Učení jde paralelně, psaní ne.</b> Při učení správné předchozí tokeny známe, takže se všechny pozice předpovídají naráz (teacher forcing). Při psaní musí token nejdřív vzniknout, než ho můžu přečíst: jeden průchod sítí na jeden token.</p>
+<h3>Co kdy použít</h3>
+<div class="scroll"><table><tr><th>Nechám si</th><th>Attention</th><th>Na co</th><th>Příklady</th></tr>
+<tr><td><b>jen encoder</b></td><td>každý vidí každého</td><td>porozumět: třídit věty, obrázky</td><td>BERT, ViT</td></tr>
+<tr><td><b>jen decoder</b></td><td>maskovaná, bez cross-attention</td><td>psát text</td><td>GPT-3, Llama, DeepSeek</td></tr>
+<tr><td><b>obojí</b></td><td>všechny tři</td><td>z věty jiná věta: překlad</td><td>původní transformer, T5</td></tr></table></div>
+<h3>Cena: každý s každým</h3>
+<p>Přijde-li na poradu dvakrát víc lidí, je dvojic <b>čtyřikrát</b> víc. Tabulka A má n × n políček.</p>
+<div class="card"><label>Délka textu n = <input type="range" id="nn" min="6" max="14" step="1" value="9"><b id="nnv"></b></label><p class="say" id="nsay" aria-live="polite"></p></div>
+<p>Míchání tokenů stojí n²·d operací, u rekurentní sítě n·d². Proto má každý jazykový model <b>omezené kontextové okno</b>. Dnešní knihovny (FlashAttention) tabulku neukládají celou, takže paměť ušetří, ale násobení je pořád n².</p>
+<p><b>Co za to dostanu:</b> každé slovo vidí na každé přímo, takže se informace neztrácí po cestě jako v <b>rekurentní síti</b> (RNN, ta čte slovo po slově a nese si paměť). A nic nečeká na předchozí krok, takže učení běží <b>paralelně</b>.</p>
+<h3>Vision transformer (ViT)</h3>
+<p>Když je věta řada slov, je obrázek řada <b>čtverečků</b>.</p>
+<div class="card fig"><svg id="p7" viewBox="0 0 460 250" role="img" aria-label="Obrázek rozřezaný na čtverečky, z nich tokeny, encoder a výstup z class tokenu"></svg></div>
+<ol><li>Obrázek 224 × 224 rozřežu na čtverečky (<b>patches</b>) 16 × 16. Je jich 14 × 14 = <b>196</b>.</li>
+<li>Každý má 16 · 16 · 3 = <b>768</b> čísel (3 barvy). Rozvinu je do řady a lineární vrstvou z nich udělám token.</li>
+<li>Dopředu přidám <b>[class] token</b>, zapisovatele, který sám nic neobsahuje a jen sbírá. Tokenů je <b>197</b>.</li>
+<li>Přičtu naučené poziční vektory, jinak síť neví, kde který čtvereček byl.</li>
+<li>Projde to encoderem. Z [class] tokenu malá síť (MLP) přečte třídu.</li></ol>
+<p>Proč ne po pixelech? 224² = 50 176 tokenů by dalo tabulku o 2,5 miliardách políček. Se 197 tokeny jich je 38 809.</p>
+<p><b>ViT × CNN.</b> CNN má v sobě zabudované, že sousední pixely patří k sobě (<b>inductive bias</b>, předpoklad daný stavbou). ViT to neví a musí se to naučit z dat. Proto potřebuje víc dat nebo silnou augmentaci. Zato vidí celý obrázek hned od první vrstvy.</p>
+<p class="small">Drobný rozdíl ve stavbě: ViT normalizuje <b>před</b> attention a MLP (pre-norm): x + Sublayer(LayerNorm(x)). Hluboké sítě se tak učí stabilněji.</p>
+
+<h2>6 · Čtyři obrázky na papír</h2>
+<p>Obrázek B je srdce otázky, ten musíš umět vždycky. Klikej „Další tah“, kresli zároveň a říkej větu nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0" class=on>A · Proč kontext</button><button data-d="1">B · Q, K, V</button><button data-d="2">C · Encoder a decoder</button><button data-d="3">D · ViT</button></div>
+<div class="card fig"><svg id="draw" viewBox="0 0 460 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<ol class="oral">
+<li><b>Proč to existuje.</b> Obrázek A.<p class="say2">Statický embedding dá slovu koruna jediný vektor, i když může jít o strom, peníze nebo krále. Potřebuju, aby se vektor změnil podle okolních slov. To dělá self-attention.</p></li>
+<li><b>Query, key, value.</b> Obrázek B.<p class="say2">Z každého tokenu udělám třemi naučenými maticemi dotaz, klíč a hodnotu. Dotaz je, co hledám, klíč, co nabízím, a hodnota, co předám.</p></li>
+<li><b>Vzorec.</b> Napíšu ho pod obrázek.<p class="say2">QK transponované jsou podobnosti každého s každým. Vydělím odmocninou z d<sub>k</sub>, protože rozptyl skóre roste s délkou vektoru a softmax by se nasytil. Softmax z nich udělá váhy a těmi zprůměruju hodnoty.</p></li>
+<li><b>Multi-head a pozice.</b><p class="say2">Hlav je víc, každá se dívá jinak, výsledky se spojí a promíchají. Attention nezná pořadí, takže se k embeddingu přičítá poziční kódování.</p></li>
+<li><b>Architektura.</b> Obrázek C.<p class="say2">Encoder má v bloku attention a feed-forward, kolem každého residual a normalizaci. Decoder má navíc masku, aby neviděl budoucnost, a cross-attention, kde se ptá encoderu. BERT je jen encoder, GPT jen decoder.</p></li>
+<li><b>Vision transformer.</b> Obrázek D.<p class="say2">Obrázek rozřežu na 196 čtverečků 16 krát 16, z každého je token, přidám class token a pozice a pustím je encoderem. Chybí zabudovaná lokálnost, proto chce víc dat než CNN.</p></li>
+<li><b>Cena a přínos.</b><p class="say2">Cena roste s druhou mocninou délky. Výhodou je paralelní učení a přímý pohled na libovolně vzdálený token, což rekurentní síť neumí.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Tohle je zkouška, ne výklad. Když nevíš, u odpovědi je napsané, ke které části se vrátit. Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>V je value, 𝒱 je slovník.</b> V přednášce se píšou podobně. A K je tu matice klíčů, v jiných přednáškách počet filtrů.</li>
+<li><b>d<sub>k</sub> je počet čísel klíče</b>, ne jeho délka jako vzdálenost.</li>
+<li><b>Maska patří před softmax.</b> Kdyby se váhy nulovaly až po něm, řádek by nedal dohromady 1.</li>
+<li><b>„Encoder a decoder vidí všechny Q, K, V“ není pravda.</b> Encoder nikdy nevidí dotazy decoderu a maskovaná attention nevidí budoucnost.</li>
+<li><b>Attention není většina vah.</b> V bloku encoderu mají dvě třetiny vah feed-forward vrstvy (2,1 milionu proti 1,05).</li>
+<li><b>Mapa slov v části 3 má projekce naučené jen na tři ukázkové věty.</b> U namíchané věty prostě jeden význam převáží. I proto se používá víc hlav.</li>
+<li><b>Skalární součin není normovaný.</b> Delší vektor dá větší skóre, není to kosinová podobnost.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 11 (Slides). Ze Slides jsou souřadnice slov, matice projekcí v ukázce, příklad 112 a 96, maska a všechny velikosti. Vlastní jsou příběh s poradou, český překlad slov a ruční příklad s čísly (příroda, peníze) včetně jeho matic.</p>
+
+</main>
+<script>
+const KEY="mlr-B11";
+const $=s=>document.getElementById(s),cz=(v,d=2)=>(Object.is(+v.toFixed(d),-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const mkr=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const L=(x1,y1,x2,y2,c='--ink',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="2" ${o}/>`,
+T=(x,y,t,a='middle',k='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}">${t}</text>`,
+R=(x,y,w,h,c='--ink',f='none',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${f=='none'?f:`var(${f})`}" stroke="var(${c})" stroke-width="2" ${o}/>`,
+BX=(x,y,w,h,t,c='--ink',k='')=>R(x,y,w,h,c,'--card')+t.split('|').map((s,i,a)=>T(x+w/2,y+h/2+5+(i-(a.length-1)/2)*17,s,'middle',k)).join(''),
+A=(x1,y1,x2,y2,c='--ink',w=2,o='')=>{const a=Math.atan2(y2-y1,x2-x1),q=8+w,p=s=>`${(x2-q*Math.cos(a+s)).toFixed(1)} ${(y2-q*Math.sin(a+s)).toFixed(1)}`;return`<path d="M${x1} ${y1}L${x2-6*Math.cos(a)} ${y2-6*Math.sin(a)}" stroke="var(${c})" stroke-width="${w}" fill="none" ${o}/><path d="M${x2} ${y2}L${p(.42)}L${p(-.42)}Z" fill="var(${c})"/>`},
+C0=(x,y,r,c,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(${c})" ${o}/>`;
+const W=['král','královna','klenot','diamant','královský','koruna','mince','měna','investice','banka','cena','strom','větev','list','rostlina','roste','voda','zelená'];
+const E=[[-1.6826,2.027],[-1.3566,1.8049],[-1.3566,1.8049],[-1.6968,2.071],[-1.5642,1.9591],[.9402,.7947],[2.4628,.3971],[1.6404,.2862],[2.3034,.308],[2.7723,.3394],[3,.4704],[-.7066,-1.6882],[-.7092,-1.5514],[-.7527,-1.6327],[-.8036,-1.7955],[-.8999,-2.0522],[-.7756,-1.7394],[-.8147,-1.8031]],WQ=[[.4984,-1.4354],[-1.2144,1.2026]],WK=[[1.2884,.1488],[-.5444,2.2112]];
+const G=i=>i<5?0:i==5?3:i<11?1:2,GN=['klenoty','peníze','rostliny'],GC=['--focus','--bias','--noise'],RED='#d33',CT=[0,1,2].map(g=>{const q=E.filter((_,i)=>G(i)==g);return[0,1].map(k=>q.reduce((s,v)=>s+v[k],0)/q.length)});
+const MX=x=>20+(x+2.4)/5.9*420,MY=y=>318-(y+2.6)/5.3*306,mul=(x,M)=>[x[0]*M[0][0]+x[1]*M[1][0],x[0]*M[0][1]+x[1]*M[1][1]];
+function attn(ix,pr){const X=ix.map(i=>E[i]),Q=pr?X.map(x=>mul(x,WQ)):X,K=pr?X.map(x=>mul(x,WK)):X,A=Q.map(q=>{const s=K.map(k=>(q[0]*k[0]+q[1]*k[1])/Math.SQRT2),m=Math.max(...s),e=s.map(v=>Math.exp(v-m)),u=e.reduce((a,b)=>a+b);return e.map(v=>v/u)});return{A,Z:A.map(r=>[0,1].map(k=>r.reduce((s,a,j)=>s+a*X[j][k],0)))}}
+const map=()=>L(MX(0),12,MX(0),318,'--line')+L(20,MY(0),440,MY(0),'--line')+E.map((v,i)=>i==5?'':C0(MX(v[0]),MY(v[1]),5,GC[G(i)],'opacity=".35"')).join('')+T(MX(-1.55),20,'klenoty','middle','b')+T(MX(2.72),MY(1.0),'peníze','middle','b')+T(MX(-.78),MY(-2.45),'rostliny','middle','b');
+const red=(x,y,t,a='start')=>`<circle cx="${x}" cy="${y}" r="8" fill="${RED}"/><text x="${x+(a=='start'?12:-12)}" y="${y-9}" text-anchor="${a}" class="b">${t}</text>`;
+/* --- obrazky --- */
+const per=(x,y,t,c)=>C0(x,y-22,13,c)+`<path d="M${x-22} ${y+20}q0 -30 22 -30t22 30z" fill="var(${c})"/>`+T(x,y+38,t,'middle','b');
+$('p1').innerHTML=`<ellipse cx="232" cy="122" rx="88" ry="44" fill="var(--soft)" stroke="var(--ink2)" stroke-width="2"/>`+A(140,190,344,84,'--focus',9)+A(150,206,344,196,'--focus',4)+per(100,200,'Koruna','--focus')+per(385,70,'Stromu','--noise')+per(385,200,'Roste','--noise')+T(215,118,'0,77','middle','b')+T(250,224,'0,19','middle','b')+T(100,30,'„O čem se','middle')+T(100,50,'tu mluví?“','middle')+A(100,60,100,150,'--ink2',1.5,'stroke-dasharray="3 4"');
+$('p2').innerHTML=map()+[[0,'král',1],[1,'královna',1],[9,'banka',-1],[7,'měna',-1],[12,'větev',1],[15,'roste',1]].map(([i,t,s])=>T(MX(E[i][0])+(i==0?-12:i==9?0:s>0?14:0),MY(E[i][1])+(i==0?5:i==1?8:i==12?0:i==15?6:22),t,i==0?'end':s>0?'start':'middle','s')).join('')+[0,1,2].map(g=>{const c=[MX(E[5][0]),MY(E[5][1])],q=[MX(CT[g][0]),MY(CT[g][1])];return A(c[0]+(q[0]-c[0])*.12,c[1]+(q[1]-c[1])*.12,c[0]+(q[0]-c[0])*[.55,.6,.82][g],c[1]+(q[1]-c[1])*[.55,.6,.82][g],'--ink2',1.5,'stroke-dasharray="4 4"')}).join('')+red(MX(E[5][0]),MY(E[5][1]),'koruna?');
+$('p3').innerHTML=BX(8,72,96,56,'koruna|x','--ink','b')+[['query q','co hledám','--focus',8,'Q'],['key k','co nabízím','--bias',74,'K'],['value v','co předám','--var',140,'V']].map(([a,b,c,y,m])=>A(108,100,196,y+26,c)+`<text x="${152}" y="${(100+y+26)/2-(m=='V'?-20:6)}" text-anchor="middle" class="s">× W<tspan dy="-5">${m}</tspan></text>`+BX(200,y,106,52,a,c,'b')+T(320,y+31,b,'start')).join('');
+$('p4').innerHTML=[['hlava 1: peníze',0,[.77,'ceně']],['hlava 2: klenoty',236,[.51,'královská']]].map(([t,x,[v,w]],h)=>T(x+112,18,t,'middle','b')+BX(x+2,112,82,34,'královská','--focus','s')+BX(x+90,112,66,34,'koruna','--ink','s')+BX(x+162,112,56,34,'ceně','--bias','s')+`<path d="M${x+123} 108C${x+123} 50 ${h?x+43:x+190} 50 ${h?x+43:x+190} 102" fill="none" stroke="var(${h?'--focus':'--bias'})" stroke-width="7"/>`+T(h?x+82:x+158,52,cz(v),'middle','b')).join('');
+$('p5').innerHTML=[0,1,2].map(k=>{const y=38+k*58,f=[1.05,.42,.13][k];let p='';for(let x=0;x<=7;x+=.05)p+=(p?'L':'M')+(118+x*45).toFixed(1)+' '+(y-20*Math.sin(x*f*1.0+.0)).toFixed(1);return T(4,y+5,['rychlá vlna','střední','pomalá'][k],'start','s')+`<path d="${p}" fill="none" stroke="var(--ink2)" stroke-width="1.5"/>`+[0,1,2,3,4,5,6,7].map(i=>C0(118+i*45,y-20*Math.sin(i*f),6,['--focus','--bias','--var'][k])).join('')}).join('')+[0,1,2,3,4,5,6,7].map(i=>T(118+i*45,200,i,'middle','s')).join('')+T(4,200,'pozice','start','s')+R(118+3*45-14,10,28,172,'--ink','none','stroke-dasharray="4 4"');
+function blok(x,dec,s=1){let h='',y=330;const bx=(t,c,hh=30)=>{y-=hh+8;return BX(x,y,150,hh,t,c,'s')};h+=T(x+75,382,dec?'co už je napsané':'vstupní věta','middle','s')+T(x+75,358,'embedding + pozice','middle','s')+A(x+75,345,x+75,326,'--ink2');
+ h+=bx(dec?'maskovaná attention':'multi-head attention','--focus');h+=bx('Add & Norm','--ink2',22);if(dec){h+=bx('cross-attention','--bias');window._cy=y+15;h+=bx('Add & Norm','--ink2',22)}h+=bx('feed-forward','--var');h+=bx('Add & Norm','--ink2',22);h+=R(x-10,y-8,170,330-y+2,'--ink2','none','stroke-dasharray="5 4"');if(!dec)window._et=y-8;else h+=A(x+75,y-10,x+75,y-32)+T(x+75,y-40,'linear + softmax → další slovo','middle','s');return h}
+$('p6').innerHTML=blok(18,0)+T(93,80,'encoder: 6×','middle','b')+blok(282,1)+T(357,18,'decoder: 6×','middle','b')+`<path d="M93 ${_et}V${_et-34}H225V${_cy}H264" fill="none" stroke="var(--bias)" stroke-width="2"/>`+A(262,_cy,280,_cy,'--bias')+T(228,_et-42,'K, V','middle','s');
+const sky=(x,y,s,i,j)=>{const c=j==0?'--var':j==1?(i==1?'--bias':'--var'):'--noise';return`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="var(${c})" opacity="${.35+.2*((i+j)%3)}" stroke="var(--card)" stroke-width="2"/>`};
+const vit=()=>{let h='';for(let j=0;j<3;j++)for(let i=0;i<3;i++)h+=sky(8+i*26,150+j*26,26,i,j);h+=T(47,246,'fotka','middle','s')+A(90,218,158,206);for(let k=0;k<9;k++)h+=sky(156+k*33,178,24,k%3,k/3|0)+A(168+k*33,174,168+k*33,146,'--ink2',1.2);h+=BX(122,178,26,24,'*','--focus','b')+A(135,174,135,146,'--focus',1.2)+T(92,170,'[class]','start','s')+T(310,222,'čtverečky + pozice','middle','s')+BX(120,100,334,40,'transformer encoder','--ink','b')+A(135,96,135,62,'--focus')+BX(92,22,86,36,'MLP hlava','--focus','s')+A(182,40,214,40)+T(222,45,'„pagoda“','start','b')+T(300,80,'ostatní výstupy se nečtou','middle','s t2');return h};$('p7').innerHTML=vit();
+/* --- hlavni ukazka --- */
+let sent=[11,12,5,13],pr=0;const rs=mkr(5);
+$('words').innerHTML=W.map((w,i)=>`<button data-i="${i}" ${i==5?'disabled':''} style="border-bottom:3px solid ${i==5?RED:`var(${GC[G(i)]})`}">${w}</button>`).join('');
+function drawA(){const{A:M,Z}=attn(sent,pr),c=sent.indexOf(5),r=M[c],z=Z[c],P=[MX(E[5][0]),MY(E[5][1])],d=CT.map(q=>Math.hypot(z[0]-q[0],z[1]-q[1])),g=d.indexOf(Math.min(...d)),zx=MX(z[0]),zy=MY(z[1]);let h=map();
+ sent.forEach((w,j)=>{if(w!=5)h+=`<line x1="${P[0]}" y1="${P[1]}" x2="${MX(E[w][0])}" y2="${MY(E[w][1])}" stroke="var(${GC[G(w)]})" stroke-width="${1+16*r[j]}" opacity=".5"/>`+C0(MX(E[w][0]),MY(E[w][1]),7,GC[G(w)])});
+ h+=red(P[0],P[1],'koruna')+`<rect x="${zx-8}" y="${zy-8}" width="16" height="16" transform="rotate(45 ${zx} ${zy})" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/>`+T(zx-14,zy+18,'z','end','b');$('att').innerHTML=h;
+ $('am').innerHTML='<tr><th></th>'+sent.map(w=>`<th>${W[w]}</th>`).join('')+'</tr>'+M.map((q,i)=>`<tr${i==c?` style="outline:2px solid ${RED}"`:''}><th>${W[sent[i]]}</th>${q.map(v=>`<td style="background:color-mix(in srgb,var(--var) ${Math.round(v*75)}%,transparent)">${cz(v)}</td>`).join('')}</tr>`).join('');
+ $('asay').textContent=`Koruna dává sama sobě ${cz(r[c])}. Její nové místo je z = (${cz(z[0])}; ${cz(z[1])}), nejblíž má ${['ke klenotům','k penězům','k rostlinám'][g]}.`;
+ document.querySelectorAll('#words button').forEach(b=>b.classList.toggle('on',sent.includes(+b.dataset.i)));$('proj').classList.toggle('on',!!pr);$('proj').innerHTML=`Projekce W<sup>Q</sup>, W<sup>K</sup>: ${pr?'zapnuté':'vypnuté'}`}
+$('pre').onclick=e=>{const s=e.target.dataset.s;if(s){sent=s.split(' ').map(Number);drawA()}};$('mix').onclick=()=>{const o=sent.join();let k=0;do{for(let i=sent.length-1;i>0;i--){const j=rs()*(i+1)|0;[sent[i],sent[j]]=[sent[j],sent[i]]}}while(sent.join()==o&&sent.length>1&&k++<20);drawA()};
+$('proj').onclick=()=>{pr=1-pr;drawA()};$('words').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(sent.includes(i))sent=sent.filter(x=>x!=i);else if(sent.length<6)sent.push(i);drawA()};drawA();
+/* --- vzorec --- */
+const EQ={s:'Každá otázka krát každá cedulka. Vznikne tabulka n × n: v řádku i a sloupci j je, jak moc se dotaz tokenu i hodí ke klíči tokenu j.',d:'Vydělím odmocninou z počtu čísel v klíči. Bez toho by u dlouhých vektorů vyšla obrovská skóre a softmax by vybral jediný token.',m:'Každý řádek zvlášť: z libovolných čísel udělá kladné váhy, které dají dohromady 1. To je tabulka A, kdo koho poslouchá.',v:'Váhami vynásobím obsahy a sečtu. Výsledek je nový vektor každého tokenu, už s kontextem.'};
+const eqs=k=>{document.querySelectorAll('#eq button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));$('eqsay').textContent=EQ[k]};$('eq').onclick=e=>{const b=e.target.closest('button');if(b)eqs(b.dataset.k)};eqs('s');
+let scal=1,mask=0;function row(){const s=['s0','s1','s2'].map(i=>$(i).value).filter(v=>v!=='').map(Number),dk=Math.max(1,+$('dk').value||1),q=s.map(v=>scal?v/Math.sqrt(dk):v),u=q.map((v,i)=>mask&&i>1?-Infinity:v),m=Math.max(...u),e=u.map(v=>Math.exp(v-m)),S=e.reduce((a,b)=>a+b,0),p=e.map(v=>v/S);
+ $('rt').innerHTML='<tr><th></th>'+s.map((_,i)=>`<th>token ${i+1}</th>`).join('')+'</tr>'+[['skóre q · k',s.map(v=>cz(v,Number.isInteger(v)?0:2))],[scal?`po dělení ${cz(Math.sqrt(dk))}`:'bez dělení',q.map(v=>cz(v))],...(mask?[['po masce',u.map(v=>v==-Infinity?'−∞':cz(v))]]:[]),['váha',p.map(v=>`<b>${v>0&&v<.0001?'téměř 0':v<1&&v>.9999?'téměř 1':cz(v,4)}</b>`)]].map(([a,b])=>`<tr><th>${a}</th>${b.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+ const t=Math.max(...p);$('rsay').textContent=mask&&s.length>2?'Budoucí token 3 má váhu přesně 0 a zbylé váhy dají dohromady 1.':t>.999?'Softmax se nasytil: poslouchá se jediný token a síť se z toho skoro neučí.':'Váhy jsou rozložené, míchá se víc tokenů.';$('sc').classList.toggle('on',!!scal);$('mk').classList.toggle('on',!!mask)}
+['s0','s1','s2','dk'].forEach(i=>$(i).oninput=row);$('sc').onclick=()=>{scal=1-scal;row()};$('mk').onclick=()=>{mask=1-mask;row()};const setR=(a,k,s,m)=>{['s0','s1','s2'].forEach((i,j)=>$(i).value=a[j]??'');$('dk').value=k;scal=s;mask=m;row()};$('ex1').onclick=()=>setR([112,96],64,1,0);$('ex2').onclick=()=>setR([2,1,3],1,1,1);row();
+$('nn').oninput=()=>{const n=2**+$('nn').value,mb=8*n*n*4/1e6;$('nnv').textContent=n.toLocaleString('cs');$('nsay').textContent=`Tabulka jedné hlavy má ${(n*n).toLocaleString('cs')} políček. Osm hlav v jedné vrstvě by zabralo ${mb>=1000?cz(mb/1000,1)+' GB':cz(mb,mb<1?2:mb<100?1:0)+' MB'} (4 bajty na číslo). Dvojnásobná délka znamená čtyřnásobek.`};$('nn').oninput();
+/* --- kresby --- */
+const mtx=(x,y,n,t,c)=>{let h='';for(let i=0;i<3;i++)for(let j=0;j<n;j++)h+=`<rect x="${x+j*16}" y="${y+i*16}" width="16" height="16" fill="var(${c})" fill-opacity=".25" stroke="var(${c})" stroke-width="1.5"/>`;return h+T(x+n*8,y-8,t,'middle','b')};
+const DR=[[
+[L(40,310,430,310,'--ink2')+L(40,310,40,20,'--ink2')+T(400,330,'peníze')+T(48,16,'příroda','start'),'Mapa slov, dvě osy: příroda a peníze.'],
+[C0(100,70,7,'--noise')+T(114,74,'strom','start')+C0(370,280,7,'--bias')+T(370,266,'banka'),'Strom leží u přírody, banka u peněz.'],
+[`<circle cx="230" cy="180" r="9" fill="${RED}"/>`+T(246,186,'koruna','start','b'),'Koruna je uprostřed. Statický embedding jí dá jen jedno místo, pro každou větu stejné.'],
+[A(222,170,126,92,'--noise',3)+T(196,104,'„koruna stromu“','start'),'Ve větě se stromem ji attention přitáhne k přírodě.'],
+[A(238,190,342,262,'--bias',3)+T(200,252,'„koruna banky“','middle'),'Ve větě s bankou k penězům. Stejné slovo, jiný vektor. Proto potřebujeme kontext.']],
+[
+[mtx(12,56,3,'X','--ink')+T(36,124,'n slov','middle','s'),'Vstup X: řádek na každý token, v něm jeho embedding.'],
+[A(66,80,108,48,'--focus')+A(66,80,108,120,'--bias')+A(66,80,108,212,'--var')+mtx(114,28,2,'Q','--focus')+mtx(114,104,2,'K','--bias')+mtx(114,196,2,'V','--var'),'Třemi naučenými maticemi vzniknou Q (co hledám), K (co nabízím) a V (co předám).'],
+[A(150,52,186,74)+A(150,128,186,94)+BX(190,60,76,46,'Q Kᵀ','--ink','b')+T(228,48,'každý s každým','middle','s'),'Q krát K transponované: skalární součin každého dotazu s každým klíčem. Tabulka n × n.'],
+[A(268,83,286,83)+BX(290,60,62,46,': √dₖ','--noise','b'),'Vydělím odmocninou z d_k, aby skóre nebyla obrovská.'],
+[A(354,83,372,83)+BX(376,60,78,46,'softmax','--bias','b')+T(415,48,'váhy A','middle','s'),'Softmax po řádcích. Vyjdou váhy A, každý řádek dá dohromady 1.'],
+[A(415,110,415,194)+A(150,220,372,220,'--var')+BX(376,198,78,46,'A · V','--var','b')+A(415,248,415,276)+T(415,294,'nové z','middle','b'),'Váhami zprůměruju hodnoty V. Výsledek je nový vektor pro každý token.'],
+[T(180,318,'softmax( QKᵀ / √dₖ ) · V','middle','b'),'A tohle je celý vzorec. Přečtu ho podle obrázku zleva doprava.']],
+[
+[T(105,20,'encoder','middle','b')+BX(30,240,150,36,'multi-head attention','--focus','s')+BX(30,160,150,36,'feed-forward','--var','s')+A(105,310,105,280)+A(105,238,105,200)+T(105,328,'embedding + pozice','middle','s'),'Encoder, zdola nahoru: attention míchá tokeny mezi sebou, feed-forward pracuje s každým zvlášť.'],
+[`<path d="M105 296H14V218H98M105 218V218" fill="none" stroke="var(--ink2)" stroke-width="2"/>`+T(112,223,'Add & Norm','start','s')+`<path d="M98 214H14V142H98" fill="none" stroke="var(--ink2)" stroke-width="2"/>`+T(112,147,'Add & Norm','start','s')+A(105,158,105,120),'Kolem každé krabice zkratka (residual), za ní normalizace. Celé se to opakuje 6×.'],
+[T(355,20,'decoder','middle','b')+BX(280,262,150,34,'maskovaná attention','--focus','s')+A(355,316,355,300)+T(355,332,'dosud napsaný text','middle','s'),'Decoder začíná maskovanou attention: nesmí vidět slova, která teprve přijdou.'],
+[A(355,260,355,232)+BX(280,196,150,34,'cross-attention','--bias','s')+`<path d="M105 118V100H228V213H268" fill="none" stroke="var(--bias)" stroke-width="2"/>`+A(262,213,278,213,'--bias')+T(166,92,'K, V','middle','b'),'Cross-attention: dotazy má decoder, klíče a hodnoty přijdou z encoderu.'],
+[A(355,194,355,166)+BX(280,130,150,34,'feed-forward','--var','s')+A(355,128,355,102)+BX(280,64,150,36,'linear + softmax','--ink','s')+A(355,62,355,38),'Feed-forward a nakonec softmax přes slovník: pravděpodobnost dalšího slova.'],
+[T(105,64,'jen tohle: BERT, ViT','middle','s b')+T(230,316,'bez cross:','middle','s b')+T(230,332,'GPT','middle','s b'),'Jen encoder má BERT a ViT. Jen decoder bez cross-attention mají GPT a další jazykové modely.']],
+[
+[[0,1,2].map(j=>[0,1,2].map(i=>R(12+i*28,190+j*28,28,28,'--var')).join('')).join('')+T(54,180,'224 × 224','middle','s'),'Obrázek rozřežu na čtverečky 16 × 16. Doopravdy jich je 14 × 14, tedy 196.'],
+[A(100,270,172,250)+[0,1,2,3,4,5,6].map(k=>R(170+k*38,220,26,26,'--var')).join('')+T(300,270,'768 čísel → lineární vrstva → token','middle','s'),'Každý čtvereček má 16 · 16 · 3 = 768 čísel. Rozvinu ho a lineární vrstvou převedu na token.'],
+[R(132,220,26,26,'--focus','--focus')+T(145,290,'[class]','middle','b'),'Dopředu přidám class token. Dohromady 197 tokenů.'],
+[T(300,206,'+ poziční vektory','middle','s'),'Ke každému přičtu poziční vektor, jinak se ztratí, kde čtvereček byl.'],
+[A(300,192,300,170)+A(145,216,145,170,'--focus')+BX(126,120,316,46,'transformer encoder (12 bloků)','--ink','b'),'Pustím to encoderem. Stejný blok jako u textu, jen normalizace je před vrstvou.'],
+[A(145,116,145,84,'--focus')+BX(100,44,90,36,'MLP hlava','--focus')+A(194,62,226,62)+T(234,67,'třída obrázku','start','b'),'Čtu jen class token. Malá hlava z něj určí třídu.']]];
+const C=[['Co jsou Q, K a V a proč není tabulka skóre souměrná?','Tři různé lineární pohledy na tentýž token: co hledám, co nabízím, co předám. Skóre je q<sub>i</sub> · k<sub>j</sub>. Obráceně je q<sub>j</sub> · k<sub>i</sub>, a to jsou jiné vektory, takže číslo vyjde jiné.','části 2 a 4'],
+['Vyjmenuj tři kroky self-attention. Který dělá váhy kladné se součtem 1?','1. podobnosti skalárním součinem, 2. dělení √d<sub>k</sub> a softmax, 3. vážený součet hodnot. Kladné váhy se součtem 1 dělá softmax.','část 4'],
+['Proč se dělí √d<sub>k</sub>, a ne d<sub>k</sub>?','Pro nezávislé složky s průměrem 0 a rozptylem 1 je rozptyl skóre d<sub>k</sub>, takže směrodatná odchylka je √d<sub>k</sub>. Dělením odmocninou se rozptyl vrátí na 1. Dělení celým d<sub>k</sub> by skóre zmenšilo moc a váhy by byly skoro stejné.','část 4, proč se dělí'],
+['Jaké rozměry mají X, W<sup>Q</sup>, tabulka skóre a výstup jedné hlavy? Co závisí na větě?','X je n × d<sub>model</sub>, W<sup>Q</sup> je d<sub>model</sub> × d<sub>k</sub>, skóre n × n, výstup n × d<sub>v</sub>. Na větě závisí jen n. Proto jedna síť zvládne různě dlouhé věty.','část 4, značky'],
+['K čemu je víc hlav, když mají dohromady stejně vah jako jedna?','Jedna hlava umí porovnávat jen jedním způsobem. Víc hlav drží víc vztahů naráz, třeba význam a gramatiku. Vah je stejně, protože 8 · 64 = 512. Navíc je jen víc tabulek skóre.','část 2 a 4'],
+['Proč transformer potřebuje poziční kódování a rekurentní síť ne?','Attention je vážený součet a ten na pořadí nezáleží: přeházím vstup, přehází se jen výstup. Rekurentní síť čte slova jedno po druhém, takže je pořadí dané samotným výpočtem.','části 2 a 3 (tlačítko Zamíchat)'],
+['Co přesně dělá maska a proč je před softmaxem?','Skóre budoucích pozic nastaví na −∞, takže po softmaxu mají váhu 0 a zbytek pořád dá 1. Bez ní by decoder při učení viděl slovo, které má uhodnout.','část 5, decoder'],
+['Odkud jsou Q, K a V v cross-attention?','Q z decoderu, K a V z výstupu encoderu. Proto může mít překlad jinou délku než původní věta.','část 5, decoder'],
+['Čtyřikrát delší text. Co se stane s tabulkou skóre?','Je šestnáctkrát větší, protože roste s n². U rekurentní sítě paměť roste jen lineárně, ale nejde ji počítat paralelně v čase.','část 5, cena'],
+['Proč se decoder učí na všech pozicích naráz, ale píše po jednom?','Při učení je celá správná věta známá a maska schová budoucnost, takže předpovědi na sobě nezávisí. Při psaní musí každý token nejdřív vzniknout.','část 5, decoder'],
+['Jaký je rozdíl mezi attention a feed-forward vrstvou?','Attention míchá informace mezi tokeny. Feed-forward zpracuje každý token zvlášť, stejnými vahami. V bloku encoderu má feed-forward dvě třetiny vah.','část 5, blok encoderu'],
+['Kolik tokenů má ViT pro obrázek 224 × 224 a proč potřebuje víc dat než CNN?','196 čtverečků a class token, tedy 197. Konvoluce má zabudováno, že sousední pixely patří k sobě a že vzor znamená totéž kdekoli. ViT se to musí naučit z dat. S dnešní augmentací už ale stačí i samotný ImageNet.','část 5, ViT']];
+
+/* --- kresleni --- */
+let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))}
+$('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr();
+/* --- otazky --- */
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const RT=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${RT.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=RT.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
+$('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate();
+</script></body></html>

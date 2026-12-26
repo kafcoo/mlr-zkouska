@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A8 · Lineární regrese</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.mem{grid-template-columns:1fr}}
+@media(max-width:560px){.nums{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:16px}#p1 text,#p2 text,#p3 text,#p4 text,#fit text,#u text,#walk text{font-size:22px}}
+
+mi.v{font-weight:700;font-style:normal}math{white-space:nowrap}.f{overflow-x:auto;overflow-y:hidden;margin:12px 0;padding:4px 0}.f math{font-size:1.15em}
+.der{border-left:4px solid var(--line);padding:2px 0 2px 14px;margin:14px 0}.der h4{margin:4px 0;font-size:16px}.dim{display:inline-block;background:var(--soft);border-radius:6px;padding:1px 8px;font-size:14.5px;color:var(--ink2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}
+.mem{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.drag{touch-action:none;cursor:crosshair}.nums{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(--ink)}select{font:inherit;font-size:15px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+@media(max-width:560px){svg text{font-size:21px}.two{grid-template-columns:1fr}.mem{grid-template-columns:1fr}.f math{font-size:1em}main{padding-left:14px;padding-right:14px}th,td{padding:7px 7px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast A (Vičar) · přednáška 4, snímky 2–13, 48, 50–51 a 53–57</p>
+<h1>Lineární regrese</h1>
+<p class="lead">Z pár známých případů chceš odhadnout číslo pro nový případ. Proložíš jimi přímku. Celé téma jsou tři otázky: co ta přímka znamená, podle čeho poznám nejlepší a jak zabráním, aby si vymýšlela.</p>
+<p class="toc">Jak to číst: části 1–3 popořadě, v klidu, skoro bez vzorců. V části 4 je odvození, které podle vyučujícího padá u zkoušky nejčastěji. Je rozepsané po jednom řádku. Části 5–8 jsou trénink.</p>
+
+<h2>1 · Příběh: za jak dlouho přijede pizza</h2>
+<p>Pracuješ v pizzerii a zákazník se ptá: „Za jak dlouho to bude?“ Máš sešit se starými objednávkami. U každé je <b>vzdálenost</b> a <b>doba</b>, za kterou pizza dorazila. Když si je nakreslíš, vidíš, že body leží zhruba podél přímky.</p>
+<div class="card"><svg id="p1" role="img" aria-label="Staré objednávky: vzdálenost a doba doručení, body leží podél přímky"></svg>
+<div class="key"><span>● stará objednávka</span><span><i style="border-color:var(--var)"></i>přímka, podle které odhaduješ</span><span><i style="border-color:var(--bias);border-top-style:dashed"></i>nový zákazník, 4 km</span></div></div>
+<p>Přímka má jen dvě čísla a obě mají jasný význam:</p>
+<ul><li>kde začíná při 0 km: <b>10 minut</b>. To je příprava, ta trvá vždycky,</li><li>o kolik stoupne s každým kilometrem: <b>5 minut</b>.</li></ul>
+<p>Zákazník bydlí 4 km daleko, takže řekneš 10 + 5 · 4 = <b>30 minut</b>. To je celá lineární regrese. Zbytek je o tom, jak ta dvě čísla najít.</p>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>vzdálenost</td><td><b>příznak</b> (feature), značka x</td></tr>
+<tr><td>skutečná doba</td><td><b>cílová hodnota</b> (target), značka y</td></tr>
+<tr><td>5 minut na kilometr</td><td><b>váha</b> (weight), značka w</td></tr>
+<tr><td>10 minut při nule</td><td><b>posun</b> (bias, intercept), značka b</td></tr>
+<tr><td>tvůj odhad 30 minut</td><td><b>předpověď</b> (prediction), značka ŷ, čti „y se stříškou“</td></tr>
+<tr><td>o kolik ses spletl</td><td><b>reziduum</b> (residual), y − ŷ</td></tr>
+<tr><td>hledání nejlepších w a b</td><td><b>trénování</b></td></tr></table></div>
+<p>Pozor na slovo bias. Tady je to jen posun přímky nahoru a dolů. S biasem z otázky B1 (systematická chyba modelu) nemá nic společného.</p>
+<p><b>Regrese</b> znamená, že předpovídám <b>číslo</b>. Kdybych předpovídal jen „stihne / nestihne“, je to klasifikace a ta je v otázce A10.</p>
+<h3>Když máš údajů víc</h3>
+<p>V sešitě může být i počet pizz. Každý údaj dostane <b>vlastní váhu</b> a všechno se sečte. Třeba 5 minut na kilometr, 2 minuty na pizzu a 10 minut základ. Pro 4 km a 3 pizzy: 5 · 4 + 2 · 3 + 10 = <b>36 minut</b>.</p>
+<p>S jedním údajem je to přímka, se dvěma rovina, s více údaji se tomu říká <b>nadrovina</b> (hyperplane). Nakreslit ji nejde, ale počítá se pořád stejně: <b>krát váha a sečíst</b>.</p>
+
+<h2>2 · Čtyři způsoby, jak najít „nejlepší“ přímku</h2>
+<p>Žádná přímka neprojde všemi body. Musíš si tedy říct, co znamená nejlepší. Metody v této otázce se liší jen v tom.</p>
+<h3>Nápad 1: co nejmenší čtverce → OLS</h3>
+<p>Od každého bodu veď svislou čárku k přímce. To je chyba. Nad každou chybou postav <b>čtverec</b>. Nejlepší je přímka, u které mají všechny čtverce dohromady <b>nejmenší plochu</b>.</p>
+<div class="card"><svg id="p2" role="img" aria-label="Tři body, přímka a čtverce nad chybami"></svg>
+<div class="key"><span>● objednávka</span><span><i style="border-color:var(--bias)"></i>chyba a její čtverec</span></div></div>
+<p>Všimni si, že prostřední chyba je dvakrát delší než krajní, ale její čtverec má <b>čtyřikrát</b> větší plochu. Velká chyba tedy bolí mnohem víc.</p>
+<p><b>OLS</b> (ordinary least squares, metoda nejmenších čtverců) = <b>hledám váhy, pro které je součet druhých mocnin chyb nejmenší.</b> Průměru těch čtverců se říká MSE (mean squared error), střední kvadratická chyba.</p>
+
+<h3>Nápad 2: co nejkratší čárky → MAE</h3>
+<p>Jednou kurýr píchl gumu a cesta se hodně protáhla. Takovému bodu, který vybočuje, se říká <b>outlier</b> (odlehlá hodnota). Jeho čtverec je obrovský, a tak si celou přímku přitáhne k sobě.</p>
+<div class="card"><svg id="p3" role="img" aria-label="Přímka OLS přitažená odlehlým bodem a přímka MAE, která zůstala u ostatních"></svg>
+<div class="key"><span><i style="border-color:var(--bias)"></i>nejmenší čtverce (OLS)</span><span><i style="border-color:var(--var)"></i>nejkratší čárky (MAE)</span><span>● objednávky, ta nahoře je píchlá guma</span></div></div>
+<p>Oranžová přímka kvůli jediné objednávce předpovídá všem vzdáleným zákazníkům delší dobu. Modrá ji skoro nevnímá. Místo čtverců totiž sčítá jen <b>délky čárek</b>.</p>
+<p><b>MAE regrese</b> (mean absolute error, v přednášce také <b>LAD</b>, least absolute deviations) = <b>hledám váhy, pro které je součet délek chyb nejmenší.</b> Je <b>robustní</b>, to znamená, že ji pár odlehlých hodnot nerozhodí.</p>
+<p>Proč to tak je, ukazuje tenhle graf. Vodorovně je velikost chyby, svisle kolik za ni zaplatím.</p>
+<div class="card"><svg id="p4" role="img" aria-label="Cena chyby: parabola pro MSE a písmeno V pro MAE, protínají se v jedničce"></svg></div>
+<p>U chyby 1 stojí obojí stejně. <b>Nad jedničkou</b> letí parabola nahoru mnohem rychleji, proto OLS poslouchá outliery. <b>Pod jedničkou</b> je to obráceně: chyba 0,01 stojí po umocnění jen 0,0001, takže ji OLS prakticky ignoruje, MAE ne.</p>
+
+<h3>Nápad 3: pokuta za velké váhy → ridge</h3>
+<p>Teď do sešitu přibude spousta údajů: vzdálenost, počet pizz, déšť, a taky <b>barva kurýrovy bundy</b> a <b>den v měsíci</b>. Objednávek je málo. Náhodou to vyšlo tak, že v červené bundě jezdil kurýr rychleji. OLS tomu uvěří a dá bundě váhu. Naučila se náhodu, tedy došlo k <b>overfittingu</b> (přeučení, B1).</p>
+<p>Obrana: za každou váhu musí model <b>zaplatit pokutu</b>. Velkou váhu si nechá jen tam, kde se vyplatí. Tomu se říká <b>regularizace</b>. Jak je pokuta přísná, určuje číslo <b>λ</b> (lambda).</p>
+<p><b>Ridge</b> (hřebenová regrese) = OLS + pokuta za <b>druhé mocniny</b> vah. <b>Všechny váhy zmenší, ale žádnou nevynuluje úplně.</b></p>
+<h3>Nápad 4: jiná pokuta → LASSO</h3>
+<p><b>LASSO</b> = OLS + pokuta za <b>absolutní hodnoty</b> vah. <b>Některé váhy srazí přesně na nulu.</b> Údaj s nulovou vahou jako by v sešitě nebyl, takže LASSO zároveň vybírá příznaky (feature selection, podrobně v A6).</p>
+<div class="card"><svg id="p5" role="img" aria-label="Váhy pěti údajů pro OLS, ridge a LASSO"></svg>
+<div class="key"><span><i style="border-color:var(--ink2)"></i>OLS</span><span><i style="border-color:var(--var)"></i>ridge</span><span><i style="border-color:var(--bias)"></i>LASSO</span></div></div>
+<p>Bunda a den v měsíci nemají na rozvoz žádný vliv. OLS jim přesto nějakou váhu dala, ridge ji jen zmenšila, LASSO je vyhodilo.</p>
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--ink2)"><b>OLS = čtverce</b><span>Má hotový vzorec. Outlier ji přetáhne.</span></div><div style="--c:var(--noise)"><b>MAE = čárky</b><span>Outlier ji nerozhodí. Hotový vzorec nemá.</span></div><div style="--c:var(--var)"><b>Ridge = všem ubrat</b><span>Váhy menší, žádná přesně nula. Má vzorec.</span></div><div style="--c:var(--bias)"><b>LASSO = vyhazovat</b><span>Některé váhy přesně nula. Vzorec nemá.</span></div></div>
+<details class="ask"><summary>Zkus si: jeden zákazník omylem zapsal dobu 600 minut místo 60. Která metoda to ustojí líp?</summary><p>MAE. Chyba se započítá jen svou délkou, neumocní se.</p></details>
+<details class="ask"><summary>Zkus si: máš 200 údajů o objednávce a chceš vědět, které vůbec k něčemu jsou. Ridge, nebo LASSO?</summary><p>LASSO. Nepotřebným údajům dá váhu přesně nula, takže rovnou vidíš, co zbylo.</p></details>
+<details class="ask"><summary>Zkus si: co udělá pokuta, když nastavím λ = 0?</summary><p>Nic. Pokuta je vynásobená nulou, takže zbyde obyčejná OLS.</p></details>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<h3>Ukázka 1: prolož přímku rukou</h3>
+<p>Deset jízd do 5 km, tentokrát jen <b>doba jízdy</b> v minutách. Oranžový bod vpravo nahoře je ta s píchlou gumou.</p>
+<ol><li>Posouvej <b>w</b> a <b>b</b> a snaž se, aby byl součet čtverců co nejmenší. Pak zmáčkni <b>Nejlepší OLS</b> a porovnej.</li><li>Přepni na <b>čárky</b> a zmáčkni <b>Nejlepší MAE</b>. Přímka se přitiskne k devíti normálním jízdám.</li><li>Odškrtni <b>píchlou gumu</b> a zmáčkni obě tlačítka znovu. OLS poskočí, MAE zůstane <b>přesně stejná</b>. To je robustnost.</li></ol>
+<div class="card"><div class="ctl"><label>w <input type="range" id="fw" min="0" max="4" step="0.01" value="1"><b id="fwv"></b></label><label>b <input type="range" id="fb" min="-1" max="7" step="0.01" value="4"><b id="fbv"></b></label></div>
+<div class="ctl"><button id="bo">Nejlepší OLS</button><button id="bm">Nejlepší MAE</button><button id="bs" class="on">Čtverce</button><button id="ba">Čárky</button><label><input type="checkbox" id="out" checked>píchlá guma</label></div>
+<svg id="fit" role="img" aria-label="Deset jízd, posuvná přímka a chyby"></svg>
+<div class="nums"><div style="--c:var(--bias)"><b id="nmse"></b><span>MSE (průměr čtverců)</span></div><div style="--c:var(--var)"><b id="nmae"></b><span>MAE (průměr délek)</span></div></div><p class="say" id="fsay" aria-live="polite"></p></div>
+
+<h3>Ukázka 2: přitvrzuj pokutu</h3>
+<p>Simulace 30 objednávek s pěti údaji. Skutečný vliv mají jen první tři. Vodorovně je λ, svisle velikost vah. Každá čára je jeden údaj.</p>
+<ol><li>Jeď s λ zleva doprava. Vlevo jsou oba grafy stejné, protože skoro žádná pokuta není.</li><li>U <b>ridge</b> se všechny čáry plynule tlačí k nule, ale žádná se jí přesně nedotkne.</li><li>U <b>LASSO</b> čáry do nuly <b>narazí</b> a zůstanou tam. Nejdřív bunda a den, nakonec i vzdálenost.</li></ol>
+<div class="card"><div class="ctl"><label>λ <input type="range" id="lam" min="-1" max="4" step="0.02" value="1.6" style="width:220px"><b id="lamv"></b></label></div>
+<div class="two"><div><b>Ridge</b><svg id="pr" role="img" aria-label="Váhy ridge podle lambda"></svg></div><div><b>LASSO</b><svg id="pl" role="img" aria-label="Váhy LASSO podle lambda"></svg></div></div>
+<div class="scroll"><table id="ptab"></table></div><p class="say" id="psay" aria-live="polite"></p></div>
+
+<h2>4 · Vzorec po kouscích</h2>
+<h3>Krok 1: jedna objednávka</h3>
+<p>Odhad je „krát váha a sečíst“:</p>
+<div class=f><math display=block><mover accent=true><mi>y</mi><mo stretchy=false>^</mo></mover><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>b</mi></math></div>
+<p>Váhy srovnám do sloupečku a pojmenuju ho <b>w</b> (tučně, protože je to víc čísel najednou, <b>vektor</b>). Údaje o objednávce jsou vektor <b>x</b>. Zápis <math><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi></math> čti „w transponované krát x“. Znamená přesně tohle: vynásob dvojice a sečti. Říká se tomu <b>skalární součin</b> (dot product).</p>
+<p><b>Trik s jedničkou</b> (bias trick): posun <i>b</i> trčí stranou. Ke každé objednávce proto připíšu umělý údaj, který je <b>vždycky 1</b>, a jeho váha bude <i>b</i>. Platí 1 · b = b, takže se nic nezměnilo, ale zbyl jediný čistý součin:</p>
+<div class=f><math display=block><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>w</mi></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width=1.2em></mspace><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mi>x</mi></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+<div class=f><math display=block><mover accent=true><mi>y</mi><mo stretchy=false>^</mo></mover><mo>=</mo><msup><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover><mo stretchy=false>⊤</mo></msup><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mo>=</mo><mi>b</mi><mo stretchy=false>·</mo><mn>1</mn><mo>+</mo><mi>w</mi><mo stretchy=false>·</mo><mi>x</mi></math></div>
+<p>Vlnka jen připomíná, že je uvnitř i ta jednička. Dál ji budu vynechávat, stejně jako přednáška.</p>
+
+<h3>Krok 2: celý sešit najednou</h3>
+<p>Tři objednávky z přednášky (vzdálenost v km, doba v desítkách minut): <b>(0, 1), (1, 2), (2, 2)</b>. Tedy 0 km za 10 minut, 1 km za 20 minut, 2 km za 20 minut.</p>
+<div class=f><math display=block><mi>X</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width=1.2em></mspace><mi>𝐲</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width=1.2em></mspace><mi>𝐰</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>w</mi></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+<ul><li><b>X</b> je tabulka (matice). <b>Každý řádek je jedna objednávka, každý sloupec jeden údaj.</b> První sloupec jsou jedničky z triku.</li><li><b>y</b> jsou skutečné doby.</li><li><b>Xw</b> jsou odhady pro všechny objednávky naráz. Násobí se řádek krát sloupec: první řádek dá 1 · b + 0 · w, druhý 1 · b + 1 · w a tak dál.</li></ul>
+<p>Rozměry se píšou „řádky × sloupce“. Máme <b>n</b> objednávek a <b>d</b> sloupců (jedničky počítám taky). Tady n = 3, d = 2.</p>
+<div class="card"><svg id="dims" viewBox="0 0 640 230" role="img" aria-label="Rozměry matic: X je n krát d, w je d krát 1, výsledek n krát 1"></svg></div>
+<p><b>Pravidlo, které tě u tabule zachrání:</b> dvě matice jdou násobit, jen když se <b>vnitřní rozměry rovnají</b>. (n × <b>d</b>) · (<b>d</b> × 1) dá n × 1. Prostřední rozměr zmizí.</p>
+<p>Ještě dvě operace, které budeme potřebovat:</p>
+<ul><li><b>Transpozice</b> <math><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup></math>: tabulku překlopím, z řádků jsou sloupce. Z rozměru n × d je d × n.</li><li><b>Inverze</b> <math><msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></math>: „dělení“ pro matice. Platí <math><msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>A</mi><mo>=</mo><mi>I</mi></math>, kde <math><mi>I</mi></math> je jednotková matice, která s ničím nic neudělá (jako číslo 1). Existuje jen pro čtvercové matice, a ani tam ne vždycky.</li></ul>
+<p>Kdyby byly objednávky jen dvě, je X čtvercová, přímka projde oběma body přesně a řešení je rovnou <math><mi>𝐰</mi><mo>=</mo><msup><mi>X</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>𝐲</mi></math>. Se třemi body už taková přímka není, a proto potřebujeme „co nejblíž“.</p>
+
+<h3>Krok 3: co chci mít nejmenší</h3>
+<div class=f><math display=block><mi>g</mi><mo stretchy=false>(</mo><mi>𝐰</mi><mo stretchy=false>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><mo stretchy=false>(</mo><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><mi>𝐰</mi><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><msup><mo stretchy=false>)</mo><mn>2</mn></msup><mo>=</mo><msubsup><mrow><mo stretchy=false>‖</mo><mi>X</mi><mi>𝐰</mi><mo>−</mo><mi>𝐲</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math></div>
+<ul><li><math><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><mi>𝐰</mi></math> je odhad pro objednávku <i>i</i>, <math><msub><mi>y</mi><mi>i</mi></msub></math> skutečnost. Rozdíl je chyba.</li><li><b>Σ</b> (velké sigma) znamená „sečti přes všechny objednávky“.</li><li>Dvojité čáry ‖ · ‖ jsou <b>délka vektoru</b> (norma). Dolní dvojka je běžná délka podle Pythagora, horní dvojka ji umocní. Vyjde prostě součet druhých mocnin.</li></ul>
+<p>Celé to je <b>součet ploch čtverců</b> z obrázku v části 2.</p>
+
+<h3>Krok 4: odvození, řádek po řádku</h3>
+<p>Vyučující k tomu v poznámkách píše, že je to nejčastější zkoušková otázka. Myšlenka je jednoduchá: součet čtverců má jako funkce vah tvar <b>mísy</b>. Na dně mísy je sklon <b>nula</b>. Takže spočítám sklon (derivaci, u vektorů <b>gradient</b>), položím ho rovný nule a vyjádřím <b>w</b>.</p>
+<div class="der"><h4>1 · Součet čtverců zapíšu jako součin</h4><div class=f><math display=block><mi>g</mi><mo stretchy=false>(</mo><mi>𝐰</mi><mo stretchy=false>)</mo><mo>=</mo><mo stretchy=false>(</mo><mi>X</mi><mi>𝐰</mi><mo>−</mo><mi>𝐲</mi><msup><mo stretchy=false>)</mo><mo stretchy=false>⊤</mo></msup><mo stretchy=false>(</mo><mi>X</mi><mi>𝐰</mi><mo>−</mo><mi>𝐲</mi><mo stretchy=false>)</mo></math></div>
+<p>Vektor krát sám sebe dá součet druhých mocnin: pro chyby 1 a 2 je to 1 · 1 + 2 · 2 = 5.</p><span class="dim">(1 × n) · (n × 1) = 1 × 1, jedno číslo</span></div>
+<div class="der"><h4>2 · První závorku transponuju</h4><div class=f><math display=block><mi>g</mi><mo stretchy=false>(</mo><mi>𝐰</mi><mo stretchy=false>)</mo><mo>=</mo><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mo>−</mo><msup><mi>𝐲</mi><mo stretchy=false>⊤</mo></msup><mo stretchy=false>)</mo><mo stretchy=false>(</mo><mi>X</mi><mi>𝐰</mi><mo>−</mo><mi>𝐲</mi><mo stretchy=false>)</mo></math></div>
+<p>Pravidlo: při transpozici součinu se <b>otočí pořadí</b>, <math><mo stretchy=false>(</mo><mi>X</mi><mi>𝐰</mi><msup><mo stretchy=false>)</mo><mo stretchy=false>⊤</mo></msup><mo>=</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup></math>. Jinak by neseděly rozměry.</p><span class="dim">wᵀXᵀ: (1 × d) · (d × n) = 1 × n</span></div>
+<div class="der"><h4>3 · Roznásobím závorky</h4><div class=f><math display=block><mi>g</mi><mo stretchy=false>(</mo><mi>𝐰</mi><mo stretchy=false>)</mo><mo>=</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mi>𝐰</mi><mo>−</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi><mo>−</mo><msup><mi>𝐲</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mi>𝐰</mi><mo>+</mo><msup><mi>𝐲</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math></div>
+<p>Každý s každým, jako (a − b)(a − b). Jen nesmím prohazovat pořadí v součinu.</p><span class="dim">všechny čtyři členy jsou 1 × 1</span></div>
+<div class="der"><h4>4 · Dva prostřední členy jsou stejné</h4><div class=f><math display=block><msup><mi>𝐲</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mi>𝐰</mi><mo>=</mo><mo stretchy=false>(</mo><msup><mi>𝐲</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mi>𝐰</mi><msup><mo stretchy=false>)</mo><mo stretchy=false>⊤</mo></msup><mo>=</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math></div><div class=f><math display=block><mi>g</mi><mo stretchy=false>(</mo><mi>𝐰</mi><mo stretchy=false>)</mo><mo>=</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mi>𝐰</mi><mo>−</mo><mn>2</mn><mspace width=.25em></mspace><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi><mo>+</mo><msup><mi>𝐲</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math></div>
+<p>Je to jediné číslo a číslo se překlopením nezmění. Proto se sečtou a vznikne ta <b>dvojka</b>. Tenhle krok uměj zdůvodnit nahlas.</p></div>
+<div class="der"><h4>5 · Spočítám gradient</h4><div class=f><math display=block><mo stretchy=false>∇</mo><mi>g</mi><mo stretchy=false>(</mo><mi>𝐰</mi><mo stretchy=false>)</mo><mo>=</mo><mn>2</mn><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mi>𝐰</mi><mo>−</mo><mn>2</mn><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math></div>
+<p>Jsou to vektorové verze toho, co znáš ze střední školy:</p>
+<div class="scroll"><table><tr><th>S čísly</th><th>S vektory</th><th>Tady</th></tr>
+<tr><td>(a w²)′ = 2 a w</td><td><math><mo stretchy=false>∇</mo><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>A</mi><mi>𝐰</mi><mo stretchy=false>)</mo><mo>=</mo><mn>2</mn><mi>A</mi><mi>𝐰</mi></math>, když je A symetrická</td><td><math><mi>A</mi><mo>=</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi></math></td></tr>
+<tr><td>(c w)′ = c</td><td><math><mo stretchy=false>∇</mo><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐜</mi><mo stretchy=false>)</mo><mo>=</mo><mi>𝐜</mi></math></td><td><math><mi>𝐜</mi><mo>=</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math></td></tr>
+<tr><td>(konstanta)′ = 0</td><td>stejně</td><td><math><msup><mi>𝐲</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math>, žádné <b>w</b> v něm není</td></tr></table></div>
+<span class="dim">gradient je d × 1: jeden sklon pro každou váhu</span></div>
+<div class="der"><h4>6 · Položím ho rovný nule</h4><div class=f><math display=block><mn>2</mn><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mi>𝐰</mi><mo>−</mo><mn>2</mn><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi><mo>=</mo><mn>𝟎</mn><mspace width=1.2em></mspace><mo stretchy=false>⇒</mo><mspace width=1.2em></mspace><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mi>𝐰</mi><mo>=</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math></div>
+<p>Dvojka se zkrátí. Tomuhle se říká <b>normální rovnice</b> (normal equations).</p><span class="dim">(d × d) · (d × 1) = d × 1</span></div>
+<div class="der"><h4>7 · Osamostatním w</h4><div class=f><math display=block><msup><mi>𝐰</mi><mo>*</mo></msup><mo>=</mo><mo stretchy=false>(</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><msup><mo stretchy=false>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math></div>
+<p>Obě strany vynásobím <b>zleva</b> inverzí <math><mo stretchy=false>(</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><msup><mo stretchy=false>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup></math>. Vlevo z ní vznikne jednotková matice a zbyde samotné <b>w</b>. Hvězdička značí „to nejlepší“.</p><span class="dim">(d × d) · (d × n) · (n × 1) = d × 1, tedy jedna váha na sloupec ✓</span></div>
+<p><b>Proč je to opravdu minimum?</b> Protože g je <b>konvexní</b>, má tvar mísy bez dalších důlků (A2). Nulový sklon je tam jen na dně. Mísa se nikdy neohne dolů, protože pro libovolné <b>w</b> je <math><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mi>𝐰</mi><mo>=</mo><msup><mrow><mo stretchy=false>‖</mo><mi>X</mi><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup><mo stretchy=false>≥</mo><mn>0</mn></math>.</p>
+<p><b>Proč nestačí w = X⁻¹y?</b> X má n řádků a d sloupců, obvykle není čtvercová, takže inverzi nemá. <math><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi></math> čtvercová je (d × d) a její velikost závisí na počtu údajů, ne objednávek.</p>
+<p><b>Kdy inverze neexistuje?</b> Když jeden sloupec jde složit z ostatních (sloupce jsou <b>lineárně závislé</b>). Příklad: vzdálenost v kilometrech a zároveň v metrech. Pak je nekonečně mnoho stejně dobrých řešení. Řeší to <b>pseudoinverze</b> <math><msup><mi>X</mi><mo stretchy=false>†</mo></msup></math> (čti „X dagger“), v NumPy <code>np.linalg.pinv</code>. Vybere to řešení, které má nejmenší váhy. Když inverze existuje, je <math><msup><mi>X</mi><mo stretchy=false>†</mo></msup><mo>=</mo><mo stretchy=false>(</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><msup><mo stretchy=false>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup></math>, takže píšeme krátce <math><msup><mi>𝐰</mi><mo>*</mo></msup><mo>=</mo><msup><mi>X</mi><mo stretchy=false>†</mo></msup><mi>𝐲</mi></math>.</p>
+
+<h3>Krok 5: totéž na třech bodech</h3>
+<div class="scroll"><table><tr><th>Co počítám</th><th>Jak</th></tr>
+<tr><td><math><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi></math><br><span class="small">2 × 2</span></td><td><math><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>]</mo></mrow><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>3</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>5</mn></mtd></mtr></mtable><mo>]</mo></mrow></math><br><span class="small">vlevo nahoře 1+1+1 = 3 (počet bodů), mimo diagonálu 0+1+2 = 3 (součet x), vpravo dole 0+1+4 = 5 (součet x²)</span></td></tr>
+<tr><td><math><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math><br><span class="small">2 × 1</span></td><td><math><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>]</mo></mrow><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>6</mn></mtd></mtr></mtable><mo>]</mo></mrow></math><br><span class="small">1+2+2 = 5 (součet y), 0·1+1·2+2·2 = 6 (součet x·y)</span></td></tr>
+<tr><td>inverze</td><td><math><msup><mrow><mo>[</mo><mtable><mtr><mtd><mn>3</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>5</mn></mtd></mtr></mtable><mo>]</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>6</mn></mrow></mfrac><mrow><mo>[</mo><mtable><mtr><mtd><mn>5</mn></mtd><mtd><mo>−</mo><mn>3</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>3</mn></mtd><mtd><mn>3</mn></mtd></mtr></mtable><mo>]</mo></mrow></math><br><span class="small">determinant 3·5 − 3·3 = 6. Na diagonále čísla prohodím, mimo ni otočím znaménka, vydělím determinantem.</span></td></tr>
+<tr><td><math><msup><mi>𝐰</mi><mo>*</mo></msup></math></td><td><math><mfrac><mrow><mn>1</mn></mrow><mrow><mn>6</mn></mrow></mfrac><mrow><mo>[</mo><mtable><mtr><mtd><mn>5</mn></mtd><mtd><mo>−</mo><mn>3</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>3</mn></mtd><mtd><mn>3</mn></mtd></mtr></mtable><mo>]</mo></mrow><mrow><mo>[</mo><mtable><mtr><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>6</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>6</mn></mrow></mfrac><mrow><mo>[</mo><mtable><mtr><mtd><mn>7</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>7</mn><mo>/</mo><mn>6</mn></mtd></mtr><mtr><mtd><mn>1</mn><mo>/</mo><mn>2</mn></mtd></mtr></mtable><mo>]</mo></mrow></math><br><span class="small">25 − 18 = 7 a −15 + 18 = 3</span></td></tr></table></div>
+<p>Přímka je ŷ = 7/6 + ½ x. V příběhu: příprava <b>asi 11,7 minuty</b> a <b>5 minut na kilometr</b>.</p>
+<p><b>Kontrola:</b> odhady jsou 7/6, 10/6, 13/6. Chyby y − ŷ jsou −1/6, +1/3, −1/6. <b>Jejich součet je nula</b> a to není náhoda: je to první řádek normálních rovnic (sloupec jedniček). Součet čtverců je 1/36 + 4/36 + 1/36 = <b>1/6</b> a žádná jiná přímka nemá míň.</p>
+
+<h3>Krok 6: přidám pokutu</h3>
+<p>Všechny metody z přednášky mají stejnou kostru. Klikni na každý kus, zkus říct, co znamená, a pak si to přečti.</p>
+<div class="card"><div class="eq" id="eq"><button data-k="m" style="--c:var(--ink2)"><math><msub><mo>min</mo><mrow><mi>𝐰</mi></mrow></msub></math><small>hledám váhy</small></button><button data-k="l" style="--c:var(--var)"><math><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></msubsup><mi>ℒ</mi><mo stretchy=false>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo stretchy=false>)</mo></math><small>sedni na data</small></button>+<button data-k="a" style="--c:var(--focus)"><math><mi>λ</mi></math><small>přísnost</small></button><button data-k="o" style="--c:var(--bias)"><math><mi>Ω</mi><mo stretchy=false>(</mo><mi>𝐰</mi><mo stretchy=false>)</mo></math><small>drž váhy malé</small></button></div><p class="say" id="eqsay" aria-live="polite"></p></div>
+<p><b>Ridge</b> (pokuta L₂): dosadím součet čtverců vah.</p>
+<div class=f><math display=block><munder><mo>min</mo><mrow><mi>𝐰</mi></mrow></munder><msubsup><mrow><mo stretchy=false>‖</mo><mi>X</mi><mi>𝐰</mi><mo>−</mo><mi>𝐲</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><msubsup><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math></div>
+<div class=f><math display=block><mi>𝐰</mi><mo>=</mo><mo stretchy=false>(</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mo>+</mo><mi>λ</mi><mi>I</mi><msup><mo stretchy=false>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math></div>
+<p>Odvození je stejné, jen v gradientu přibude <math><mn>2</mn><mi>λ</mi><mi>𝐰</mi></math> (derivace w² je 2w). Z rovnice <math><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mi>𝐰</mi><mo>+</mo><mi>λ</mi><mi>𝐰</mi><mo>=</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math> vytknu <b>w</b> a mám výsledek. <math><mi>λ</mi><mi>I</mi></math> znamená „přičti λ ke každému číslu na diagonále“. Bonus: pro λ > 0 jde matice <b>vždycky</b> invertovat.</p>
+<p>Na našich třech bodech s λ = 1. Posun <i>b</i> se obvykle netrestá (příprava pizzy za nic nemůže), takže jedničku přičtu jen k váze vzdálenosti:</p>
+<div class=f><math display=block><msup><mrow><mo>[</mo><mtable><mtr><mtd><mn>3</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>6</mn></mtd></mtr></mtable><mo>]</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mrow><mo>[</mo><mtable><mtr><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>6</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>9</mn></mrow></mfrac><mrow><mo>[</mo><mtable><mtr><mtd><mn>6</mn></mtd><mtd><mo>−</mo><mn>3</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>3</mn></mtd><mtd><mn>3</mn></mtd></mtr></mtable><mo>]</mo></mrow><mrow><mo>[</mo><mtable><mtr><mtd><mn>5</mn></mtd></mtr><mtr><mtd><mn>6</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>4</mn><mo>/</mo><mn>3</mn></mtd></mtr><mtr><mtd><mn>1</mn><mo>/</mo><mn>3</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+<p>Sklon klesl z 1/2 na <b>1/3</b>. Posun vzrostl ze 7/6 na <b>4/3</b>, aby přímka zůstala u bodů. Součet čtverců stoupl z 1/6 na 2/9. To je cena za menší váhu.</p>
+<p><b>LASSO</b> (pokuta L₁): stejné, jen sčítám absolutní hodnoty vah.</p>
+<div class=f><math display=block><munder><mo>min</mo><mrow><mi>𝐰</mi></mrow></munder><msubsup><mrow><mo stretchy=false>‖</mo><mi>X</mi><mi>𝐰</mi><mo>−</mo><mi>𝐲</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><msub><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>1</mn></msub></math></div>
+<div class=f><math display=block><msub><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>1</mn></msub><mo>=</mo><mrow><mo stretchy=false>|</mo><msub><mi>w</mi><mn>1</mn></msub><mo stretchy=false>|</mo></mrow><mo>+</mo><mrow><mo stretchy=false>|</mo><msub><mi>w</mi><mn>2</mn></msub><mo stretchy=false>|</mo></mrow><mo>+</mo><mo stretchy=false>…</mo></math></div>
+<p>Absolutní hodnota má v nule <b>špičku</b>, tam nejde derivovat. Proto žádný hotový vzorec není a řeší se to postupně počítačem (konvexní optimalizace). Ze stejného důvodu nemá hotový vzorec ani MAE regrese <math><msub><mo>min</mo><mrow><mi>𝐰</mi></mrow></msub><msub><mrow><mo stretchy=false>‖</mo><mi>X</mi><mi>𝐰</mi><mo>−</mo><mi>𝐲</mi><mo stretchy=false>‖</mo></mrow><mn>1</mn></msub></math>.</p>
+<div class="scroll"><table><tr><th></th><th>λ = 0</th><th>λ roste</th><th>λ → ∞</th></tr>
+<tr><td><b>Ridge</b></td><td>obyčejná OLS</td><td>všechny váhy se plynule zmenšují</td><td>váhy se blíží k nule, ale přesně nula nejsou</td></tr>
+<tr><td><b>LASSO</b></td><td>obyčejná OLS</td><td>váhy jedna po druhé padají na nulu</td><td>od určité λ jsou všechny váhy přesně nula</td></tr></table></div>
+<p>Když váhy zmizí, zbyde jen posun, a model pro každého zákazníka řekne <b>průměrnou dobu</b>. U tří bodů je to 5/3, tedy skoro 17 minut, ať bydlí kdekoliv. To je underfitting (podučení). λ = 0 naopak riskuje overfitting. Správná λ je mezi tím a hledá se <b>na validačních datech</b> (A4, A5), nikdy na trénovacích.</p>
+
+<h3>Krok 7: proč LASSO dává přesné nuly</h3>
+<p>Pokutu si představ jako <b>rozpočet na váhy</b>. Smím jen tam, kde se vejdu do rozpočtu <i>t</i> (malý rozpočet odpovídá velké λ). U ridge má povolená oblast tvar <b>kruhu</b>, u LASSO <b>kosočtverce</b>, který má <b>rohy na osách</b>. Vodorovně je váha w₁, svisle w₂.</p>
+<p>Elipsy jsou vrstevnice chyby. Uprostřed je OLS, směrem ven chyba roste. Výsledek je místo, kde se <b>zvětšující se elipsa poprvé dotkne</b> povolené oblasti. Zmenšuj rozpočet a sleduj oranžový bod.</p>
+<div class="card"><div class="ctl"><label>rozpočet t <input type="range" id="tt" min="0.2" max="3" step="0.02" value="1" style="width:200px"><b id="ttv"></b></label></div><div class="two"><div><b>Ridge: kruh</b><svg id="gr" role="img" aria-label="Elipsy chyby a kruh"></svg></div><div><b>LASSO: kosočtverec</b><svg id="gl" role="img" aria-label="Elipsy chyby a kosočtverec"></svg></div></div><p class="say" id="gsay" aria-live="polite"></p></div>
+<p>Roh leží na ose, takže tam je druhá váha <b>přesně nula</b>. Do rohu, který trčí ven, elipsa narazí snadno. Kruh rohy nemá, takže se dotkne někde na oblouku a obě váhy zůstanou nenulové.</p>
+<p><b>Totéž bez obrázku:</b> ridge tlačí na váhu silou 2λw. Když je váha malá, je malý i tlak, takže ji nedotlačí. LASSO tlačí pořád <b>stejnou silou λ</b>, i na nepatrnou váhu. Když ji data neudrží, spadne na nulu a zůstane tam.</p>
+<details><summary>Navíc: jak se MAE regrese počítá, když nemá vzorec (lineární program)</summary><p>Při prvním čtení přeskoč.</p>
+<p>Každou absolutní hodnotu nahradím pomocným číslem <math><msub><mi>t</mi><mi>i</mi></msub></math> a řeknu, že nesmí být menší než chyba:</p><div class=f><math display=block><munder><mo>min</mo><mrow><mi>𝐰</mi><mo>,</mo><mi>𝐭</mi></mrow></munder><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>t</mi><mi>i</mi></msub><mspace width=1.2em></mspace><mtext>za&nbsp;podmínky</mtext><mspace width=1.2em></mspace><mo>−</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy=false>≤</mo><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><mi>𝐰</mi><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>≤</mo><msub><mi>t</mi><mi>i</mi></msub></math></div>
+<p>Protože součet minimalizuju, stlačí se každé <math><msub><mi>t</mi><mi>i</mi></msub></math> přesně na velikost chyby. Vznikla úloha, kde je všechno lineární, a na tu jsou hotové řešiče (linear programming). Plyne z toho i zajímavost: vždy existuje nejlepší MAE přímka, která <b>prochází dvěma body z dat</b>. Tlačítko v ukázce 1 je prostě všechny vyzkouší. Druhá možnost je IRLS: opakovaně řeším OLS a bodům s velkou chybou snižuju důležitost.</p></details>
+
+<h2>5 · Jak se rozhodnout v praxi</h2>
+<div class="scroll"><table><tr><th>Metoda</th><th>Chyba</th><th>Pokuta</th><th>Hotový vzorec</th><th>Kdy</th></tr>
+<tr><td><b>OLS</b></td><td>čtverce</td><td>žádná</td><td>ano, <math><mo stretchy=false>(</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><msup><mo stretchy=false>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math></td><td>čistá data, málo údajů</td></tr>
+<tr><td><b>MAE / LAD</b></td><td>délky</td><td>žádná</td><td>ne, lineární program</td><td>outliery v y</td></tr>
+<tr><td><b>Ridge</b></td><td>čtverce</td><td><math><mi>λ</mi><msubsup><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math></td><td>ano, <math><mo stretchy=false>(</mo><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>X</mi><mo>+</mo><mi>λ</mi><mi>I</mi><msup><mo stretchy=false>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><mi>𝐲</mi></math></td><td>hodně údajů, podobné sloupce</td></tr>
+<tr><td><b>LASSO</b></td><td>čtverce</td><td><math><mi>λ</mi><msub><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>1</mn></msub></math></td><td>ne, optimalizace</td><td>čekám zbytečné údaje a chci výběr</td></tr></table></div>
+<p>Pokuty jdou kombinovat i s jinou chybou, třeba MAE s ridge. A lineární regrese umí i <b>křivky</b>, když jí místo x podám x² nebo x³. To je otázka A9.</p>
+<h3>Před pokutou vždycky standardizovat</h3>
+<p>Pokuta vidí jen velikost váhy. Ta ale závisí na jednotkách: 5 minut na kilometr je 0,005 minuty na metr. V metrech by vzdálenost neplatila skoro žádnou pokutu, i když jde o totéž. Proto se údaje nejdřív převedou na stejné měřítko (průměr 0, směrodatná odchylka 1), a to podle <b>trénovacích</b> dat (A4).</p>
+<h3>Zkus vybrat metodu</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="o">OLS</button><button data-a="m">MAE</button><button data-a="r">Ridge</button><button data-a="l">LASSO</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Tři obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň s tím a říkej větu pod obrázkem nahlas. <b>B je celé odvození</b>: vejde se na sedm řádků a měl bys ho umět napsat bez předlohy.</p>
+<div class="ctl" id="tabs"></div>
+<div class="card"><svg id="draw" viewBox="0 0 640 400" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Tučně je kostra, pod ní příklad, jak to může znít. Neuč se věty nazpaměť. Přečti si je, zavři stránku a řekni to po svém.</p>
+<ol class="oral">
+<li><b>O co jde.</b><p class="say2">Předpovídám číslo jako vážený součet příznaků plus posun. Učím se jen váhy. Díky triku s jedničkou schovám posun do vah a píšu jen w transponované krát x.</p></li>
+<li><b>Obrázek A, OLS.</b><p class="say2">Hledám přímku s nejmenším součtem čtverců chyb. V maticích je to norma Xw minus y na druhou. X má v řádcích vzorky a ve sloupcích příznaky.</p></li>
+<li><b>Odvození, obrázek B.</b><p class="say2">Normu rozepíšu jako součin, roznásobím, dva prostřední členy jsou stejné číslo. Zderivuju, položím rovno nule, dostanu normální rovnice a vynásobím inverzí. Úloha je konvexní, takže je to globální minimum.</p></li>
+<li><b>MAE.</b><p class="say2">Když místo čtverců sčítám absolutní hodnoty, je to robustní vůči outlierům. Platím za to tím, že nemám uzavřené řešení a řeším to třeba lineárním programem.</p></li>
+<li><b>Regularizace.</b><p class="say2">K chybě přidám lambda krát velikost vah. Ridge trestá druhé mocniny, váhy zmenší a má uzavřené řešení, jen se k XᵀX přičte lambda na diagonálu. LASSO trestá absolutní hodnoty a některé váhy vynuluje.</p></li>
+<li><b>Obrázek C, proč nuly.</b><p class="say2">Povolená oblast LASSO je kosočtverec s rohy na osách. Elipsa chyby se ho často dotkne právě v rohu, a tam je jedna váha nula. Kruh u ridge rohy nemá.</p></li>
+<li><b>Role lambda.</b><p class="say2">Lambda nula je OLS, lambda do nekonečna váhy zmizí a předpovídám průměr. Ladím ji křížovou validací a předem standardizuju příznaky.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Tohle je zkouška, ne výklad. Když nevíš, u odpovědi je napsané, ke které části se vrátit. Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>„Lineární“ znamená lineární ve vahách.</b> Křivka ŷ = w₀ + w₁x + w₂x² je pořád lineární regrese.</li>
+<li><b>Hodnota minima × místo minima.</b> <b>w*</b> je místo (minimizer), součet čtverců 1/6 je hodnota (minimum). Vyučující to označuje za klasický chyták.</li>
+<li><b>Trestá se posun, nebo ne?</b> Vzorec na snímku 13 má celé <b>w</b> a <math><mi>λ</mi><mi>I</mi></math>. Ruční příklad na snímku 55 posun <i>b</i> netrestá. V praxi se obvykle netrestá. Řekni to nahlas.</li>
+<li><b>Průměr, nebo součet?</b> Obecný tvar (snímek 5) má před součtem 1/n, vzorce OLS a ridge (snímky 9 a 13) ne. U OLS na tom nezáleží, u ridge a LASSO se tím jen přeškáluje λ.</li>
+<li><b>d × d, nebo (d + 1) × (d + 1)?</b> Záleží, jestli do d počítáš sloupec jedniček. Na této stránce ano.</li>
+<li><b>Transpozice v první závorce.</b> <math><mo stretchy=false>(</mo><mi>X</mi><mi>𝐰</mi><msup><mo stretchy=false>)</mo><mo stretchy=false>⊤</mo></msup><mo>=</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup></math>, ne <math><msup><mi>X</mi><mo stretchy=false>⊤</mo></msup><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup></math>. Kontroluj rozměry.</li>
+<li><b>Kde příběh přestává platit:</b> skutečná doba neroste přesně po přímce (dálnice, zácpa). Lineární model je zjednodušení, které stačí na malém rozsahu.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 4 (Slides). Z přednášky jsou tři body a jejich ruční výpočet včetně ridge, deset bodů v ukázce 1 a obrázek kruh × kosočtverec. Příběh s pizzou, první obrázek a simulace vah v ukázce 2 jsou vlastní.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=2)=>{const s=v.toFixed(d);return(+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const mulberry=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* soustava rovnic: Gaussova eliminace */
+function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];for(let r=0;r<n;r++)if(r!==i){const f=M[r][i]/M[i][i];for(let c=i;c<=n;c++)M[r][c]-=f*M[i][c]}}return M.map((r,i)=>r[n]/r[i])}
+/* graf s osami: vraci prevod souradnic a pomocne funkce */
+function plot(id,o){const W=o.w||640,H=o.h||360,l=o.l??66,r=o.r??14,t=o.t??16,b=o.b??(o.xl?58:34),[x0,x1]=o.x,[y0,y1]=o.y,X=v=>l+(v-x0)/(x1-x0)*(W-l-r),Y=v=>H-b-(v-y0)/(y1-y0)*(H-t-b),e=$(id);e.setAttribute('viewBox',`0 0 ${W} ${H}`);
+let h=`<clipPath id="c_${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}"/></clipPath>`;
+for(const v of o.yt||[])h+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t2" x="${l-7}" y="${Y(v)+5}" text-anchor="end">${String(v).replace('.',',').replace('-','−')}</text>`;
+for(const v of o.xt||[])h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${H-b}" y2="${H-b+5}" stroke="var(--ink2)"/><text class="t2" x="${X(v)}" y="${H-b+22}" text-anchor="middle">${o.xf?o.xf(v):String(v).replace('.',',').replace('-','−')}</text>`;
+h+=`<path d="M${l} ${t}V${H-b}H${W-r}" fill="none" stroke="var(--ink2)"/>`;
+if(o.xl)h+=`<text class="t2" x="${(l+W-r)/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+if(o.yl)h+=`<text class="t2" x="15" y="${(t+H-b)/2}" text-anchor="middle" transform="rotate(-90 15 ${(t+H-b)/2})">${o.yl}</text>`;
+const cl=`clip-path="url(#c_${id})"`;
+return{X,Y,W,H,iX:p=>x0+(p-l)/(W-l-r)*(x1-x0),iY:p=>y0+(H-b-p)/(H-t-b)*(y1-y0),h,add(s){this.h+=s;return this},
+path(p,c,w=3,x=''){return this.add(`<path ${cl} d="${p.map(([a,q],i)=>(i?'L':'M')+X(a).toFixed(1)+' '+Y(Math.max(y0-9*(y1-y0),Math.min(y1+9*(y1-y0),q))).toFixed(1)).join('')}" fill="none" stroke="var(${c})" stroke-width="${w}" ${x}/>`)},
+fn(f,c,w,x,a=x0,z=x1,n=160){return this.path(Array.from({length:n+1},(_,i)=>{const u=a+(z-a)*i/n;return[u,f(u)]}),c,w,x)},
+dot(x,y,c='--ink2',r=5,x2=''){return this.add(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="var(${c})" ${x2}/>`)},
+cross(x,y,c='--var',r=6,x2=''){return this.add(CR(X(x),Y(y),c,r,x2))},
+text(x,y,s,a='middle',c='--ink',x2=''){return this.add(`<text x="${X(x)}" y="${Y(y)}" text-anchor="${a}" style="fill:var(${c})" ${x2}>${s}</text>`)},
+raw(s){return this.add(`<g ${cl}>${s}</g>`)},end(){e.innerHTML=this.h;return this}}}
+/* kresleni na papir */
+const CR=(x,y,c='--var',r=6,o='')=>`<path d="M${x-r} ${y-r}L${x+r} ${y+r}M${x-r} ${y+r}L${x+r} ${y-r}" stroke="var(${c})" stroke-width="3" fill="none" ${o}/>`;
+const L=(x1,y1,x2,y2,c='--ink',o='',w=2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="${w}" ${o}/>`,DA='stroke-dasharray="7 6"';
+const T=(x,y,t,a='middle',c='--ink',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(${c})" ${o}>${t}</text>`;
+const O=(x,y,r=6,f='--bias',s='none',o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f=='none'?'none':`var(${f})`}" stroke="${s=='none'?'none':`var(${s})`}" stroke-width="2.5" ${o}/>`;
+const PA=(d,c='--ink',w=3,o='')=>`<path d="${d}" fill="none" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+const AR=(x1,y1,x2,y2,c='--ink',w=3)=>{const a=Math.atan2(y2-y1,x2-x1),q=(k)=>`${x2-13*Math.cos(a+k)} ${y2-13*Math.sin(a+k)}`;return L(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,'',w)+`<path d="M${x2} ${y2}L${q(.45)}L${q(-.45)}Z" fill="var(${c})"/>`};
+const AX=(a,b,x=60,y=340)=>AR(x,y,610,y,'--ink2',2)+AR(x,y,x,20,'--ink2',2)+T(335,y+32,a)+`<text x="${x-22}" y="180" text-anchor="middle" transform="rotate(-90 ${x-22} 180)">${b}</text>`;
+function drawer(D){let di=0,ds=1;$('tabs').innerHTML=D.map((d,i)=>`<button data-d="${i}">${d[0]}</button>`).join('');
+const dr=()=>{const a=D[di][1];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').innerHTML=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+$('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=D[di][1].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr()}
+/* klikaci vzorec */
+function eqs(id,say,E,k0){const f=k=>{document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.toggle('on',b.dataset.k==k));$(say).innerHTML=E[k]};$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset.k)};f(k0)}
+/* poznavacka */
+function quiz(Q){let i=0;const f=()=>{$('qz').innerHTML=Q[i][0];$('qzs').textContent='Vyber odpověď.'};$('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){i=(i+1)%Q.length;f()}else if(a)$('qzs').innerHTML=(a==Q[i][1]?'Správně. ':'Ne. ')+Q[i][2]};f()}
+/* otazky s hodnocenim */
+function cards(KEY,C){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=R.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`};
+$('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+/* posouvani bodu v grafu; vraci souradnice ve svg */
+function svgPt(e,s){const r=s.getBoundingClientRect(),v=s.viewBox.baseVal;return[(e.clientX-r.left)/r.width*v.width,(e.clientY-r.top)/r.height*v.height]}
+
+/* --- pribeh --- */
+{const r=mulberry(4),P=plot('p1',{x:[0,7],y:[0,50],xt:[0,1,2,3,4,5,6,7],yt:[0,10,20,30,40,50],xl:'vzdálenost (km)',yl:'doba (min)'});
+for(let i=0;i<14;i++){const x=.4+i*.47;P.dot(x,10+5*x+(r()-.5)*13)}
+P.fn(x=>10+5*x,'--var');P.path([[4,0],[4,30],[0,30]],'--bias',2.5,'stroke-dasharray="7 5"').dot(4,30,'--bias',7).text(.2,5.5,'začátek 10 min','start','--var').text(4.15,26,'30 min','start','--bias').end()}
+const sq=(P,x,y,yh,c='--bias',side=1)=>{const h=Math.abs(P.Y(y)-P.Y(yh)),x0=side>0?P.X(x):P.X(x)-h;return`<rect x="${x0}" y="${Math.min(P.Y(y),P.Y(yh))}" width="${h}" height="${h}" fill="var(${c})" fill-opacity=".22" stroke="var(${c})"/>`};
+{const P=plot('p2',{x:[-.3,2.6],y:[.6,2.6],xt:[0,1,2],yt:[1,1.5,2,2.5],xl:'vzdálenost (km)',yl:'doba (desítky min)',h:380}),f=x=>7/6+x/2;P.fn(f,'--ink',3);[[0,1],[1,2],[2,2]].forEach(([x,y],i)=>{P.raw(sq(P,x,y,f(x)));P.path([[x,y],[x,f(x)]],'--bias',4).dot(x,y,'--ink',6)});P.text(.12,.9,'chyba 1/6','start','--bias').text(.93,2.06,'chyba 1/3','end','--bias').text(2,1.85,'chyba 1/6','middle','--bias').end()}
+/* --- deset jizd (data z prednasky) --- */
+const PY=[1.88,2.31,3.71,5.45,6.38,6.07,8.14,8.7,9.84,17.21],PX=PY.map((_,i)=>5*i/9);
+const ols1=(X,Y)=>{const n=X.length,mx=X.reduce((a,c)=>a+c)/n,my=Y.reduce((a,c)=>a+c)/n;let a=0,b=0;X.forEach((x,i)=>{a+=(x-mx)*(Y[i]-my);b+=(x-mx)**2});return[a/b,my-a/b*mx]};
+const mae=(w,b,Y)=>Y.reduce((s,y,i)=>s+Math.abs(y-w*PX[i]-b),0)/Y.length,mse=(w,b,Y)=>Y.reduce((s,y,i)=>s+(y-w*PX[i]-b)**2,0)/Y.length;
+const lad=Y=>{let q=[0,0,1e9];for(let i=0;i<Y.length;i++)for(let j=i+1;j<Y.length;j++){const w=(Y[j]-Y[i])/(PX[j]-PX[i]),b=Y[i]-w*PX[i],e=mae(w,b,Y);if(e<q[2]-1e-12)q=[w,b,e]}return q};
+const FO={x:[-.3,5.6],y:[-1,19],xt:[0,1,2,3,4,5],yt:[0,5,10,15],xl:'vzdálenost (km)',yl:'doba jízdy (min)',h:400};
+{const P=plot('p3',FO),[w,b]=ols1(PX,PY),[v,c]=lad(PY);P.fn(x=>w*x+b,'--bias').fn(x=>v*x+c,'--var');PX.forEach((x,i)=>P.dot(x,PY[i],i==9?'--bias':'--ink2',i==9?7:5));P.text(4.85,17,'píchlá guma','end').end()}
+{const P=plot('p4',{x:[-2.6,2.6],y:[0,5],xt:[-2,-1,0,1,2],yt:[0,1,2,3,4],xl:'chyba',yl:'cena',h:340});P.fn(x=>x*x,'--bias').fn(Math.abs,'--var').dot(1,1,'--ink',5).dot(-1,1,'--ink',5).text(-1.75,3.9,'čtverec (MSE)','start','--bias').text(2.55,.55,'délka (MAE)','end','--var').end()}
+let mode='s';const dat=()=>PY.map((y,i)=>i==9&&!$('out').checked?y-6:y);
+function drawFit(msg){const w=+$('fw').value,b=+$('fb').value,Y=dat(),P=plot('fit',FO);$('fwv').textContent=cz(w);$('fbv').textContent=cz(b);
+P.fn(x=>w*x+b,'--ink');PX.forEach((x,i)=>{const h=w*x+b;if(mode=='s')P.raw(sq(P,x,Y[i],h,'--bias',i>6?-1:1));else P.path([[x,Y[i]],[x,h]],'--var',6)});PX.forEach((x,i)=>P.dot(x,Y[i],i==9&&$('out').checked?'--bias':'--ink2',i==9&&$('out').checked?7:5));P.end();
+$('nmse').textContent=cz(mse(w,b,Y));$('nmae').textContent=cz(mae(w,b,Y));$('bs').classList.toggle('on',mode=='s');$('ba').classList.toggle('on',mode!='s');
+const[ow,ob]=ols1(PX,Y),m=mse(ow,ob,Y);$('fsay').innerHTML=msg||`Teď máš MSE ${cz(mse(w,b,Y))}. Nejmenší možné je ${cz(m)}.`}
+const go=(a,s)=>{$('fw').value=a[0];$('fb').value=a[1];drawFit(`${s} Vyšlo w = <b>${cz(a[0])}</b> a b = <b>${cz(a[1])}</b>. ${$('out').checked?'Píchlá guma je v datech.':'Bez píchlé gumy.'}`)};
+$('fw').oninput=$('fb').oninput=()=>drawFit();$('out').onchange=()=>drawFit();$('bo').onclick=()=>{mode='s';go(ols1(PX,dat()),'Nejmenší čtverce.')};$('bm').onclick=()=>{mode='a';go(lad(dat()),'Nejkratší čárky.')};$('bs').onclick=()=>{mode='s';drawFit()};$('ba').onclick=()=>{mode='a';drawFit()};drawFit();
+/* --- ridge a lasso --- */
+const NM=['vzdálenost','počet pizz','déšť','barva bundy','den v měsíci'],CO=['--var','--bias','--noise','--focus','--ink2'];
+const S=(()=>{const r=mulberry(11),g=()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r()),n=30,X=Array.from({length:n},()=>NM.map(g));for(let j=0;j<5;j++){const m=X.reduce((s,q)=>s+q[j],0)/n,d=Math.sqrt(X.reduce((s,q)=>s+(q[j]-m)**2,0)/n);X.forEach(q=>q[j]=(q[j]-m)/d)}
+const y=X.map(q=>6*q[0]+3*q[1]+2*q[2]+5*g()),m=y.reduce((a,c)=>a+c)/n;y.forEach((_,i)=>y[i]-=m);
+return{n,G:NM.map((_,i)=>NM.map((_,j)=>X.reduce((s,q)=>s+q[i]*q[j],0))),c:NM.map((_,i)=>X.reduce((s,q,k)=>s+q[i]*y[k],0)),X,y}})();
+const ridge=l=>solve(S.G.map((r,i)=>r.map((v,j)=>v+(i==j?l:0))),S.c);
+function lasso(l){const w=[0,0,0,0,0];for(let it=0;it<400;it++){let mx=0;for(let j=0;j<5;j++){let r=S.c[j];for(let k=0;k<5;k++)if(k!=j)r-=S.G[j][k]*w[k];const v=Math.sign(r)*Math.max(0,Math.abs(r)-l/2)/S.G[j][j];mx=Math.max(mx,Math.abs(v-w[j]));w[j]=v}if(mx<1e-10)break}return w}
+{const W=[ridge(0),ridge(15),lasso(75)],P=plot('p5',{x:[-.6,4.6],y:[-2,8],yt:[-2,0,2,4,6,8],yl:'váha',h:340,b:46});P.path([[-.6,0],[4.6,0]],'--ink2',1.5);W.forEach((w,k)=>w.forEach((v,j)=>{const x=P.X(j-.3+k*.22),y0=P.Y(0),c=['--ink2','--var','--bias'][k];P.add(`<rect x="${x}" y="${Math.min(y0,P.Y(v))-(v?0:1)}" width="19" height="${Math.max(2,Math.abs(P.Y(v)-y0))}" fill="var(${c})"/>`)}));['vzdálenost','pizzy','déšť','bunda','den'].forEach((t,j)=>P.add(`<text x="${P.X(j)}" y="328" text-anchor="middle">${t}</text>`));P.end()}
+const LX=Array.from({length:151},(_,i)=>-1+i/30),RP=LX.map(l=>ridge(10**l)),LP=LX.map(l=>lasso(10**l));
+function drawP(){const l=+$('lam').value;for(const[id,A,f]of[['pr',RP,ridge],['pl',LP,lasso]]){const P=plot(id,{w:420,h:340,l:36,r:30,x:[-1,4],y:[-2.5,8],xt:[-1,0,1,2,3,4],xf:v=>String(10**v).replace('.',','),yt:[-2,0,2,4,6,8],xl:'λ (logaritmicky)'});P.path([[-1,0],[4,0]],'--ink2',1);NM.forEach((_,j)=>P.path(LX.map((x,i)=>[x,A[i][j]]),CO[j],3));P.path([[l,-2.5],[l,8]],'--ink',1.5,'stroke-dasharray="4 4"');f(10**l).forEach((v,j)=>P.dot(l,v,CO[j],6));P.end()}
+const r=ridge(10**l),s=lasso(10**l),v=10**l,nz=s.filter(x=>x!==0).length;$('lamv').textContent=v<10?cz(v,1):v.toFixed(0);
+$('ptab').innerHTML='<tr><th>údaj</th><th class="num">ridge</th><th class="num">LASSO</th></tr>'+NM.map((n,j)=>`<tr><td><i style="display:inline-block;width:18px;border-top:4px solid var(${CO[j]});vertical-align:middle;margin-right:8px"></i>${n}</td><td class="num">${cz(r[j])}</td><td class="num">${s[j]===0?'<b>0</b>':cz(s[j])}</td></tr>`).join('');
+$('psay').innerHTML=nz==5?'Pokuta je zatím mírná. Všechny váhy žijí u obou metod.':nz==0?'LASSO vynulovalo úplně všechno. Model pro každého řekne průměrnou dobu. Ridge má pořád malá, ale nenulová čísla.':`LASSO už vyhodilo: <b>${NM.filter((_,j)=>s[j]===0).join(', ')}</b>. Ridge nevynulovala nic.`}
+$('lam').oninput=drawP;drawP();
+/* --- rozmery --- */
+$('dims').innerHTML=[[40,20,80,150,'X','n × d','--var'],[190,55,24,80,'w','d × 1','--bias'],[300,20,24,150,'Xw','n × 1','--noise'],[430,20,24,150,'y','n × 1','--ink2']].map(([x,y,w,h,a,b,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="var(${c})" fill-opacity=".2" stroke="var(${c})" stroke-width="2"/><text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle" font-weight="700">${a}</text><text class="t2" x="${x+w/2}" y="205" text-anchor="middle">${b}</text>`).join('')+T(155,100,'·')+T(258,100,'=')+T(378,100,'≈')+T(480,85,'odhady mají','start')+T(480,112,'být co nejblíž','start');
+eqs('eq','eqsay',{m:'Měním váhy tak dlouho, až je celý výraz co nejmenší. Zajímá mě, <b>pro jaké</b> váhy to nastane.',l:'Průměrná chyba na objednávkách. ℒ je zvolená cena chyby: čtverec (OLS), nebo délka (MAE). Sama by model nutila obkreslit i náhodu.',a:'Jak moc pokutu beru vážně. Je to <b>hyperparametr</b>: neučí se z trénovacích dat, nastavuju ho já a vybírám na validaci.',o:'Velikost vah. Součet druhých mocnin je ridge, součet absolutních hodnot je LASSO. Sama by všechny váhy stáhla na nulu.'},'l');
+/* --- geometrie --- */
+const H=[[1,.5],[.5,.57]],W0=[2,.9],Q=(a,b)=>{const x=a-W0[0],y=b-W0[1];return H[0][0]*x*x+2*H[0][1]*x*y+H[1][1]*y*y};
+function best(t,l1){if((l1?Math.abs(W0[0])+Math.abs(W0[1]):Math.hypot(...W0))<=t)return W0;let b=null,q=1e9;const N=l1?4000:7200;for(let i=0;i<N;i++){let p;if(l1){const k=Math.floor(i/1000),u=i%1000/1000,c=[[1,0],[0,1],[-1,0],[0,-1],[1,0]];p=[0,1].map(d=>t*(c[k][d]*(1-u)+c[k+1][d]*u))}else p=[t*Math.cos(i*2*Math.PI/N),t*Math.sin(i*2*Math.PI/N)];const v=Q(...p);if(v<q){q=v;b=p}}return b}
+function ell(c){const a=H[0][0],b=H[0][1],d=H[1][1],tr=(a+d)/2,D=Math.hypot((a-d)/2,b),l1=tr+D,l2=tr-D,th=Math.atan2(l1-a,b);return Array.from({length:91},(_,i)=>{const s=i*Math.PI/45,u=Math.sqrt(c/l1)*Math.cos(s),v=Math.sqrt(c/l2)*Math.sin(s);return[W0[0]+u*Math.cos(th)-v*Math.sin(th),W0[1]+u*Math.sin(th)+v*Math.cos(th)]})}
+function drawG(){const t=+$('tt').value;$('ttv').textContent=cz(t);const R=[];for(const[id,l1]of[['gr',0],['gl',1]]){const P=plot(id,{w:420,h:400,l:40,b:56,x:[-1.6,3.4],y:[-1.9,2.7],xt:[-1,0,1,2,3],yt:[-1,0,1,2],xl:'váha w₁',yl:''}),p=best(t,l1),q=Q(...p);R.push(p);
+P.path([[-1.6,0],[3.4,0]],'--ink2',1).path([[0,-1.9],[0,2.7]],'--ink2',1);const reg=l1?[[t,0],[0,t],[-t,0],[0,-t],[t,0]]:Array.from({length:73},(_,i)=>[t*Math.cos(i*Math.PI/36),t*Math.sin(i*Math.PI/36)]);
+P.raw(`<path d="${reg.map(([a,b],i)=>(i?'L':'M')+P.X(a)+' '+P.Y(b)).join('')}" fill="var(--var)" fill-opacity=".25" stroke="var(--var)" stroke-width="2.5"/>`);
+[.06,.25,.6,1.2,2.2,3.6].forEach(c=>P.path(ell(c),'--line',1.8));if(q>.001)P.path(ell(q),'--bias',3);P.dot(...W0,'--ink',5).text(W0[0]+.15,W0[1]+.12,'OLS','start').dot(...p,'--bias',8,'stroke="var(--ink)" stroke-width="2"').text(.1,2.4,'w₂','start','--ink2').end()}
+const f=p=>`(${cz(p[0])}; ${cz(p[1])})`,z=Math.abs(R[1][1])<1e-9||Math.abs(R[1][0])<1e-9;$('gsay').innerHTML=`Ridge skončila v <b>${f(R[0])}</b>, LASSO v <b>${f(R[1])}</b>. `+(R[1]===W0?'Rozpočet je tak velký, že se do něj OLS vejde. Pokuta nic nedělá.':z?'LASSO sedí v rohu: druhá váha je přesně nula.':'LASSO je tentokrát na hraně, ne v rohu. Zmenši rozpočet.')}
+$('tt').oninput=drawG;drawG();
+quiz([['Senzor občas vyplivne nesmyslně velké číslo v <b>y</b>. Jinak jsou data čistá, příznaky jsou dva.','m','MAE regrese. Outlier se počítá jen svou délkou, neumocní se.'],['Máš 500 genů a 80 pacientů. Chceš předpovědět číslo a zároveň zjistit, <b>kterých pár genů</b> rozhoduje.','l','LASSO. Většině genů dá váhu přesně nula.'],['Dva sloupce jsou si skoro úplně podobné a OLS dává divoké, obrovské váhy. Zahodit nechceš nic.','r','Ridge. λ na diagonále udělá matici dobře invertovatelnou a váhy zkrotí. Všechny příznaky zůstanou.'],['Tisíc čistých měření, tři příznaky, žádné outliery. Chceš výsledek jedním výpočtem.','o','OLS. Má uzavřené řešení a při tolika datech přeučení nehrozí. Ridge s malou λ by také nebyla chyba.']]);
+/* --- kresleni --- */
+const TL=(y,t,c='--ink')=>`<text x="30" y="${y}" style="fill:var(${c});font-size:26px;font-family:Georgia,serif;font-style:italic">${t}</text>`,up='<tspan dy="-8" font-size="15">',dn='</tspan><tspan dy="8">',pt=[[130,250],[250,160],[370,190],[490,90]],ln=x=>265-(x-130)*.42;
+drawer([['A · Čtverce',[
+[AX('x (příznak)','y')+pt.map(p=>O(...p,6,'--ink')).join(''),'Osy a pár bodů. Každý bod je jeden vzorek.'],
+[L(80,ln(80),580,ln(580),'--var','',3)+T(585,ln(580)-10,'ŷ = wx + b','end','--var'),'Přímka je model: ŷ = wx + b. Sklon je w, výška v nule je b.'],
+[pt.map(([x,y])=>L(x,y,x,ln(x),'--bias','',4)).join(''),'Svislé čárky jsou chyby, rezidua. Pozor: svislé, ne kolmé k přímce.'],
+[pt.map(([x,y])=>{const h=Math.abs(y-ln(x));return`<rect x="${x}" y="${Math.min(y,ln(x))}" width="${h}" height="${h}" fill="var(--bias)" fill-opacity=".2" stroke="var(--bias)"/>`}).join(''),'Nad chybami čtverce. OLS hledá přímku s nejmenší celkovou plochou.'],
+[O(560,318,7,'--focus')+(()=>{const[k,q]=ols1([...pt.map(p=>p[0]),560],[...pt.map(p=>p[1]),318]);return L(80,k*80+q,590,k*590+q,'--focus',DA,2.5)})()+T(545,312,'outlier','end','--focus'),'Přidám outlier. Jeho čtverec by byl obrovský, takže si OLS přitáhne (čárkovaně). MAE sčítá jen délky, takže skoro nehne.']]],
+['B · Odvození',[
+[TL(40,`g(w) = ‖Xw − y‖${up}2${dn}</tspan>`)+T(620,40,'X: n×d','end','--ink2'),'Napíšu, co minimalizuju: součet čtverců chyb. Řeknu rozměry: X je n × d, w je d × 1, y je n × 1.'],
+[TL(90,`= (Xw − y)${up}⊤${dn}(Xw − y)</tspan>`),'Druhá mocnina délky je vektor krát on sám.'],
+[TL(140,`= w${up}⊤${dn}X${up}⊤${dn}Xw − w${up}⊤${dn}X${up}⊤${dn}y − y${up}⊤${dn}Xw + y${up}⊤${dn}y</tspan>`),'Roznásobím. Při transpozici Xw se otočí pořadí.'],
+[TL(190,`= w${up}⊤${dn}X${up}⊤${dn}Xw − 2w${up}⊤${dn}X${up}⊤${dn}y + y${up}⊤${dn}y</tspan>`),'Prostřední členy jsou stejné číslo (1 × 1 se transpozicí nemění), proto dvojka.'],
+[TL(245,`∇g = 2X${up}⊤${dn}Xw − 2X${up}⊤${dn}y = 0</tspan>`,'--var'),'Gradient: z w² je 2w, z w je jen konstanta, poslední člen zmizí. Položím rovno nule.'],
+[TL(295,`X${up}⊤${dn}Xw = X${up}⊤${dn}y</tspan>`,'--var')+T(620,295,'normální rovnice','end','--ink2'),'Dvojky zkrátím. Tohle jsou normální rovnice.'],
+[TL(355,`w* = (X${up}⊤${dn}X)${up}−1${dn}X${up}⊤${dn}y</tspan>`,'--bias')+`<rect x="18" y="322" width="330" height="50" fill="none" stroke="var(--bias)" stroke-width="2"/>`+T(620,355,'(d×d)(d×n)(n×1)','end','--ink2'),'Zleva vynásobím inverzí. Úloha je konvexní, takže je to globální minimum. Zkontroluju rozměry: vyjde d × 1.']]],
+['C · Kruh a kosočtverec',[
+[AR(30,250,300,250,'--ink2',2)+AR(130,380,130,40,'--ink2',2)+AR(345,250,625,250,'--ink2',2)+AR(445,380,445,40,'--ink2',2)+T(290,275,'w₁')+T(150,55,'w₂')+T(612,275,'w₁')+T(465,55,'w₂'),'Dvoje osy, na nich nejsou data, ale <b>váhy</b> w₁ a w₂.'],
+[O(130,250,60,'none','--var')+T(75,365,'ridge')+PA('M445 190L505 250L445 310L385 250Z','--var',2.5)+T(390,365,'LASSO'),'Povolená oblast: u ridge kruh, u LASSO kosočtverec s rohy na osách.'],
+[O(250,196,5,'--ink')+O(565,196,5,'--ink')+T(256,186,'OLS','start')+T(571,186,'OLS','start'),'Bod OLS, nejlepší váhy bez pokuty. Leží mimo povolenou oblast.'],
+[[[130,0],[445,1]].map(([x0,l1])=>{const q=Q(...best(1,l1));return[.45*q,q].map(c=>PA(ell(c).map(([u,v],i)=>(i?'L':'M')+(x0+60*u).toFixed(1)+' '+(250-60*v).toFixed(1)).join(''),'--bias',2)).join('')}).join(''),'Elipsy kolem OLS jsou vrstevnice chyby. Nechám je růst, dokud se oblasti nedotknou.'],
+[[[130,0],[445,1]].map(([x0,l1])=>{const p=best(1,l1);return O(x0+60*p[0],250-60*p[1],7,'--focus')}).join('')+T(185,330,'obě ≠ 0','start','--focus')+T(465,345,'w₂ = 0','start','--focus'),'Kruh se dotkne na oblouku, obě váhy zůstanou. Kosočtverec v rohu na ose, takže w₂ je přesně nula.']]]]);
+cards('mlr-A08',[
+['Odvoď uzavřené řešení OLS.','Rozepíšu ‖Xw − y‖² jako (Xw − y)ᵀ(Xw − y), roznásobím na wᵀXᵀXw − 2wᵀXᵀy + yᵀy, gradient je 2XᵀXw − 2Xᵀy, položím nule a dostanu w* = (XᵀX)⁻¹Xᵀy.','část 4, krok 4, a obrázek B'],
+['Jaké rozměry mají X, XᵀX a Xᵀy?','X je n × d (řádky vzorky, sloupce příznaky), XᵀX je d × d, Xᵀy je d × 1. Se sloupcem jedniček se d zvětší o jedna. XᵀX tedy neroste s počtem vzorků.','část 4, kroky 2 a 4'],
+['Kde se v odvození vezme dvojka u prostředního členu?','Členy wᵀXᵀy a yᵀXw jsou obě jediné číslo a jedno je transpozicí druhého. Číslo se transpozicí nemění, takže jsou stejné a sečtou se.','část 4, krok 4, řádek 4'],
+['Proč je nalezený bod minimum, a ne maximum?','Součet čtverců je konvexní funkce, má tvar mísy. Nulový gradient je proto nutná i postačující podmínka globálního minima.','část 4, pod odvozením'],
+['Kdy nejde XᵀX invertovat a co s tím?','Když jsou sloupce X lineárně závislé, třeba stejný údaj ve dvou jednotkách, nebo když je sloupců víc než vzorků. Pomůže pseudoinverze, ridge s λ > 0 nebo vyhození sloupce.','část 4, pod odvozením a krok 6'],
+['Proč je MSE citlivá na outliery a MAE ne?','MSE chybu umocní, takže chyba 10 váží jako sto chyb velikosti 1. MAE ji započítá jen desetkrát. Navíc u MAE bod táhne stejnou silou, ať je jakkoliv daleko.','část 2, nápad 2'],
+['Porovnej ridge a LASSO.','Obě přidávají pokutu za velikost vah. Ridge trestá čtverce, zmenší všechno, nic nevynuluje a má uzavřené řešení. LASSO trestá absolutní hodnoty, některé váhy vynuluje, a tím vybírá příznaky. Uzavřené řešení nemá.','část 2 a část 4, krok 6'],
+['Co se stane pro λ = 0 a λ → ∞?','λ = 0 je obyčejná OLS. Pro λ → ∞ se váhy u ridge blíží nule, u LASSO jsou od určité hodnoty přesně nula. Zbyde netrestaný posun, takže model předpovídá průměr y.','část 4, krok 6, tabulka'],
+['Proč LASSO vynuluje váhy a ridge ne?','Oblast povolených vah má u L₁ rohy na osách a elipsa chyby se často dotkne v rohu. Jinak řečeno: L₁ tlačí na malou váhu pořád stejně silně, kdežto tlak L₂ slábne spolu s vahou.','část 4, krok 7, obrázek C'],
+['Proč před ridge a LASSO standardizovat?','Pokuta vidí jen velikost váhy a ta závisí na jednotkách. Bez standardizace by se příznaky trestaly nerovně. Průměr a odchylku beru jen z trénovacích dat.','část 5'],
+['Co je bias trick a k čemu je?','Ke každému vzorku přidám příznak s hodnotou 1 a posun b se stane jeho vahou. Celý model je pak jeden skalární součin a posun se naučí stejným vzorcem jako ostatní váhy.','část 4, krok 1'],
+['Šlo by OLS řešit i gradientním sestupem?','Ano. Funkce je konvexní, takže dojde do stejného minima. Hodí se to, když je příznaků hodně a inverze matice d × d by byla drahá (roste zhruba s d³).','část 4, krok 4, a podrobně A2']]);
+</script></body></html>

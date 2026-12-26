@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A11 · Support vector machines (SVM)</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.mem{grid-template-columns:1fr}}
+@media(max-width:560px){.nums{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:16px}#p1 text,#p2 text,#p3 text,#p4 text,#fit text,#u text,#walk text{font-size:22px}}
+
+mi.v{font-weight:700;font-style:normal}math{white-space:nowrap}.f{overflow-x:auto;overflow-y:hidden;margin:12px 0;padding:4px 0}.f math{font-size:1.15em}
+.der{border-left:4px solid var(--line);padding:2px 0 2px 14px;margin:14px 0}.der h4{margin:4px 0;font-size:16px}.dim{display:inline-block;background:var(--soft);border-radius:6px;padding:1px 8px;font-size:14.5px;color:var(--ink2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}
+.mem{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.drag{touch-action:none;cursor:crosshair}.nums{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(--ink)}select{font:inherit;font-size:15px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+@media(max-width:560px){svg text{font-size:21px}.two{grid-template-columns:1fr}.mem{grid-template-columns:1fr}.f math{font-size:1em}main{padding-left:14px;padding-right:14px}th,td{padding:7px 7px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast A (Vičar) · přednáška 4, snímky 24, 35–46, 48–49, 52 a 66–69</p>
+<h1>Support vector machines (SVM)</h1>
+<p class="lead">Když třídy oddělí hodně různých přímek, kterou vybrat? SVM říká: tu, kolem které je nejvíc volného místa. Zbytek otázky je o tom, co dělat, když volné místo není, a jak hranici ohnout.</p>
+<p class="toc">Jak to číst: části 1–3 popořadě, v klidu, skoro bez vzorců. V části 4 se vzorce postaví po kouscích a celý SVM se spočítá ručně na dvou bodech. Části 5–8 jsou trénink. Navazuje to na A10 (hranice a skóre) a A9 (duál a kernel).</p>
+
+<h2>1 · Příběh: co nejširší ulice</h2>
+<p>Pizzerie má dvě pobočky a každý dům patří pod jednu z nich. Město chce čtvrti oddělit <b>rovnou ulicí</b>. Má dvě pravidla: ulice má být <b>co nejširší</b> a <b>nesmí stát na žádném domě</b>.</p>
+<div class="card"><svg id="p1" role="img" aria-label="Dvě skupiny domů a nejširší ulice mezi nimi, tři domy stojí přesně na kraji"></svg>
+<div class="key"><span style="color:var(--var)">✕ domy pobočky +1</span><span style="color:var(--bias)">● domy pobočky −1</span><span><i style="border-color:var(--ink)"></i>střed ulice</span><span><i style="border-color:var(--ink2);border-top-style:dashed"></i>kraje ulice</span></div></div>
+<p>Ulici můžeš rozšiřovat jen do chvíle, než se dotkne domů. Ty, které stojí <b>přesně na kraji</b> (zakroužkované), ji drží na místě. Všechny ostatní domy bys mohl zbourat nebo postavit o kus dál a ulice by se <b>ani nehnula</b>.</p>
+<p>Proč chceme širokou ulici? Přijde nový dům kousek vedle těch starých. Čím širší pás, tím menší šance, že skončí na špatné straně.</p>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>dům a jeho pobočka</td><td>vzorek <b>x</b> a jeho třída y (+1 / −1)</td></tr>
+<tr><td>střed ulice</td><td><b>rozhodovací hranice</b> (skóre 0, viz A10)</td></tr>
+<tr><td>vzdálenost ze středu ke kraji</td><td><b>margin</b> (rezerva)</td></tr>
+<tr><td>domy na kraji</td><td><b>support vektory</b> (SV)</td></tr>
+<tr><td>„na žádném domě“</td><td><b>hard margin</b></td></tr>
+<tr><td>dům smí překážet, ale zaplatím odškodné</td><td><b>soft margin</b></td></tr>
+<tr><td>výška odškodného</td><td><b>C</b></td></tr>
+<tr><td>zatáčející ulice</td><td><b>kernel SVM</b></td></tr></table></div>
+
+<h2>2 · Pojmy po jednom</h2>
+<h3>Margin a support vektory</h3>
+<p>V obrázku nahoře už jsou oba. <b>Margin</b> = <b>vzdálenost hranice od nejbližšího bodu.</b> Celá ulice je široká <b>dva marginy</b>, jeden na každou stranu. <b>Support vektory</b> = <b>body, které hranici drží.</b> Jsou to ty na kraji a bez nich by vyšla jiná.</p>
+<p><b>SVM</b> (support vector machine) = <b>lineární klasifikátor, který hledá hranici s největším marginem.</b></p>
+
+<h3>Hard margin: nikdo v ulici</h3>
+<p>Dosud platilo přísné pravidlo: žádný bod nesmí být v pásu ani na špatné straně. To je <b>hard margin</b> (tvrdý). Má jeden háček. Když jsou třídy jen trochu promíchané, taková ulice <b>neexistuje</b> a úloha nemá řešení. Funguje tedy jen na <b>lineárně separabilních</b> datech (A10).</p>
+
+<h3>Soft margin: smíš, ale zaplatíš</h3>
+<p>Skutečná data se překrývají. Pravidlo proto změkčíme: dům smí stát v ulici nebo i za ní, ale město za něj zaplatí <b>odškodné</b>. Čím hlouběji překáží, tím víc.</p>
+<div class="card"><svg id="p2" role="img" aria-label="Soft margin na překrývajících se datech: body mimo pás, v pásu a na špatné straně"></svg>
+<div class="key"><span>bez kroužku: mimo pás, zdarma</span><span style="color:var(--noise)">○ v pásu, ale správně</span><span style="color:var(--focus)">○ na špatné straně</span></div></div>
+<p>Hloubce překážení se říká <b>ξ</b> (řecké ksí, anglicky <i>slack</i>, vůle) a každý bod má svoje:</p>
+<ul><li><b>ξ = 0</b>: bod je v pořádku, na kraji nebo dál (32 bodů z 50),</li><li><b>ξ mezi 0 a 1</b>: stojí v pásu, ale ještě na správné straně (11),</li><li><b>ξ větší než 1</b>: je za středem, tedy <b>špatně zařazený</b> (7).</li></ul>
+<p><b>Soft margin</b> (měkký) = <b>porušení pásu je dovolené, ale platí se za něj C krát ξ.</b> Support vektory jsou teď všechny body, které překážejí, a k nim ty přesně na kraji.</p>
+
+<h3>C: jak drahé je odškodné</h3>
+<div class="card"><svg id="p3" role="img" aria-label="Malé C dá širokou ulici, velké C úzkou"></svg></div>
+<ul><li><b>Malé C</b>: odškodné je levné. Ulice je široká a spousta domů v ní stojí. Moc malé C vede k <b>underfittingu</b> (podučení).</li><li><b>Velké C</b>: odškodné je drahé. Ulice se zúží, aby překážela co nejmíň. Hranice se řídí pár body a hrozí <b>overfitting</b> (přeučení).</li></ul>
+<p><b>C</b> = <b>cena za porušení pásu.</b> Chová se jako <b>1/λ</b> z ridge (A8): velké C je slabá regularizace.</p>
+
+<h3>Kernel SVM: ulice smí zatáčet</h3>
+<p>Když je jedna čtvrť uprostřed a druhá kolem ní, rovná ulice nepomůže. SVM jde ale zapsat tak, že se na data dívá jen <b>po dvojicích</b> (duální tvar). Každou dvojici ohodnotí podobností, tedy <b>kernelem</b> (A9), a hranice se ohne.</p>
+<div class="card"><svg id="p4" role="img" aria-label="RBF SVM se třemi hodnotami gama: skoro rovná hranice, ohnutá hranice, ostrůvky"></svg></div>
+<p>U RBF kernelu určuje <b>γ</b> (gama), jak rychle podobnost klesá se vzdáleností. Malé γ: bod působí daleko, hranice je skoro rovná. Velké γ: bod působí jen těsně kolem sebe, hranice obkreslí každý shluk a skoro všechny body jsou support vektory. To je model, který se učí <b>nazpaměť</b>.</p>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--ink2)"><b>Margin = půl ulice</b><span>Chci ho co největší.</span></div><div style="--c:var(--focus)"><b>SV = domy na kraji</b><span>Jen ony hranici drží. Ostatní můžu smazat.</span></div><div style="--c:var(--bias)"><b>C = odškodné</b><span>Velké C, úzká ulice, riziko přeučení.</span></div><div style="--c:var(--var)"><b>γ = dosah bodu</b><span>Velké γ, krátký dosah, křivá hranice.</span></div></div>
+<details class="ask"><summary>Zkus si: smažu bod, který leží daleko od hranice na správné straně. Co se stane?</summary><p>Nic. Není to support vektor, hranice zůstane stejná.</p></details>
+<details class="ask"><summary>Zkus si: v datech je jeden špatně označený bod uprostřed cizí třídy. Malé, nebo velké C?</summary><p>Spíš menší. S velkým C by se hranice snažila vyhovět i jemu.</p></details>
+<details class="ask"><summary>Zkus si: model má 480 support vektorů z 500 vzorků. Je to dobrá zpráva?</summary><p>Většinou ne. U RBF to ukazuje na moc velké γ, model si data pamatuje. Může to být i velmi malým C. Navíc bude pomalý.</p></details>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<h3>Ukázka 1: natoč ulici</h3>
+<ol><li>Otáčej ulici posuvníkem. Vlevo vidíš, jak široká se v daném směru vejde. Vpravo se kreslí margin podle úhlu.</li><li>Najdi vrchol křivky, nebo dej <b>Najdi nejlepší</b>.</li><li>Všimni si, že <b>všechny</b> tyhle ulice mají nula chyb. SVM vybere tu nejširší.</li></ol>
+<div class="card"><div class="ctl"><label>úhel ulice <input type="range" id="an" min="60" max="160" step="0.5" value="90" style="width:200px"><b id="anv"></b></label><button id="anb">Najdi nejlepší</button></div><div class="two"><svg id="rot" role="img" aria-label="Ulice v daném směru"></svg><svg id="cur" role="img" aria-label="Margin podle úhlu"></svg></div><p class="say" id="rsay" aria-live="polite"></p></div>
+<h3>Ukázka 2: celý SVM pod rukama</h3>
+<p>Padesát bodů z přednášky. Stránka SVM opravdu počítá, při každé změně znovu. <b>Body můžeš chytit a posunout.</b> Tlustá čára je hranice, tenké jsou kraje pásu, kroužky support vektory.</p>
+<ol><li>Lineární kernel, <b>C = 1</b>. Pak jeď s C dolů na 0,01 a nahoru na 30. Sleduj šířku pásu a počet kroužků.</li><li>Chyť bod <b>bez kroužku</b> a trochu ho posuň tak, aby zůstal mimo pás. Nic se nezmění. Pak posuň bod <b>s kroužkem</b>.</li><li>Přepni na <b>RBF</b> a zvyšuj γ z 0,1 na 10. Hranice se ohýbá, pak vzniknou ostrůvky a počet support vektorů letí nahoru.</li></ol>
+<div class="card"><div class="ctl"><label>kernel <select id="ke"><option value="lin">lineární</option><option value="poly">polynomiální</option><option value="rbf">RBF</option></select></label><label>C <input type="range" id="C" min="-2" max="1.5" step="0.1" value="0"><b id="Cv"></b></label><label id="gl">γ <input type="range" id="g" min="-1.5" max="1.5" step="0.1" value="0"><b id="gv"></b></label><label id="pl">stupeň p <input type="range" id="p" min="1" max="6" value="3"><b id="pv"></b></label><button id="rs">Původní body</button></div>
+<svg id="sv" role="img" aria-label="Interaktivní SVM"></svg>
+<div class="nums"><div style="--c:var(--ink)"><b id="s1"></b><span>support vektorů</span></div><div style="--c:var(--noise)"><b id="s2"></b><span>v pásu, správně</span></div><div style="--c:var(--focus)"><b id="s3"></b><span>špatně zařazených</span></div><div style="--c:var(--ink2)"><b id="s4"></b><span>margin 1/‖w‖</span></div></div><p class="say" id="ssay" aria-live="polite"></p></div>
+
+<h2>4 · Vzorec po kouscích</h2>
+<h3>Krok 1: vzdálenost bodu od hranice</h3>
+<p>Skóre bodu je <math><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi><mo>+</mo><mi>b</mi></math> (krát váha, sečíst, přičíst posun, viz A10). Hranice je tam, kde vyjde nula. Skutečná vzdálenost bodu od hranice je</p>
+<div class=f><math display=block><mfrac><mrow><mrow><mo stretchy=false>|</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>|</mo></mrow></mrow><mrow><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow></mrow></mfrac></math></div>
+<p>Nahoře je velikost skóre, dole délka vektoru vah (‖<b>w</b>‖, podle Pythagora). Dělit se musí proto, že skóre samo závisí na měřítku vah: když váhy zdvojnásobím, skóre se zdvojnásobí, ale přímka je pořád tatáž.</p>
+<h3>Krok 2: zvolím si měřítko</h3>
+<p>Když na měřítku nezáleží, můžu si ho <b>vybrat</b>. Řeknu: nejbližší body ať mají skóre přesně <b>+1</b> a <b>−1</b>. Všechny ostatní jsou dál, takže platí</p>
+<div class=f><math display=block><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo><mo stretchy=false>≥</mo><mn>1</mn><mspace width=1.2em></mspace><mtext>pro&nbsp;všechna&nbsp;</mtext><mi>i</mi></math></div>
+<p>Součin se štítkem y znamená „na správné straně“ (záporné skóre krát −1 je kladné). Je to <b>volba, ne odvozený fakt</b>, a vyučující na tom trvá.</p>
+<p>Dosadím nejbližší bod do vzdálenosti: nahoře je 1, takže <b>margin = 1/‖w‖</b> a celá ulice má šířku <b>2/‖w‖</b>.</p>
+<h3>Krok 3: největší margin = nejmenší váhy</h3>
+<p>Chci co největší 1/‖<b>w</b>‖. Zlomek je největší, když je jmenovatel nejmenší. Místo délky vezmu její druhou mocninu, protože se lépe derivuje. Polovina je jen kosmetická, aby při derivaci zmizela dvojka.</p>
+<div class=f><math display=block><munder><mo>min</mo><mrow><mi>𝐰</mi><mo>,</mo><mi>b</mi></mrow></munder><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><msup><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup><mspace width=1.2em></mspace><mtext>za&nbsp;podmínky</mtext><mspace width=1.2em></mspace><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo><mo stretchy=false>≥</mo><mn>1</mn></math></div>
+<p>To je <b>hard-margin SVM v primárním tvaru</b>. Minimalizuju mísu a podmínky jsou rovné. Takové úloze se říká <b>konvexní kvadratický program</b> (QP): má jedno globální minimum a jsou na ni hotové řešiče.</p>
+
+<h3>Krok 4: soft margin a hinge loss</h3>
+<p>Do podmínky přidám vůli <math><msub><mi>ξ</mi><mi>i</mi></msub></math> a do účtu odškodné:</p>
+<div class=f><math display=block><munder><mo>min</mo><mrow><mi>𝐰</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>𝛏</mi></mrow></munder><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><msup><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>C</mi><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>ξ</mi><mi>i</mi></msub></math></div>
+<div class=f><math display=block><mtext>za&nbsp;podmínky</mtext><mspace width=1.2em></mspace><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo><mo stretchy=false>≥</mo><mn>1</mn><mo>−</mo><msub><mi>ξ</mi><mi>i</mi></msub><mo>,</mo><mspace width=1.2em></mspace><msub><mi>ξ</mi><mi>i</mi></msub><mo stretchy=false>≥</mo><mn>0</mn></math></div>
+<p>Klikni na každý kus a nejdřív si zkus říct, co znamená:</p>
+<div class="card"><div class="eq" id="eq"><button data-k="w" style="--c:var(--ink2)"><math><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><msup><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup></math><small>široká ulice</small></button>+<button data-k="C" style="--c:var(--bias)"><math><mi>C</mi></math><small>cena</small></button><button data-k="x" style="--c:var(--focus)"><math><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></msubsup><msub><mi>ξ</mi><mi>i</mi></msub></math><small>kolik se překáží</small></button><button data-k="s" style="--c:var(--var)"><math><mo stretchy=false>≥</mo><mn>1</mn><mo>−</mo><msub><mi>ξ</mi><mi>i</mi></msub></math><small>změkčená podmínka</small></button></div><p class="say" id="eqsay" aria-live="polite"></p></div>
+<p>Kolik ξ bod dostane? Protože se za něj platí, bude <b>nejmenší možné</b>. Když má y · skóre aspoň 1, stačí nula. Jinak musí doplnit, co do jedničky chybí:</p>
+<div class=f><math display=block><msub><mi>ξ</mi><mi>i</mi></msub><mo>=</mo><mo>max</mo><mo stretchy=false>(</mo><mn>0</mn><mo>,</mo><mspace width=.25em></mspace><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo><mo stretchy=false>)</mo></math></div>
+<div class="card"><svg id="p5" role="img" aria-label="Hinge loss: nula od jedničky doprava, vlevo lineárně roste"></svg></div>
+<div class="scroll"><table><tr><th>y · skóre</th><th>1 − (y · skóre)</th><th class="num">ξ</th><th>Kde bod je</th></tr>
+<tr><td>2</td><td>−1, tedy nula</td><td class="num"><b>0</b></td><td>mimo pás</td></tr><tr><td>0,6</td><td>0,4</td><td class="num"><b>0,4</b></td><td>v pásu, správně</td></tr><tr><td>−0,5</td><td>1,5</td><td class="num"><b>1,5</b></td><td>špatná strana</td></tr></table></div>
+<p>Tahle zalomená čára má jméno <b>hinge loss</b> (hinge = pant u dveří). Když ji dosadím za ξ, <b>podmínky zmizí</b>:</p>
+<div class=f><math display=block><munder><mo>min</mo><mrow><mi>𝐰</mi><mo>,</mo><mi>b</mi></mrow></munder><mrow style=color:var(--var)><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><msup><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup></mrow><mo>+</mo><mi>C</mi><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><mrow style=color:var(--bias)><mo>max</mo><mo stretchy=false>(</mo><mn>0</mn><mo>,</mo><mspace width=.25em></mspace><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo><mo stretchy=false>)</mo></mrow></math></div>
+<p>Modrý kus je <b>regularizace</b> (chce široký pás), oranžový je <b>hinge loss</b> (chce málo porušení).</p>
+<p>A máme stejnou kostru jako všude v přednášce: <b>chyba + pokuta za velké váhy</b>. Soft-margin SVM je lineární model s hinge loss a L₂ regularizací. Jen přísnost stojí u chyby (C), ne u pokuty (λ), a proto C ~ 1/λ.</p>
+<p><b>Rozdíl proti perceptronu:</b> ten má zlom v nule, takže mu stačí „správně“. Hinge má zlom v <b>jedničce</b>, takže chce „správně <b>a s rezervou</b>“.</p>
+
+<h3>Krok 5: duální tvar</h3>
+<p>Z A10 víš, že váhy perceptronu jsou poskládané z trénovacích vzorků. U SVM platí totéž:</p>
+<div class=f><math display=block><mi>𝐰</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>α</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><msub><mi>𝐱</mi><mi>i</mi></msub></math></div>
+<p>Číslo <math><msub><mi>α</mi><mi>i</mi></msub><mo stretchy=false>≥</mo><mn>0</mn></math> říká, <b>jak silně bod i tlačí na hranici</b>. Kdo se ulice nedotýká, netlačí, takže má α = 0. Místo vah tedy můžu hledat tahle α, jedno na vzorek:</p>
+<div class=f><math display=block><munder><mo>max</mo><mrow><mi>𝛂</mi></mrow></munder><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>α</mi><mi>i</mi></msub><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msub><mi>α</mi><mi>i</mi></msub><msub><mi>α</mi><mi>j</mi></msub><msub><mi>y</mi><mi>i</mi></msub><msub><mi>y</mi><mi>j</mi></msub><mspace width=.25em></mspace><mrow style=color:var(--bias)><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><msub><mi>𝐱</mi><mi>j</mi></msub></mrow></math></div>
+<div class=f><math display=block><mtext>za&nbsp;podmínky</mtext><mspace width=1.2em></mspace><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>α</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width=1.2em></mspace><msub><mi>α</mi><mi>i</mi></msub><mo stretchy=false>≥</mo><mn>0</mn></math></div>
+<ul><li><b>Druhý člen není nic nového:</b> když do ½‖<b>w</b>‖² dosadíš součet nahoře, dostaneš přesně tuhle dvojitou sumu.</li><li><b>Podmínka Σ αᵢyᵢ = 0</b>: obě strany ulice tlačí dohromady stejně silně, jinak by se pohnula.</li><li><b>Oranžový kus</b> je skalární součin dvou vzorků. Data jsou v celém vzorci <b>jen tam</b>.</li><li>Pro <b>soft margin</b> se změní jediná věc: <math><mn>0</mn><mo stretchy=false>≤</mo><msub><mi>α</mi><mi>i</mi></msub><mo stretchy=false>≤</mo><mi>C</mi></math>. Žádný bod nesmí tlačit víc než C.</li></ul>
+<div class="scroll"><table><tr><th>Kde bod je</th><th>ξ</th><th>α v soft marginu</th><th>Support vektor?</th></tr>
+<tr><td>mimo pás</td><td>0</td><td>α = 0</td><td>ne</td></tr><tr><td>přesně na kraji</td><td>0</td><td>mezi 0 a C</td><td>ano</td></tr><tr><td>v pásu nebo na špatné straně</td><td>&gt; 0</td><td>α = C (tlačí naplno)</td><td>ano</td></tr></table></div>
+<p>Řešení je proto <b>řídké</b> (sparse): většina α je nula. Předpověď projde jen support vektory:</p>
+<div class=f><math display=block><mover accent=true><mi>y</mi><mo stretchy=false>^</mo></mover><mo>=</mo><mi>sign</mi><mspace width=.12em></mspace><mo stretchy=false>(</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo stretchy=false>∈</mo><mtext>SV</mtext></mrow></munder><msub><mi>α</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mspace width=.25em></mspace><mrow style=color:var(--bias)><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><mi>𝐱</mi></mrow><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo></math></div>
+<details><summary>Navíc: odkud se duál vezme (Lagrange a KKT)</summary><p>Při prvním čtení přeskoč.</p>
+<p>Úlohu s podmínkami přepíšu tak, že každou podmínku přidám do účtu s vlastní cenou <math><msub><mi>α</mi><mi>i</mi></msub><mo stretchy=false>≥</mo><mn>0</mn></math> (Lagrangeův multiplikátor, A2):</p><div class=f><math display=block><mi>L</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><msup><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup><mo>−</mo><munder><mo>∑</mo><mrow><mi>i</mi></mrow></munder><msub><mi>α</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo><mo>−</mo><mn>1</mn><mo stretchy=false>)</mo></math></div>
+<p>Derivace podle <b>w</b> rovná nule dá <math><mi>𝐰</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>α</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><msub><mi>𝐱</mi><mi>i</mi></msub></math>. Derivace podle <i>b</i> rovná nule dá <math><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>α</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></math>. Obojí dosadím zpátky, <b>w</b> i <i>b</i> zmizí a zbude duál.</p>
+<p>KKT podmínka (complementary slackness) říká: <math><msub><mi>α</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo><mo>−</mo><mn>1</mn><mo stretchy=false>)</mo><mo>=</mo><mn>0</mn></math>. Aspoň jeden činitel je tedy nula. Když bod není na kraji, je závorka nenulová, a proto musí být α = 0. Odtud řídkost.</p></details>
+
+<h3>Krok 6: celý SVM ručně na dvou bodech</h3>
+<p>Bod A = (1, 1) má třídu +1, bod B = (−1, −1) třídu −1.</p>
+<div class="card"><svg id="p6" role="img" aria-label="Dva body, hranice mezi nimi a kraje pásu"></svg></div>
+<div class="scroll"><table><tr><th>Krok</th><th>Výpočet</th></tr>
+<tr><td>obrázkem</td><td>Hranice vede přesně uprostřed, kolmo na spojnici: x₁ + x₂ = 0. Vzdálenost bodu je √2, takže margin = √2 a ‖<b>w</b>‖ = 1/√2.</td></tr>
+<tr><td>skalární součiny</td><td>A·A = 1 + 1 = 2, B·B = 2, A·B = −1 − 1 = −2</td></tr>
+<tr><td>podmínka</td><td>α₁ · 1 + α₂ · (−1) = 0, takže α₁ = α₂ = α</td></tr>
+<tr><td>dosadím do duálu</td><td>Všechny čtyři členy dvojité sumy vyjdou 2α² (u smíšených je y₁y₂ = −1 a součin −2, dohromady +2). Tedy 2α − ½ · 8α² = <b>2α − 4α²</b></td></tr>
+<tr><td>maximum</td><td>derivace 2 − 8α = 0, takže <b>α = ¼</b></td></tr>
+<tr><td>váhy</td><td>¼ · 1 · (1, 1) + ¼ · (−1) · (−1, −1) = <b>(½, ½)</b>, b = 0</td></tr>
+<tr><td>kontrola</td><td>skóre A: ½ + ½ = 1 ✓, skóre B: −1 ✓. ‖<b>w</b>‖ = √(¼ + ¼) = 1/√2 ✓</td></tr></table></div>
+<p>Navíc primární hodnota ½‖<b>w</b>‖² = ¼ a duální 2 · ¼ − 4 · 1/16 = ¼. <b>Oba tvary dají totéž.</b></p>
+
+<h3>Krok 7: kernel SVM</h3>
+<p>Data jsou v duálu jen ve skalárních součinech, takže je vyměním za kernel, přesně jako v A9: <math><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><msub><mi>𝐱</mi><mi>j</mi></msub><mo stretchy=false>→</mo><mi>k</mi><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>,</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo stretchy=false>)</mo></math>. Skóre nového bodu je pak</p>
+<div class=f><math display=block><mi>f</mi><mo stretchy=false>(</mo><mi>𝐱</mi><mo stretchy=false>)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo stretchy=false>∈</mo><mtext>SV</mtext></mrow></munder><msub><mi>α</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mspace width=.25em></mspace><mrow style=color:var(--bias)><mi>k</mi><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>,</mo><mi>𝐱</mi><mo stretchy=false>)</mo></mrow><mo>+</mo><mi>b</mi></math></div>
+<ul><li>Čti: „jak moc se nový bod podobá support vektorům jedné a druhé třídy“.</li><li>f = 0 je hranice, f = ±1 jsou kraje pásu. V původním prostoru jsou <b>zakřivené</b>, v rozšířeném je to pořád nadrovina.</li><li>Žádné <b>w</b> už nemám. <b>Modelem je seznam support vektorů a jejich α.</b></li><li>Velikost úlohy závisí na počtu vzorků (tabulka n × n), ne na dimenzi. Proto jde i RBF, která odpovídá nekonečné dimenzi.</li></ul>
+<div class="scroll"><table><tr><th>Kernel</th><th>Vzorec</th><th>Parametr a co dělá</th></tr>
+<tr><td>polynomiální</td><td><math><mo stretchy=false>(</mo><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><msub><mi>𝐱</mi><mi>j</mi></msub><mo>+</mo><mi>c</mi><msup><mo stretchy=false>)</mo><mi>p</mi></msup></math></td><td>vyšší stupeň p → ohebnější hranice</td></tr>
+<tr><td>RBF</td><td><math><mi>exp</mi><mspace width=.12em></mspace><mo stretchy=false>(</mo><mo>−</mo><mi>γ</mi><msup><mrow><mo stretchy=false>‖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup><mo stretchy=false>)</mo></math></td><td>vyšší γ = 1/(2σ²) → užší dosah, složitější hranice, víc SV</td></tr></table></div>
+<p>Příklad z přednášky: dva soustředné prstence, 400 bodů. Lineární SVM trefí 62 %, RBF s γ = 1 všechno.</p>
+
+<h3>Krok 8: C-SVM × ν-SVM</h3>
+<p>Číslo C je nepohodlné. Je 10 hodně? Záleží na datech. <b>ν-SVM</b> (čti „ný“) proto místo ceny zadává <b>podíl</b> mezi 0 a 1:</p>
+<div class=f><math display=block><munder><mo>min</mo><mrow><mi>𝐰</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>𝛏</mi><mo>,</mo><mi>ρ</mi></mrow></munder><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><msup><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup><mo>−</mo><mi>ν</mi><mi>ρ</mi><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>ξ</mi><mi>i</mi></msub></math></div>
+<div class=f><math display=block><mtext>za&nbsp;podmínky</mtext><mspace width=1.2em></mspace><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo><mo stretchy=false>≥</mo><mi>ρ</mi><mo>−</mo><msub><mi>ξ</mi><mi>i</mi></msub><mo>,</mo><mspace width=1.2em></mspace><msub><mi>ξ</mi><mi>i</mi></msub><mo stretchy=false>≥</mo><mn>0</mn><mo>,</mo><mspace width=1.2em></mspace><mi>ρ</mi><mo stretchy=false>≥</mo><mn>0</mn></math></div>
+<p>Změnily se dvě věci. Kraj pásu není na skóre 1, ale na <b>ρ</b> (ró), které si úloha natáhne sama. A člen −νρ ji za širší pás odmění. Důležitý je význam:</p>
+<div class="card"><p style="font-size:18px;margin:4px 0"><b>podíl bodů, které překáží (ξ &gt; 0) &nbsp;≤&nbsp; ν &nbsp;≤&nbsp; podíl support vektorů</b></p></div>
+<p>Příklad: 50 bodů a ν = 0,5. Překáží jich 24 (48 %) a support vektorů je 26 (52 %). Polovina leží mezi tím.</p>
+<div class="scroll"><table><tr><th></th><th>C-SVM</th><th>ν-SVM</th></tr>
+<tr><td>zadávám</td><td>cenu C &gt; 0, bez horní meze</td><td>podíl ν mezi 0 a 1</td></tr>
+<tr><td>jak se volí</td><td>zkouším logaritmicky: 0,01; 0,1; 1; 10…</td><td>nad očekávanou chybovostí</td></tr>
+<tr><td>přísnější na chyby</td><td>větší C</td><td>menší ν</td></tr>
+<tr><td>knihovna</td><td><code>SVC</code></td><td><code>NuSVC</code></td></tr></table></div>
+<p>Je to <b>stejná rodina řešení</b>. Ke každému ν (pokud ρ &gt; 0) existuje C se stejnou hranicí, na těchhle datech třeba ν = 0,5 odpovídá C ≈ 0,11. V ukázce 2 se pod grafem odpovídající ν počítá průběžně, vyzkoušej to.</p>
+<details><summary>Navíc: proč ty dvě meze platí</summary><p>V duálu ν-SVM má každé α strop 1/n a součet všech α je ν.</p><p>Bod, který překáží, má α na stropu 1/n. Kdyby jich bylo víc než ν · n, součet by ν přesáhl. Proto překážejících je <b>nejvýš</b> ν.</p><p>Každý support vektor přispěje nejvýš 1/n. Aby se nasčítalo ν, musí jich být <b>aspoň</b> ν · n.</p><p>Když je ν na promíchaných datech moc malé, vyjde ρ = 0 a řešení je <b>w</b> = 0, tedy žádný klasifikátor. V přednášce to nastává zhruba pod 0,28.</p></details>
+
+<h2>5 · Jak se používá v praxi</h2>
+<ol><li><b>Standardizuj příznaky.</b> SVM měří vzdálenosti. Bez toho rozhodne příznak s největšími čísly.</li><li><b>Začni lineárním kernelem</b> nebo RBF.</li><li><b>Vylaď C a γ</b> (nebo p) na logaritmické mřížce s křížovou validací (A5).</li><li><b>Podívej se na počet support vektorů.</b> Skoro všechny body jako SV u RBF znamenají, že si model data pamatuje.</li></ol>
+<div class="scroll"><table><tr><th></th><th>Málo support vektorů</th><th>Hodně support vektorů</th></tr>
+<tr><td>hranice (RBF)</td><td>jednodušší</td><td>složitější</td></tr><tr><td>paměť a rychlost předpovědi</td><td>malá, rychlá</td><td>velká, pomalá</td></tr><tr><td>možná příčina</td><td>data se málo překrývají</td><td>moc velké γ, nebo moc malé C</td></tr></table></div>
+<p><b>Čtení modelu:</b> u lineárního SVM jde z <b>w</b> vyčíst důležitost příznaků, jako u regrese. U kernelového žádné <b>w</b> není a dívám se na support vektory.</p>
+<h3>Jak to přibližně vypadá v kódu</h3>
+<p>Vyměnit kernel znamená vyměnit jedno slovo. Trénink i zbytek programu zůstanou stejné.</p>
+<pre>SVC(kernel="linear", C=1)          # rovná ulice
+SVC(kernel="rbf", C=1, gamma=1)    # zatáčející ulice
+NuSVC(kernel="rbf", nu=0.5)        # totéž, ale zadávám podíl</pre>
+<h3>Zkus poznat, co s tím</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="cu">Zvýšit C</button><button data-a="cd">Snížit C</button><button data-a="gu">Zvýšit γ</button><button data-a="gd">Snížit γ</button><button data-a="k">Použít kernel</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Čtyři obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň s tím a říkej větu pod obrázkem nahlas.</p>
+<div class="ctl" id="tabs"></div>
+<div class="card"><svg id="draw" viewBox="0 0 640 400" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Tučně je kostra, pod ní příklad, jak to může znít. Přečti si to, zavři stránku a řekni to po svém.</p>
+<ol class="oral">
+<li><b>O co jde.</b><p class="say2">Separabilní data oddělí nekonečně mnoho nadrovin. SVM vybere tu s největším marginem, tedy vzdáleností od nejbližších bodů. Těm se říká support vektory a jen ony hranici určují.</p></li>
+<li><b>Obrázek A, hard margin.</b><p class="say2">Měřítko vah si zvolím tak, aby nejbližší body měly skóre plus minus jedna. Margin je pak jedna lomeno normou w. Maximalizovat ho znamená minimalizovat polovinu normy na druhou za podmínky, že y krát skóre je aspoň jedna. Je to konvexní kvadratický program.</p></li>
+<li><b>Obrázek B, soft margin.</b><p class="say2">Když se třídy překrývají, dovolím porušení ksí a platím za něj C krát ksí. Ksí do jedné znamená uvnitř pásu, nad jednu špatně zařazený bod.</p></li>
+<li><b>Obrázek C, hinge.</b><p class="say2">V optimu je ksí rovno maximu z nuly a jedna minus y krát skóre, což je hinge loss. Soft-margin SVM je tedy hinge loss plus L2 regularizace.</p></li>
+<li><b>Role C a ν.</b><p class="say2">Velké C dá úzký pás a riziko přeučení, malé C široký pás. Chová se jako jedna lomeno lambda. Ný-SVM místo toho zadává podíl: je to horní mez pro porušující body a dolní mez pro support vektory.</p></li>
+<li><b>Duální tvar.</b><p class="say2">W je součet alfa krát y krát x. Alfy hledám v duální úloze, jedna na vzorek, nenulové jsou jen u support vektorů a u měkkého marginu jsou shora omezené C. Data jsou tam jen ve skalárních součinech.</p></li>
+<li><b>Obrázek D, kernel.</b><p class="say2">Skalární součin nahradím kernelem a dostanu zakřivenou hranici. U RBF velké gama znamená krátký dosah bodů, složitou hranici a hodně support vektorů. C a gama ladím křížovou validací na standardizovaných datech.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. U odpovědi je napsané, ke které části se vrátit. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>Margin je 1/‖w‖, celý pás 2/‖w‖.</b> Přednáška používá tohle rozdělení. Některé knihy říkají margin celé šířce, tak to u tabule pojmenuj.</li>
+<li><b>„≥ 1“ je volba měřítka.</b> Neodvozuje se z dat. Vyučující to chce slyšet.</li>
+<li><b>Support vektory nejsou jen body na kraji.</b> To platí pro hard margin. U soft marginu k nim patří i všechny body v pásu a na špatné straně.</li>
+<li><b>C a λ jdou proti sobě.</b> Velké C znamená slabou regularizaci.</li>
+<li><b>Počty na snímku 39 trochu nesedí.</b> Snímek uvádí 30 bodů bez porušení, 13 v pásu a 7 chyb. Přesný výpočet na bodech z ukázky v přednášce dává 32, 11 a 7: na kraji leží tři body, ne jeden, a dva z nich snímek počítá do pásu. Součet ξ (15,7) i 21 support vektorů sedí. Princip se nemění.</li>
+<li><b>ξ = 1 je přesně na hranici.</b> Snímek 39 řadí celý interval 0 &lt; ξ ≤ 1 mezi správně zařazené. Přesně v jedničce je skóre nula, takže je to vlastně nerozhodné.</li>
+<li><b>Víc support vektorů neznamená vždycky složitější hranici.</b> U RBF s rostoucím γ ano. Lineární SVM s malým C má ale taky skoro všechny body jako SV, a přitom je to rovná čára. U polynomiálního kernelu jejich počet se stupněm na těchto datech neroste.</li>
+<li><b>α v perceptronu a v SVM.</b> V A10 mělo α znaménko štítku v sobě. Tady je α ≥ 0 a znaménko je zvlášť v y.</li>
+<li><b>SVM sám nedává pravděpodobnosti</b>, jen skóre. Na rozdíl od logistické regrese.</li>
+<li><b>Kde příběh přestává platit:</b> ξ se neměří v metrech, ale v násobcích poloviny šířky ulice. Dům, který stojí přesně uprostřed, má vždycky ξ = 1, ať je ulice jakkoliv široká.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 4 (Slides). Z přednášky je 50 bodů v ukázce 2 a na obrázcích soft marginu a kernelů, ruční výpočet na dvou bodech a příklady s čísly C, γ a ν. Příběh s ulicí a body v obrázku hard marginu a v ukázce 1 jsou vlastní.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=2)=>{const s=v.toFixed(d);return(+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const mulberry=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* soustava rovnic: Gaussova eliminace */
+function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];for(let r=0;r<n;r++)if(r!==i){const f=M[r][i]/M[i][i];for(let c=i;c<=n;c++)M[r][c]-=f*M[i][c]}}return M.map((r,i)=>r[n]/r[i])}
+/* graf s osami: vraci prevod souradnic a pomocne funkce */
+function plot(id,o){const W=o.w||640,H=o.h||360,l=o.l??66,r=o.r??14,t=o.t??16,b=o.b??(o.xl?58:34),[x0,x1]=o.x,[y0,y1]=o.y,X=v=>l+(v-x0)/(x1-x0)*(W-l-r),Y=v=>H-b-(v-y0)/(y1-y0)*(H-t-b),e=$(id);e.setAttribute('viewBox',`0 0 ${W} ${H}`);
+let h=`<clipPath id="c_${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}"/></clipPath>`;
+for(const v of o.yt||[])h+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t2" x="${l-7}" y="${Y(v)+5}" text-anchor="end">${String(v).replace('.',',').replace('-','−')}</text>`;
+for(const v of o.xt||[])h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${H-b}" y2="${H-b+5}" stroke="var(--ink2)"/><text class="t2" x="${X(v)}" y="${H-b+22}" text-anchor="middle">${o.xf?o.xf(v):String(v).replace('.',',').replace('-','−')}</text>`;
+h+=`<path d="M${l} ${t}V${H-b}H${W-r}" fill="none" stroke="var(--ink2)"/>`;
+if(o.xl)h+=`<text class="t2" x="${(l+W-r)/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+if(o.yl)h+=`<text class="t2" x="15" y="${(t+H-b)/2}" text-anchor="middle" transform="rotate(-90 15 ${(t+H-b)/2})">${o.yl}</text>`;
+const cl=`clip-path="url(#c_${id})"`;
+return{X,Y,W,H,iX:p=>x0+(p-l)/(W-l-r)*(x1-x0),iY:p=>y0+(H-b-p)/(H-t-b)*(y1-y0),h,add(s){this.h+=s;return this},
+path(p,c,w=3,x=''){return this.add(`<path ${cl} d="${p.map(([a,q],i)=>(i?'L':'M')+X(a).toFixed(1)+' '+Y(Math.max(y0-9*(y1-y0),Math.min(y1+9*(y1-y0),q))).toFixed(1)).join('')}" fill="none" stroke="var(${c})" stroke-width="${w}" ${x}/>`)},
+fn(f,c,w,x,a=x0,z=x1,n=160){return this.path(Array.from({length:n+1},(_,i)=>{const u=a+(z-a)*i/n;return[u,f(u)]}),c,w,x)},
+dot(x,y,c='--ink2',r=5,x2=''){return this.add(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="var(${c})" ${x2}/>`)},
+cross(x,y,c='--var',r=6,x2=''){return this.add(CR(X(x),Y(y),c,r,x2))},
+text(x,y,s,a='middle',c='--ink',x2=''){return this.add(`<text x="${X(x)}" y="${Y(y)}" text-anchor="${a}" style="fill:var(${c})" ${x2}>${s}</text>`)},
+raw(s){return this.add(`<g ${cl}>${s}</g>`)},end(){e.innerHTML=this.h;return this}}}
+/* kresleni na papir */
+const CR=(x,y,c='--var',r=6,o='')=>`<path d="M${x-r} ${y-r}L${x+r} ${y+r}M${x-r} ${y+r}L${x+r} ${y-r}" stroke="var(${c})" stroke-width="3" fill="none" ${o}/>`;
+const L=(x1,y1,x2,y2,c='--ink',o='',w=2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="${w}" ${o}/>`,DA='stroke-dasharray="7 6"';
+const T=(x,y,t,a='middle',c='--ink',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(${c})" ${o}>${t}</text>`;
+const O=(x,y,r=6,f='--bias',s='none',o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f=='none'?'none':`var(${f})`}" stroke="${s=='none'?'none':`var(${s})`}" stroke-width="2.5" ${o}/>`;
+const PA=(d,c='--ink',w=3,o='')=>`<path d="${d}" fill="none" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+const AR=(x1,y1,x2,y2,c='--ink',w=3)=>{const a=Math.atan2(y2-y1,x2-x1),q=(k)=>`${x2-13*Math.cos(a+k)} ${y2-13*Math.sin(a+k)}`;return L(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,'',w)+`<path d="M${x2} ${y2}L${q(.45)}L${q(-.45)}Z" fill="var(${c})"/>`};
+const AX=(a,b,x=60,y=340)=>AR(x,y,610,y,'--ink2',2)+AR(x,y,x,20,'--ink2',2)+T(335,y+32,a)+`<text x="${x-22}" y="180" text-anchor="middle" transform="rotate(-90 ${x-22} 180)">${b}</text>`;
+function drawer(D){let di=0,ds=1;$('tabs').innerHTML=D.map((d,i)=>`<button data-d="${i}">${d[0]}</button>`).join('');
+const dr=()=>{const a=D[di][1];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').innerHTML=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+$('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=D[di][1].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr()}
+/* klikaci vzorec */
+function eqs(id,say,E,k0){const f=k=>{document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.toggle('on',b.dataset.k==k));$(say).innerHTML=E[k]};$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset.k)};f(k0)}
+/* poznavacka */
+function quiz(Q){let i=0;const f=()=>{$('qz').innerHTML=Q[i][0];$('qzs').textContent='Vyber odpověď.'};$('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){i=(i+1)%Q.length;f()}else if(a)$('qzs').innerHTML=(a==Q[i][1]?'Správně. ':'Ne. ')+Q[i][2]};f()}
+/* otazky s hodnocenim */
+function cards(KEY,C){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=R.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`};
+$('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+/* posouvani bodu v grafu; vraci souradnice ve svg */
+function svgPt(e,s){const r=s.getBoundingClientRect(),v=s.viewBox.baseVal;return[(e.clientX-r.left)/r.width*v.width,(e.clientY-r.top)/r.height*v.height]}
+
+const SP=[[-1.07,-1.55,-1],[-.01,.54,1],[-.49,-.56,-1],[-.7,.43,1],[-.88,.77,1],[-.14,.32,1],[-.97,-.07,-1],[-.84,-1.43,-1],[-.66,3.26,1],[-.94,-1.72,-1],[-.49,2.72,1],[-.88,-.4,-1],[-.54,1.35,1],[-.83,-.72,1],[-.94,.27,-1],[-1.81,-.78,1],[-.92,-.8,-1],[-1.03,1.46,1],[-1.65,1.95,1],[-1.01,-1.49,-1],[-1.5,1.34,1],[-1.38,1.18,1],[-1.03,-1.87,-1],[-.94,-1.98,-1],[-.95,.97,1],[-1.1,1.94,1],[-.35,1.67,1],[.66,3.29,1],[-2.23,-1.81,1],[-.94,1.19,1],[-1.67,-1.95,-1],[-.71,-.69,-1],[-1.17,-.52,1],[-.74,2.82,1],[-1.21,-2.1,-1],[-.6,.45,-1],[-.17,.34,-1],[-1.8,-2.4,-1],[-.27,-1.53,-1],[-1.33,-2.96,-1],[-.91,-.54,-1],[-.7,-.89,-1],[-.97,.83,1],[-.88,.25,1],[-.87,-1.51,-1],[-.78,2.34,1],[-1.28,-.61,1],[-1.14,-2.68,-1],[-.72,1.24,1],[-1.24,-1.5,-1]];
+const HP=[[1,3.2,1],[1.5,4.1,1],[.7,4.4,1],[2.1,4.7,1],[2.2,3.5,1],[1.2,2.3,1],[.5,2.7,1],[2.9,4.9,1],[3.2,1.8,-1],[3.9,2.6,-1],[4.2,1.2,-1],[3.5,.8,-1],[4.8,2.1,-1],[2.6,.9,-1],[4.7,.6,-1],[5.2,3.1,-1]];
+const kf=(t,g,p)=>t=='rbf'?(a,b)=>Math.exp(-g*((a[0]-b[0])**2+(a[1]-b[1])**2)):t=='poly'?(a,b)=>(a[0]*b[0]+a[1]*b[1]+1)**p:(a,b)=>a[0]*b[0]+a[1]*b[1];
+/* SMO: opakovane vylepsuje dvojici alfa, ktera nejvic porusuje podminky optima */
+function svm(D,C,k,tol=1e-4){const n=D.length,y=D.map(d=>d[2]),K=D.map(a=>D.map(b=>k(a,b))),a=Array(n).fill(0),E=y.map(v=>-v);/* E = soucet a_j y_j K - y (bez b) */
+let hi,lo;for(let it=0;it<150000;it++){let i=-1,j=-1;hi=-1e99;lo=1e99;for(let t=0;t<n;t++){if((y[t]>0?a[t]<C-1e-12:a[t]>1e-12)&&-E[t]>hi){hi=-E[t];i=t}if((y[t]>0?a[t]>1e-12:a[t]<C-1e-12)&&-E[t]<lo){lo=-E[t];j=t}}
+if(i<0||j<0||hi-lo<tol)break;let d=(hi-lo)/Math.max(K[i][i]+K[j][j]-2*K[i][j],1e-12);/* a_i y_i += d, a_j y_j -= d */
+d=Math.min(d,y[i]>0?C-a[i]:a[i],y[j]>0?a[j]:C-a[j]);a[i]+=y[i]*d;a[j]-=y[j]*d;for(let t=0;t<n;t++)E[t]+=d*(K[i][t]-K[j][t])}
+const fr=[];for(let t=0;t<n;t++)if(a[t]>1e-7*C&&a[t]<C*(1-1e-7))fr.push(-E[t]);const b=fr.length?fr.reduce((s,v)=>s+v)/fr.length:(hi+lo)/2,S=[];for(let t=0;t<n;t++)if(a[t]>1e-7*C)S.push(t);
+return{a,b,S,m:D.map((_,t)=>y[t]*(E[t]+y[t]+b)),f:x=>{let s=b;for(const t of S)s+=a[t]*y[t]*k(D[t],x);return s}}}
+const lw=(M,D)=>[0,1].map(q=>M.S.reduce((s,t)=>s+M.a[t]*D[t][2]*D[t][q],0));
+/* vrstevnice f = c (marching squares) a podbarveni */
+function field(P,f,nx,ny){const L0=P.bx,G=[];for(let j=0;j<=ny;j++){G.push([]);for(let i=0;i<=nx;i++)G[j].push(f([L0[0]+(L0[1]-L0[0])*i/nx,L0[2]+(L0[3]-L0[2])*j/ny]))}return G}
+function iso(P,G,c){const ny=G.length-1,nx=G[0].length-1,[a,b,e,h]=P.bx,X=i=>P.X(a+(b-a)*i/nx),Y=j=>P.Y(e+(h-e)*j/ny);let d='';for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const v=[G[j][i],G[j][i+1],G[j+1][i+1],G[j+1][i]].map(q=>q-c),p=[],cr=(q,r,x1,y1,x2,y2)=>{if((v[q]<0)!=(v[r]<0)){const t=v[q]/(v[q]-v[r]);p.push([X(x1+(x2-x1)*t).toFixed(1),Y(y1+(y2-y1)*t).toFixed(1)])}};cr(0,1,i,j,i+1,j);cr(1,2,i+1,j,i+1,j+1);cr(2,3,i+1,j+1,i,j+1);cr(3,0,i,j+1,i,j);for(let q=0;q+1<p.length;q+=2)d+=`M${p[q]}L${p[q+1]}`}return d}
+function shade(P,G){const ny=G.length-1,nx=G[0].length-1,[a,b,e,h]=P.bx,X=i=>P.X(a+(b-a)*i/nx),Y=j=>P.Y(e+(h-e)*j/ny),o={'--var':'','--bias':''};for(let j=0;j<ny;j++){let s=0,c=null;for(let i=0;i<=nx;i++){const k=i<nx?(G[j][i]+G[j+1][i+1]>0?'--var':'--bias'):null;if(k!==c){if(c)o[c]+=`M${X(s).toFixed(1)} ${Y(j).toFixed(1)}H${X(i).toFixed(1)}V${(Y(j+1)-.4).toFixed(1)}H${X(s).toFixed(1)}Z`;s=i;c=k}}}return Object.entries(o).map(([c,d])=>`<path d="${d}" fill="var(${c})" fill-opacity=".11"/>`).join('')}
+const RI=(P,x,y,c,r=11)=>P.dot(x,y,'--ink',r,`style="fill:none;stroke:var(${c});stroke-width:2.5"`),PT=(P,D,r=5)=>{D.forEach(([a,b,y])=>y>0?P.cross(a,b,'--var',r):P.dot(a,b,'--bias',r));return P};
+function draw(P,M,nx,ny,w=3.5){const G=field(P,M.f,nx,ny);P.raw(shade(P,G)+`<path d="${iso(P,G,1)}${iso(P,G,-1)}" fill="none" stroke="var(--ink2)" stroke-width="1.6"/><path d="${iso(P,G,0)}" fill="none" stroke="var(--ink)" stroke-width="${w}"/>`)}
+const hard=svm(HP,1e6,kf('lin'),1e-7),HO={x:[0,6],y:[0,5.5]};
+/* rovny pas dany normalou n (jednotkova) a stredem c: n.x = c, polosirka m */
+function band(P,n,c,m,col='--noise',lab){const q=(k)=>{const t=[-n[1],n[0]],o=[n[0]*(c+k),n[1]*(c+k)];return[-12,12].map(s=>[o[0]+t[0]*s,o[1]+t[1]*s])},[a,b]=q(m),[d,e]=q(-m);P.raw(`<path d="M${P.X(a[0])} ${P.Y(a[1])}L${P.X(b[0])} ${P.Y(b[1])}L${P.X(e[0])} ${P.Y(e[1])}L${P.X(d[0])} ${P.Y(d[1])}Z" fill="var(${col})" fill-opacity=".16"/>`);P.path(q(m),'--ink2',2,DA).path(q(-m),'--ink2',2,DA).path(q(0),'--ink',3.5)}
+{const w=lw(hard,HP),nn=Math.hypot(...w),P=plot('p1',{...HO,h:430,l:20,b:20,t:10});const n=w.map(v=>v/nn),c=-hard.b/nn,m=1/nn;band(P,n,c,m);PT(P,HP,6);hard.S.forEach(t=>RI(P,HP[t][0],HP[t][1],'--focus',13));
+const t=[-n[1],n[0]],s=-3.05,o=k=>[n[0]*(c+k)+t[0]*s,n[1]*(c+k)+t[1]*s],A=o(0),B=o(m);P.add(AR(P.X(A[0]),P.Y(A[1]),P.X(B[0]),P.Y(B[1]),'--focus',2.5)+AR(P.X(B[0]),P.Y(B[1]),P.X(A[0]),P.Y(A[1]),'--focus',2.5)).text(n[0]*(c+m/2)-3.6*t[0],n[1]*(c+m/2)-3.6*t[1],'margin','middle','--focus');P.end()}
+const VW={x:[-3.4,1.8],y:[-4.2,4.4]},bx=o=>[o.x[0],o.x[1],o.y[0],o.y[1]];
+function rings(P,M,D){D.forEach((d,t)=>{const m=M.m[t];if(m<1-1e-3)RI(P,d[0],d[1],m<0?'--focus':'--noise',10)})}
+{const M=svm(SP,1,kf('lin')),P=plot('p2',{...VW,h:470,l:20,b:20,t:10});P.bx=bx(VW);draw(P,M,60,60);rings(P,M,SP);PT(P,SP).end()}
+function trio(id,L,H=300){const w=640/L.length;let h='';L.forEach(([lab,sub,D,C,k],i)=>{const M=svm(D,C,k),x0=i*w+6,W=w-12,Hh=H-86,P={bx:bx(VW),X:v=>x0+(v+3.4)/5.2*W,Y:v=>36+Hh-(v+4.2)/8.6*Hh},G=field(P,M.f,50,50),c=`cl${id}${i}`;h+=`<clipPath id="${c}"><rect x="${x0}" y="36" width="${W}" height="${Hh}"/></clipPath><g clip-path="url(#${c})">${shade(P,G)}<path d="${iso(P,G,1)}${iso(P,G,-1)}" fill="none" stroke="var(--ink2)" stroke-width="1.3"/><path d="${iso(P,G,0)}" fill="none" stroke="var(--ink)" stroke-width="3"/>${D.map((d,t)=>(d[2]>0?CR(P.X(d[0]),P.Y(d[1]),'--var',3.5):O(P.X(d[0]),P.Y(d[1]),3.5))+(M.S.includes(t)?O(P.X(d[0]),P.Y(d[1]),7,'none','--ink2'):'')).join('')}</g>`+T(x0+W/2,24,lab,'middle','--ink','font-weight="700"')+T(x0+W/2,H-24,sub?sub:M.S.length+' SV','middle','--ink2')});const e=$(id);e.setAttribute('viewBox',`0 0 640 ${H}`);e.innerHTML=h}
+trio('p3',[['C = 0,01','široká, 44 SV',SP,.01,kf('lin')],['C = 30','úzká, 16 SV',SP,30,kf('lin')]],400);
+trio('p4',[['γ = 0,1',0,SP,1,kf('rbf',.1)],['γ = 1',0,SP,1,kf('rbf',1)],['γ = 10',0,SP,1,kf('rbf',10)]],360);
+{const P=plot('p5',{x:[-1.6,3],y:[-.08,2.7],xt:[-1,0,1,2,3],yt:[0,1,2],xl:'y · skóre',yl:'ξ',h:350});P.raw(`<rect x="${P.X(-1.6)}" y="0" width="${P.X(0)-P.X(-1.6)}" height="400" fill="var(--focus)" fill-opacity=".1"/><rect x="${P.X(0)}" y="0" width="${P.X(1)-P.X(0)}" height="400" fill="var(--noise)" fill-opacity=".12"/>`);P.path([[-1.6,2.6],[1,0],[3,0]],'--bias',4);[[-.5,1.5,'1,5'],[.6,.4,'0,4'],[2,0,'0']].forEach(([a,b,t])=>P.dot(a,b,'--ink',6).text(a+.1,b+.12,t,'start'));P.text(-.8,2.45,'','middle').text(-.05,2.4,'špatně','end','--focus').text(.5,2.4,'v pásu','middle','--noise').text(2,2.4,'mimo pás','middle','--ink2').end()}
+{const P=plot('p6',{x:[-3,3],y:[-2,2],xt:[-2,-1,0,1,2],yt:[-2,-1,0,1,2],xl:'x₁',yl:'x₂',h:450});band(P,[Math.SQRT1_2,Math.SQRT1_2],0,Math.SQRT2);P.cross(1,1,'--var',8).dot(-1,-1,'--bias',7).text(1.2,1.05,'A','start').text(-1.2,-1.2,'B','end');P.add(AR(P.X(0),P.Y(0),P.X(.5),P.Y(.5),'--focus',3)).text(.62,.32,'w','start','--focus').end()}
+/* --- natoceni --- */
+const gap=d=>{const r=d*Math.PI/180,n=[-Math.sin(r),Math.cos(r)],pr=y=>HP.filter(q=>q[2]==y).map(q=>q[0]*n[0]+q[1]*n[1]);let lo=Math.max(...pr(-1)),hi=Math.min(...pr(1)),s=1;return{n,c:(lo+hi)/2,m:(hi-lo)/2}};
+const AN=Array.from({length:2001},(_,i)=>i*.09),BA=AN.reduce((a,b)=>gap(b).m>gap(a).m?b:a);
+const OK=AN.filter(a=>gap(a).m>0),A0=Math.ceil(OK[0]),A1=Math.floor(OK[OK.length-1]);$('an').min=A0-6;$('an').max=A1+6;$('an').value=A0+12;
+function dA(){const d=+$('an').value,g=gap(d),P=plot('rot',{...HO,w:420,h:400,l:10,r:6,b:10,t:10});if(g.m>0){band(P,g.n,g.c,g.m);PT(P,HP);HP.forEach(q=>{if(Math.abs(Math.abs(q[0]*g.n[0]+q[1]*g.n[1]-g.c)-g.m)<1e-6)RI(P,q[0],q[1],'--focus')})}else{band(P,g.n,g.c,0);PT(P,HP)}P.end();
+const Q=plot('cur',{x:[A0-6,A1+6],y:[0,Math.ceil(gap(BA).m*11)/10],xt:[A0,Math.round(BA),A1],yt:[0,.2,.4,.6,.8,1].filter(v=>v<=gap(BA).m*1.1),xl:'úhel ulice (°)',yl:'margin',w:420,h:400,l:70});Q.path(OK.map(a=>[a,gap(a).m]),'--noise',3.5);Q.path([[d,0],[d,2]],'--ink',1.5,DA).dot(d,Math.max(0,g.m),'--ink',7).end();
+$('anv').textContent=cz(d,1)+'°';$('rsay').innerHTML=g.m<=0?'V tomhle směru už žádná rovná ulice třídy neoddělí.':`Nula chyb, margin <b>${cz(g.m)}</b>. `+(gap(BA).m-g.m<.004?'Tohle je nejširší možná ulice, přesně tu vrátí SVM.':`Jde to i širší, maximum je ${cz(gap(BA).m)}.`)}
+$('an').oninput=dA;$('anb').onclick=()=>{$('an').value=Math.round(BA*2)/2;dA()};dA();
+/* --- hriste --- */
+let DD=SP.map(d=>[...d]),mv=-1,PP;
+function dS(){const k=$('ke').value,C=10**+$('C').value,g=10**+$('g').value,p=+$('p').value,M=svm(DD,C,kf(k,g,p),1e-3),P=PP=plot('sv',{...VW,h:560,l:16,b:16,t:8,r:8}),n=DD.length;P.bx=bx(VW);$('gl').style.display=k=='rbf'?'':'none';$('pl').style.display=k=='poly'?'':'none';const nf=v=>v<.1?cz(v,3):v<10?cz(v,2):cz(v,0);$('Cv').textContent=nf(C);$('gv').textContent=nf(g);$('pv').textContent=p;
+draw(P,M,mv<0?80:46,mv<0?80:46);PT(P,DD);M.S.forEach(t=>RI(P,DD[t][0],DD[t][1],M.m[t]<0?'--focus':M.m[t]<1-2e-3?'--noise':'--ink',10));DD.forEach((d,i)=>P.dot(d[0],d[1],'--ink',15,`data-i="${i}" style="fill:transparent;cursor:grab;touch-action:none"`));P.end();
+const bad=M.m.filter(v=>v<0).length,ins=M.m.filter(v=>v>=0&&v<1-2e-3).length,nu=M.a.reduce((s,v)=>s+v)/(C*n),nz=v=>Math.round(100*v/n);$('s1').textContent=`${M.S.length} z ${n}`;$('s2').textContent=ins;$('s3').textContent=bad;$('s4').textContent=k=='lin'?cz(1/Math.hypot(...lw(M,DD))):'–';
+$('ssay').innerHTML=(M.S.length>.8*n?(k=='rbf'&&g>3?'Skoro každý bod je support vektor a hranice obkresluje shluky. Model se učí nazpaměť. ':'Skoro každý bod je support vektor, protože je pás hodně široký. '):'')+`Stejnou hranici by dala ν-SVM s <b>ν ≈ ${cz(nu)}</b>. Kontrola mezí: překáží ${nz(bad+ins)} % ≤ ${Math.round(nu*100)} % ≤ support vektorů je ${nz(M.S.length)} %.`}
+for(const i of['ke','C','g','p'])$(i).oninput=dS;$('rs').onclick=()=>{DD=SP.map(d=>[...d]);dS()};
+{const s=$('sv');s.addEventListener('pointerdown',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!=null){mv=+i;try{s.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()}});s.addEventListener('pointermove',e=>{if(mv<0)return;const[x,y]=svgPt(e,s);DD[mv][0]=Math.max(-3.3,Math.min(1.7,PP.iX(x)));DD[mv][1]=Math.max(-4.1,Math.min(4.3,PP.iY(y)));if(!dS.q){dS.q=1;requestAnimationFrame(()=>{dS.q=0;dS()})}});const up=()=>{if(mv>=0){mv=-1;dS()}};s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up)}
+dS();
+eqs('eq','eqsay',{w:'Malé váhy znamenají velký margin 1/‖w‖. Tenhle člen tedy chce <b>širokou ulici</b>. Zároveň je to L₂ regularizace, stejná jako u ridge.',C:'Cena za jednotku překážení. Velké C: radši úzká ulice než odškodné. Malé C: radši široká ulice a pár domů v ní. Je to hyperparametr, hledám ho křížovou validací.',x:'Součet překážení přes všechny body. Body mimo pás přispějí nulou.',s:'Bez ξ by to byl hard margin: každý bod má mít y · skóre aspoň 1. Vůle ξ dovolí bodu požadavek nesplnit a přesně říká o kolik.'},'C');
+quiz([['Lineární SVM, dvě třídy ve tvaru soustředných prstenců. Úspěšnost 62 %.','k','Rovná hranice prstence neoddělí. RBF kernel ano.'],['RBF, γ = 10, 45 z 50 bodů jsou support vektory. Na trénovacích datech skvělé, na nových slabé.','gd','Dosah bodů je moc krátký, model si pamatuje data. Snížím γ. Pomohlo by i menší C.'],['Lineární SVM, C = 0,001. Pás přes celý graf, chyb hodně už na trénovacích datech.','cu','Odškodné je tak levné, že modelu chyby nevadí. Underfitting, zvýším C.'],['Lineární SVM, C = 1000. Hranice se natočila kvůli jednomu podivnému bodu.','cd','Velké C se snaží vyhovět i outlieru. Menší C mu dovolí překážet.'],['RBF, γ = 0,01. Hranice je skoro rovná, i když jsou data zjevně zahnutá.','gu','Hrboly jsou moc široké a splývají. Zvýším γ.']]);
+/* --- kresleni --- */
+const bl=[[380,70],[440,120],[500,70],[540,150],[470,200],[560,230]],or=[[110,230],[170,300],[230,330],[110,320],[180,190],[280,310]];
+const nA=[.7071,-.7071],off=(k)=>{/* posun o k px ve smeru nA; primka prochazi (330,215) smerem (1,1) */const p=[330+nA[0]*k,215+nA[1]*k];const t0=-Math.min(p[0]-70,p[1]-25),t1=Math.min(610-p[0],370-p[1]);return[p[0]+t0,p[1]+t0,p[0]+t1,p[1]+t1]},DL=(k,c,s,w)=>L(...off(k),c,s,w),at=(k,s)=>[330+nA[0]*k+.7071*s,215+nA[1]*k+.7071*s];
+const sP=(k,s,y)=>{const[a,b]=at(k,s);return y>0?CR(a,b,'--var',7):O(a,b,7)},G6=70;
+const far=[[130,-60,1],[160,40,1],[190,-10,1],[125,110,1],[-125,-70,-1],[-150,30,-1],[-190,-30,-1],[-120,95,-1]].map(q=>sP(...q)).join('');
+drawer([['A · Margin',[
+[far+sP(G6,-95,1)+sP(G6,60,1)+sP(-G6,10,-1),'Dvě třídy, křížky +1 a kolečka −1, mezi nimi volné místo.'],
+[DL(0,'--ink','',4)+T(140,42,'wᵀx + b = 0','end'),'Hranice uprostřed. Skóre je tu nula.'],
+[DL(G6,'--ink2',DA,2.5)+DL(-G6,'--ink2',DA,2.5)+T(at(G6,185)[0]+12,at(G6,185)[1],'+1','start','--var')+T(at(-G6,-165)[0]-12,at(-G6,-165)[1]+16,'−1','end','--bias'),'Kraje pásu, kde je skóre +1 a −1. To je moje volba měřítka.'],
+[[[G6,-95],[G6,60],[-G6,10]].map(q=>O(...at(...q),14,'none','--focus')).join('')+T(40,392,'support vektory','start','--focus'),'Body na kraji jsou support vektory. Jen ony hranici drží.'],
+[AR(...at(0,-40),...at(G6,-40),'--noise',3)+T(at(35,-40)[0]-8,at(35,-40)[1]-10,'1/‖w‖','end','--noise')+T(610,392,'min ½‖w‖²  za podm.  yᵢ(wᵀxᵢ + b) ≥ 1','end','--ink','font-weight="700"'),'Margin je 1/‖w‖, celý pás 2/‖w‖. Největší margin znamená nejmenší ‖w‖. Dopíšu úlohu.']]],
+['B · Soft margin',[
+[far+DL(0,'--ink','',4)+DL(G6,'--ink2',DA,2.5)+DL(-G6,'--ink2',DA,2.5),'Stejný pás, ale data se překrývají a hard margin by neměl řešení.'],
+[sP(120,-120,1)+T(at(120,-120)[0]+14,at(120,-120)[1]-6,'ξ = 0','start','--ink2'),'Bod mimo pás: ξ = 0, neplatím nic.'],
+[sP(32,-60,1)+L(...at(32,-60),...at(G6,-60),'--noise','',3.5)+T(at(G6,-60)[0]+14,at(G6,-60)[1]-2,'0 &lt; ξ &lt; 1','start','--noise'),'Křížek v pásu, ale na správné straně. ξ měřím od jeho kraje.'],
+[sP(-40,70,1)+L(...at(-40,70),...at(G6,70),'--focus','',3.5)+T(at(G6,70)[0]+14,at(G6,70)[1]-2,'ξ &gt; 1','start','--focus'),'Křížek za hranicí: ξ je větší než 1, špatně zařazený.'],
+[T(610,392,'min ½‖w‖² + C Σ ξᵢ','end','--ink','font-weight="700"'),'Účet: široký pás plus C krát součet překážení. Velké C, úzký pás.']]],
+['C · Hinge',[
+[AR(40,320,620,320,'--ink2',2)+AR(260,340,260,30,'--ink2',2)+T(615,350,'y · skóre','end')+T(250,350,'0','end')+T(275,45,'ξ','start'),'Vodorovně y krát skóre, svisle cena ξ.'],
+[PA('M40 25L390 320H610','--bias',4)+L(390,312,390,328)+T(390,350,'1')+T(285,95,'hinge = max(0, 1 − y·skóre)','start','--bias'),'Od jedničky doprava nula, doleva roste lineárně. Zlom je v jedničce, ne v nule.'],
+[T(130,300,'špatně','middle','--focus')+T(322,300,'v pásu','middle','--noise')+T(500,300,'mimo pás','middle','--ink2')+L(260,320,260,205,'--ink2',DA),'Tři oblasti: špatná strana, uvnitř pásu, mimo pás.'],
+[PA('M40 135L260 320','--ink2',2.5,DA)+T(45,262,'perceptron','start','--ink2'),'Pro srovnání perceptron: zlom v nule, na rezervě mu nezáleží.'],
+[T(390,150,'SVM = hinge + L₂','start','--ink','font-weight="700"')+T(390,180,'½‖w‖² + C Σ hinge','start'),'Závěr: soft-margin SVM je hinge loss plus L2 regularizace.']]],
+['D · Kernel a γ',[
+[[10,220,430].map(x=>`<rect x="${x}" y="50" width="200" height="220" fill="none" stroke="var(--ink2)"/>`+[[80,130],[110,115],[125,150],[95,165],[160,215]].map(([a,b])=>O(x+a,b,5.5)).join('')+[[30,90],[60,235],[170,90],[175,165],[100,70],[25,165],[110,245]].map(([a,b])=>CR(x+a,b,'--var',5)).join('')).join(''),'Třikrát stejná data: jedna třída uprostřed, druhá kolem ní, jeden bod je mimo.'],
+[PA('M12 205C70 190 140 180 208 185','--ink',3.5)+T(110,38,'malé γ')+T(110,298,'skoro rovná'),'Malé γ: body působí daleko, hranice je skoro rovná. Podučení.'],
+[PA('M322 92C370 92 378 190 322 190C262 190 268 92 322 92Z','--ink',3.5)+T(320,38,'akorát')+T(320,298,'hladká smyčka'),'Rozumné γ: hladká uzavřená hranice.'],
+[PA('M500 130C505 105 545 92 552 112C585 135 568 172 545 165C535 190 505 180 508 158C495 150 495 140 500 130Z','--ink',3.5)+O(590,215,17,'none','--ink')+T(530,38,'velké γ')+T(530,298,'ostrůvky'),'Velké γ: každý bod působí jen kolem sebe, vznikne ostrůvek i kolem jediného bodu. Přeučení, skoro všechno je SV.'],
+[T(320,345,'f(x) = Σ αᵢ yᵢ k(xᵢ, x) + b','middle','--focus','font-weight="700"')+T(320,380,'k(xᵢ, x) nahradilo xᵢᵀx','middle','--ink2'),'Skóre je součet přes support vektory. Jediná změna proti lineárnímu SVM je kernel místo skalárního součinu.']]]]);
+cards('mlr-A11',[
+['Definuj margin a vysvětli, proč jeho maximalizace vede na min ½‖w‖².','Margin je vzdálenost hranice od nejbližšího bodu. Měřítko vah zvolím tak, že nejbližší bod má |skóre| = 1, takže margin je 1/‖w‖. Ten je největší, když je ‖w‖ nejmenší. Druhá mocnina a polovina jsou jen pro pohodlnou derivaci.','část 4, kroky 1 až 3'],
+['Proč smíme požadovat y(wᵀx + b) ≥ 1?','(w, b) a (2w, 2b) popisují stejnou přímku. Měřítko je volné, takže si ho zvolíme. Není to odvozený fakt.','část 4, krok 2'],
+['Porovnej hard a soft margin.','Hard margin nedovolí žádné porušení pásu a má řešení jen pro separabilní data. Soft margin dovolí porušení ξ za cenu C·ξ a řešení má vždycky.','část 2 a část 4, krok 4'],
+['Co znamenají hodnoty ξ? Spočítej je pro y·skóre = 2; 0,6; −0,5.','ξ = max(0, 1 − y·skóre): 0 (mimo pás), 0,4 (v pásu, správně), 1,5 (špatná strana).','část 4, krok 4'],
+['Proč je soft-margin SVM totéž co hinge loss + L2?','V optimu je každé ξ nejmenší možné, tedy max(0, 1 − y·skóre), což je hinge. Po dosazení podmínky zmizí a zbude ½‖w‖² + C Σ hinge.','část 4, krok 4, obrázek C'],
+['Jaká je role C?','Cena za porušení pásu. Velké C: úzký pás, málo porušení, riziko přeučení. Malé C: široký pás, riziko podučení. Chová se jako 1/λ.','část 2 a ukázka 2'],
+['Napiš duál a ukaž, kde jsou skalární součiny.','max Σαᵢ − ½ ΣΣ αᵢαⱼyᵢyⱼ xᵢᵀxⱼ, za podmínky Σαᵢyᵢ = 0 a 0 ≤ αᵢ (≤ C u soft marginu). Součin xᵢᵀxⱼ je jediné místo, kde jsou data, a nahradí se kernelem.','část 4, krok 5'],
+['Co znamená α a které vzorky ho mají nenulové?','Jak silně bod tlačí na hranici. Mimo pás α = 0, na kraji mezi 0 a C, v pásu nebo na špatné straně α = C. Nenulové mají právě support vektory.','část 4, krok 5, tabulka'],
+['Co říká velký a co malý počet support vektorů?','Málo SV: řídký, rychlý model. Hodně SV: víc paměti a pomalejší předpověď, u RBF s velkým γ známka přeučení. Velký počet ale může být i kvůli malému C, tedy širokému pásu.','část 5'],
+['Jaký je rozdíl mezi C-SVM a ν-SVM?','C je cena bez přirozeného měřítka. ν z intervalu (0, 1] je horní mez podílu bodů s ξ > 0 a dolní mez podílu support vektorů. Dávají stejnou rodinu řešení.','část 4, krok 8'],
+['Jaké hyperparametry ladíš u kernel SVM a jak ovlivňují hranici?','C (šířka pásu proti chybám), u polynomiálního kernelu stupeň p, u RBF γ. Větší p nebo γ znamená složitější hranici. Ladím na logaritmické mřížce křížovou validací, po standardizaci.','část 4, krok 7, a část 5'],
+['Proč se kernel vyplatí při obrovské dimenzi?','Duál má jednu neznámou na vzorek a potřebuje jen tabulku n × n podobností. Dimenze rozšířeného prostoru se ve výpočtu neobjeví, může být i nekonečná.','část 4, krok 7, a A9'],
+['V čem se liší SVM a perceptron?','Perceptron skončí u první hranice bez chyby, na rezervě mu nezáleží. SVM hledá největší margin a výsledek je jednoznačný. Ve ztrátě je rozdíl v místě zlomu: 0 proti 1.','část 4, krok 4'],
+['V čem se SVM liší od logistické regrese?','Obě ignorují body daleko na správné straně. Hinge je přesně nula, log loss jen skoro. Díky tomu má SVM řídké řešení. Logistická regrese zase dává pravděpodobnosti.','část 4, krok 4, a A10']]);
+</script></body></html>

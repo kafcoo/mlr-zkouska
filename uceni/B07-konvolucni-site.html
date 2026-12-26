@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B7 · Konvoluční sítě</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.mem{grid-template-columns:1fr}}
+@media(max-width:560px){.nums{grid-template-columns:1fr 1fr}body{font-size:16px}}
+svg.fig{margin:0 auto}figure{margin:0}.fig2{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start}.fig2>svg{flex:1 1 250px;max-width:340px}
+.cell{cursor:pointer}pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.93em}
+.story{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--focus);border-radius:10px;padding:4px 16px;margin:14px 0}
+.terms dt{font-weight:600;margin-top:8px}.terms dd{margin:0 0 2px;max-width:68ch}
+.formula{font-size:19px;text-align:center;padding:8px 0;overflow-x:auto}.formula math{font-size:1.15em}
+a{color:var(--var)}h3 .tag{font-size:13px;color:var(--ink2);font-weight:400;margin-left:8px}
+.sizes td:nth-child(n+2){white-space:nowrap}
+input[type=number]{font:inherit;width:70px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+select{font:inherit;font-size:15px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
+@media(max-width:560px){td,th{padding:6px 5px}table{font-size:14.5px}.formula{font-size:16px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast B (Chmelík) · přednáška 8, snímky 3–41</p>
+<h1>Konvoluční sítě (CNN)</h1>
+<p class="lead">Jak má počítač poznat, co je na obrázku, a neutopit se přitom v milionech čísel? Odpověď: dívá se přes malé okénko a to samé okénko posouvá po celém obrázku. Celé téma je o tom, co se s okénkem dá dělat.</p>
+<p class="toc">Jak číst: části 1 a 2 popořadě, bez vzorců. V části 3 si s okénkem pohraješ, vzorce přijdou až v části 4. Části 5–9 jsou trénink na zkoušku.</p>
+
+<div class="card terms"><p style="margin:0"><b>Než začneš: pět slov, která budou potřeba</b></p>
+<dl style="margin:0">
+<dt>Obrázek pro počítač</dt><dd>Tabulka čísel. Černobílý obrázek má na každém políčku (pixelu) jedno číslo, barevný tři: červenou, zelenou a modrou (RGB). Těm třem „vrstvám“ se říká <b>kanály</b>.</dd>
+<dt>Neuron</dt><dd>Vezme pár čísel, každé vynásobí svou <b>váhou</b>, všechno sečte a přičte jedno číslo navíc, <b>bias</b> (tady to není „bias“ z otázky B1, jen posun výsledku). Víc v otázce B4.</dd>
+<dt>Učení</dt><dd>Hledání vah, se kterými síť dělá co nejmenší chybu. Jak se hledají (gradient), je otázka B5.</dd>
+<dt>Vrstva</dt><dd>Jeden krok zpracování. Síť je řetěz vrstev, výstup jedné je vstupem další.</dd>
+<dt>CNN a FC</dt><dd><b>CNN</b> (convolutional neural network) = konvoluční síť. <b>FC</b> (fully connected) = plně propojená vrstva, kde každý neuron vidí všechny vstupy.</dd>
+</dl></div>
+
+<h2 id="s1">1 · Příběh: hledáš svislé spáry na obrovské fotce zdi</h2>
+<p>Dostaneš fotku zdi tak velkou, že ji neobsáhneš pohledem, a máš najít, kde jsou na ní <b>svislé hrany</b>. Vystřihneš si papírové okénko 3 × 3 políčka. Na kartičku si napíšeš devět čísel: vlevo +1, uprostřed 0, vpravo −1.</p>
+<p>Kartičku přiložíš na roh fotky, každé číslo na kartičce vynásobíš číslem z fotky pod ním a všech devět výsledků sečteš. Dostaneš <b>skóre</b>: čím víc je levá strana okénka světlejší než pravá, tím je vyšší. Skóre si zapíšeš do sešitu na odpovídající místo, posuneš kartičku o políčko a pokračuješ.</p>
+<div class="card"><svg id="p1" class="fig" viewBox="0 0 420 210" style="max-width:640px" role="img" aria-label="Kartička 3 na 3 se přikládá na fotku a skóre se zapisuje do sešitu"></svg></div>
+<p>Tohle přesně dělá konvoluční vrstva, jen s jinými slovy:</p>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>fotka zdi (barevná: tři fotky na sobě)</td><td><b>vstup</b> o rozměru šířka × výška × hloubka</td></tr>
+<tr><td>kartička s devíti čísly</td><td><b>filtr</b> (váhy)</td></tr>
+<tr><td>přiložím, vynásobím, sečtu</td><td><b>konvoluce</b></td></tr>
+<tr><td>sešit se skóre na správných místech</td><td><b>aktivační mapa</b> (feature map)</td></tr>
+<tr><td>víc kartiček (svislá hrana, vodorovná hrana…), každá svůj sešit</td><td><b>K filtrů</b>, mapa má hloubku K</td></tr>
+<tr><td>o kolik políček posunu kartičku</td><td><b>stride</b> (krok)</td></tr>
+<tr><td>nalepím na okraj fotky proužek nul, ať okénko dosáhne i na kraj</td><td><b>padding</b></td></tr>
+<tr><td>z každého čtverečku 2 × 2 v sešitu opíšu jen nejvyšší skóre</td><td><b>max pooling</b></td></tr>
+<tr><td>jak velký kus fotky se schovává za jedním zápisem</td><td><b>receptivní pole</b></td></tr>
+<tr><td>šéf, který si přečte poslední sešity a řekne „je to dům“</td><td><b>plně propojené vrstvy + softmax</b></td></tr></table></div>
+<p><b>Nejdůležitější myšlenka:</b> na celou fotku používáš <b>tu samou kartičku</b>. Nemusíš se učit zvlášť „hrana vlevo nahoře“ a „hrana vpravo dole“.</p>
+<p class="small"><b>Kde příběh přestává platit:</b> v příběhu kartičku vymyslíš sám. V síti na začátku obsahuje náhodná čísla a během učení si síť sama najde, co na ní má být.</p>
+
+<h2 id="s2">2 · Pojmy po jednom</h2>
+
+<h3 id="s21">2.1 Proč ne plně propojená síť</h3>
+<p>Obyčejná síť z otázky B4 spojí <b>každý pixel s každým neuronem</b>. U obrázku to nefunguje ze dvou důvodů.</p>
+<div class="card"><div class="fig2"><svg id="fc" viewBox="0 0 320 250" role="img" aria-label="Plně propojená vrstva: čáry z každého pixelu"></svg><svg id="cnv" viewBox="0 0 320 250" role="img" aria-label="Konvoluce: čáry jen z okénka 3 na 3"></svg></div>
+<p class="small">Vlevo: každý neuron dostane čáru ze všech pixelů. Vpravo: neuron vidí jen okénko 3 × 3 a sousední neuron používá stejná čísla na jiném místě.</p></div>
+<p><b>Důvod 1: počet vah.</b> Barevný obrázek 200 × 200 má 200 · 200 · 3 = <b>120 000</b> čísel. Jeden plně propojený neuron tedy potřebuje 120 000 vah. Padesát neuronů, což je maličká vrstva, už <b>6 000 000</b>.</p>
+<p>Okénko 3 × 3 přes tři barvy potřebuje jen 3 · 3 · 3 = <b>27</b> vah. Padesát takových okének: <b>1 350</b>. To je asi 4 400× méně.</p>
+<div class="card"><svg id="bars" class="fig" viewBox="0 0 420 190" style="max-width:620px" role="img" aria-label="Počty vah na logaritmické ose"></svg><p class="small">Pozor, osa je logaritmická (každá čára je 10× víc). Jinak by sloupce konvoluce nebyly vůbec vidět. Čísla bez biasů.</p></div>
+<p><b>Důvod 2: plně propojená vrstva neví, co je soused.</b> Kdybys všechny pixely ve všech obrázcích stejně zamíchal, naučila by se úplně stejně dobře. Nevyužije, že sousední pixely patří k sobě.</p>
+<p><b>Lokální spojení</b> = každý neuron vidí jen malé okolí. <b>Sdílené váhy</b> = na všech místech se používají stejná čísla. Tyhle dvě myšlenky dohromady jsou konvoluce. Počet vah přitom <b>nezávisí na velikosti obrázku</b>.</p>
+<p class="small">Pomůcka: <i>jedno razítko, mnoho míst</i>.</p>
+<details class="ask"><summary>Zkus si: kolik vah má jeden plně propojený neuron na černobílý obrázek 100 × 100?</summary><p>10 000, jednu na každý pixel (plus bias).</p></details>
+<details class="ask"><summary>Zkus si: kolik vah má jeden filtr 5 × 5 na barevném obrázku?</summary><p>5 · 5 · 3 = 75, plus 1 bias.</p></details>
+
+<h3 id="s22">2.2 Konvoluce spočítaná ručně</h3>
+<p>Tady je příklad přímo z přednášky. Vstup 5 × 5, filtr 3 × 3 „svislá hrana“. Oranžový rámeček je první pozice okénka.</p>
+<div class="card"><svg id="man" class="fig" viewBox="0 0 420 210" style="max-width:660px" role="img" aria-label="Vstup 5 na 5, filtr 3 na 3 a výstup 3 na 3"></svg></div>
+<p>Vynásob políčko s políčkem a sečti. Protože filtr má vlevo +1, uprostřed 0 a vpravo −1, stačí <b>levý sloupec okénka minus pravý sloupec</b>:</p>
+<p class="formula">(3 + 1 + 2) − (1 + 8 + 2) = 6 − 11 = <b>−5</b></p>
+<p>Okénko posuneš o jedno doprava a počítáš znovu. Na 5 × 5 se vejde ve třech pozicích vodorovně a třech svisle, takže výstup je 3 × 3.</p>
+<p><b>Konvoluce</b> = v každé pozici vynásob filtr s tím, co je pod ním, sečti (a přičti bias). <b>Filtr</b> = ta malá tabulka vah.</p>
+<p class="small">Pomůcka: <i>přilož, vynásob, sečti, posuň</i>. Přesně matematicky se tomu říká křížová korelace (cross-correlation), protože se filtr nepřevrací. Knihovny (PyTorch) i přednáška tomu říkají konvoluce. U naučených vah je to jedno.</p>
+<details class="ask"><summary>Zkus si: kolik vyjde druhé políčko první řady?</summary><p>Levý sloupec (0 + 5 + 7) = 12, pravý (2 + 9 + 5) = 16, výsledek 12 − 16 = −4.</p></details>
+<details class="ask"><summary>Zkus si: proč je to vlastně neuron?</summary><p>Je to pořád „váhy krát vstupy, sečíst, přičíst bias“. Jen se vstupem je malé okénko a váhy se sdílejí mezi všemi pozicemi.</p></details>
+
+<h3 id="s23">2.3 Aktivační mapa: kde filtr něco našel</h3>
+<p>Všechna skóre jednoho filtru, každé na svém místě, tvoří nový „obrázek“. Níž je vstup s tvarem L a mapa filtru „svislá hrana“. Vpravo je totéž L posunuté o 2 řádky dolů a 3 sloupce doprava.</p>
+<div class="card"><div class="fig2"><svg id="eq1" viewBox="0 0 300 300" role="img" aria-label="Vstup s tvarem L a jeho aktivační mapa"></svg><svg id="eq2" viewBox="0 0 300 300" role="img" aria-label="Posunutý vstup a posunutá mapa"></svg></div>
+<p class="small">Modrá = kladné skóre, oranžová = záporné. Pruhy leží podél svislé čáry. Vodorovná část L filtr skoro nezajímá.</p></div>
+<p>Všimni si: mapa vpravo je <b>stejná, jen posunutá</b>.</p>
+<p><b>Aktivační mapa</b> = tabulka výstupů jednoho filtru přes celý obrázek. <b>Ekvivariance vůči posunutí</b> = posuneš vstup, stejně se posune i mapa. Díky sdíleným vahám se tvar stačí naučit jednou a síť ho najde kdekoliv.</p>
+<details class="ask"><summary>Zkus si: co by musela udělat plně propojená vrstva, aby poznala L na jiném místě?</summary><p>Učit se ho znovu, pro každé místo zvlášť, protože má pro každý pixel jiné váhy.</p></details>
+
+<h3 id="s24">2.4 Kanály: filtr jde přes celou hloubku</h3>
+<p>Barevný vstup si představ jako tři tabulky na sobě. <b>Filtr má okénko 3 × 3, ale vždycky sahá přes všechny vrstvy vstupu</b>. U barevného obrázku je to 3 × 3 × 3 čísel. Sečte je všechna do jednoho čísla.</p>
+<div class="card"><svg id="slab" class="fig" viewBox="0 0 420 220" style="max-width:640px" role="img" aria-label="Vstup 32x32x3, filtry a výstupní mapa hloubky K"></svg></div>
+<p>Jeden filtr dá jednu plochou mapu. Když použiješ <b>K filtrů</b>, dostaneš K map. Naskládají se na sebe a vznikne nový kvádr s hloubkou K. Ten je vstupem další vrstvy, takže <b>filtry další vrstvy mají hloubku K</b>.</p>
+<p><b>Hloubka (počet kanálů)</b> = kolik tabulek leží na sobě. <b>Hloubka filtru = hloubka vstupu. Hloubka výstupu = počet filtrů.</b></p>
+<p class="small">Pomůcka: <i>kolik kartiček, tolik sešitů</i>.</p>
+<details class="ask"><summary>Zkus si: vstup je 16 × 16 × 16, filtr má okénko 3 × 3. Kolik vah má jeden filtr?</summary><p>3 · 3 · 16 = 144 vah a k tomu 1 bias.</p></details>
+<details class="ask"><summary>Zkus si: vstup 32 × 32 × 3, 16 filtrů. Jakou hloubku má výstup?</summary><p>16. Na hloubce vstupu nezáleží, rozhoduje počet filtrů.</p></details>
+
+<h3 id="s25">2.5 Stride a padding</h3>
+<p>Tečka v obrázku označuje střed okénka. Kolik je teček, tak velký je výstup.</p>
+<div class="card"><svg id="sp" class="fig" viewBox="0 0 420 190" style="max-width:660px" role="img" aria-label="Okénko se stride 1, stride 2 a s paddingem 1"></svg></div>
+<ul><li><b>Stride S</b> = o kolik políček okénko skočí. Větší krok znamená menší mapu a méně počítání.</li>
+<li><b>Padding P</b> = kolik „obrub“ z nul přidáš kolem obrázku. Bez toho by se mapa každou vrstvou zmenšila a kraje by se ztrácely.</li></ul>
+<p>Nejčastější nastavení je <b>3 × 3, S = 1, P = 1</b>: velikost obrázku se přesně zachová (říká se tomu „same“ padding).</p>
+<p class="small">Pozor: nuly na okraji v obrázku ve skutečnosti nejsou. Síť je tam může vidět jako tmavou hranu.</p>
+<details class="ask"><summary>Zkus si: vstup 5 × 5, filtr 3 × 3, S = 2, P = 0. Jak velký bude výstup?</summary><p>2 × 2. Okénko se vejde jen na pozicích 0 a 2.</p></details>
+
+<h3 id="s26">2.6 Aktivace ReLU</h3>
+<p>Po konvoluci přijde jednoduchá úprava každého čísla zvlášť: <b>ReLU(z) = max(0, z)</b>. Záporné číslo změní na nulu, kladné nechá být. Rozměry se nemění a nic se neučí.</p>
+<div class="card"><svg id="relu" class="fig" viewBox="0 0 420 180" style="max-width:520px" role="img" aria-label="Graf funkce ReLU a ukázka na čtyřech číslech"></svg></div>
+<p>Proč ji tam dávat? Bez ní by dvě konvoluce za sebou dělaly totéž co jedna konvoluce. <b>Nelinearita</b> (něco jiného než jen „násob a sčítej“) dává hloubce smysl.</p>
+
+<h3 id="s27">2.7 Pooling: zmenši a nech jen to důležité</h3>
+<p>Mapu rozdělíš na čtverečky 2 × 2 a z každého pošleš dál jen jedno číslo. Čísla jsou z přednášky.</p>
+<div class="card"><svg id="pool" class="fig" viewBox="0 0 420 200" style="max-width:620px" role="img" aria-label="Max a průměrový pooling 4 na 4"></svg></div>
+<ul><li><b>Max pooling</b> pošle dál největší hodnotu: <i>byl ten rys někde tady?</i>, ne <i>přesně kde?</i> Používá se nejčastěji.</li>
+<li><b>Average pooling</b> pošle průměr.</li></ul>
+<p><b>Pooling</b> = zmenšení šířky a výšky podle pevného pravidla. <b>Nemá žádné parametry</b>, počítá se v každém kanálu zvlášť, takže <b>hloubka se nemění</b>. Šetří počítání v dalších vrstvách a hlavně parametry na konci sítě. Trochu taky pomůže, když se objekt o pixel posune.</p>
+<p class="small">Pomůcka: <i>z každého čtverečku jeden vítěz</i>.</p>
+<details><summary>Navíc: pooling, nebo konvoluce se stride 2?</summary><p>Obojí mapu zmenší na polovinu. Pooling zahodí tři ze čtyř čísel a nic se neučí. Konvoluce 3 × 3 se stride 2 spočítá vážený součet devíti čísel a váhy se <b>naučí</b>, ale stojí parametry. Moderní sítě často zmenšují takhle.</p></details>
+<details class="ask"><summary>Zkus si: kolik parametrů má max pooling?</summary><p>Žádný. Má jen dva hyperparametry, které nastavíš: velikost okénka a krok.</p></details>
+
+<h3 id="s28">2.8 Konec sítě: FC vrstvy a softmax</h3>
+<p>Na konci se poslední kvádr map „rozbalí“ do jednoho dlouhého seznamu čísel. Například 8 × 8 × 32 = 2 048 čísel. Informace o tom, kde co bylo, se tím ztratí. Na seznam navazují obyčejné plně propojené vrstvy, které z příznaků udělají rozhodnutí.</p>
+<p>Poslední vrstva používá <b>softmax</b>. Vezme „skóre“ tříd a udělá z nich pravděpodobnosti se součtem 1.</p>
+<div class="card"><svg id="soft" class="fig" viewBox="0 0 420 170" style="max-width:560px" role="img" aria-label="Softmax: skóre 2, 1, 0,1 dá pravděpodobnosti 0,66, 0,24, 0,10"></svg></div>
+<p class="small">V sítích se občas potkáš ještě s dvěma vrstvami, které nemění rozměry: <b>dropout</b> (při učení náhodně vypíná část čísel, aby se síť nespoléhala na jedno) a <b>batch normalization</b> (srovná čísla v každém kanálu, ať mají průměr 0 a rozptyl 1). Obě patří do otázky B6.</p>
+
+<h3 id="s29">2.9 Typická architektura</h3>
+<p>Stavba se opakuje jako recept: <b>(konvoluce + ReLU) dvakrát až třikrát → pooling</b>, to celé několikrát, a na konci <b>1–3 FC vrstvy</b> se softmaxem. Tady je síť z přednášky na obrázky 32 × 32 × 3 s deseti třídami.</p>
+<div class="card"><svg id="arch" class="fig" viewBox="0 0 420 540" style="max-width:600px" role="img" aria-label="Vrstva po vrstvě: rozměry a počty parametrů sítě s celkem 148 442 parametry"></svg>
+<p class="small">Sloupec vpravo ukazuje počet parametrů. Velikost boxu vlevo odpovídá šířce a výšce mapy, sytost barvy hloubce.</p></div>
+<p><b>Šířka a výška se zmenšují, hloubka roste</b> (32 → 16 → 8, kanály 3 → 16 → 32). Informace se posouvá od otázky „kde“ k otázce „co“.</p>
+<p>Celkem <b>148 442</b> parametrů. Čtyři konvoluce mají dohromady 16 656, první FC vrstva sama 131 136, tedy <b>88 %</b>. Konvoluce jsou levné, FC vrstva drahá. Proto se před ní mapa zmenšuje poolingem.</p>
+<p class="small">Pomůcka: <i>pyramida: čím dál, tím menší plocha a tlustší kvádr</i>.</p>
+<details class="ask"><summary>Zkus si: proč dvě konvoluce 3 × 3 po sobě, místo jedné 5 × 5?</summary><p>Vidí stejný kus obrázku (5 × 5), mají méně vah (2 · 9 = 18 místo 25 na každou dvojici kanálů) a jednu nelinearitu navíc.</p></details>
+
+<h3 id="s210">2.10 Receptivní pole: jak daleko vidí jeden neuron</h3>
+<p>Číslo v první mapě vzniklo z okénka 3 × 3. Číslo v druhé mapě vzniklo z okénka 3 × 3 <i>v první mapě</i>, takže nepřímo z větší plochy původního obrázku. S hloubkou se ta plocha zvětšuje.</p>
+<div class="card"><svg id="cone0" class="fig" viewBox="0 0 420 200" style="max-width:600px" role="img" aria-label="Dvě konvoluce 3 na 3 za sebou vidí 5 pixelů"></svg><p class="small">Pohled na jeden řádek obrázku z boku: dole pixely, nahoře dvě vrstvy. Horní neuron (oranžový) nepřímo vidí 5 pixelů.</p></div>
+<p><b>Receptivní pole</b> = kolik pixelů původního obrázku ovlivňuje jeden neuron. Mělké vrstvy vidí málo a poznávají hrany, hlubší vidí víc a poznávají rohy, textury a části objektů.</p>
+<p>Roste takhle: konvoluce 5 × 5 → pooling 2 × 2 → konvoluce 3 × 3 → pooling → konvoluce 3 × 3 má po třech konvolucích pole <b>5 → 10 → 20 pixelů</b>. Jak se to počítá, je v části 4.</p>
+<p class="small">Pomůcka: <i>čím hlouběji, tím širší výhled</i>.</p>
+<details class="ask"><summary>Zkus si: proč pooling tak pomáhá receptivnímu poli?</summary><p>Zdvojnásobí „krok“, takže každá další konvoluce přidá dvakrát víc pixelů.</p></details>
+
+<details><summary>Navíc: proč vůbec hluboké sítě (snímky 3–7)</summary>
+<p>Matematická věta (universal approximation) říká, že i <b>jedna</b> skrytá vrstva s dost neurony umí přiblížit jakoukoli spojitou funkci. Háček je ve slově „dost“: počet neuronů může růst exponenciálně. Věta taky neslibuje, že se takovou síť podaří natrénovat.</p>
+<p>Hluboká síť skládá složité rysy z jednoduchých (cihly → zeď → dům), takže jí často stačí méně. Cena: víc parametrů a „slábnoucí signál“. U sigmoidy je derivace nejvýš ¼, po deseti vrstvách zbude asi 4<sup>−10</sup> ≈ jedna milionta. Je to jen odhad, ne pevná mez: násobí se i vahami. Pomáhá ReLU, batch normalization, dobrá inicializace vah a méně parametrů (konvoluce).</p></details>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--var)"><b>Okénko</b><span>Lokální spojení a sdílené váhy. Váhy nezávisí na velikosti obrázku.</span></div><div style="--c:var(--bias)"><b>Kvádr</b><span>Filtr jde přes celou hloubku. K filtrů = hloubka K.</span></div><div style="--c:var(--noise)"><b>Pyramida</b><span>Plocha klesá, hloubka roste, neurony vidí čím dál dál.</span></div></div>
+
+<h2 id="s3">3 · Teď si to vyzkoušej</h2>
+
+<h3 id="d1">A · Posouvej filtr sám</h3>
+<ol><li>Na začátku je přesně příklad z části 2.2. Mačkej <b>Další pozice</b> a sleduj rámeček a počítání pod obrázkem.</li>
+<li>Klikni na políčko vstupu (přičte 1). Změní se jen ta políčka výstupu, jejichž okénko ho zakrývá. To je <b>lokálnost</b>.</li>
+<li>Dej <b>P = 1</b>: výstup je 5 × 5. Pravý sloupec vyjde velký a kladný, protože nuly vedle něj vypadají jako tmavá hrana.</li>
+<li>Dej <b>S = 2</b> s P = 1: výstup je 3 × 3. Pak S = 3 a P = 0: rozměr nevyjde celý.</li></ol>
+<div class="card">
+ <div class="ctl">filtr:<button data-f="v" class="on">svislá hrana</button><button data-f="h">vodorovná hrana</button><button data-f="s">součet</button><button data-f="o">zaostření</button></div>
+ <div class="ctl"><label>stride S <input type="range" id="ds" min="1" max="3" value="1"><b id="dsv">1</b></label><label>padding P <input type="range" id="dp" min="0" max="2" value="0"><b id="dpv">0</b></label></div>
+ <div class="ctl"><button id="dnext">Další pozice</button><button id="dreset">Obnovit</button><label><input type="checkbox" id="dminus"> klik odečítá</label></div>
+ <svg id="demo" class="fig" viewBox="0 0 440 300" style="max-width:700px" role="img" aria-label="Interaktivní konvoluce"></svg>
+ <p class="say" id="dcalc" aria-live="polite"></p><p class="small" id="dsize"></p>
+</div>
+
+<h3 id="d2">B · Postav si síť a počítej parametry</h3>
+<p>Výchozí nastavení je síť z části 2.9. Všechny konvoluce jsou 3 × 3, S = 1, P = 1, pooling 2 × 2 se S = 2.</p>
+<ol><li>Vypni <b>pooling po bloku 2</b>: první FC vrstva zdraží z 131 136 na 524 352.</li>
+<li>Zapni ho zpět a nastav stranu obrázku W = <b>64</b>: parametry konvolucí se nezmění, narostla jen FC vrstva.</li>
+<li>Zapni <b>global average pooling</b> (z každého kanálu udělá jedno číslo, průměr): celá síť má najednou jen 19 418 parametrů.</li></ol>
+<div class="card">
+ <div class="ctl"><label>strana obrázku W <select id="nw"><option>24</option><option selected>32</option><option>34</option><option>64</option><option>128</option></select></label>
+ <label>filtry v bloku 1 <select id="nk1"><option>8</option><option selected>16</option><option>32</option></select></label>
+ <label>filtry v bloku 2 <select id="nk2"><option>16</option><option selected>32</option><option>64</option></select></label>
+ <label>neurony 1. FC <select id="nfc"><option>32</option><option selected>64</option><option>128</option></select></label></div>
+ <div class="ctl"><label><input type="checkbox" id="np1" checked> pooling po bloku 1</label><label><input type="checkbox" id="np2" checked> pooling po bloku 2</label><label><input type="checkbox" id="ngap"> global average pooling</label><button id="ndef">Síť z přednášky</button></div>
+ <div class="scroll"><table id="ntab"></table></div>
+ <p class="say" id="nsay" aria-live="polite"></p>
+</div>
+
+<h3 id="d3">C · Jak daleko vidí neuron</h3>
+<p>Řez jedním řádkem obrázku: dole vstup, každá řada nad ním je jedna vrstva. Oranžově je nejvyšší neuron a všechno, co ho ovlivňuje.</p>
+<ol><li>Předvolba „z přednášky“ dá pole 5 → 10 → 20.</li><li>Porovnej „dvě 3 × 3“ a „jedna 5 × 5“: obě vidí 5 pixelů.</li><li>Přidej pooling a pak konvoluci: pole poskočí o 4 místo o 2.</li></ol>
+<div class="card">
+ <div class="ctl"><button data-add="c3">+ konvoluce 3×3</button><button data-add="c5">+ konvoluce 5×5</button><button data-add="p2">+ pooling 2×2</button><button data-add="s3">+ konv. 3×3, S=2</button><button id="rdel">Odeber</button></div>
+ <div class="ctl">předvolby:<button data-pre="a">z přednášky</button><button data-pre="b">síť z 2.9</button><button data-pre="c">dvě 3×3</button><button data-pre="d">jedna 5×5</button></div>
+ <svg id="rf" class="fig" viewBox="0 0 440 320" style="max-width:700px" role="img" aria-label="Kužel receptivního pole"></svg>
+ <p class="say" id="rsay" aria-live="polite"></p>
+</div>
+
+<h2 id="s4">4 · Vzorce po kouscích</h2>
+<p>Vzorce jsou čtyři a všechny zapisují to, co už znáš z obrázků. U zkoušky je nemusíš umět nazpaměť, ale musíš umět říct, co v nich je.</p>
+
+<h3 id="s41">4.1 Jedno výstupní číslo</h3>
+<div class="card"><div class="eq" id="eq1b">
+<button data-k="z" style="--c:var(--ink)"><math><msub><mi>z</mi><mi>k</mi></msub><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo></math><small>výstup</small></button>=
+<button data-k="s" style="--c:var(--noise)"><math><munder><mo>∑</mo><mi>u</mi></munder><munder><mo>∑</mo><mi>v</mi></munder><munder><mo>∑</mo><mi>d</mi></munder></math><small>sečti</small></button>
+<button data-k="x" style="--c:var(--var)"><math><mi>x</mi><mo>(</mo><mi>i</mi><mo>+</mo><mi>u</mi><mo>,</mo><mi>j</mi><mo>+</mo><mi>v</mi><mo>,</mo><mi>d</mi><mo>)</mo></math><small>kus vstupu</small></button>·
+<button data-k="w" style="--c:var(--bias)"><math><msub><mi>w</mi><mi>k</mi></msub><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>d</mi><mo>)</mo></math><small>filtr</small></button>+
+<button data-k="b" style="--c:var(--focus)"><math><msub><mi>b</mi><mi>k</mi></msub></math><small>bias</small></button></div>
+<p class="say" id="eq1say" aria-live="polite"></p></div>
+<p>Zkráceně totéž jako jeden neuron: <math><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><msubsup><mi mathvariant="bold">w</mi><mi>k</mi><mo>⊤</mo></msubsup><msub><mi mathvariant="bold">x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><msub><mi>b</mi><mi>k</mi></msub></math>. <b>x</b><sub>ij</sub> jsou čísla pod okénkem seřazená do jednoho sloupce a ⊤ znamená „vynásob po dvojicích a sečti“. Filtr má <b>jeden bias</b>, stejný pro všechny pozice, protože se váhy sdílejí.</p>
+
+<h3 id="s42">4.2 Jak velký bude výstup</h3>
+<p>Přečti si to jako větu: „kolikrát se okénko vejde, plus jedna za startovní pozici“.</p>
+<div class="card"><div class="eq" id="eq2b">
+<button data-k="o" style="--c:var(--ink)"><math><msub><mi>W</mi><mrow><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msub></math><small>nová šířka</small></button>= (
+<button data-k="w" style="--c:var(--var)"><math><msub><mi>W</mi><mi>l</mi></msub></math><small>stará</small></button>−
+<button data-k="f" style="--c:var(--bias)"><math><msub><mi>F</mi><mi>l</mi></msub></math><small>filtr</small></button>+
+<button data-k="p" style="--c:var(--noise)"><math><mn>2</mn><msub><mi>P</mi><mi>l</mi></msub></math><small>padding</small></button>) /
+<button data-k="s" style="--c:var(--focus)"><math><msub><mi>S</mi><mi>l</mi></msub></math><small>krok</small></button>+
+<button data-k="one" style="--c:var(--ink)">1<small>start</small></button></div>
+<p class="say" id="eq2say" aria-live="polite"></p></div>
+<p>Výška se počítá stejně z H. Hloubka je prostě <b>D<sub>l+1</sub> = K<sub>l</sub></b>. Index <i>l</i> jen značí, kolikátá vrstva to je. Pro pooling platí totéž bez paddingu a hloubka zůstává: (W − F) / S + 1.</p>
+<p>Ověření na příkladech z přednášky:</p>
+<div class="scroll"><table><tr><th>Vstup</th><th>F, S, P, K</th><th>Výpočet šířky</th><th>Výstup</th></tr>
+<tr><td>32×32×3</td><td>3, 1, 1, 16</td><td>(32 − 3 + 2)/1 + 1 = 32</td><td><b>32×32×16</b></td></tr>
+<tr><td>32×32×16</td><td>3, 1, 0, 32</td><td>(32 − 3)/1 + 1 = 30</td><td><b>30×30×32</b></td></tr>
+<tr><td>32×32×3</td><td>5, 3, 0, 8</td><td>(32 − 5)/3 + 1 = 10</td><td><b>10×10×8</b></td></tr>
+<tr><td>64×64×3</td><td>5, 2, 2, 8</td><td>(64 − 5 + 4)/2 + 1 = 32,5</td><td><b>nevychází</b></td></tr></table></div>
+<p>Poslední řádek: okénka vstup nepokryjí beze zbytku. PyTorch to <b>potichu zaokrouhlí dolů</b> (na 32) a zbytek zahodí. Proto si to hlídej ručně.</p>
+
+<h3 id="s43">4.3 Kolik je parametrů</h3>
+<div class="formula"><math display="block"><munder><mrow><mi>F</mi><mo>·</mo><mi>F</mi><mo>·</mo><mi>D</mi><mo>·</mo><mi>K</mi></mrow><mtext>váhy</mtext></munder><mo>+</mo><munder><mi>K</mi><mtext>biasy</mtext></munder></math></div>
+<p>Váhy jednoho filtru jsou F · F · D, filtrů je K a každý má jeden bias. <b>W a H ve vzorci nejsou</b>: malý náhled i fotka 4K mají stejný počet parametrů (počítání ale roste).</p>
+<div class="scroll"><table><tr><th>Vstup</th><th>F, K</th><th>Výpočet</th><th class="num">Celkem</th></tr>
+<tr><td>32×32×3</td><td>3, 16</td><td>3·3·3·16 + 16</td><td class="num"><b>448</b></td></tr>
+<tr><td>32×32×16</td><td>3, 16</td><td>3·3·16·16 + 16</td><td class="num"><b>2 320</b></td></tr>
+<tr><td>16×16×16</td><td>3, 32</td><td>3·3·16·32 + 32</td><td class="num"><b>4 640</b></td></tr>
+<tr><td>16×16×32</td><td>5, 32</td><td>5·5·32·32 + 32</td><td class="num"><b>25 632</b></td></tr></table></div>
+<p>U plně propojené vrstvy je to <b>W·H·D·K + K</b> (K je tady počet neuronů): 8·8·32·64 + 64 = <b>131 136</b> a 64·10 + 10 = <b>650</b>.</p>
+
+<h3 id="s44">4.4 ReLU, softmax a receptivní pole</h3>
+<div class="formula"><math display="block"><mi>f</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mi>max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mi>z</mi><mo>)</mo><mspace width="2em"/><mi>f</mi><mo>(</mo><msub><mi>z</mi><mi>c</mi></msub><mo>)</mo><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>c</mi></msub></msup><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></munderover><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></math></div>
+<p><b>Softmax:</b> z<sub>c</sub> je skóre třídy c (logit), C počet tříd. Nahoře „e na moje skóre“, dole součet totéž přes všechny třídy. Výsledky jsou kladné a dohromady dávají 1. Pro skóre 2; 1; 0,1 vyjde e² = 7,39, e¹ = 2,72, e<sup>0,1</sup> = 1,11, součet 11,21, tedy <b>0,66; 0,24; 0,10</b>. ReLU je v přednášce levná, pro kladná čísla „neusíná“ a derivace je 0 nebo 1.</p>
+<p><b>Receptivní pole</b> nemá v přednášce vzorec, jen pravidlo. Drž si dvě čísla: pole <i>r</i> a krok <i>j</i> (o kolik pixelů se posunou sousední neurony). Začni r = 1, j = 1. Pro každou vrstvu: <b>r ← r + (F − 1) · j</b>, pak <b>j ← j · S</b>.</p>
+<div class="scroll"><table><tr><th>Vrstva</th><th>F, S</th><th>r</th><th>j</th></tr>
+<tr><td>konvoluce 5×5</td><td>5, 1</td><td><b>5</b></td><td>1</td></tr><tr><td>pooling 2×2</td><td>2, 2</td><td>6</td><td>2</td></tr><tr><td>konvoluce 3×3</td><td>3, 1</td><td><b>10</b></td><td>2</td></tr><tr><td>pooling 2×2</td><td>2, 2</td><td>12</td><td>4</td></tr><tr><td>konvoluce 3×3</td><td>3, 1</td><td><b>20</b></td><td>4</td></tr></table></div>
+<p class="small">Padding mění velikost map, ne receptivní pole.</p>
+
+<div class="card" id="rozmery"><h3 style="margin-top:0">Rozměry na jednom místě <span class="tag">stejný tahák je na B7, B8 i B9</span></h3>
+<div class="formula"><math display="block"><msub><mi>W</mi><mtext>out</mtext></msub><mo>=</mo><mo>⌊</mo><mfrac><mrow><mi>W</mi><mo>−</mo><msub><mi>F</mi><mtext>eff</mtext></msub><mo>+</mo><mn>2</mn><mi>P</mi></mrow><mi>S</mi></mfrac><mo>⌋</mo><mo>+</mo><mn>1</mn><mo>,</mo><mspace width="1em"/><msub><mi>F</mi><mtext>eff</mtext></msub><mo>=</mo><mo>(</mo><mi>F</mi><mo>−</mo><mn>1</mn><mo>)</mo><mi>δ</mi><mo>+</mo><mn>1</mn><mo>,</mo><mspace width="1em"/><msub><mi>D</mi><mtext>out</mtext></msub><mo>=</mo><mi>K</mi></math></div>
+<p class="small"><b>W</b> šířka vstupu (výška se počítá stejně), <b>F</b> strana filtru, <b>P</b> počet vrstev nul na okraji, <b>S</b> krok, <b>K</b> počet filtrů, <b>δ</b> dilatace (rozestup vah, viz B9; u obyčejné konvoluce δ = 1, takže F<sub>eff</sub> = F). ⌊ ⌋ = zaokrouhli dolů. Parametry konvoluce: <b>F · F · D · K + K</b>, kde D je hloubka vstupu.</p>
+<div class="scroll"><table class="sizes"><tr><th>Vrstva</th><th>Vstup</th><th>Výstup</th><th class="num">Parametry</th></tr>
+<tr><td>konvoluce 3×3, S=1, P=1, K=16</td><td>32×32×3</td><td>32×32×16</td><td class="num">448</td></tr>
+<tr><td>max pooling 2×2, S=2</td><td>32×32×16</td><td>16×16×16</td><td class="num">0</td></tr>
+<tr><td>konvoluce 1×1, K=4</td><td>32×32×16</td><td>32×32×4</td><td class="num">68</td></tr>
+<tr><td>dilatovaná 3×3, δ=2, P=2, K=16</td><td>32×32×16</td><td>32×32×16</td><td class="num">2 320</td></tr>
+<tr><td>transponovaná 3×3, S=2, P=1, +1, K=16</td><td>16×16×16</td><td>32×32×16</td><td class="num">2 320</td></tr></table></div>
+<p class="small">Transponovaná konvoluce (zvětšuje, viz B9) má jiný vzorec: <b>(W − 1) · S − 2P + F + přídavek</b>, tady (16 − 1) · 2 − 2 + 3 + 1 = 32. „+1“ je ten přídavek (v PyTorch <code>output_padding</code>): jeden řádek a sloupec navíc.</p></div>
+
+
+<h2 id="s5">5 · Jak to poznáš v praxi</h2>
+<ul><li><b>Počet parametrů vyletěl:</b> skoro vždy za to může FC vrstva po velké mapě. Přidej pooling, nebo global average pooling.</li>
+<li><b>Rozměr nevychází celočíselně:</b> knihovna si nestěžuje, jen zahodí okraj. Spočítej to ručně.</li>
+<li><b>Síť nepozná velké objekty:</b> receptivní pole je malé. Pomůže hloubka, pooling nebo dilatace (B9).</li>
+<li><b>Naučené filtry v první vrstvě</b> vypadají jako detektory barevných hran v různých směrech, i když je nikdo nenavrhl: hrany jsou v obrázcích nejběžnější místní struktura.</li></ul>
+<h3>Jak to vypadá v PyTorch</h3>
+<p>Nemusíš umět programovat. Stačí poznat, že každé písmeno z přednášky má v knihovně svůj argument.</p>
+<pre><code>nn.Conv2d(3, 16, kernel_size=3, padding=1)  # D=3, K=16, F=3, P=1  → 448 parametrů
+nn.ReLU()                                   # nic se neučí
+nn.MaxPool2d(2)                             # F = S = 2, nic se neučí
+nn.Flatten()                                # rozbalí mapu do seznamu
+nn.Linear(8*8*32, 64)                       # FC vrstva → 131 136 parametrů</code></pre>
+<p class="small">PyTorch je knihovna pro stavbu a učení sítí: vrstvy máš hotové, gradienty se spočítají samy (otázka B5) a běží to na grafické kartě. Pořadí os je N, C, H, W (dávka, kanály, výška, šířka), kde jejich C je naše hloubka D.</p>
+<h3>Spočítej</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2 id="s6">6 · Obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň a říkej větu pod obrázkem nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0" class="on">A · Proč CNN</button><button data-d="1">B · Konvoluce</button><button data-d="2">C · Architektura</button><button data-d="3">D · Receptivní pole</button></div>
+<div class="card"><svg id="draw" class="fig" viewBox="0 0 420 330" style="max-width:620px" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2 id="s7">7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Tučně je kostra, pod ní příklad, jak to může znít. Neuč se věty nazpaměť, řekni to po svém.</p>
+<ol class="oral">
+<li><b>Proč CNN.</b> <p class="say2">Plně propojená síť má na obrázek 200 × 200 × 3 pro padesát neuronů šest milionů vah a navíc neví, co je soused. Konvoluce má lokální spojení a sdílené váhy, pro padesát filtrů 3 × 3 jen 1 350 vah.</p></li>
+<li><b>Konvoluční vrstva.</b> Kreslím obrázek B.<p class="say2">Filtr je malý, ale sahá přes celou hloubku vstupu. V každé pozici spočítám skalární součin a přičtu bias. Jeden filtr dá jednu aktivační mapu, K filtrů dá mapu hloubky K. Posunutý vstup dá posunutou mapu.</p></li>
+<li><b>Rozměry a parametry.</b> Napíšu vzorec.<p class="say2">Výstup je (W − F + 2P) / S + 1 a hloubka K. Parametrů je F·F·D·K + K, takže nezávisí na velikosti obrázku. Když dělení nevyjde, okraj se zahodí.</p></li>
+<li><b>Ostatní vrstvy.</b><p class="say2">ReLU přidá nelinearitu. Max pooling vybere z okénka nejsilnější odezvu, zmenší plochu, nemá parametry a nemění hloubku. Na konci FC vrstvy a softmax.</p></li>
+<li><b>Architektura.</b> Kreslím obrázek C.<p class="say2">Dvě tři konvoluce s ReLU a pooling, to se opakuje a na konci jedna až tři FC vrstvy. Šířka a výška klesají, hloubka roste. Nejvíc parametrů má první FC vrstva.</p></li>
+<li><b>Receptivní pole.</b> Kreslím obrázek D.<p class="say2">Je to plocha vstupu, která ovlivní jeden neuron. Roste s hloubkou, pooling a stride ho zvětšují rychleji. Proto hlubší vrstvy poznávají větší a abstraktnější věci.</p></li>
+<li><b>Na závěr.</b><p class="say2">Filtry nikdo nenavrhuje, naučí se gradientem. V první vrstvě vycházejí jako detektory hran.</p></li></ol>
+
+<h2 id="s8">8 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2 id="s9">9 · Kde se dá uklouznout</h2>
+<ul>
+<li><b>Filtr 3 × 3 má ve skutečnosti 3 × 3 × D čísel.</b> Hloubka filtru se nevolí, je daná vstupem.</li>
+<li><b>Ekvivariance není invariance.</b> Ekvivariance: posunu vstup, posune se mapa. Invariance: výsledek se nezmění. Celý klasifikátor je nanejvýš přibližně invariantní, k čemuž trochu pomáhá pooling.</li>
+<li><b>„Konvoluce“ v knihovnách</b> je ve skutečnosti křížová korelace. U naučených filtrů na tom nezáleží.</li>
+<li><b>Receptivní pole, které spočítáš, je teoretické.</b> V natrénované síti záleží nejvíc na pixelech uprostřed.</li>
+<li><b>Dropout v PyTorch má opačné p</b> než přednáška: tam je to pravděpodobnost vypnutí, v přednášce ponechání.</li>
+<li><b>Ne každá mělká síť je slabá:</b> starší tvrzení o tvarech rozhodovacích oblastí (Lippmann 1987) platí pro prahové neurony, ne obecně.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 8 (Slides). Příběh se zdí a ukázkové obrázky (tvar L, kužel receptivního pole, filtry v ukázce A) jsou vlastní nebo překreslené; příklady 5 × 5, pooling 4 × 4, síť s 148 442 parametry a čísla softmaxu jsou z přednášky.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s);
+const nf=(v,d=0)=>{const [a,b]=Math.abs(v).toFixed(d).split('.');return (v<0&&(+a||+b)?'−':'')+a.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+(b?','+b:'')};
+const num=v=>nf(v,Number.isInteger(v)?0:(Math.abs(v*10-Math.round(v*10))<1e-9?1:2));
+const R=(x,y,w,h,f='none',s='var(--line)',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${s}" ${o}/>`;
+const T=(x,y,t,a='middle',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const L=(x1,y1,x2,y2,c='var(--ink)',w=2,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${o}/>`;
+const AR=(x1,y1,x2,y2,c='var(--ink)',w=2)=>{const a=Math.atan2(y2-y1,x2-x1),p=(d,s)=>`${x2-d*Math.cos(a+s)} ${y2-d*Math.sin(a+s)}`;return L(x1,y1,x2-4*Math.cos(a),y2-4*Math.sin(a),c,w)+`<path d="M${x2} ${y2}L${p(10,.45)}L${p(10,-.45)}z" fill="${c}"/>`};
+/* mřížka čísel: heat = maximum pro podbarvení, hl = funkce (r,c) -> barva rámečku, data = atribut */
+function grid(m,x,y,s,o={}){let h='',fr='';m.forEach((row,r)=>row.forEach((v,c)=>{const X=x+c*s,Y=y+r*s;
+ const f=o.fill?o.fill(r,c,v):(o.heat&&typeof v=='number'&&v?(v>0?'var(--var)':'var(--bias)'):'var(--card)');
+ const op=o.heat&&!o.fill&&typeof v=='number'&&v?` fill-opacity="${(.12+.5*Math.min(1,Math.abs(v)/o.heat)).toFixed(2)}"`:(o.op?` fill-opacity="${o.op(r,c,v)}"`:'');
+ h+=R(X,Y,s,s,f,'var(--line)',op+(o.data?` data-${o.data}="${r},${c}" class="cell"`:''));
+ if(v!==''&&v!=null&&!o.notext)h+=T(X+s/2,Y+s/2+5,typeof v=='number'?num(v):v,'middle',(o.fs?`style="font-size:${o.fs}px"`:'')+' pointer-events="none"');
+ const k=o.hl&&o.hl(r,c);if(k)fr+=R(X+1.5,Y+1.5,s-3,s-3,'none',k,'stroke-width="3" pointer-events="none"')}));return h+fr}
+/* kreslení po tazích */
+function stepper(DR){let di=0,ds=1;const dr=()=>{const a=DR[di];$('draw').setAttribute('viewBox','0 0 420 '+(a.h||330));$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+ $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr()}
+/* otázky s hodnocením */
+function cards(C,KEY){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ const N=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: <a href="#${c[3]}">${c[2]}</a></p><div class="rate" data-i="${i}">${N.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=N.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`};
+ $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+/* poznávací kvíz: Q = [zadání, [možnosti], index správné, vysvětlení] */
+function quiz(Q){let i=0;const show=()=>{const q=Q[i];$('qz').innerHTML=q[0];$('qzb').innerHTML=q[1].map((o,j)=>`<button data-a="${j}">${o}</button>`).join('')+'<button id="qzn">Další případ</button>';$('qzs').textContent='Vyber odpověď.'};
+ $('qzb').onclick=e=>{if(e.target.id=='qzn'){i=(i+1)%Q.length;show()}else if(e.target.dataset.a!=null)$('qzs').innerHTML=(+e.target.dataset.a==Q[i][2]?'Správně. ':'Ne. ')+Q[i][3]};show()}
+/* klikací vzorec */
+function eqbar(id,say,E,first){const f=k=>{document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));$(say).innerHTML=E[k]};$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset.k)};f(first)}
+
+/* --- společné --- */
+const conv=(x,w,S=1,P=0)=>{const n=x.length,F=w.length,at=(r,c)=>(r>=0&&c>=0&&r<n&&c<n)?x[r][c]:0,m=Math.floor((n-F+2*P)/S)+1;
+ return Array.from({length:m},(_,i)=>Array.from({length:m},(_,j)=>{let s=0;for(let u=0;u<F;u++)for(let v=0;v<F;v++)s+=at(i*S-P+u,j*S-P+v)*w[u][v];return s}))};
+const X0=[[3,0,1,2,7],[1,5,8,9,3],[2,7,2,5,1],[0,1,3,1,7],[4,2,1,6,2]];
+const FIL={v:[[1,0,-1],[1,0,-1],[1,0,-1]],h:[[1,1,1],[0,0,0],[-1,-1,-1]],s:[[1,1,1],[1,1,1],[1,1,1]],o:[[0,-1,0],[-1,5,-1],[0,-1,0]]};
+const ink=(o)=>({fill:()=>'var(--ink)',op:o});
+/* --- příběh --- */
+(()=>{const img=Array.from({length:7},()=>[8,8,8,2,2,2,2]),w=FIL.v,
+ big=img.map(r=>r.slice()),out=(()=>{const a=[];for(let i=0;i<5;i++){a[i]=[];for(let j=0;j<5;j++){let s=0;for(let u=0;u<3;u++)for(let v=0;v<3;v++)s+=big[i+u][j+v]*w[u][v];a[i][j]=s}}return a})();
+ let h=T(80,18,'fotka zdi')+grid(img,3,28,22,{notext:1,fill:(r,c,v)=>v>5?'#e6e6e6':'#808080'});
+ h+=R(3+2*22,28+2*22,66,66,'none','var(--bias)','stroke-width="4"');
+ h+=T(224,18,'kartička')+grid(w,187,61,25);
+ h+=AR(160,100,184,100,'var(--bias)',3)+AR(264,100,290,100,'var(--bias)',3);
+ h+=T(350,18,'sešit se skóre')+grid(out,295,45,23,{heat:18,hl:(r,c)=>r==2&&c==2?'var(--bias)':0,fs:13});
+ h+=T(92,202,'vlevo světlá, vpravo tmavá','middle','class="t2"')+T(350,200,'kde je hrana, tam 18','middle','class="t2"');
+ $('p1').innerHTML=h})();
+/* --- FC proti CNN --- */
+(()=>{const cell=(c,r)=>[20+c*24,48+r*24],g=()=>grid(Array.from({length:6},()=>Array(6).fill('')),20,48,24,{notext:1});
+ const N=[[270,70],[270,110],[270,150],[270,190]];let a=T(160,20,'plně propojená (FC)')+g();
+ for(const[nx,ny]of N)for(let r=0;r<6;r++)for(let c=0;c<6;c++)a+=L(32+c*24,60+r*24,nx,ny,'var(--bias)',.7,'opacity=".35"');
+ a+=N.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="var(--card)" stroke="var(--bias)" stroke-width="2.5"/>`).join('')+T(160,232,'36 vah na každý neuron','middle','class="t2"');
+ $('fc').innerHTML=a;
+ let b=T(160,20,'konvoluce')+g();
+ const win=(c,r,col,n)=>{let s=R(20+c*24,48+r*24,72,72,col,col,'fill-opacity=".12" stroke-width="3"');for(const[dx,dy]of[[0,0],[72,0],[0,72],[72,72]])s+=L(20+c*24+dx,48+r*24+dy,270,n,col,1.2);return s+`<circle cx="270" cy="${n}" r="13" fill="var(--card)" stroke="${col}" stroke-width="2.5"/>`};
+ b+=win(0,0,'var(--var)',80)+win(3,3,'var(--noise)',180)+T(160,232,'9 vah, pro všechny neurony tytéž','middle','class="t2"');$('cnv').innerHTML=b})();
+/* --- sloupce --- */
+(()=>{const D=[['FC, 1 neuron',120000,'--bias'],['FC, 50 neuronů',6000000,'--bias'],['1 filtr 3×3×3',27,'--var'],['50 filtrů',1350,'--var']],X=v=>135+Math.log10(v)*29;let h='';
+ for(let k=0;k<=7;k++)h+=L(135+k*29,8,135+k*29,166,'var(--line)',1);
+ D.forEach(([n,v,c],i)=>{const y=14+i*38;h+=T(128,y+18,n,'end')+R(135,y,X(v)-135,26,`var(${c})`,'none')+T(X(v)+6,y+18,nf(v),'start')});
+ h+=T(135,184,'1','middle','class="t2"')+T(222,184,'1 000','middle','class="t2"')+T(309,184,'1 000 000','middle','class="t2"');$('bars').innerHTML=h})();
+/* --- ruční výpočet --- */
+(()=>{const out=conv(X0,FIL.v);let h=T(79,18,'vstup 5×5')+grid(X0,4,30,30,{hl:(r,c)=>0})+R(4,30,90,90,'var(--bias)','var(--bias)','fill-opacity=".15" stroke-width="3.5"');
+ h+=T(214,18,'filtr 3×3')+grid(FIL.v,175,42,26,{heat:1})+T(214,140,'vynásobit','middle','class="t2"')+T(214,158,'a sečíst','middle','class="t2"')+AR(262,81,300,81,'var(--bias)',3.5);
+ h+=T(358,18,'výstup 3×3')+grid(out,307,30,34,{heat:12,hl:(r,c)=>!r&&!c?'var(--bias)':0});
+ h+=T(79,198,'W = 5','middle','class="t2"')+T(214,198,'F = 3','middle','class="t2"')+T(358,198,'5 − 3 + 1 = 3','middle','class="t2"');$('man').innerHTML=h})();
+/* --- ekvivariance --- */
+(()=>{const shape=(dr,dc)=>{const x=Array.from({length:12},()=>Array(12).fill(0));for(let r=2;r<=7;r++)x[r+dr][3+dc]=1;for(let c=3;c<=6;c++)x[7+dr][c+dc]=1;return x};
+ for(const[id,dr,dc,t]of[['eq1',0,0,'L na místě'],['eq2',2,3,'posunuté L']]){const x=shape(dr,dc),z=conv(x,FIL.v),el=$(id);el.setAttribute('viewBox','0 0 170 322');el.style.flexBasis='140px';el.style.maxWidth='230px';
+  el.innerHTML=T(85,16,t)+grid(x,13,24,12,{notext:1,fill:(r,c,v)=>v?'var(--ink)':'var(--card)'})+AR(85,170,85,190,'var(--bias)',3)+T(85,210,'mapa 10×10')+grid(z,25,198+20,10,{notext:1,heat:3})}})();
+/* --- kanály --- */
+(()=>{const stack=(x,y,w,h,n,dx,cols)=>{let s='';for(let i=n-1;i>=0;i--)s+=R(x+i*dx,y-i*dx,w,h,'var(--card)','var(--ink2)')+R(x+i*dx,y-i*dx,w,h,cols[i%cols.length],'none','fill-opacity=".35"');return s};
+ let s=stack(12,80,80,80,3,9,['var(--bias)','var(--noise)','var(--var)'])+T(60,184,'vstup')+T(60,204,'32×32×3');
+ s+=R(34,104,24,24,'none','var(--ink)','stroke-width="3"')+stack(146,116,28,28,3,7,['var(--focus)'])+T(164,170,'filtr 3×3×3')+T(164,190,'(16 kusů)','middle','class="t2"');
+ s+=AR(208,112,258,112,'var(--bias)',3.5)+stack(272,104,80,80,16,4,['var(--var)','var(--focus)','var(--noise)','var(--bias)'])+T(320,204,'32×32×16')+T(400,30,'hloubka 16','end','class="t2"');$('slab').innerHTML=s})();
+/* --- stride a padding --- */
+(()=>{let h='';const one=(x0,n,cs,pad,S,label,res)=>{const size=n*cs;let s='';for(let r=0;r<n;r++)for(let c=0;c<n;c++){const z=pad&&(!r||!c||r==n-1||c==n-1);s+=R(x0+c*cs,30+r*cs,cs,cs,z?'var(--soft)':'var(--card)','var(--line)');if(z)s+=T(x0+c*cs+cs/2,30+r*cs+cs/2+4,'0','middle','class="t2" style="font-size:11px"')}
+  s+=R(x0,30,3*cs,3*cs,'var(--var)','var(--var)','fill-opacity=".15" stroke-width="3"');for(let r=1;r<n-1;r+=S)for(let c=1;c<n-1;c+=S)s+=`<circle cx="${x0+c*cs+cs/2}" cy="${30+r*cs+cs/2}" r="4" fill="var(--bias)"/>`;return s+T(x0+size/2,18,label)+T(x0+size/2,182,res,'middle','font-weight="600"')};
+ h=one(8,5,22,0,1,'S=1, P=0','5×5 → 3×3')+one(152,5,22,0,2,'S=2, P=0','5×5 → 2×2')+one(292,7,18,1,1,'S=1, P=1','5×5 → 5×5');$('sp').innerHTML=h})();
+/* --- ReLU --- */
+(()=>{let h=L(20,130,200,130,'var(--ink2)',1.5)+L(110,20,110,165,'var(--ink2)',1.5)+`<path d="M20 130H110L190 50" fill="none" stroke="var(--var)" stroke-width="4"/>`+T(196,148,'z','end')+T(118,32,'ReLU(z)','start')+T(55,150,'záporné → 0','middle','class="t2"');
+ const a=[-3,-1,2,5];h+=T(315,30,'po číslech')+grid([a],251,42,32,{heat:5})+AR(315,82,315,112,'var(--bias)',3)+grid([a.map(v=>Math.max(0,v))],251,120,32,{heat:5});$('relu').innerHTML=h})();
+/* --- pooling --- */
+(()=>{const X=[[1,0,2,2],[6,4,3,4],[1,9,4,0],[7,8,0,1]],col=['var(--bias)','var(--noise)','var(--var)','var(--focus)'],q=(r,c)=>(r>1?2:0)+(c>1?1:0);
+ const block=(k)=>[0,1].map(i=>[0,1].map(j=>{const v=[X[2*i][2*j],X[2*i][2*j+1],X[2*i+1][2*j],X[2*i+1][2*j+1]];return k=='max'?Math.max(...v):Math.round(v.reduce((a,b)=>a+b,0)/4*10+1e-9)/10}));
+ const fill={fill:(r,c)=>col[q(r,c)],op:()=>.3},fill2={fill:(r,c)=>col[r*2+c],op:()=>.3};
+ let h=T(88,18,'vstup 4×4')+grid(X,16,30,36,fill)+AR(176,70,236,56,'var(--bias)',3.5)+AR(176,140,236,156,'var(--bias)',3.5);
+ h+=T(300,18,'max pooling')+grid(block('max'),264,28,36,fill2)+T(300,120,'průměr')+grid(block('avg'),264,128,36,fill2)+T(372,70,'2×2','start','class="t2"')+T(372,170,'2×2','start','class="t2"')+T(88,196,'okno 2×2, S = 2','middle','class="t2"');$('pool').innerHTML=h})();
+/* --- softmax --- */
+(()=>{const z=[2,1,.1],e=z.map(Math.exp),s=e.reduce((a,b)=>a+b),p=e.map(v=>v/s);let h=T(95,18,'skóre (logity)')+T(315,18,'pravděpodobnosti');
+ z.forEach((v,i)=>{const y=34+i*42;h+=T(14,y+19,'třída '+(i+1),'start')+R(85,y,v*40,28,'var(--var)','none')+T(85+v*40+6,y+19,num(v),'start')+R(250,y,p[i]*150,28,'var(--noise)','none')+T(250+p[i]*150+6,y+19,nf(p[i],2),'start')});
+ h+=AR(196,96,238,96,'var(--bias)',3.5);$('soft').innerHTML=h})();
+/* --- architektura --- */
+(()=>{const A=[['vstup','32×32×3',32,3,0],['konv 3×3, K=16','32×32×16',32,16,448],['konv 3×3, K=16','32×32×16',32,16,2320],['max pooling 2×2','16×16×16',16,16,0],['konv 3×3, K=32','16×16×32',16,32,4640],['konv 3×3, K=32','16×16×32',16,32,9248],['max pooling 2×2','8×8×32',8,32,0],['FC, 64 neuronů','64',0,0,131136],['FC 10 + softmax','10',0,0,650]];
+ let h=T(322,16,'parametry','middle','class="t2"');A.forEach(([n,o,s,d,p],i)=>{const y=26+i*55;
+  if(s){const w=s*1.6;h+=R(40-w/2,y+22-w*.38,w,w*.76,'var(--var)','var(--ink2)',`fill-opacity="${(.12+d/32*.55).toFixed(2)}"`)}else h+=R(36,y+2,8,i==7?44:30,'var(--bias)','var(--ink2)','fill-opacity=".6"');
+  h+=T(78,y+17,n,'start')+T(78,y+36,o,'start','font-weight="600"');
+  const bw=p/131136*96;if(p)h+=R(270,y+10,Math.max(bw,2),22,'var(--bias)','none');h+=T(270+Math.max(bw,p?2:0)+5,y+26,nf(p),'start');
+  if(i<8)h+=AR(40,y+46,40,y+55,'var(--ink2)',1.5)});
+ h+=T(78,532,'celkem 148 442 parametrů','start','font-weight="600"');$('arch').innerHTML=h})();
+/* --- receptivní pole --- */
+const LT={c3:[3,1,'konv 3×3'],c5:[5,1,'konv 5×5'],p2:[2,2,'pooling 2×2'],s3:[3,2,'konv 3×3, S=2']};
+function rfStats(ls){let r=1,j=1;const a=ls.map(k=>{const[F,S]=LT[k];r+=(F-1)*j;j*=S;return{r,j}});return a}
+function rfSizes(ls,top){const n=[top];for(let i=ls.length-1;i>=0;i--){const[F,S]=LT[ls[i]];n.unshift((n[0]-1)*S+F)}return n}
+function rfSVG(ls,H,top){const n=rfSizes(ls,top),N=n[0],st=rfStats(ls),x0=104,W=290,u=W/N,rows=ls.length+1,dy=(H-44)/(rows-1||1),Y=l=>H-36-l*dy;
+ const c=[n[0]&&Array.from({length:N},(_,i)=>i)];let start=0,j=1;const pos=[Array.from({length:N},(_,i)=>i)];
+ ls.forEach((k,l)=>{const[F,S]=LT[k];start+=(F-1)/2*j;j*=S;pos.push(Array.from({length:n[l+1]},(_,i)=>start+i*j))});
+ let lo=Math.floor(n[rows-1]/2),hi=lo;const hl=[];for(let l=rows-1;l>=0;l--){hl[l]=[lo,hi];if(l){const[F,S]=LT[ls[l-1]];lo=lo*S;hi=hi*S+F-1}}
+ const X=p=>x0+(p+.5)*u;let h='';
+ for(let l=1;l<rows;l++){const[a,b]=hl[l],[p,q]=hl[l-1];h+=`<path d="M${X(pos[l][a])} ${Y(l)}L${X(pos[l-1][p])} ${Y(l-1)}L${X(pos[l-1][q])} ${Y(l-1)}L${X(pos[l][b])} ${Y(l)}Z" fill="var(--bias)" opacity=".18"/>`}
+ for(let l=0;l<rows;l++){const w=Math.max(3,Math.min(u*(l?st[l-1].j:1)-2,16));pos[l].forEach((p,i)=>{const on=i>=hl[l][0]&&i<=hl[l][1];h+=R(X(p)-w/2,Y(l)-8,w,16,on?'var(--bias)':'var(--card)',on?'var(--bias)':'var(--ink2)')});
+  h+=T(2,Y(l)+5,l?LT[ls[l-1]][2]:'vstup','start','style="font-size:12.5px"')+T(440,Y(l)+5,'r='+(l?st[l-1].r:1),'end','font-weight="600"')}
+ const[a,b]=hl[0],y=Y(0)+17;h+=L(X(a)-u/2,y,X(b)+u/2,y,'var(--bias)',3)+T((X(a)+X(b))/2,y+13,`${b-a+1} pixelů`,'middle','style="font-size:12.5px"');return h}
+(()=>{$('cone0').setAttribute('viewBox','0 0 440 200');$('cone0').innerHTML=rfSVG(['c3','c3'],200,3)})();
+let rfl=['c5','p2','c3','p2','c3'];
+function drawRF(){$('rf').innerHTML=rfl.length?rfSVG(rfl,320,3):T(220,160,'Přidej první vrstvu.');const st=rfStats(rfl),conv=st.filter((s,i)=>rfl[i]!='p2').map(s=>s.r);
+ $('rsay').textContent=rfl.length?`Neuron úplně nahoře nepřímo vidí ${st[st.length-1].r} pixelů (v obou směrech). Pole po jednotlivých konvolucích: ${conv.join(' → ')||'žádná konvoluce'}. Sousední neurony nahoře jsou od sebe ${st[st.length-1].j} ${st[st.length-1].j==1?'pixel':st[st.length-1].j<5?'pixely':'pixelů'}.`:''}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const nx=[...rfl,b.dataset.add];if(rfSizes(nx,3)[0]>70||nx.length>7){$('rsay').textContent='Víc už se do obrázku nevejde. Odeber vrstvu.';return}rfl=nx;drawRF()});
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{rfl={a:['c5','p2','c3','p2','c3'],b:['c3','c3','p2','c3','c3','p2'],c:['c3','c3'],d:['c5']}[b.dataset.pre].slice();drawRF()});
+$('rdel').onclick=()=>{rfl.pop();drawRF()};drawRF();
+/* --- ukázka A: posouvání filtru --- */
+let X=X0.map(r=>r.slice()),W=FIL.v.map(r=>r.slice()),sel=[0,0];
+function demo(){const S=+$('ds').value,P=+$('dp').value,n=5+2*P,Z=conv(X,W,S,P),m=Z.length;sel=[Math.min(sel[0],m-1),Math.min(sel[1],m-1)];const[i,j]=sel,cs=28;
+ const pad=Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>(r>=P&&c>=P&&r<P+5&&c<P+5)?X[r-P][c-P]:0)),inside=(r,c)=>r>=P&&c>=P&&r<P+5&&c<P+5;
+ let h=T(5,16,P?`vstup 5×5 + obruba nul P=${P}`:'vstup 5×5','start');
+ pad.forEach((row,r)=>row.forEach((v,c)=>{h+=R(5+c*cs,24+r*cs,cs,cs,inside(r,c)?'var(--card)':'var(--soft)','var(--line)',inside(r,c)?`data-in="${r-P},${c-P}" class="cell"`:'')+T(5+c*cs+cs/2,24+r*cs+19,num(v),'middle','pointer-events="none"'+(inside(r,c)?'':' class="t2"'))}));
+ h+=R(5+j*S*cs,24+i*S*cs,3*cs,3*cs,'var(--bias)','var(--bias)','fill-opacity=".18" stroke-width="3.5" pointer-events="none"');
+ h+=T(300,16,'filtr','start')+grid(W,300,24,26,{heat:5,data:'fl'});
+ h+=T(262,128,`výstup ${m}×${m}`,'start')+grid(Z,262,136,m>5?23:28,{heat:Math.max(1,...Z.flat().map(Math.abs)),data:'out',fs:13,hl:(r,c)=>r==i&&c==j?'var(--bias)':0});
+ $('demo').innerHTML=h;
+ const terms=[];for(let u=0;u<3;u++)for(let v=0;v<3;v++){const a=pad[i*S+u][j*S+v],b=W[u][v];terms.push(`${num(a)}·${b<0?'('+num(b)+')':b}`)}
+ $('dcalc').innerHTML=`Políčko výstupu (řádek ${i+1}, sloupec ${j+1}):<br>${terms.slice(0,3).join(' + ')}<br>+ ${terms.slice(3,6).join(' + ')}<br>+ ${terms.slice(6).join(' + ')}<br>= <b>${num(Z[i][j])}</b>`;
+ const q=(5-3+2*P)/S+1;$('dsize').innerHTML=`Velikost: (5 − 3 + 2·${P}) / ${S} + 1 = <b>${num(q)}</b>`+(Number.isInteger(q)?'.':`. To není celé číslo, knihovna zaokrouhlí dolů na ${m} a kus okraje vynechá.`);
+ $('dsv').textContent=S;$('dpv').textContent=P}
+$('demo').onclick=e=>{const d=e.target.dataset,k=$('dminus').checked||e.shiftKey?-1:1;const p=s=>s.split(',').map(Number);
+ if(d.in){const[r,c]=p(d.in);X[r][c]+=k}else if(d.fl){const[r,c]=p(d.fl);W[r][c]+=k;document.querySelectorAll('[data-f]').forEach(b=>b.classList.remove('on'))}else if(d.out){sel=p(d.out)}else return;demo()};
+$('dnext').onclick=()=>{const m=Math.floor((2+2*+$('dp').value)/+$('ds').value)+1;let[i,j]=sel;j++;if(j>=m){j=0;i=(i+1)%m}sel=[i,j];demo()};
+$('ds').oninput=$('dp').oninput=()=>{sel=[0,0];demo()};
+$('dreset').onclick=()=>{X=X0.map(r=>r.slice());$('ds').value=1;$('dp').value=0;sel=[0,0];$('dminus').checked=false;setF('v')};
+function setF(k){W=FIL[k].map(r=>r.slice());document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f==k));demo()}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>setF(b.dataset.f));demo();
+/* --- ukázka B: síť --- */
+function net(){let w=+$('nw').value;const W0=w,k1=+$('nk1').value,k2=+$('nk2').value,fc=+$('nfc').value,rows=[['vstup',`${w}×${w}×3`,0]],notes=[];
+ const cv=(d,k)=>rows.push([`konvoluce 3×3, K=${k}`,`${w}×${w}×${k}`,9*d*k+k]);
+ const pool=d=>{const q=(w-2)/2+1;if(!Number.isInteger(q))notes.push(`Pooling na mapě ${w}×${w} nevychází celočíselně (${num(q)}), zaokrouhluje se dolů.`);w=Math.floor(q);rows.push(['max pooling 2×2',`${w}×${w}×${d}`,0])};
+ cv(3,k1);cv(k1,k1);if($('np1').checked)pool(k1);cv(k1,k2);cv(k2,k2);if($('np2').checked)pool(k2);
+ let n=w*w*k2;if($('ngap').checked){n=k2;rows.push(['global average pooling',`${k2}`,0])}
+ rows.push([`FC, ${fc} neuronů`,`${fc}`,n*fc+fc],['FC, 10 tříd + softmax','10',fc*10+10]);
+ const tot=rows.reduce((a,r)=>a+r[2],0),fcp=n*fc+fc;
+ $('ntab').innerHTML='<tr><th>vrstva</th><th>výstup</th><th class="num">parametry</th></tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${nf(r[2])}</td></tr>`).join('')+`<tr><td><b>celkem</b></td><td></td><td class="num"><b>${nf(tot)}</b></td></tr>`;
+ $('nsay').textContent=`První FC vrstva bere ${nf(n)} čísel a tvoří ${Math.round(fcp/tot*100)} % všech parametrů. `+notes.join(' ')}
+['nw','nk1','nk2','nfc','np1','np2','ngap'].forEach(id=>$(id).onchange=net);
+$('ndef').onclick=()=>{$('nw').value=32;$('nk1').value=16;$('nk2').value=32;$('nfc').value=64;$('np1').checked=$('np2').checked=true;$('ngap').checked=false;net()};net();
+/* --- vzorce --- */
+eqbar('eq1b','eq1say',{z:'Jedno číslo aktivační mapy číslo k na místě (i, j). Než projde ReLU, říká se mu taky pre-aktivace.',s:'Tři součty za sebou: přes u a v (poloha uvnitř okénka, u 3 × 3 od −1 do +1) a přes d (všechny kanály vstupu).',x:'Číslo ze vstupu posunuté o (u, v) od středu okénka, v kanálu d. Tohle je kus fotky pod kartičkou.',w:'Váha filtru k na stejném místě okénka. Ve všech pozicích (i, j) je to pořád tatáž váha.',b:'Bias: jedno číslo navíc pro celý filtr.'},'w');
+eqbar('eq2b','eq2say',{o:'Šířka mapy po vrstvě l. Výška se počítá stejně z výšky.',w:'Šířka vstupu této vrstvy.',f:'Od šířky odečtu velikost filtru: tolikrát se okénko ještě může posunout.',p:'Padding je na obou stranách, proto 2P.',s:'Dělím krokem: s větším krokem je pozic méně.',one:'Plus jedna za startovní pozici, kde okénko stojí na začátku.'},'f');
+/* --- kvíz --- */
+quiz([['Vstup <b>64×64×8</b>, filtr 3×3, S=1, P=1, K=24. Výstup a parametry?',['64×64×24, 1 752','62×62×24, 1 752','64×64×8, 216'],0,'(64−3+2)/1+1 = 64, hloubka K = 24. Parametry 3·3·8·24 + 24 = 1 752.'],
+ ['Stejný vstup <b>64×64×8</b>, filtr 3×3, ale <b>S=2, P=0</b>. Co se stane?',['Výstup 32×32','Nevychází celé číslo, PyTorch dá 31×31','Výstup 62×62'],1,'(64−3)/2+1 = 31,5. Poslední řádek a sloupec se nepoužijí.'],
+ ['<b>32×32×16</b>, max pooling 2×2, S=2. Výstup a parametry?',['16×16×8, 0','16×16×16, 0','16×16×16, 64'],1,'Pooling mění jen šířku a výšku a nic se neučí.'],
+ ['Mapa <b>16×16×32</b> jde do FC vrstvy s 64 neurony. Parametry?',['2 112','131 136','524 352'],2,'16·16·32 = 8 192 vstupů, 8 192·64 + 64 = 524 352.'],
+ ['Konvoluce 5×5, K=32 na mapě <b>16×16×32</b>. Parametry?',['25 632','25 600','6 432 '],0,'5·5·32·32 = 25 600 vah a 32 biasů.'],
+ ['Receptivní pole po <b>konv 5×5 → pooling 2×2 → konv 3×3</b>?',['8','10','12'],1,'5, pooling přidá 1 (6) a zdvojnásobí krok, konvoluce 3×3 přidá 2·2 = 4, tedy 10.']]);
+/* --- kreslení --- */
+const E5=Array.from({length:5},()=>Array(5).fill('')),g5=(x,y,s=22,m=E5,o={})=>grid(m,x,y,s,o),nrn=(x,y,c='var(--ink)')=>`<circle cx="${x}" cy="${y}" r="11" fill="var(--card)" stroke="${c}" stroke-width="2.5"/>`;
+const fcl=()=>{let s='';for(const ny of[40,75,110])for(let r=0;r<5;r++)for(let c=0;c<5;c++)s+=L(31+c*22,41+r*22,200,ny,'var(--bias)',.6,'opacity=".5"');return s+[40,75,110].map(y=>nrn(200,y)).join('')};
+const lay=(x,w,h,t,c='var(--var)',ty=232)=>R(x,130-h/2,w,h,c,'var(--ink2)','fill-opacity=".3"')+T(x+w/2,ty,t);
+const cone=()=>{let s='';const X=(i,l)=>[50+i*40+l*40,270-l*105];for(let l=0;l<3;l++)for(let i=0;i<9-2*l;i++){const[x,y]=X(i,l);s+=R(x-14,y-12,28,24,'var(--card)','var(--ink2)')}return s};
+stepper([
+ [[g5(20,30)+T(75,20,'obrázek'),'Nakresli mřížku pixelů: to je obrázek.'],
+  [fcl()+T(232,80,'FC: každý s každým','start'),'Plně propojená vrstva: z každého pixelu vede čára do každého neuronu.'],
+  [T(232,106,'200·200·3 = 120 000','start')+T(232,126,'vah na 1 neuron','start'),'Na barevný obrázek 200 × 200 je to 120 000 vah na jediný neuron, na 50 neuronů šest milionů.'],
+  [g5(20,185)+R(20,185,66,66,'var(--var)','var(--var)','fill-opacity=".18" stroke-width="3"')+L(20,185,200,218,'var(--var)',1.5)+L(20,251,200,218,'var(--var)',1.5)+L(86,185,200,218,'var(--var)',1.5)+L(86,251,200,218,'var(--var)',1.5)+nrn(200,218,'var(--var)')+T(232,210,'okénko 3·3·3 = 27 vah','start'),'Konvoluce: neuron vidí jen okénko. To je lokální spojení.'],
+  [R(64,229,66,66,'none','var(--noise)','stroke-width="3" stroke-dasharray="6 4"')+L(130,295,200,270,'var(--noise)',1.5)+L(130,229,200,270,'var(--noise)',1.5)+nrn(200,270,'var(--noise)')+T(232,268,'tytéž váhy jinde','start'),'Sousední neuron používá tytéž váhy na jiném místě. To jsou sdílené váhy.']],
+ [[T(75,20,'vstup 5×5')+g5(20,30,22,X0),'Nakresli malou tabulku čísel.'],
+  [T(214,20,'filtr 3×3')+grid(FIL.v,181,42,22,{heat:1}),'Vedle filtr 3 × 3: vlevo jedničky, vpravo minus jedničky.'],
+  [R(20,30,66,66,'none','var(--bias)','stroke-width="4"')+AR(262,75,300,75,'var(--bias)',3),'Zakroužkuj okénko. Vynásob po políčkách a sečti, tedy levý sloupec minus pravý.'],
+  [T(356,20,'výstup 3×3')+grid([[-5,'',''],['','',''],['','','']],317,42,26),'První výsledek je −5. Zapiš ho do nové tabulky.'],
+  [R(42,30,66,66,'none','var(--var)','stroke-width="3" stroke-dasharray="6 4"')+T(356,60,'−4'),'Posuň okénko o políčko, vyjde −4. Výstup je 3 × 3, protože 5 − 3 + 1 = 3.'],
+  [T(210,185,'3 kanály → filtr je 3×3×3')+T(210,215,'K filtrů → K map → hloubka K')+R(150,240,60,60,'var(--var)','var(--ink2)','fill-opacity=".3"')+R(162,232,60,60,'var(--focus)','var(--ink2)','fill-opacity=".3"')+R(174,224,60,60,'var(--noise)','var(--ink2)','fill-opacity=".3"'),'Dodej: filtr jde přes celou hloubku a K filtrů dá mapu hloubky K.']],
+ Object.assign([[lay(28,6,140,'32×32×3','var(--bias)')+T(31,30,'vstup'),'Obrázek je tenký vysoký kvádr: velká plocha, malá hloubka.'],
+  [lay(78,22,140,'32×32×16','var(--var)',254)+T(89,30,'2× konv'),'Dvě konvoluce 3 × 3 s ReLU: plocha stejná, hloubka 16.'],
+  [lay(142,22,80,'16×16×16','var(--noise)')+T(153,62,'pool'),'Pooling: poloviční šířka a výška, hloubka stejná.'],
+  [lay(200,40,80,'16×16×32','var(--var)',254)+T(220,62,'2× konv'),'Další dvě konvoluce, hloubka 32.'],
+  [lay(272,40,44,'8×8×32','var(--noise)')+T(292,88,'pool'),'Znovu pooling: 8 × 8 × 32.'],
+  [R(350,70,10,120,'var(--bias)','var(--ink2)')+R(381,108,10,44,'var(--bias)','var(--ink2)')+T(370,52,'FC, softmax')+T(355,232,'64')+T(386,232,'10'),'Na konci FC vrstvy a softmax. Řekni: plocha klesá, hloubka roste, parametry jsou hlavně v první FC.']],{h:266}),
+ [[cone()+T(4,222,'dole vstup','start','class="t2"'),'Řádek pixelů dole, nad ním dvě vrstvy.'],
+  [[[2,1],[3,1],[4,1]].map(([i])=>L(50+i*40,258,50+3*40,177,'var(--var)',2)).join('')+R(156,153,28,24,'var(--var)','var(--var)')+T(416,222,'vidí 3 pixely','end'),'Neuron po první konvoluci 3 × 3 vidí tři pixely.'],
+  [[3,4,5].map(i=>L(50+(i-1)*40+40,153,210,72,'var(--bias)',2)).join('')+R(196,48,28,24,'var(--bias)','var(--bias)')+T(416,64,'2. vrstva','end'),'Neuron o vrstvu výš se dívá na tři neurony pod sebou.'],
+  [L(96,292,324,292,'var(--bias)',4)+T(210,322,'5 pixelů'),'Nepřímo tak vidí pět pixelů. To je receptivní pole. Pooling ho zvětšuje ještě rychleji: 5 → 10 → 20.']]]);
+/* --- otázky --- */
+cards([['Proč je plně propojená vrstva na obrázek špatný nápad?','Moc vah (200×200×3 = 120 000 na neuron) a neví, co je soused: po stejném zamíchání pixelů by se naučila totéž.','část 2.1','s21'],
+ ['Co přesně znamenají sdílené váhy a jakou vlastnost tím vrstva získá?','Stejný filtr se použije na všech místech. Vrstva je ekvivariantní vůči posunutí: posunutý vstup dá posunutou mapu.','část 2.3','s23'],
+ ['Přes kolik indexů se sčítá u jednoho výstupního čísla a proč?','Přes tři: dva prostorové (u, v) a jeden přes kanály (d), protože filtr má plnou hloubku vstupu.','část 4.1','s41'],
+ ['Proč je konvoluce totéž co neuron? Kolik má filtr biasů?','Váhy krát vstupy plus bias, jen se vstupem je okénko. Jeden bias na filtr, protože váhy i bias se sdílejí přes všechny pozice.','část 4.1','s41'],
+ ['Vstup 64×64×8, F=3, S=1, P=1, K=24. Rozměr a parametry?','64×64×24. Parametry 3·3·8·24 + 24 = 1 752.','části 4.2 a 4.3','s42'],
+ ['Tentýž vstup se S=2 a P=0?','(64−3)/2+1 = 31,5, nevychází celé číslo. PyTorch potichu zaokrouhlí na 31 a okraj zahodí.','část 4.2','s42'],
+ ['Co zahazuje max pooling a k čemu to je? Kolik má parametrů?','Zahodí přesnou polohu a slabší hodnoty, nechá nejsilnější. Šetří počítání a parametry, pomáhá proti malým posunům. Parametrů nemá.','část 2.7','s27'],
+ ['Které vrstvy mění hloubku mapy a které ne?','Hloubku mění konvoluce (a FC). Pooling, ReLU, dropout a batch normalization ji nemění.','části 2.4 a 2.7','s24'],
+ ['Která vrstva v typické síti má nejvíc parametrů? Jak síť zlevnit?','První FC po rozbalení map (131 136 ze 148 442). Víc poolingu před ní, nebo global average pooling.','část 2.9','s29'],
+ ['Porovnej dvě konvoluce 3×3 s jednou 5×5.','Stejné receptivní pole 5×5. Vah 18·D² proti 25·D² (D kanálů na vstupu i výstupu) a jedna nelinearita navíc.','část 2.9','s29'],
+ ['Jak velké je receptivní pole po konv 5×5 → pooling 2×2 → konv 3×3?','10 pixelů: 5, pak 6 (krok 2), pak 6 + 2·2 = 10.','část 4.4','s44'],
+ ['Proč filtry první vrstvy vypadají jako detektory hran, když je nikdo nenavrhl?','Naučí se gradientem z dat. Hrany jsou v obrázcích nejčastější místní struktura, takže se je vyplatí hledat.','část 5','s5']],'mlr-B07');
+</script></body></html>

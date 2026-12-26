@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A10 · Lineární klasifikace</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.mem{grid-template-columns:1fr}}
+@media(max-width:560px){.nums{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:16px}#p1 text,#p2 text,#p3 text,#p4 text,#fit text,#u text,#walk text{font-size:22px}}
+
+mi.v{font-weight:700;font-style:normal}math{white-space:nowrap}.f{overflow-x:auto;overflow-y:hidden;margin:12px 0;padding:4px 0}.f math{font-size:1.15em}
+.der{border-left:4px solid var(--line);padding:2px 0 2px 14px;margin:14px 0}.der h4{margin:4px 0;font-size:16px}.dim{display:inline-block;background:var(--soft);border-radius:6px;padding:1px 8px;font-size:14.5px;color:var(--ink2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}
+.mem{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.drag{touch-action:none;cursor:crosshair}.nums{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(--ink)}select{font:inherit;font-size:15px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+@media(max-width:560px){svg text{font-size:21px}.two{grid-template-columns:1fr}.mem{grid-template-columns:1fr}.f math{font-size:1em}main{padding-left:14px;padding-right:14px}th,td{padding:7px 7px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast A (Vičar) · přednáška 4, snímky 2–6, 23–34, 48–50, 52 a 62–65</p>
+<h1>Lineární klasifikace</h1>
+<p class="lead">Místo čísla chceš odpověď ano, nebo ne. Model je pořád tatáž přímka jako v regresi. Jen se neptáš, jak vysoko leží, ale na které její straně jsi.</p>
+<p class="toc">Jak to číst: části 1–3 popořadě, v klidu, skoro bez vzorců. V části 4 se vzorce postaví po kouscích a spočítají na malých číslech. Části 5–8 jsou trénink na zkoušku.</p>
+
+<h2>1 · Příběh: stihneme to do 30 minut?</h2>
+<p>Zákazník v pizzerii nechce slyšet minuty. Ptá se: „Stihnete to do půl hodiny?“ Díváš se na dvě věci: jak je to <b>daleko</b> a jak dlouhá je <b>fronta</b> objednávek. V sešitě máš minulé objednávky a u každé poznámku <b>stihli</b>, nebo <b>nestihli</b>.</p>
+<div class="card"><svg id="p1" role="img" aria-label="Objednávky podle vzdálenosti a fronty, přímka odděluje stihnuté od nestihnutých"></svg>
+<div class="key"><span style="color:var(--bias)">● stihli (třída −1)</span><span style="color:var(--var)">✕ nestihli (třída +1)</span><span><i style="border-color:var(--ink)"></i>tvoje hranice</span></div></div>
+<p class="small">Nula na osách znamená obvyklou vzdálenost a obvyklou frontu. Kladná čísla jsou nad obvyklým, záporná pod ním. Takovému převodu se říká standardizace (A4).</p>
+<p>Vezmeš pravítko a nakreslíš <b>přímku</b>. Nová objednávka vpravo nahoře (daleko a velká fronta) znamená „nestihneme“, vlevo dole „stihneme“. To je celá lineární klasifikace.</p>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>vzdálenost a fronta</td><td><b>příznaky</b> x₁ a x₂</td></tr>
+<tr><td>stihli / nestihli</td><td><b>třída</b>, štítek (label) y. Píše se −1 a +1, někdy 0 a 1</td></tr>
+<tr><td>jak moc to vypadá na zpoždění</td><td><b>skóre</b> (score) z</td></tr>
+<tr><td>přímka od pravítka</td><td><b>rozhodovací hranice</b> (decision boundary)</td></tr>
+<tr><td>jak si jsem jistý, třeba 80 %</td><td><b>pravděpodobnost</b> p</td></tr></table></div>
+<h3>Skóre: body pro zpoždění</h3>
+<p>Za každý údaj přidělíš body: vzdálenost krát její váha, fronta krát její váha, a přičteš posun. Třeba <b>z = 1 · vzdálenost + 1 · fronta − 1</b>.</p>
+<ul><li>daleko a fronta, (2; 1): z = 2 + 1 − 1 = <b>+2</b> → kladné, <b>nestihneme</b></li><li>obvyklá vzdálenost, fronta mírně větší, (0; 0,5): z = 0 + 0,5 − 1 = <b>−0,5</b> → záporné, <b>stihneme</b></li><li>dál, ale skoro bez fronty, (1,5; −0,5): z = 1,5 − 0,5 − 1 = <b>0</b> → přesně na hranici</li></ul>
+<p>Je to stejný výpočet jako v lineární regresi (A8), „krát váha a sečíst“. <b>Regrese si nechá číslo, klasifikace se podívá jen na jeho znaménko.</b></p>
+
+<h2>2 · Pojmy po jednom</h2>
+<h3>Rozhodovací hranice</h3>
+<div class="card"><svg id="p2" role="img" aria-label="Hranice, vektor vah kolmý k ní, na jedné straně kladné skóre, na druhé záporné"></svg></div>
+<p>Hranice je množina míst, kde je skóre <b>přesně nula</b>. Na jednu stranu skóre roste do plusu, na druhou klesá do mínusu. Šipka <b>w</b> (váhy) je na hranici <b>kolmá</b> a ukazuje k třídě +1. Když váhy změním, hranice se <b>natočí</b>. Když změním posun <i>b</i>, <b>posune se</b>.</p>
+<p><b>Rozhodovací hranice</b> = <b>místa, kde je skóre nula.</b> Se dvěma příznaky je to přímka, se třemi rovina, s více nadrovina.</p>
+
+<h3>Lineární separabilita</h3>
+<div class="card"><svg id="p3" role="img" aria-label="Vlevo oddělitelné třídy a tři různé správné přímky, vpravo překrývající se třídy"></svg></div>
+<p>Vlevo jde nakreslit přímka, která má na každé straně jen jednu třídu. Dokonce takových přímek existuje <b>nekonečně mnoho</b> a všechny mají nula chyb. Vpravo jsou třídy promíchané a žádná přímka to bez chyby nezvládne.</p>
+<p><b>Lineárně separabilní data</b> = <b>existuje aspoň jedna přímka (nadrovina), která obě třídy oddělí bez chyby.</b> Definice neříká, která z nich je nejlepší. Tím se zabývá SVM (A11). Skutečná data separabilní skoro nikdy nejsou.</p>
+
+<h3>První nápad: použít obyčejnou regresi</h3>
+<p>Štítky jsou čísla −1 a +1. Co kdybych na ně prostě pustil metodu nejmenších čtverců (OLS z A8) a vzal znaménko? Tomu se říká <b>MSE klasifikátor</b>. Funguje, dokud nepřijde objednávka z <b>hodně daleko</b>.</p>
+<div class="card"><svg id="p4" role="img" aria-label="Vzdálený shluk objednávek vychýlí hranici MSE klasifikátoru, logistická regrese zůstane"></svg>
+<div class="key"><span><i style="border-color:var(--focus);border-top-style:dashed"></i>MSE klasifikátor</span><span><i style="border-color:var(--noise)"></i>logistická regrese</span><span>○ chyba MSE klasifikátoru</span></div></div>
+<p>Vpravo nahoře přibylo 15 objednávek z vedlejšího města. Je naprosto jasné, že se nestihnou, a <b>obě</b> přímky je mají správně. MSE klasifikátor ale chce, aby jejich skóre bylo přesně 1. Podle původní hranice mají kolem 4. Bere to jako velkou chybu, hranici kvůli nim <b>nakloní</b> a pokazí 4 objednávky uprostřed.</p>
+<p>Trestá tedy body za to, že jsou <b>„moc správně“</b>. To nedává smysl.</p>
+
+<h3>Lepší nápad: logistická regrese</h3>
+<p>Skóre převedu na <b>pravděpodobnost</b>. Použiju na to křivku, která jakékoliv číslo zmáčkne mezi 0 a 1. Jmenuje se <b>sigmoida</b> a značí se σ(z).</p>
+<div class="card"><svg id="p5" role="img" aria-label="Sigmoida převádí skóre na pravděpodobnost"></svg></div>
+<p>Skóre 0 (hranice) dá přesně 50 %. Skóre +2 dá 88 %, skóre −2 dá 12 %. Dál od hranice už křivka skoro neroste: jestli je skóre 5, nebo 50, je to „skoro jistě nestihneme“.</p>
+<p><b>Logistická regrese</b> = <b>lineární skóre + sigmoida, takže výstupem je pravděpodobnost třídy.</b> Navzdory jménu je to <b>klasifikace</b>.</p>
+
+<h3>Log loss: drahé je mýlit se s jistotou</h3>
+<p>Jak ohodnotit tip „nestihneme na 95 %“? Podívám se, jakou pravděpodobnost jsem dal tomu, <b>co se opravdu stalo</b>.</p>
+<div class="card"><svg id="p6" role="img" aria-label="Log loss podle pravděpodobnosti, kterou jsem dal skutečné třídě"></svg></div>
+<ul><li>Dal jsem správné odpovědi 95 %: zaplatím <b>0,05</b>. Skoro nic.</li><li>Nevěděl jsem, 50 na 50: zaplatím <b>0,69</b>.</li><li>Správné odpovědi jsem dal jen 5 %, tedy jsem se spletl <b>a byl si jistý</b>: zaplatím <b>3,0</b>. A čím větší jistota, tím víc, bez omezení.</li></ul>
+<p><b>Log loss</b> (cross-entropy, křížová entropie) = <b>minus logaritmus pravděpodobnosti, kterou jsem dal skutečné třídě.</b></p>
+
+<h3>Perceptron: učím se jen z chyb</h3>
+<p>Nejstarší způsob, z roku 1958. Nový dispečer začne bez jakéhokoliv pravidla a prochází sešit po jedné objednávce. Když ji zařadí <b>správně, nedělá nic</b>. Když se <b>splete</b>, posune hranici směrem k té objednávce. A jede dál, dokud neprojde celý sešit bez chyby.</p>
+<p><b>Perceptron</b> = <b>lineární klasifikátor, který upraví váhy jen tehdy, když se u vzorku splete.</b> Úprava je jednoduchá: k vahám přičte ten vzorek (u třídy +1), nebo ho odečte (u třídy −1).</p>
+<p><b>Důsledek, na který se ptají:</b> váhy začaly na nule a nikdy se k nim nepřičetlo nic jiného než vzorky. Výsledné váhy jsou proto <b>poskládané z trénovacích vzorků</b>. Stačí si pamatovat, kolikrát se u kterého vzorku chybovalo. To je nejjednodušší pohled na <b>duální tvar</b> (A9).</p>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--focus)"><b>MSE = moc správně bolí</b><span>Vzdálené správné body táhnou hranici.</span></div><div style="--c:var(--noise)"><b>Logistická = jistota</b><span>Dává pravděpodobnost. Sebejistý omyl je drahý.</span></div><div style="--c:var(--bias)"><b>Perceptron = jen chyby</b><span>Skončí u první přímky, která nechybuje.</span></div></div>
+<details class="ask"><summary>Zkus si: skóre objednávky je −3. Co řekneš zákazníkovi a jak moc si jsi jistý?</summary><p>Záporné skóre je třída −1, stihneme. Sigmoida dá σ(−3) ≈ 0,05, takže pravděpodobnost zpoždění je jen 5 %.</p></details>
+<details class="ask"><summary>Zkus si: co udělá perceptron s objednávkou, kterou zařadil správně, ale jen o chlup?</summary><p>Nic. Nezajímá ho, jak těsné to bylo. To vylepší až SVM.</p></details>
+<details class="ask"><summary>Zkus si: v sešitě jsou dvě úplně stejné objednávky, jedna stihnutá, druhá ne. Jsou data lineárně separabilní?</summary><p>Ne. Žádná přímka nedá dva totožné body na opačné strany.</p></details>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<h3>Ukázka 1: kdo se nechá vychýlit</h3>
+<ol><li>Vypni <b>vzdálený shluk</b>. Obě přímky jsou skoro stejné a nechybují.</li><li>Zapni ho a posouvej ho <b>ještě dál</b>. MSE hranice se naklání čím dál víc, logistická se skoro nehne.</li><li>Zkus si říct proč, než si přečteš větu pod obrázkem.</li></ol>
+<div class="card"><div class="ctl"><label><input type="checkbox" id="far" checked>vzdálený shluk</label><label>posun shluku <input type="range" id="sh" min="-1.5" max="3" step="0.1" value="0"><b id="shv"></b></label></div><svg id="ls" role="img" aria-label="Hranice MSE klasifikátoru a logistické regrese"></svg><div class="nums"><div style="--c:var(--focus)"><b id="e1"></b><span>chyb MSE klasifikátor</span></div><div style="--c:var(--noise)"><b id="e2"></b><span>chyb logistická regrese</span></div></div><p class="say" id="lsay" aria-live="polite"></p></div>
+<h3>Ukázka 2: dispečer se učí (perceptron)</h3>
+<ol><li>Klikej <b>Další chyba</b>. Čárkovaná je hranice před opravou, plná po ní. Zakroužkovaný bod opravu způsobil.</li><li>Čísla u bodů říkají, <b>kolikrát</b> se u nich chybovalo. Většina bodů nemá žádné.</li><li>Dojeď do konce a podívej se na řádek pod grafem: z těch pár bodů jdou váhy <b>přesně složit</b>.</li><li>Zapni <b>zlobivý bod</b> a dej <b>Do konce</b>. Data už nejsou separabilní a perceptron nikdy neskončí.</li></ol>
+<div class="card"><div class="ctl"><button id="pe">Další chyba</button><button id="pr">Do konce</button><button id="p0">Znovu</button><label><input type="checkbox" id="bad">zlobivý bod</label></div><svg id="pc" role="img" aria-label="Perceptron krok po kroku"></svg><p class="say" id="psay" aria-live="polite"></p></div>
+
+<h2>4 · Vzorec po kouscích</h2>
+<h3>Krok 1: skóre a znaménko</h3>
+<div class=f><math display=block><mi>z</mi><mo>=</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi><mo>+</mo><mi>b</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>b</mi></math></div><div class=f><math display=block><mover accent=true><mi>y</mi><mo stretchy=false>^</mo></mover><mo>=</mo><mi>sign</mi><mspace width=.12em></mspace><mo stretchy=false>(</mo><mi>z</mi><mo stretchy=false>)</mo></math></div>
+<p><math><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi></math> (čti „w transponované krát x“) je skalární součin, tedy vynásob dvojice a sečti. <b>sign</b> je znaménko: z kladného čísla udělá +1, ze záporného −1. Hranice je tam, kde <math><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi><mo>+</mo><mi>b</mi><mo>=</mo><mn>0</mn></math>.</p>
+<p><b>Trik s jedničkou</b> jako v A8: ke každému vzorku přidám příznak 1 a posun <i>b</i> se stane jeho vahou. Označím to vlnkou a píšu krátce <math><mi>z</mi><mo>=</mo><msup><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover><mo stretchy=false>⊤</mo></msup><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover></math>.</p>
+<p><b>Proč je w na hranici kolmé?</b> Vezmu dva body na hranici. Oba mají skóre 0, takže když je odečtu, zbude <math><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>A</mi></msub><mo>−</mo><msub><mi>𝐱</mi><mi>B</mi></msub><mo stretchy=false>)</mo><mo>=</mo><mn>0</mn></math>. Skalární součin nula znamená pravý úhel.</p>
+<h3>Krok 2: správně, nebo špatně? Součin y · z</h3>
+<p>Když je štítek +1 a −1, stačí ho vynásobit skóre:</p>
+<ul><li>y · z &gt; 0: znaménka souhlasí, <b>správně</b>. Čím větší, tím dál od hranice.</li><li>y · z &lt; 0: znaménka se liší, <b>špatně</b>.</li></ul>
+<p>Přednáška tomuhle součinu říká <b>margin</b> (rezerva). Všechny klasifikační chyby jde nakreslit jako funkci tohoto jediného čísla:</p>
+<div class="card"><svg id="p7" role="img" aria-label="Ztrátové funkce podle součinu yz"></svg><div class="key"><span><i style="border-color:var(--ink2)"></i>0–1 (špatně / správně)</span><span><i style="border-color:var(--focus);border-top-style:dashed"></i>MSE (1 − yz)²</span><span><i style="border-color:var(--noise)"></i>log loss</span><span><i style="border-color:var(--bias)"></i>perceptron</span></div></div>
+<div class="scroll"><table><tr><th>Vzorek</th><th class="num">y·z</th><th class="num">0–1</th><th class="num">MSE</th><th class="num">log loss</th><th class="num">perceptron</th></tr>
+<tr><td>daleko na správné straně</td><td class="num">3</td><td class="num">0</td><td class="num"><b>4</b></td><td class="num">0,05</td><td class="num">0</td></tr>
+<tr><td>správně, ale těsně</td><td class="num">0,5</td><td class="num">0</td><td class="num">0,25</td><td class="num">0,47</td><td class="num">0</td></tr>
+<tr><td>špatně</td><td class="num">−2</td><td class="num">1</td><td class="num">9</td><td class="num">2,13</td><td class="num">2</td></tr></table></div>
+<p>Podívej se na první řádek. Vzorek je bezpečně správně, a MSE za něj stejně účtuje 4. To je celý problém z části 2 v jednom čísle.</p>
+<p><b>Proč se neminimalizuje přímo 0–1 chyba?</b> Je to schod. Skoro všude je plochá, takže gradient je nula a neřekne, kterým směrem se zlepšit. Ostatní křivky jsou její použitelné náhražky.</p>
+
+<h3>Krok 3: sigmoida</h3>
+<div class=f><math display=block><mi>p</mi><mo stretchy=false>(</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo stretchy=false>|</mo><mi>𝐱</mi><mo stretchy=false>)</mo><mo>=</mo><mi>σ</mi><mo stretchy=false>(</mo><mi>z</mi><mo stretchy=false>)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup></mrow></mfrac></math></div>
+<p>Čti: „pravděpodobnost, že třída je 1, když vidím x“. Dosaď: pro z = 0 je e⁰ = 1, takže 1 / (1 + 1) = <b>0,5</b>. Pro z = 2 je e⁻² ≈ 0,14, takže 1 / 1,14 ≈ <b>0,88</b>. Pro z = −2 je e² ≈ 7,4, takže 1 / 8,4 ≈ <b>0,12</b>.</p>
+<p><b>Rozhodnutí:</b> řeknu třídu 1, když p ≥ 0,5. To je totéž jako z ≥ 0. Sigmoida je sice zakřivená, ale <b>hranice zůstává rovná</b>. Práh 0,5 můžu posunout, když je jeden druh chyby dražší (ROC křivka, A3).</p>
+<p>Otočím-li sigmoidu, dostanu to, co model vlastně předpokládá:</p>
+<div class=f><math display=block><mi>log</mi><mspace width=.12em></mspace><mfrac><mrow><mi>P</mi><mo stretchy=false>(</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo stretchy=false>|</mo><mi>𝐱</mi><mo stretchy=false>)</mo></mrow><mrow><mi>P</mi><mo stretchy=false>(</mo><mi>y</mi><mo>=</mo><mn>0</mn><mo stretchy=false>|</mo><mi>𝐱</mi><mo stretchy=false>)</mo></mrow></mfrac><mo>=</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi><mo>+</mo><mi>b</mi></math></div>
+<p>Vlevo je logaritmus <b>šance</b> (log-odds): pravděpodobnost „ano“ děleno „ne“. Vpravo obyčejné lineární skóre. Každý příznak tedy přičte k logaritmu šance pevný kus.</p>
+
+<h3>Krok 4: odkud se bere log loss</h3>
+<p>Hledám váhy, při kterých by to, co se opravdu stalo, bylo <b>co nejpravděpodobnější</b>. Tomu se říká <b>maximální věrohodnost</b> (maximum likelihood). Štítky teď píšu 1 a 0 a <math><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mi>σ</mi><mo stretchy=false>(</mo><msub><mi>z</mi><mi>i</mi></msub><mo stretchy=false>)</mo></math>.</p>
+<div class=f><math display=block><mi>L</mi><mo stretchy=false>(</mo><mi>𝐰</mi><mo>,</mo><mi>b</mi><mo stretchy=false>)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msubsup><mi>p</mi><mi>i</mi><mrow><msub><mi>y</mi><mi>i</mi></msub></mrow></msubsup><mo stretchy=false>(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><msup><mo stretchy=false>)</mo><mrow><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub></mrow></msup></math></div>
+<p>Velké Π znamená „vynásob přes všechny vzorky“. Exponenty jsou jen přepínač: pro y = 1 zbyde p, pro y = 0 zbyde 1 − p. Vždy je to pravděpodobnost toho, co nastalo.</p>
+<p>Příklad: dvě objednávky, obě se nestihly, model jim dal 0,9 a 0,8. Věrohodnost je 0,9 · 0,8 = 0,72.</p>
+<p>Součin tisíce malých čísel je ošklivý. Logaritmus z něj udělá <b>součet</b> a mínus z maximalizace <b>minimalizaci</b>:</p>
+<div class=f><math display=block><msub><mi>ℒ</mi><mrow><mi>log</mi><mspace width=.12em></mspace></mrow></msub><mo stretchy=false>(</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy=false>)</mo><mo>=</mo><mo>−</mo><mi>y</mi><mi>log</mi><mspace width=.12em></mspace><mi>σ</mi><mo stretchy=false>(</mo><mi>z</mi><mo stretchy=false>)</mo><mo>−</mo><mo stretchy=false>(</mo><mn>1</mn><mo>−</mo><mi>y</mi><mo stretchy=false>)</mo><mi>log</mi><mspace width=.12em></mspace><mo stretchy=false>(</mo><mn>1</mn><mo>−</mo><mi>σ</mi><mo stretchy=false>(</mo><mi>z</mi><mo stretchy=false>)</mo><mo stretchy=false>)</mo></math></div>
+<p>To je přesně log loss z obrázku: −log pravděpodobnosti skutečné třídy. Maximální věrohodnost a minimální log loss jsou <b>totéž</b>. Pro štítky ±1 má stejná funkce kratší zápis:</p>
+<div class=f><math display=block><msub><mi>ℒ</mi><mrow><mi>log</mi><mspace width=.12em></mspace></mrow></msub><mo stretchy=false>(</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy=false>)</mo><mo>=</mo><mi>log</mi><mspace width=.12em></mspace><mo stretchy=false>(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>y</mi><mi>z</mi></mrow></msup><mo stretchy=false>)</mo></math></div>
+<p>Je to jen jiné kódování štítků, ne jiná chyba. Pro y = +1 a z = 2 dá první zápis −log 0,88 ≈ 0,13 a druhý log(1 + 0,14) ≈ 0,13.</p>
+
+<h3>Krok 5: proč log loss, a ne MSE</h3>
+<ol><li><b>Moc správné body.</b> MSE na skóre trestá i bod, který je daleko na správné straně. Log loss se u něj blíží nule.</li><li><b>Velké omyly.</b> Daleko na špatné straně roste MSE s druhou mocninou, log loss jen <b>lineárně</b> (zhruba |z|). Jeden outlier tolik nerozhodne.</li><li><b>Význam výstupu.</b> MSE klasifikátor dává čísla jako 3 nebo −5. Logistická regrese dává pravděpodobnost.</li></ol>
+<p>Někdo se může zeptat: „A co MSE až <b>po</b> sigmoidě?“ Pak úloha přestane být konvexní (může mít víc důlků) a u sebejistého omylu je sigmoida plochá, takže je gradient skoro nulový a učení se zasekne. Log loss je u logistické regrese <b>konvexní</b>, má jediné minimum.</p>
+
+<h3>Krok 6: jak se to učí</h3>
+<p>Uzavřený vzorec jako u OLS tu <b>není</b>, protože váhy jsou schované uvnitř sigmoidy. Použije se <b>gradientní sestup</b> (A2): spočítám sklon a udělám malý krok dolů. Gradient jednoho vzorku vychází překvapivě hezky:</p>
+<div class=f><math display=block><mfrac><mrow><mo stretchy=false>∂</mo><mi>ℒ</mi></mrow><mrow><mo stretchy=false>∂</mo><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover></mrow></mfrac><mo>=</mo><mo stretchy=false>(</mo><mi>σ</mi><mo stretchy=false>(</mo><mi>z</mi><mo stretchy=false>)</mo><mo>−</mo><mi>y</mi><mo stretchy=false>)</mo><mspace width=.25em></mspace><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover></math></div>
+<p>Čti: <b>(co jsem tvrdil − co se stalo) krát vstup</b>. Když jsem se trefil, je závorka skoro nula a nic se neděje.</p>
+<p>Jeden krok ručně (z přednášky): x = 2, správně je y = 1. S jedničkou je <math><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mo>=</mo><mo stretchy=false>(</mo><mn>1</mn><mo>,</mo><mspace width=.25em></mspace><mn>2</mn><mo stretchy=false>)</mo></math>. Začínám s vahami (0, 0) a krokem η = 1 (éta, rychlost učení).</p>
+<div class="scroll"><table><tr><th>Co počítám</th><th>Jak</th></tr>
+<tr><td>skóre a pravděpodobnost</td><td>z = 0, σ(0) = 0,5, chyba −log 0,5 ≈ <b>0,69</b></td></tr>
+<tr><td>gradient</td><td>(0,5 − 1) · (1, 2) = (−0,5; −1)</td></tr>
+<tr><td>nové váhy</td><td>(0, 0) − 1 · (−0,5; −1) = <b>(0,5; 1)</b></td></tr>
+<tr><td>znovu skóre</td><td>z = 0,5 · 1 + 1 · 2 = 2,5, σ(2,5) ≈ <b>0,92</b>, chyba ≈ <b>0,08</b></td></tr></table></div>
+
+<h3>Krok 7: perceptron</h3>
+<p>Chyba je nula, když je vzorek správně, a jinak roste lineárně:</p>
+<div class=f><math display=block><msub><mi>ℒ</mi><mrow><mtext>perc</mtext></mrow></msub><mo>=</mo><mo>max</mo><mo stretchy=false>(</mo><mn>0</mn><mo>,</mo><mspace width=.25em></mspace><mo>−</mo><mi>y</mi><mspace width=.25em></mspace><msup><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover><mo stretchy=false>⊤</mo></msup><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mo stretchy=false>)</mo></math></div>
+<p>Pravidlo učení. Klikni na každý kus:</p>
+<div class="card"><div class="eq" id="eq"><button data-k="c" style="--c:var(--ink2)"><math><msub><mi>y</mi><mi>i</mi></msub><msup><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover><mo stretchy=false>⊤</mo></msup><msub><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mi>i</mi></msub><mo stretchy=false>≤</mo><mn>0</mn></math><small>kdy</small></button><button data-k="n" style="--c:var(--ink)"><math><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover><mo stretchy=false>←</mo><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover></math><small>nové váhy</small></button>+<button data-k="e" style="--c:var(--focus)"><math><mi>η</mi></math><small>krok</small></button><button data-k="x" style="--c:var(--bias)"><math><msub><mi>y</mi><mi>i</mi></msub><msub><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mi>i</mi></msub></math><small>vzorek se znaménkem</small></button></div><p class="say" id="eqsay" aria-live="polite"></p></div>
+<p><b>Proč to pomůže?</b> Po opravě vzroste <math><msub><mi>y</mi><mi>i</mi></msub><msup><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover><mo stretchy=false>⊤</mo></msup><msub><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mi>i</mi></msub></math> přesně o <math><mi>η</mi><msup><mrow><mo stretchy=false>‖</mo><msub><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mi>i</mi></msub><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup></math>, což je kladné číslo. Vzorek se posune směrem ke správné straně (jedna oprava ale nemusí stačit). A je to vlastně gradientní sestup po jednom vzorku: gradient chyby u špatného vzorku je <math><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><msub><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mi>i</mi></msub></math>.</p>
+<p><b>Ručně na dvou objednávkách</b>, η = 1. Vzorek A: x = 1, y = +1, s jedničkou (1, 1). Vzorek B: x = −1, y = −1, s jedničkou (1, −1). Začínám s (0, 0).</p>
+<div class="scroll"><table><tr><th>Vzorek</th><th>y · skóre</th><th>Oprava</th><th>Váhy (b, w)</th></tr>
+<tr><td>A</td><td>+1 · 0 = 0, chyba</td><td>+ (1, 1)</td><td>(1, 1)</td></tr>
+<tr><td>B</td><td>−1 · (1 − 1) = 0, chyba</td><td>− (1, −1)</td><td><b>(0, 2)</b></td></tr>
+<tr><td>A</td><td>+1 · 2 = 2 ✓</td><td>nic</td><td>(0, 2)</td></tr>
+<tr><td>B</td><td>−1 · (−2) = 2 ✓</td><td>nic</td><td>(0, 2), konec</td></tr></table></div>
+<h3>Krok 8: proč jsou váhy kombinací vzorků</h3>
+<p>Podívej se na sloupec „Oprava“. Váhy vznikly takhle: (0, 0) + 1 · (1, 1) − 1 · (1, −1) = (0, 2). Nic jiného než vzorky v nich není. Obecně:</p>
+<div class=f><math display=block><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>α</mi><mi>i</mi></msub><msub><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mi>i</mi></msub><mo>,</mo><mspace width=1.2em></mspace><msub><mi>α</mi><mi>i</mi></msub><mo>=</mo><mi>η</mi><mspace width=.25em></mspace><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>·</mo><mo stretchy=false>(</mo><mtext>počet&nbsp;chyb&nbsp;u&nbsp;vzorku&nbsp;</mtext><mi>i</mi><mo stretchy=false>)</mo></math></div>
+<p>Místo vah si můžu pamatovat čísla <b>α</b>, jedno na vzorek. To je <b>duální tvar</b>. Skóre nového vzorku je pak</p>
+<div class=f><math display=block><mi>z</mi><mo>=</mo><msup><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover><mo stretchy=false>⊤</mo></msup><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>α</mi><mi>i</mi></msub><mspace width=.25em></mspace><msubsup><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover></math></div>
+<p>a trénovací data v něm jsou <b>jen ve skalárních součinech</b>. Ty jde vyměnit za kernel (A9) a z rovné hranice udělat zakřivenou. Vzorky, u kterých se nikdy nechybovalo, mají α = 0 a vůbec nejsou potřeba. Přesně tuhle myšlenku dotáhne SVM se svými support vektory (A11).</p>
+<h3>Jak to vypadá v kódu</h3>
+<p>Přednáška ukazuje celé učení na pár řádcích. Stačí poznat tři věci: nulové váhy na začátku, podmínku „spletl jsem se“ a přičtení vzorku.</p>
+<pre>w = np.zeros(d)                  # začínám s nulou
+for _ in range(epochs):          # několikrát celým sešitem
+    for i in range(n):           # vzorek po vzorku
+        if y[i] * (X[i] @ w) &lt;= 0:   # spletl jsem se?
+            w += y[i] * X[i]         # přičtu vzorek se znaménkem</pre>
+<p class="small">Sloupec jedniček už je v X. Rychlost učení η chybí schválně: když začínám s nulou, jen vynásobí všechny váhy a hranici nezmění.</p>
+
+<h2>5 · Přehled metod a praxe</h2>
+<p>Model je u všech stejný, <math><mi>sign</mi><mspace width=.12em></mspace><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo></math>. Liší se jen tím, <b>co považují za chybu</b>, a proto nakreslí jinou přímku.</p>
+<div class="scroll"><table><tr><th>Metoda</th><th>Podle čeho hledá hranici</th><th>Hotový vzorec</th><th>Silná a slabá stránka</th></tr>
+<tr><td><b>LDA</b></td><td>středy tříd daleko od sebe, třídy úzké (A7)</td><td>ano</td><td>jednoduchá; počítá jen s průměry a rozptylem, vzdálené body ji táhnou</td></tr>
+<tr><td><b>MSE klasifikátor</b></td><td>(1 − yz)²</td><td>ano, jako OLS</td><td>nejlevnější; trestá i moc správné body</td></tr>
+<tr><td><b>Logistická regrese</b></td><td>log(1 + e<sup>−yz</sup>)</td><td>ne, gradientní metody</td><td>dává pravděpodobnosti; výchozí volba</td></tr>
+<tr><td><b>Perceptron</b></td><td>max(0, −yz)</td><td>ne, oprava po vzorku</td><td>jednoduchý; konverguje jen na separabilních datech, výsledek závisí na pořadí</td></tr>
+<tr><td><b>SVM</b></td><td>max(0, 1 − yz) + co nejširší pás (A11)</td><td>ne, kvadratický program</td><td>nejlepší rezerva; pravděpodobnost sama nedává</td></tr></table></div>
+<h3>LDA jako klasifikátor: kam dát práh</h3>
+<p>LDA (podrobně v A7) najde směr <b>w</b>, na který body promítne. Z každého vzorku tak zbude <b>jedno číslo</b> w<sup>T</sup>x. Aby z toho byla klasifikace, chybí <b>práh</b> t*: číslo, které je větší, patří do třídy 1, menší do třídy 2.</p>
+<ul><li><b>Třídy jsou stejně časté:</b> práh je přesně <b>uprostřed</b> mezi promítnutými průměry obou tříd.</li>
+<li><b>Jedna třída je častější:</b> práh se posune <b>k té vzácnější</b>. Častá třída dostane víc místa, protože u nejistého bodu je rozumnější tipnout ji.</li></ul>
+<p><b>Na číslech z A7:</b> na ose 2x<sub>1</sub> − x<sub>2</sub> má třída A průměr 1 a třída B průměr 5. Při stejné četnosti je práh <b>3</b>. Když je A třikrát častější, posune se na <b>3,37</b>, tedy směrem k B.</p>
+<details><summary>Navíc: vzorec pro práh</summary><p>t* = ½(μ<sub>1</sub> + μ<sub>2</sub>)<sup>T</sup>w − ln(π<sub>1</sub>/π<sub>2</sub>). První část je střed mezi průměry. π<sub>1</sub> a π<sub>2</sub> říkají, jak časté třídy jsou (apriorní pravděpodobnosti). Při stejné četnosti je ln 1 = 0 a druhá část zmizí. Vzorec platí pro w = Σ<sub>W</sub><sup>−1</sup>(μ<sub>1</sub> − μ<sub>2</sub>), kde Σ<sub>W</sub> je společná kovariance tříd, a předpokládá normální rozdělení se stejnou kovariancí (L4, snímky 25 a 63).</p></details>
+<p>Na datech z ukázky 1 (65 bodů) mají LDA i MSE klasifikátor <b>4 chyby</b> a skoro stejnou přímku. Logistická regrese, SVM i perceptron mají <b>0 chyb</b>.</p>
+<ul><li><b>Pravděpodobnosti jsou kalibrované</b>, když model datům opravdu odpovídá: z objednávek s 80 % se jich asi 80 % nestihne.</li><li><b>Přidej regularizaci.</b> Na dokonale separabilních datech by váhy logistické regrese rostly donekonečna, protože čím strmější sigmoida, tím menší chyba. Pokuta za velké váhy (L₂ nebo L₁, A8) to zastaví.</li><li><b>Zakřivená hranice?</b> Rozšiř příznaky nebo použij kernel (A9).</li><li><b>Neuronová síť</b> na klasifikaci používá stejnou sigmoidu i log loss. Jen místo <math><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi></math> má celou síť (B4). Perceptron je jeden její neuron.</li></ul>
+<h3>Zkus poznat metodu</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="m">MSE klasifikátor</button><button data-a="l">Logistická regrese</button><button data-a="p">Perceptron</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Čtyři obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň s tím a říkej větu pod obrázkem nahlas.</p>
+<div class="ctl" id="tabs"></div>
+<div class="card"><svg id="draw" viewBox="0 0 640 400" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Tučně je kostra, pod ní příklad, jak to může znít. Přečti si to, zavři stránku a řekni to po svém.</p>
+<ol class="oral">
+<li><b>O co jde.</b><p class="say2">Model je stejný jako u lineární regrese, w transponované x plus b. U klasifikace mě zajímá jen znaménko. Kde je skóre nula, tam je rozhodovací hranice, a vektor w je na ni kolmý.</p></li>
+<li><b>Obrázek A, separabilita.</b><p class="say2">Data jsou lineárně separabilní, když existuje nadrovina, která oddělí třídy bez chyby. Takových nadrovin je pak nekonečně mnoho. V praxi to bývá výjimka.</p></li>
+<li><b>Přehled metod.</b><p class="say2">LDA, MSE klasifikátor, logistická regrese, perceptron a SVM. Liší se tím, co považují za chybu. LDA ztrátu na jednotlivých vzorcích nemá, počítá jen s průměry a rozptylem tříd.</p></li>
+<li><b>Proč ne MSE.</b><p class="say2">Obyčejné nejmenší čtverce na štítcích trestají i body, které jsou daleko na správné straně. Ty pak hranici přitáhnou.</p></li>
+<li><b>Obrázek B, logistická regrese.</b><p class="say2">Skóre pošlu do sigmoidy a dostanu pravděpodobnost. Učím ji maximální věrohodností, což je totéž jako minimalizovat log loss, minus logaritmus pravděpodobnosti skutečné třídy. Je to konvexní, ale bez uzavřeného řešení, takže gradientní sestup.</p></li>
+<li><b>Obrázek C, ztráty.</b><p class="say2">Vodorovně y krát z. MSE vpravo zase roste, log loss klesá k nule, perceptron je nula hned od hranice.</p></li>
+<li><b>Obrázek D, perceptron.</b><p class="say2">Procházím vzorky a jen u chyby přičtu y krát x. Na separabilních datech to skončí po konečném počtu kroků. Protože začínám od nuly a jen přičítám vzorky, je w jejich lineární kombinace. To je motivace pro duální tvar a kernely.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. U odpovědi je napsané, ke které části se vrátit. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>Logistická „regrese“ je klasifikace.</b> Jméno má podle toho, že lineárně modeluje logaritmus šance.</li>
+<li><b>Dvoje štítky.</b> Vzorec −y log σ − (1 − y) log(1 − σ) platí jen pro y ∈ {0, 1}. Vzorec log(1 + e<sup>−yz</sup>) jen pro y ∈ {−1, +1}. Nemíchej je a na začátku řekni, které používáš.</li>
+<li><b>Sigmoida nedělá zakřivenou hranici.</b> Jen přepočítá skóre. Hranice p = 0,5 je pořád přímka.</li>
+<li><b>Dvě různá σ.</b> Tady je σ(z) sigmoida, u RBF kernelu v A9 je σ šířka.</li>
+<li><b>Slovo margin.</b> Na snímku 6 je to součin y · z. U SVM (A11) je to vzdálenost hranice od nejbližšího bodu.</li>
+<li><b>Podmínka ≤ 0, ne &lt; 0.</b> S nulovými vahami je skóre všech bodů 0. S ostrou nerovností by perceptron nikdy nezačal.</li>
+<li><b>Kde příběh přestává platit:</b> skutečná šance na zpoždění nemusí záviset jen na váženém součtu. Když by krátká fronta vadila jen u dalekých adres, je potřeba přidat součin příznaků.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 4 (Slides). Z přednášky jsou body v obou ukázkách (u ukázky 1 mám svislou osu otočenou, aby seděla s příběhem), krok gradientu ručně i kód. Příběh, výpočet perceptronu na dvou vzorcích a poznámka o MSE po sigmoidě jsou vlastní.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=2)=>{const s=v.toFixed(d);return(+s===0?s.replace('-',''):s).replace('-','−').replace('.',',')};
+const mulberry=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* soustava rovnic: Gaussova eliminace */
+function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];for(let r=0;r<n;r++)if(r!==i){const f=M[r][i]/M[i][i];for(let c=i;c<=n;c++)M[r][c]-=f*M[i][c]}}return M.map((r,i)=>r[n]/r[i])}
+/* graf s osami: vraci prevod souradnic a pomocne funkce */
+function plot(id,o){const W=o.w||640,H=o.h||360,l=o.l??66,r=o.r??14,t=o.t??16,b=o.b??(o.xl?58:34),[x0,x1]=o.x,[y0,y1]=o.y,X=v=>l+(v-x0)/(x1-x0)*(W-l-r),Y=v=>H-b-(v-y0)/(y1-y0)*(H-t-b),e=$(id);e.setAttribute('viewBox',`0 0 ${W} ${H}`);
+let h=`<clipPath id="c_${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}"/></clipPath>`;
+for(const v of o.yt||[])h+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="t2" x="${l-7}" y="${Y(v)+5}" text-anchor="end">${String(v).replace('.',',').replace('-','−')}</text>`;
+for(const v of o.xt||[])h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${H-b}" y2="${H-b+5}" stroke="var(--ink2)"/><text class="t2" x="${X(v)}" y="${H-b+22}" text-anchor="middle">${o.xf?o.xf(v):String(v).replace('.',',').replace('-','−')}</text>`;
+h+=`<path d="M${l} ${t}V${H-b}H${W-r}" fill="none" stroke="var(--ink2)"/>`;
+if(o.xl)h+=`<text class="t2" x="${(l+W-r)/2}" y="${H-8}" text-anchor="middle">${o.xl}</text>`;
+if(o.yl)h+=`<text class="t2" x="15" y="${(t+H-b)/2}" text-anchor="middle" transform="rotate(-90 15 ${(t+H-b)/2})">${o.yl}</text>`;
+const cl=`clip-path="url(#c_${id})"`;
+return{X,Y,W,H,iX:p=>x0+(p-l)/(W-l-r)*(x1-x0),iY:p=>y0+(H-b-p)/(H-t-b)*(y1-y0),h,add(s){this.h+=s;return this},
+path(p,c,w=3,x=''){return this.add(`<path ${cl} d="${p.map(([a,q],i)=>(i?'L':'M')+X(a).toFixed(1)+' '+Y(Math.max(y0-9*(y1-y0),Math.min(y1+9*(y1-y0),q))).toFixed(1)).join('')}" fill="none" stroke="var(${c})" stroke-width="${w}" ${x}/>`)},
+fn(f,c,w,x,a=x0,z=x1,n=160){return this.path(Array.from({length:n+1},(_,i)=>{const u=a+(z-a)*i/n;return[u,f(u)]}),c,w,x)},
+dot(x,y,c='--ink2',r=5,x2=''){return this.add(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="var(${c})" ${x2}/>`)},
+cross(x,y,c='--var',r=6,x2=''){return this.add(CR(X(x),Y(y),c,r,x2))},
+text(x,y,s,a='middle',c='--ink',x2=''){return this.add(`<text x="${X(x)}" y="${Y(y)}" text-anchor="${a}" style="fill:var(${c})" ${x2}>${s}</text>`)},
+raw(s){return this.add(`<g ${cl}>${s}</g>`)},end(){e.innerHTML=this.h;return this}}}
+/* kresleni na papir */
+const CR=(x,y,c='--var',r=6,o='')=>`<path d="M${x-r} ${y-r}L${x+r} ${y+r}M${x-r} ${y+r}L${x+r} ${y-r}" stroke="var(${c})" stroke-width="3" fill="none" ${o}/>`;
+const L=(x1,y1,x2,y2,c='--ink',o='',w=2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="${w}" ${o}/>`,DA='stroke-dasharray="7 6"';
+const T=(x,y,t,a='middle',c='--ink',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(${c})" ${o}>${t}</text>`;
+const O=(x,y,r=6,f='--bias',s='none',o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f=='none'?'none':`var(${f})`}" stroke="${s=='none'?'none':`var(${s})`}" stroke-width="2.5" ${o}/>`;
+const PA=(d,c='--ink',w=3,o='')=>`<path d="${d}" fill="none" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+const AR=(x1,y1,x2,y2,c='--ink',w=3)=>{const a=Math.atan2(y2-y1,x2-x1),q=(k)=>`${x2-13*Math.cos(a+k)} ${y2-13*Math.sin(a+k)}`;return L(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,'',w)+`<path d="M${x2} ${y2}L${q(.45)}L${q(-.45)}Z" fill="var(${c})"/>`};
+const AX=(a,b,x=60,y=340)=>AR(x,y,610,y,'--ink2',2)+AR(x,y,x,20,'--ink2',2)+T(335,y+32,a)+`<text x="${x-22}" y="180" text-anchor="middle" transform="rotate(-90 ${x-22} 180)">${b}</text>`;
+function drawer(D){let di=0,ds=1;$('tabs').innerHTML=D.map((d,i)=>`<button data-d="${i}">${d[0]}</button>`).join('');
+const dr=()=>{const a=D[di][1];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').innerHTML=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+$('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=D[di][1].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr()}
+/* klikaci vzorec */
+function eqs(id,say,E,k0){const f=k=>{document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.toggle('on',b.dataset.k==k));$(say).innerHTML=E[k]};$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b.dataset.k)};f(k0)}
+/* poznavacka */
+function quiz(Q){let i=0;const f=()=>{$('qz').innerHTML=Q[i][0];$('qzs').textContent='Vyber odpověď.'};$('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){i=(i+1)%Q.length;f()}else if(a)$('qzs').innerHTML=(a==Q[i][1]?'Správně. ':'Ne. ')+Q[i][2]};f()}
+/* otazky s hodnocenim */
+function cards(KEY,C){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=R.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`};
+$('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+/* posouvani bodu v grafu; vraci souradnice ve svg */
+function svgPt(e,s){const r=s.getBoundingClientRect(),v=s.viewBox.baseVal;return[(e.clientX-r.left)/r.width*v.width,(e.clientY-r.top)/r.height*v.height]}
+
+const LS=[[-1.45,.77,-1],[-2.48,1.78,-1],[-2.28,.29,-1],[-.9,.05,-1],[-1.83,.25,-1],[-.87,2.18,-1],[-1.18,.13,-1],[-.88,.44,-1],[-1.21,1.51,-1],[-1.65,.81,-1],[-1.73,.71,-1],[-1.05,.21,-1],[-1.4,.66,-1],[-1.58,.09,-1],[-2.05,.71,-1],[-1.36,2.14,-1],[-2.66,.87,-1],[-.98,1.62,-1],[-.9,.29,-1],[-1.2,1.13,-1],[-1.39,1.26,-1],[-2.32,1.84,-1],[-.32,.6,-1],[-.83,.83,-1],[-1.7,.85,-1],[1.4,-1.03,1],[.57,-.84,1],[1.06,-.03,1],[.42,-.49,1],[.93,-1.92,1],[.55,-.88,1],[.78,-.6,1],[-.42,-.77,1],[.39,-1.66,1],[1.11,-.36,1],[.41,-.29,1],[.57,-.76,1],[.14,.15,1],[-.8,-.85,1],[1.22,-2.02,1],[.69,-.85,1],[1.29,-.05,1],[.56,-1.63,1],[1.62,-.07,1],[.52,-.59,1],[1.03,-.46,1],[.92,.04,1],[-.24,-.18,1],[1.03,-.93,1],[1.5,-2.21,1]].map(([a,b,y])=>[a,-b,y]),
+FAR=[[5.58,-3.81],[4.43,-3.78],[4.85,-2.71],[5.92,-3.78],[4.64,-4.29],[4.84,-4.28],[4.55,-4.3],[4.86,-4.26],[4.65,-4.46],[6.28,-4.74],[4.49,-3.78],[4.84,-3.79],[5.4,-3.37],[5.38,-4.5],[5.55,-4.88]].map(([a,b])=>[a,-b,1]);
+const PE=[[-.41,.19,-1],[.93,1.9,1],[.75,1.51,1],[-.61,0,-1],[.23,.14,-1],[1.22,.14,1],[2.2,1.38,1],[-.35,.08,-1],[.7,1.58,1],[1.96,.7,1],[1.94,.59,1],[1.11,.16,-1],[1.39,1.35,1],[.36,.01,-1],[-.09,.38,-1],[.62,-.02,-1],[1.01,.49,1],[1.35,.68,1],[2.14,1.61,1],[.52,.11,-1],[.03,-.33,-1],[.57,-.29,-1],[.13,-.43,-1],[.35,-.83,-1],[.02,.02,-1],[1.48,1.16,1],[1.22,1.42,1],[1.08,1.56,1],[1.27,.66,1],[-.65,.25,-1],[-.51,.23,-1],[1.53,1.22,1],[.68,1.36,1],[-.14,.54,-1],[.07,.9,-1],[.42,-.16,-1],[.91,1.47,1],[.91,1.44,1],[-.06,.36,-1],[.76,1.22,1]];
+const sg=z=>1/(1+Math.exp(-z)),pt=(P,D)=>{D.forEach(([a,b,y])=>y>0?P.cross(a,b,'--var',5):P.dot(a,b,'--bias',5));return P};
+/* w=[b,w1,w2]; primka b+w1x+w2y=0 */
+const line=(P,w,c,k,o)=>{const[x0,x1]=[P.iX(0),P.iX(P.W)],[y0,y1]=[P.iY(P.H),P.iY(0)];if(Math.abs(w[1])+Math.abs(w[2])<1e-12)return P;if(Math.abs(w[2])>Math.abs(w[1])){const f=x=>-(w[0]+w[1]*x)/w[2];return P.path([[x0,f(x0)],[x1,f(x1)]],c,k,o)}const g=y=>-(w[0]+w[2]*y)/w[1];return P.raw(`<path d="M${P.X(g(y0))} ${P.Y(y0)}L${P.X(g(y1))} ${P.Y(y1)}" stroke="var(${c})" stroke-width="${k}" ${o||''}/>`)};
+const ols=D=>{const A=[0,1,2].map(()=>[0,0,0]),r=[0,0,0];for(const[a,b,y]of D){const v=[1,a,b];for(let i=0;i<3;i++){r[i]+=v[i]*y;for(let j=0;j<3;j++)A[i][j]+=v[i]*v[j]}}return solve(A,r)};
+function logi(D,l=.01){let w=[0,0,0];const J=w=>D.reduce((s,[a,b,y])=>{const m=-y*(w[0]+w[1]*a+w[2]*b);return s+(m>30?m:Math.log(1+Math.exp(m)))},l/2*(w[1]**2+w[2]**2));for(let it=0;it<100;it++){const g=[0,l*w[1],l*w[2]],H=[[1e-9,0,0],[0,l,0],[0,0,l]];for(const[a,b,y]of D){const v=[1,a,b],q=sg(y*(w[0]+w[1]*a+w[2]*b));for(let i=0;i<3;i++){g[i]-=(1-q)*y*v[i];for(let j=0;j<3;j++)H[i][j]+=q*(1-q)*v[i]*v[j]}}const d=solve(H,g);let t=1;const j0=J(w);while(t>1e-6&&J(w.map((v,i)=>v-t*d[i]))>j0)t/=2;w=w.map((v,i)=>v-t*d[i]);if(Math.max(...d.map(Math.abs))<1e-9)break}return w}
+const err=(w,D)=>D.filter(([a,b,y])=>y*(w[0]+w[1]*a+w[2]*b)<=0),FA=s=>FAR.map(([a,b,y])=>[a+s,b+s,y]);
+const AXN={xl:'vzdálenost',yl:'fronta'};
+{let P=plot('p1',{x:[-3,3],y:[-2.6,2.6],xt:[-2,-1,0,1,2],yt:[-2,-1,0,1,2],...AXN,h:400});line(P,logi(LS),'--ink',3);pt(P,LS).text(2.95,2.25,'nestihneme','end','--var').text(-2.95,-2.45,'stihneme','start','--bias').end();
+P=plot('p2',{x:[-2.4,3.2],y:[-1.5,2.7],xt:[-2,-1,0,1,2,3],yt:[-1,0,1,2],...AXN,h:480});const x0=P.iX(0);P.raw(`<path d="M${P.X(-1.7)} ${P.Y(2.7)}L${P.X(2.5)} ${P.Y(-1.5)}H${P.X(3.3)}V${P.Y(2.8)}Z" fill="var(--var)" fill-opacity=".1"/><path d="M${P.X(-1.7)} ${P.Y(2.7)}L${P.X(2.5)} ${P.Y(-1.5)}H${P.X(-2.5)}V${P.Y(2.8)}Z" fill="var(--bias)" fill-opacity=".1"/>`);line(P,[-1,1,1],'--ink',3.5);P.add(AR(P.X(.5),P.Y(.5),P.X(1.2),P.Y(1.2),'--focus',3.5)).text(1.3,1.2,'w','start','--focus','font-weight="700"').dot(2,1,'--ink',5).text(2,.72,'z = +2').dot(0,.5,'--ink',5).text(-.1,.22,'z = −0,5','end').dot(1.5,-.5,'--ink',5).text(1.65,-.42,'z = 0','start').text(3.05,2.4,'skóre &gt; 0','end','--var').text(-2.25,-1.35,'skóre &lt; 0','start','--bias').text(1.75,-1.3,'hranice','end').end();
+/* separabilita */
+const r=mulberry(9),g=()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r()),mk=(d,s)=>Array.from({length:26},(_,i)=>i%2?[70+(d+g()*s)*1,0]:0);let h='';
+for(const[k,d,s]of[[0,62,20],[1,30,36]]){const cx=160+k*320,cy=150;h+=`<rect x="${cx-150}" y="20" width="300" height="260" fill="none" stroke="var(--line)"/>`;for(let i=0;i<28;i++){const q=i%2?1:-1,u=cx+q*d+Math.max(-1.9,Math.min(1.9,g()))*s,v=cy-q*d*.7+Math.max(-1.9,Math.min(1.9,g()))*s;h+=q>0?CR(u,v,'--var',5):O(u,v,5)}
+if(!k)h+=L(60,24,260,276,'--noise',DA,2.5)+L(85,24,235,276,'--noise',DA,2.5)+L(30,58,290,242,'--noise',DA,2.5);h+=T(cx,308,k?'neseparabilní':'separabilní')}$('p3').setAttribute('viewBox','0 0 640 320');$('p3').innerHTML=h}
+const RL={x:[-3.2,9.5],y:[-2.8,8.2],xt:[-2,0,2,4,6,8],yt:[-2,0,2,4,6,8],...AXN};
+function dL(id,s,on,h){const D=on?[...LS,...FA(s)]:LS,w=ols(D),v=logi(D),P=plot(id,{...RL,h});line(P,w,'--focus',3,DA);line(P,v,'--noise',3.5);pt(P,D);const e=err(w,D);e.forEach(([a,b])=>P.dot(a,b,'--bias',10,'style="fill:none;stroke:var(--ink);stroke-width:2"'));P.end();return[e.length,err(v,D).length]}
+dL('p4',0,true,430);
+function dF(){const s=+$('sh').value,on=$('far').checked,[a,b]=dL('ls',s,on,460);$('shv').textContent=cz(s,1);$('e1').textContent=a;$('e2').textContent=b;$('lsay').textContent=!on?'Bez vzdáleného shluku kreslí obě metody skoro stejnou přímku.':`Vzdálené body jsou správně u obou metod. MSE je chce mít se skóre přesně 1, a tak se k nim naklání${a?` a pokazí ${a} ${a==1?'bod':a<5?'body':'bodů'} uprostřed`:''}. Pro logistickou regresi stojí skoro nulu.`}
+$('sh').oninput=$('far').onchange=dF;dF();
+{let P=plot('p5',{l:80,x:[-6,6],y:[0,1.08],xt:[-6,-4,-2,0,2,4,6],yt:[0,.25,.5,.75,1],xl:'skóre z',yl:'pravděpodobnost',h:340});P.fn(sg,'--noise',4).path([[0,0],[0,.5],[-6,.5]],'--ink2',1.5,DA);[[0,.5],[2,sg(2)],[-2,sg(-2)]].forEach(([a,b])=>P.dot(a,b,'--ink',6));P.text(2.3,.79,'88 %','start').text(.3,.43,'50 % = hranice','start').text(-2.3,.17,'12 %','end').end();
+P=plot('p6',{x:[0,1],y:[0,4],xt:[0,.25,.5,.75,1],yt:[0,1,2,3,4],xl:'pravděpodobnost, kterou jsem dal skutečné třídě',yl:'log loss',h:340});P.fn(p=>-Math.log(p),'--noise',4,'',.01,1,300);[[.05,'3,0 jistý omyl','start',.03,.1],[.5,'0,69 nevím','start',.02,.2],[.95,'0,05 jistě správně','end',.02,.35]].forEach(([p,t,a,dx,dy])=>P.dot(p,-Math.log(p),'--ink',6).text(p+dx,-Math.log(p)+dy,t,a));P.end();
+P=plot('p7',{x:[-2.6,3.2],y:[-.15,4.2],xt:[-2,-1,0,1,2,3],yt:[0,1,2,3,4],xl:'y · z   (vlevo špatně, vpravo správně)',yl:'cena',h:380});P.path([[-2.6,1],[0,1],[0,0],[3.2,0]],'--ink2',3).fn(m=>(1-m)**2,'--focus',3,DA).fn(m=>Math.log(1+Math.exp(-m)),'--noise',3.5).path([[-2.6,2.6],[0,0],[3.2,0]],'--bias',3.5).end()}
+/* perceptron */
+let w,pv,cn,ix,ep,up,ls,ok,D;const RS=()=>{D=[...PE];if($('bad').checked)D.push([1.7,1.3,-1]);w=[0,0,0];pv=null;cn=D.map(()=>0);ix=0;ep=1;up=0;ls=-1;ok=false};
+function nextErr(){let clean=0;while(ep<=50){const i=ix,[a,b,y]=D[i];ix++;const last=ix==D.length;if(y*(w[0]+w[1]*a+w[2]*b)<=0){pv=[...w];w=[w[0]+y,w[1]+y*a,w[2]+y*b];cn[i]++;up++;ls=i;if(last){ix=0;ep++}return true}if(last){ix=0;ep++}if(++clean>=D.length){ok=true;return false}}return false}
+function dC(){const P=plot('pc',{x:[-1.3,2.7],y:[-1.3,2.4],xt:[-1,0,1,2],yt:[-1,0,1,2],...AXN,h:470});if(pv)line(P,pv,'--ink2',2,DA);line(P,w,'--ink',3.5);pt(P,D);if(ls>=0&&!ok)P.dot(D[ls][0],D[ls][1],'--ink',12,'style="fill:none;stroke:var(--focus);stroke-width:3"');cn.forEach((c,i)=>c&&P.text(D[i][0]+.07,D[i][1]+.07,c,'start','--ink','font-weight="700"'));P.end();
+const s=cn.reduce((s,c,i)=>s.map((v,k)=>v+c*D[i][2]*[1,D[i][0],D[i][1]][k]),[0,0,0]),nn=cn.filter(c=>c).length,f=v=>`(${v.map(x=>cz(x)).join('; ')})`;
+$('psay').innerHTML=(up==0?'Váhy jsou (0; 0; 0), žádná hranice ještě není. ':ok?`<b>Hotovo</b> po ${up} opravách. Celý sešit prošel bez chyby. `:ep>50?`Po 50 průchodech a ${up} opravách <b>pořád chybuje</b>. Data nejsou separabilní, takže by to kmitalo navždy. `:`Oprava č. ${up}, průchod sešitem č. ${ep}. `)+(up?`Váhy (b, w₁, w₂) jsou <b>${f(w)}</b>. Součet vzorků krát počet chyb se znaménkem: <b>${f(s)}</b>. Použito je jen ${nn} z ${D.length} vzorků.`:'')}
+$('pe').onclick=()=>{nextErr();dC()};$('pr').onclick=()=>{while(nextErr());dC()};$('p0').onclick=$('bad').onchange=()=>{RS();dC()};RS();dC();
+eqs('eq','eqsay',{c:'Oprava proběhne, jen když se znaménko skóre neshoduje se štítkem (nebo je skóre přesně nula). U správných vzorků se neděje nic.',n:'Šipka znamená „přepiš“. Nové váhy jsou staré váhy plus oprava.',e:'Éta, rychlost učení. Když začínám s nulovými vahami, jen vynásobí celé w. Hranici nezmění, proto ji kód v přednášce vynechává.',x:'Vzorek z třídy +1 se přičte, z třídy −1 odečte. Hranice se tím natočí tak, aby na tom byl vzorek lépe. Právě proto se w skládá jen ze vzorků.'},'x');
+quiz([['Nemocnice chce vědět, s jakou <b>pravděpodobností</b> je nález zhoubný, aby si nastavila vlastní práh.','l','Logistická regrese. Jako jediná z těch tří dává pravděpodobnost.'],['Přidal jsem pár bodů daleko na správné straně a hranice se <b>zhoršila</b>.','m','MSE klasifikátor. Trestá body za to, že jsou moc správně.'],['Spustil jsem trénink dvakrát s jiným pořadím vzorků, pokaždé 0 chyb, ale <b>jiná přímka</b>.','p','Perceptron. Zastaví se u první přímky, která nechybuje, a ta závisí na pořadí.'],['Trénink nikdy neskončil. V datech je jeden špatně označený vzorek.','p','Perceptron konverguje jen na lineárně separabilních datech.'],['Váhy jsem dostal jedním výpočtem ze vzorce.','m','MSE klasifikátor je OLS na štítcích ±1. Ostatní dvě metody uzavřené řešení nemají.']]);
+/* --- kresleni --- */
+const cv=(f,x0,x1,X,Y,c,w=3.5,o='')=>PA(Array.from({length:81},(_,i)=>{const u=x0+(x1-x0)*i/80;return(i?'L':'M')+X(u).toFixed(1)+' '+Y(f(u)).toFixed(1)}).join(''),c,w,o),bl=[[390,90],[450,130],[500,80],[540,170],[440,190],[520,230]],or=[[130,220],[180,290],[240,250],[120,300],[290,305],[210,190]];
+drawer([['A · Hranice',[
+[AX('x₁','x₂')+bl.map(p=>CR(...p)).join('')+or.map(p=>O(...p)).join('')+T(560,60,'+1','middle','--var')+T(90,325,'−1','middle','--bias'),'Dva příznaky na osách a dvě třídy, křížky +1 a kolečka −1.'],
+[L(230,40,440,325,'--ink','',3.5)+T(445,318,'wᵀx + b = 0','start'),'Rozhodovací hranice. Leží tam, kde je skóre nula.'],
+[AR(320,162,376,121,'--focus',3.5)+T(352,122,'w','end','--focus','font-weight="700"'),'Vektor w je na hranici kolmý a ukazuje k třídě +1.'],
+[T(500,280,'z &gt; 0','middle','--var')+T(120,150,'z &lt; 0','middle','--bias'),'Klasifikuju podle znaménka skóre: ŷ = sign(z).'],
+[L(270,40,405,325,'--noise',DA,2.5)+L(195,60,480,300,'--noise',DA,2.5),'Data jsou lineárně separabilní, a tak existuje nekonečně mnoho správných přímek. Která je nejlepší, řeší až SVM.']]],
+['B · Sigmoida a log loss',[
+[AR(20,300,310,300,'--ink2',2)+AR(165,320,165,60,'--ink2',2)+T(300,328,'z','end')+T(175,70,'p','start'),'Levý graf: vodorovně skóre z, svisle pravděpodobnost.'],
+[L(20,100,300,100,'--ink2',DA)+cv(sg,-6,6,u=>165+u*22,v=>300-200*v,'--noise')+T(30,90,'1','start'),'Sigmoida zmáčkne skóre mezi 0 a 1.'],
+[O(165,200,6,'--ink')+T(178,220,'0,5 = hranice','start'),'Skóre 0 je 50 % a to je rozhodovací hranice.'],
+[AR(360,300,625,300,'--ink2',2)+AR(370,320,370,60,'--ink2',2)+T(500,328,'p skutečné třídy')+T(382,70,'cena','start')+T(600,322,'1'),'Pravý graf: vodorovně, jakou pravděpodobnost jsem dal tomu, co se stalo.'],
+[cv(p=>-Math.log(p),.022,1,u=>370+u*230,v=>300-55*v,'--bias')+T(430,140,'jistý omyl: drahý','start','--bias')+T(505,255,'−log p','start','--bias','font-weight="700"'),'Log loss je minus logaritmus. U správné jistoty nula, u sebejistého omylu roste nade všechny meze.']]],
+['C · Ztráty',[
+[AR(30,320,620,320,'--ink2',2)+L(260,340,260,30,'--ink2')+T(610,350,'y · z','end')+T(130,350,'špatně')+T(440,350,'správně')+T(260,362,'0'),'Vodorovně y krát z. Vlevo od nuly jsou chyby, vpravo správné body.'],
+[PA('M40 250H260V320H610','--ink2',3)+T(60,240,'0–1','start','--ink2'),'0–1 chyba je schod. To bych chtěl minimalizovat, ale skoro všude je plochá, gradient nepomůže.'],
+[cv(m=>(1-m)**2,-1.03,3.03,u=>260+u*90,v=>320-70*v,'--focus',3,DA)+T(505,75,'MSE','end','--focus'),'MSE: minimum v jedničce a vpravo zase roste. Trestá body, které jsou moc správně.'],
+[PA('M40 148.9L260 320H605','--bias',3.5)+T(45,300,'perceptron','start','--bias'),'Perceptron: nula hned od hranice, vlevo lineárně roste.'],
+[cv(m=>Math.log(1+Math.exp(-m)),-2.4,3.8,u=>260+u*90,v=>320-70*v,'--noise')+T(60,110,'log loss','start','--noise'),'Log loss: hladká, vpravo jde k nule, vlevo skoro lineární.']]],
+['D · Perceptron',[
+[bl.map(p=>CR(...p)).join('')+or.map(p=>O(...p)).join('')+L(420,30,400,345,'--ink2',DA,2.5)+T(392,362,'před','end','--ink2'),'Nějaká současná hranice, čárkovaně. Procházím vzorky jeden po druhém.'],
+[O(290,305,14,'none','--focus')+T(268,312,'ok','end','--ink2')+O(390,90,14,'none','--focus')+T(368,96,'chyba','end','--focus'),'Zakroužkovaný bod dole je správně, nedělám nic. Křížek nahoře leží na špatné straně, to je chyba.'],
+[T(470,290,'w ← w + η y x','start','--bias','font-weight="700"'),'Oprava: přičtu vzorek krát jeho štítek. Hranice se natočí.'],
+[L(230,40,440,325,'--ink','',3.5)+T(450,335,'po','start'),'Nová hranice, plnou čarou. Tak dlouho dokola, dokud je v průchodu aspoň jedna chyba.'],
+[T(320,390,'začátek 0 + jen vzorky  ⇒  w = Σ αᵢ xᵢ','middle','--noise','font-weight="700"'),'Začal jsem od nuly a jen přičítal vzorky. Proto je w jejich lineární kombinace, a to je duální tvar.']]]]);
+cards('mlr-A10',[
+['Jaký je rozdíl mezi regresí a klasifikací u lineárního modelu?','Skóre wᵀx + b je stejné. Regrese ho použije přímo jako číslo, klasifikace vezme jeho znaménko. Kde je skóre nula, je rozhodovací hranice.','část 1 a část 4, krok 1'],
+['Co je lineární separabilita a k čemu ten pojem je?','Existuje nadrovina, která oddělí třídy bez chyby. Jen na takových datech má perceptron zaručenou konvergenci a jen na nich existuje hard-margin SVM. Nadrovin je pak nekonečně mnoho.','část 2'],
+['Porovnej logistickou regresi a MSE klasifikátor.','Obě mají lineární hranici. MSE má uzavřené řešení, ale trestá i body daleko na správné straně, takže je citlivý na vzdálené body. Logistická regrese dává pravděpodobnosti a takové body ignoruje, řeší se ale iterativně.','část 2 a část 4, krok 5'],
+['Kde se vzala log loss?','Z maximální věrohodnosti. Chci váhy, při kterých jsou pozorované štítky nejpravděpodobnější. Záporný logaritmus součinu pravděpodobností je součet log loss přes vzorky.','část 4, krok 4'],
+['Proč nemá logistická regrese uzavřené řešení?','Po položení gradientu rovného nule zůstanou váhy uvnitř sigmoidy a nejde je osamostatnit. Úloha je ale konvexní, takže gradientní sestup nebo Newtonova metoda najde globální minimum.','část 4, krok 6'],
+['Jaký je gradient log loss a co znamená?','(σ(z) − y) krát x̃: rozdíl mezi předpovězenou pravděpodobností a skutečností krát vstup. Hodně posouvají vzorky, u kterých jsem se hodně spletl.','část 4, krok 6'],
+['Je rozhodovací hranice logistické regrese zakřivená, když je sigmoida zakřivená?','Není. p = 0,5 nastává přesně pro z = 0, a to je přímka. Zakřivenou hranici získám až rozšířením příznaků nebo kernelem.','část 4, krok 3'],
+['Popiš pravidlo učení perceptronu a proč pomáhá.','Když y·wᵀx ≤ 0, přičtu k w vektor ηyx. Hodnota y·wᵀx tím vzroste o η‖x‖², takže se vzorek posune ke správné straně.','část 4, krok 7'],
+['Proč z učení perceptronu plyne, že w je kombinace trénovacích vzorků?','Začínám s w = 0 a každá oprava přičte ±η krát nějaký vzorek. Proto w = Σ αᵢxᵢ, kde αᵢ je štítek krát počet oprav (krát η). To je duální tvar a cesta ke kernelům.','část 4, krok 8, obrázek D'],
+['Kdy perceptron neskončí?','Když data nejsou lineárně separabilní. Vždycky zbyde aspoň jedna chyba a hranice kmitá. Pro separabilní data konečný počet kroků zaručuje Novikoffova věta.','ukázka 2'],
+['Proč se neoptimalizuje rovnou počet chyb?','0–1 ztráta je po částech konstantní, gradient je skoro všude nula. Používají se náhradní ztráty: log loss, hinge, perceptronová.','část 4, krok 2'],
+['Co se stane s logistickou regresí na dokonale separabilních datech?','Bez regularizace váhy rostou do nekonečna, protože strmější sigmoida pořád snižuje chybu. Přidá se L₂ nebo L₁ pokuta.','část 5'],
+['Jak souvisí perceptron a logistická regrese s neuronovou sítí?','Perceptron je jeden neuron s funkcí sign. Klasifikační síť používá stejnou log loss (cross-entropy), jen místo lineárního skóre má výstup celé sítě.','část 5, podrobně B4']]);
+</script></body></html>

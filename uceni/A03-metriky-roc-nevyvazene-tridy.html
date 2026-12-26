@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A3 · Metriky, ROC/AUC a nevyvážené třídy</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:break-word}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:26px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}li{max-width:66ch}.lead{font-size:20px}.meta,.small{color:var(--ink2);font-size:14.5px}a{color:var(--var)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;max-width:660px;height:auto;margin:0 auto}svg text{fill:var(--ink);font:var(--fs,14px) system-ui,sans-serif}svg .t2{fill:var(--ink2)}svg .b{font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:disabled{opacity:.45;cursor:default}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c,var(--line))}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2);display:block;line-height:1.35}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:17px;line-height:1.3;margin-bottom:4px}.mem span{font-size:15px;color:var(--ink2);line-height:1.45;display:block}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+.def{border-left:4px solid var(--noise);padding:2px 0 2px 14px;margin:12px 0}
+.f{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;overflow-x:auto;font-size:19px;text-align:center}math{font-size:1.08em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0;margin:0}
+pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}code{font-size:.94em}
+@media(max-width:560px){.mem,.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}table{font-size:14.5px}th,td{padding:7px 6px}.card{padding:12px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast A (Vičar) · přednáška 2, snímky 12–28</p>
+<h1>Metriky, ROC/AUC a nevyvážené třídy</h1>
+<p class="lead">Jak poznat, jestli je model dobrý? Jedno číslo nikdy neřekne všechno. A když je jedna třída vzácná, dokáže i úplně k ničemu vypadat skvěle.</p>
+<p class="toc">Jak to číst: části 1–3 popořadě. Matice záměn z části 2 je základ všeho ostatního, nepřeskakuj ji. Od části 9 trénink na zkoušku.</p>
+<p class="toc"><a href="#s1">1 Příběh</a> · <a href="#s2">2 Matice záměn</a> · <a href="#s3">3 Práh</a> · <a href="#s4">4 ROC a AUC</a> · <a href="#s5">5 Regrese</a> · <a href="#s6">6 Víc tříd</a> · <a href="#s7">7 Nevyváženost</a> · <a href="#s8">8 Loss × metrika</a> · <a href="#s9">9 Kresby</a> · <a href="#s10">10 Ústní odpověď</a> · <a href="#s11">11 Otázky</a></p>
+
+<h2 id="s1">1 · Příběh: hlásič kouře</h2>
+<p>Máš v bytě <b>hlásič kouře</b>. Uvnitř měří, jak moc je ve vzduchu „něco jako kouř“, a když to přeleze nastavenou mez, začne pískat.</p>
+<p>Může se splést dvěma způsoby a oba znáš: <b>píská kvůli připálenému toustu</b> (planý poplach), nebo <b>nepípne, i když hoří</b> (přehlédnutý požár). A požáry jsou naštěstí vzácné.</p>
+<div class="card"><svg id="p1" viewBox="0 0 520 250" role="img" aria-label="Čtyři situace: hoří a píská, hoří a mlčí, nehoří a píská, nehoří a mlčí"></svg></div>
+<div class="scroll"><table><tr><th>U hlásiče</th><th>V machine learningu</th></tr>
+<tr><td>hoří / nehoří (jak to doopravdy je)</td><td><b>skutečná třída</b> y: pozitivní / negativní</td></tr>
+<tr><td>píská / mlčí</td><td><b>predikce</b> ŷ</td></tr>
+<tr><td>jak silný „kouř“ čidlo naměřilo</td><td><b>skóre</b> (jistota modelu)</td></tr>
+<tr><td>mez, od které začne pískat</td><td><b>práh</b> (threshold) t</td></tr>
+<tr><td>jak často v bytě opravdu hoří</td><td><b>prevalence</b> = podíl pozitivních</td></tr>
+<tr><td>číslo, kterým hlásič hodnotíme</td><td><b>metrika</b></td></tr></table></div>
+<p class="small"><b>„Pozitivní“ neznamená dobrý.</b> Pozitivní je to, co hledáme (požár, nemoc, spam).</p>
+
+<h2 id="s2">2 · Matice záměn a metriky</h2>
+<p>Zapiš si <b>10 situací</b>: v 5 opravdu hořelo, v 5 ne. Hlásič dopadl takhle. Tabulce se říká <b>matice záměn</b> (confusion matrix): <b>řádky = skutečnost, sloupce = co řekl model</b>.</p>
+<div class="card"><svg id="cm" viewBox="0 0 520 290" role="img" aria-label="Matice záměn s hodnotami TP 4, FN 1, FP 2, TN 3"></svg></div>
+<div class="scroll"><table><tr><th>Zkratka</th><th>Čti</th><th>U hlásiče</th><th class="num">Počet</th></tr>
+<tr><td><b>TP</b> true positive</td><td>správně pozitivní</td><td>hořelo a pískal</td><td class="num">4</td></tr>
+<tr><td><b>FN</b> false negative</td><td>falešně negativní = <b>chyba II. druhu</b>, přehlédnutí</td><td>hořelo a mlčel</td><td class="num">1</td></tr>
+<tr><td><b>FP</b> false positive</td><td>falešně pozitivní = <b>chyba I. druhu</b>, planý poplach</td><td>nehořelo a pískal</td><td class="num">2</td></tr>
+<tr><td><b>TN</b> true negative</td><td>správně negativní</td><td>nehořelo a mlčel</td><td class="num">3</td></tr></table></div>
+<p class="small">Jak číst zkratku: druhé písmeno = co řekl model (P/N), první = jestli měl pravdu (T/F).</p>
+
+<h3>Všechny metriky na tomhle jednom příkladu</h3>
+<p>Každá metrika je zlomek z téže tabulky a liší se tím, <b>na co se ptá</b>. Klikni na název a uvidíš, která políčka se použijí (v obrázku nahoře).</p>
+<div class="ctl" id="mb"></div>
+<p class="say" id="msay" aria-live="polite"></p>
+<div class="scroll"><table><tr><th>Metrika</th><th>Otázka, na kterou odpovídá</th><th>Vzorec</th><th class="num">Tady</th></tr>
+<tr><td><b>accuracy</b> (přesnost)</td><td>Jak často má pravdu?</td><td>(TP + TN) / všechno</td><td class="num">7/10 = <b>0,70</b></td></tr>
+<tr><td>chybovost</td><td>Jak často se plete?</td><td>1 − accuracy</td><td class="num">0,30</td></tr>
+<tr><td><b>senzitivita</b> = recall = TPR</td><td>Z opravdových požárů, kolik zachytil?</td><td>TP / (TP + FN)</td><td class="num">4/5 = <b>0,80</b></td></tr>
+<tr><td><b>specificita</b></td><td>Z klidných situací, u kolika správně mlčel?</td><td>TN / (TN + FP)</td><td class="num">3/5 = <b>0,60</b></td></tr>
+<tr><td><b>FPR</b> = 1 − specificita</td><td>Z klidných situací, kolikrát planě pískal?</td><td>FP / (FP + TN)</td><td class="num">2/5 = 0,40</td></tr>
+<tr><td><b>precision</b> = PPV</td><td>Když pískne, jak často opravdu hoří?</td><td>TP / (TP + FP)</td><td class="num">4/6 = <b>0,67</b></td></tr>
+<tr><td><b>NPV</b></td><td>Když mlčí, jak často opravdu nehoří?</td><td>TN / (TN + FN)</td><td class="num">3/4 = 0,75</td></tr>
+<tr><td><b>F1</b> = Dice</td><td>Jedno číslo za precision a recall dohromady</td><td>2·TP / (2·TP + FP + FN)</td><td class="num">8/11 = <b>0,73</b></td></tr></table></div>
+
+<h3>F1 po kouscích</h3>
+<div class="f"><math><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mo>·</mo><mfrac><mrow><mtext>precision</mtext><mo>·</mo><mtext>recall</mtext></mrow><mrow><mtext>precision</mtext><mo>+</mo><mtext>recall</mtext></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>T</mi><mi>P</mi></mrow><mrow><mn>2</mn><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mo>|</mo><mi>X</mi><mo>∩</mo><mi>Y</mi><mo>|</mo></mrow><mrow><mo>|</mo><mi>X</mi><mo>|</mo><mo>+</mo><mo>|</mo><mi>Y</mi><mo>|</mo></mrow></mfrac></math></div>
+<p>F1 je <b>harmonický průměr</b> precision a recall: je nízký, jakmile je nízké aspoň jedno z nich. Poslední tvar je Dice pro obrázky: X a Y jsou dvě oblasti (skutečná maska a maska od modelu) a ∩ je jejich překryv. V F1 <b>vůbec nevystupuje TN</b>.</p>
+<p class="def"><b>Sama žádná nestačí.</b> Hlásič, který píská <b>pořád</b>, má senzitivitu 1 (nic nepřehlédne). V našem příkladu by měl precision 5/10 a F1 = 10/15 = 0,67. A když by hořelo jen v 5 % případů, jeho F1 spadne zhruba na 0,10.</p>
+<details class="ask"><summary>Zkus si: co víc vadí u screeningu rakoviny, FP, nebo FN? Kterou metriku tedy hlídáš?</summary><p>FN (přehlédnutý nemocný). Hlídám senzitivitu (recall).</p></details>
+<details class="ask"><summary>Zkus si: spam filtr občas hodí důležitý mail do spamu. Kterou metriku to kazí?</summary><p>Pozitivní je spam, důležitý mail ve spamu je FP, takže klesá precision (a specificita).</p></details>
+
+<h2 id="s3">3 · Práh: jak citlivý hlásič chceš</h2>
+<p>Model obvykle nevydá rovnou „ano/ne“, ale <b>skóre</b>. Třídu z něj udělá až <b>práh</b> t: skóre nad t = pozitivní. Posunutím prahu dostaneš z <b>jednoho modelu</b> jiné chyby.</p>
+<p class="small">Kde se skóre bere: logistická regrese a neuronová síť = výstup sigmoidy nebo softmaxu (číslo 0 až 1) · random forest = podíl stromů pro třídu · k-NN = podíl sousedů · SVM = vzdálenost od hranice · naive Bayes = posteriorní pravděpodobnost.</p>
+<h3>Zkus si to</h3>
+<ol><li>Táhni práh t doprava a doleva. Sleduj, jak se mění TP, FP, FN, TN a jak se bod hýbe po křivce vpravo (tu rozebereme v části 4).</li>
+<li>Nech prevalenci <b>5 %</b> a klikni na tři tlačítka. Všimni si, že „nejvyšší accuracy“ najde jen čtvrtinu požárů.</li>
+<li>Posuň prevalenci na <b>50 %</b> a pak na <b>1 %</b>. Senzitivita a specificita se nehnou, ale precision ano.</li></ol>
+<div class="card"><svg id="dens" viewBox="0 0 520 220" role="img" aria-label="Rozdělení skóre negativních a pozitivních a svislý práh" style="touch-action:none"></svg>
+<div class="ctl"><label>práh t <input type="range" id="t" min="-2" max="4" step="0.02" value="1"><b id="tv"></b></label><label>prevalence <input type="range" id="prev2" min="1" max="50" step="1" value="5"><b id="pv"></b></label></div>
+<div class="ctl" id="op"><button data-o="acc">nejvyšší accuracy</button><button data-o="j">Youdenovo J</button><button data-o="se">senzitivita 95 %</button></div>
+<div class="two"><div class="scroll"><table id="cmt"></table></div><svg id="roc" viewBox="0 0 300 290" role="img" aria-label="ROC křivka s bodem pro zvolený práh" style="max-width:340px"></svg></div>
+<div class="nums"><div style="--c:var(--bias)"><b id="mse"></b><span>senzitivita</span></div><div style="--c:var(--var)"><b id="msp"></b><span>specificita</span></div><div style="--c:var(--noise)"><b id="mpr"></b><span>precision</span></div><div style="--c:var(--focus)"><b id="mf1"></b><span>F1</span></div></div>
+<p class="say" id="tsay" aria-live="polite"></p>
+<p class="small">1000 situací, skóre „klid“ má tvar kopce se středem 0, skóre „požár“ se středem 1,8 (stejný model jako ve Slides, snímky 16–19). Počty jsou zaokrouhlené.</p></div>
+
+<h3>Kde práh nastavit</h3>
+<p><b>Práh 0,5 je zvyk, ne pravidlo.</b> Je to rozhodnutí o tom, <b>co která chyba stojí</b>, a vybírá se na <b>validačních datech</b> (odložených na rozhodování), nikdy na testovacích.</p>
+<div class="scroll"><table><tr><th>Způsob</th><th>Co dělá</th><th>Ve Slides (prevalence 5 %)</th></tr>
+<tr><td><b>Nejvyšší accuracy</b></td><td>FP i FN stojí stejně</td><td>t = 2,54, accuracy 0,956, ale najde jen 23 % pozitivních</td></tr>
+<tr><td><b>Youdenovo J</b> = TPR − FPR</td><td>bod ROC nejdál od úhlopříčky; na prevalenci nezávisí</td><td>t = 0,90, senzitivita = specificita = 0,82</td></tr>
+<tr><td><b>Požadovaná senzitivita</b></td><td>„smím přehlédnout nejvýš 5 %“</td><td>t = 0,16, zaplatím FPR = 0,44</td></tr></table></div>
+<p>Když znáš ceny chyb a skóre je opravdová pravděpodobnost, práh je t = c<sub>FP</sub> / (c<sub>FP</sub> + c<sub>FN</sub>). Je-li přehlédnutí 9× dražší než planý poplach, t = 1 / (1 + 9) = 0,1.</p>
+
+<h2 id="s4">4 · ROC křivka a AUC</h2>
+<div class="def"><b>ROC křivka</b> ukazuje <b>všechny prahy najednou</b>: pro každý práh jeden bod (vodorovně FPR = plané poplachy, svisle TPR = zachycené požáry). Body se spojí.</div>
+<ul><li>Práh nahoře (nic nehlásí) = bod (0, 0). Práh dole (hlásí vše) = bod (1, 1).</li>
+<li><b>Dokonalý</b> model projde bodem (0, 1) vlevo nahoře. <b>Náhodný</b> leží na úhlopříčce.</li>
+<li>Celá křivka je <b>jeden model</b>. Práh jen vybírá bod na ní. Proto se jí modely porovnávají.</li></ul>
+<h3>Sestroj ji ručně</h3>
+<p>Postup: spočítej skóre všech vzorků → seřaď → každé skóre zkus jako práh → spočítej TPR a FPR → zakresli a spoj. Osm vzorků, 4 požáry (●) a 4 klidné (○), seřazené od nejvyššího skóre:</p>
+<div class="card"><svg id="hroc" viewBox="0 0 520 330" role="img" aria-label="Osm vzorků seřazených podle skóre a schodovitá ROC křivka"></svg>
+<div class="ctl"><button id="hn">Sniž práh o jeden vzorek</button><button id="hr">Znovu</button></div><p class="say" id="hsay" aria-live="polite"></p></div>
+<p>Pravidlo pro kreslení: <b>každý pozitivní = krok nahoru, každý negativní = krok doprava.</b></p>
+
+<h3>AUC: plocha pod křivkou</h3>
+<div class="f"><math><mi>AUC</mi><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>TPR</mi><mo>(</mo><mi>FPR</mi><mo>)</mo><mspace width=".3em"/><mi>d</mi><mo>(</mo><mi>FPR</mi><mo>)</mo><mo>=</mo><mi>Pr</mi><mo>(</mo><mi>s</mi><mo>(</mo><msup><mi mathvariant="bold">x</mi><mo>+</mo></msup><mo>)</mo><mo>&gt;</mo><mi>s</mi><mo>(</mo><msup><mi mathvariant="bold">x</mi><mo>−</mo></msup><mo>)</mo><mo>)</mo></math></div>
+<p>Integrál je jen „plocha pod křivkou“. Druhá půlka je to hlavní a umět ji říct: <b>AUC = pravděpodobnost, že náhodně vybraný pozitivní dostane vyšší skóre než náhodně vybraný negativní.</b> (s = skóre, x⁺ pozitivní vzorek, x⁻ negativní.)</p>
+<p><b>Ověření na osmi vzorcích:</b> všech dvojic (požár, klid) je 4 × 4 = 16. Skóre požárů 0,9 · 0,8 · 0,6 · 0,4, klidných 0,7 · 0,5 · 0,3 · 0,1. Požár vyhraje ve 4 + 4 + 3 + 2 = 13 dvojicích, takže AUC = 13/16 = <b>0,81</b>. Stejně vyjde plocha pod schody.</p>
+<p>0,5 = hádání, 1 = dokonalé oddělení, pod 0,5 = skóre má obrácené znaménko.</p>
+<div class="card"><p class="small">Losuj dvojice z hlásiče z části 3 a sleduj, k čemu se blíží podíl výher:</p>
+<div class="ctl"><button id="d1">Vylosuj dvojici</button><button id="d100">100 dvojic</button><button id="d0">Smazat</button></div><p class="say" id="asay" aria-live="polite"></p></div>
+
+<h3>Kalibrace: je skóre opravdu pravděpodobnost?</h3>
+<p><b>Kalibrovaný</b> model: ze všech situací, kterým dal 0,8, je jich opravdu asi 80 % pozitivních. AUC tohle <b>nevidí</b>: jde mu jen o pořadí. Když všechny pravděpodobnosti „přiostřím“ směrem k 0 a 1, pořadí i AUC zůstanou, ale čísla přestanou platit.</p>
+<div class="card"><svg id="cal" viewBox="0 0 520 340" role="img" aria-label="Reliability diagram: kalibrovaný model leží na úhlopříčce, přesebevědomý ne"></svg>
+<div class="key"><span><i style="border-color:var(--noise)"></i>kalibrovaný</span><span><i style="border-color:var(--bias)"></i>přesebevědomý</span></div></div>
+<p><b>Reliability diagram:</b> předpovědi rozdělíš do přihrádek a proti průměrné předpovědi vyneseš skutečný podíl pozitivních. Úhlopříčka = ideál. <b>Brier skóre</b> to shrne číslem:</p>
+<div class="f"><math><mi>Brier</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><msub><mover><mi>p</mi><mo>^</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></math></div>
+<p>Je to MSE mezi pravděpodobností p̂ a štítkem 0/1, menší je lepší. Příklad: p̂ = 0,9 · 0,8 · 0,3 a y = 1 · 0 · 0 dá (0,01 + 0,64 + 0,09)/3 = 0,25. Ve Slides: kalibrovaný 0,133, přesebevědomý 0,153. Náprava: přídavná kalibrace na validačních datech (Platt scaling nebo isotonická regrese). Neuronové sítě a boostované stromy bývají přesebevědomé.</p>
+
+<h2 id="s5">5 · Metriky pro regresi</h2>
+<p>Když model předpovídá <b>číslo</b> (teplotu v místnosti), chyba u jednoho vzorku je e<sub>i</sub> = ŷ<sub>i</sub> − y<sub>i</sub>.</p>
+<div class="f"><math><mi>MSE</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>e</mi><mi>i</mi><mn>2</mn></msubsup><mo>,</mo><mspace width=".8em"/><mi>MAE</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo>|</mo><msub><mi>e</mi><mi>i</mi></msub><mo>|</mo><mo>,</mo><mspace width=".8em"/><mi>RMSE</mi><mo>=</mo><msqrt><mi>MSE</mi></msqrt></math></div>
+<div class="card"><svg id="pen" viewBox="0 0 520 260" role="img" aria-label="Trest za chybu: lineární pro MAE, kvadratický pro MSE"></svg></div>
+<ul><li><b>MSE</b> trestá velké chyby <b>kvadraticky</b>, takže je citlivá na odlehlé hodnoty. Chyba 10 váží jako sto chyb velikosti 1.</li>
+<li><b>MAE</b> trestá lineárně, odlehlé hodnoty ji rozhodí méně.</li>
+<li><b>RMSE</b> má stejné jednotky jako y (°C), dá se přímo přečíst.</li></ul>
+<p class="small">Zápis normami z A1: MAE = ‖e‖₁/n, MSE = ‖e‖₂²/n, RMSE = ‖e‖₂/√n, obecně ‖e‖<sub>p</sub><sup>p</sup>/n. Číslo p nastavuje, jak drahá je velká chyba.</p>
+<p><b>Ručně (Slides):</b> y = [3; −0,5; 2; 7; 4,2], ŷ = [2,5; 0; 2,1; 7,8; 3,5], chyby e = [−0,5; 0,5; 0,1; 0,8; −0,7].<br>MSE = 1,64/5 = <b>0,328</b> · MAE = 2,6/5 = <b>0,52</b> · RMSE = <b>0,573</b>.</p>
+<h3>R²: o kolik jsem lepší než hádat průměr</h3>
+<div class="f"><math><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mi>SSE</mi><mi>SST</mi></mfrac></math></div>
+<p>Nahoře chyba mého modelu (SSE), dole chyba hloupého modelu, který vždycky řekne průměr ȳ (SST). <b>1</b> = dokonalé, <b>0</b> = stejně dobré jako průměr, <b>záporné</b> = horší než průměr (na testovacích datech se to stává). V příkladu nahoře: ȳ = 3,14, SST = 30,59, takže R² = 1 − 1,64/30,59 ≈ <b>0,95</b>.</p>
+<div class="card"><svg id="r2" viewBox="0 0 520 220" role="img" aria-label="Stejná přímka na málo a hodně zašuměných datech s různým R na druhou"></svg></div>
+
+<h2 id="s6">6 · Víc tříd: multiclass × multilabel</h2>
+<div class="two"><div class="card"><p><b>Multiclass:</b> z K tříd platí <b>právě jedna</b>. Hlásič řekne: požár, <i>nebo</i> toast, <i>nebo</i> pára. Zápis one-hot y = [0, 1, 0]. Síť končí <b>softmaxem</b> (pravděpodobnosti se sčítají do 1).</p><p class="small">Typ nádoru na MRI, stupeň retinopatie.</p></div>
+<div class="card"><p><b>Multilabel:</b> platit může <b>žádný, jeden i víc</b> štítků. Hlásič s více čidly: kouř <i>a</i> CO <i>a</i> vysoká teplota. Zápis multi-hot y = [1, 0, 1]. Síť má <b>K nezávislých sigmoid</b>.</p><p class="small">Štítky obrázku (kočka, venku, noc), souběžné nemoci pacienta.</p></div></div>
+<h3>Jak z metrik po třídách udělat jedno číslo</h3>
+<p>Každou třídu postupně beru jako „pozitivní“ a ostatní jako „negativní“, spočítám TP, FP, FN, a pak je nějak sloučím.</p>
+<div class="mem"><div style="--c:var(--bias)"><b>Macro</b><span>Metrika pro každou třídu zvlášť, pak obyčejný průměr. Malá třída váží stejně jako velká.</span></div><div style="--c:var(--var)"><b>Weighted</b><span>Jako macro, ale průměr vážený počtem vzorků třídy (support).</span></div><div style="--c:var(--noise)"><b>Micro</b><span>Nejdřív sečtu TP, FP, FN všech tříd, pak jeden výpočet. Rozhodují velké třídy.</span></div></div>
+<p>Příklad ze Slides: 10 obrázků, třídy letadlo, loď, auto. Klikni do políčka matice a sleduj, co udělají tři průměry. Loď má jediný vzorek, a přesto v macro váží třetinu.</p>
+<div class="card"><div class="scroll"><table id="mc"></table></div>
+<div class="ctl"><button id="mcm">klik přidává</button><button id="mcr">příklad ze Slides</button></div>
+<div class="scroll"><table id="mct"></table></div>
+<div class="nums" style="grid-template-columns:repeat(4,1fr)"><div style="--c:var(--bias)"><b id="ma"></b><span>macro F1</span></div><div style="--c:var(--var)"><b id="we"></b><span>weighted F1</span></div><div style="--c:var(--noise)"><b id="mi"></b><span>micro F1</span></div><div style="--c:var(--ink)"><b id="ac"></b><span>accuracy</span></div></div></div>
+<p class="def">U multiclass s jedním štítkem je <b>micro F1 = accuracy</b>. Vždycky řekni, které průměrování hlásíš, jinak číslo F1 nic neznamená.</p>
+<h3>Navíc pro multilabel</h3>
+<div class="scroll"><table><tr><th>vzorek</th><th>pravda [kouř, teplo, CO]</th><th>model</th><th>celý řádek dobře?</th></tr>
+<tr><td>1</td><td>[1, 0, 1]</td><td>[1, 0, 1]</td><td>ano</td></tr><tr><td>2</td><td>[0, 1, 0]</td><td>[0, 1, <b>1</b>]</td><td>ne</td></tr><tr><td>3</td><td>[1, 1, 0]</td><td>[1, <b>0</b>, 0]</td><td>ne</td></tr><tr><td>4</td><td>[0, 0, 0]</td><td>[0, 0, 0]</td><td>ano</td></tr></table></div>
+<ul><li><b>Subset accuracy</b> (exact match): podíl vzorků, kde sedí <b>všechny</b> štítky: 2/4 = 0,5. Velmi přísná.</li>
+<li><b>Hamming loss:</b> podíl špatných políček: 2/12 = 0,17. Menší je lepší. Mírná, a když jsou štítky vzácné, klame jako accuracy.</li>
+<li><b>Micro F1</b> (TP 4, FP 1, FN 1) = 8/10 = 0,80. <b>Macro F1</b> (kouř 1, teplo 0,67, CO 0,67) = 0,78.</li></ul>
+
+<h2 id="s7">7 · Nevyvážené třídy</h2>
+<p>Požáry jsou vzácné. Máš 1000 situací a jen <b>50</b> z nich je požár (prevalence 5 %).</p>
+<div class="card"><svg id="par" viewBox="0 0 520 250" role="img" aria-label="Dvě matice záměn: model, který nikdy nehlásí, a skutečný klasifikátor"></svg></div>
+<p class="def"><b>Accuracy paradox:</b> hlásič, který <b>nikdy nepískne</b>, má accuracy 0,95, a přitom nezachytí nic. Skutečný hlásič má jen 0,84, ale najde 78 % požárů. Accuracy vybere ten špatný, <b>macro F1</b> (0,49 × 0,62) ten správný.</p>
+<p>Proč klesá precision u vzácné třídy: i malý podíl planých poplachů je z obrovského množství klidných situací hodně kusů. Zkus v <a href="#s3">části 3</a> prevalenci 1 %. (Je to Bayesovo pravidlo z přednášky 1.)</p>
+<h3>Při vyhodnocení</h3>
+<ul><li>Hlas <b>macro nebo weighted F1</b>, precision a recall vzácné třídy, ne jen accuracy.</li>
+<li>Ukaž <b>normalizovanou matici záměn</b> (v procentech řádku) a vždy napiš <b>prevalenci</b>.</li></ul>
+<h3>Při trénování</h3>
+<ul><li><b>Váhy tříd</b> (class weights, cost-sensitive loss): chyba na vzácné třídě se v lossu počítá víckrát. Levné a nemění velikost dat.</li>
+<li><b>Resampling:</b> upravíš poměr tříd v <b>trénovacích</b> datech.</li></ul>
+<div class="card"><svg id="res" viewBox="0 0 520 400" role="img" aria-label="Původní data, náhodný oversampling, SMOTE a undersampling"></svg>
+<div class="ctl"><button id="resn">Vylosuj znovu</button></div></div>
+<div class="scroll"><table><tr><th></th><th>Oversampling (přidávám vzácné)</th><th>Undersampling (ubírám časté)</th></tr>
+<tr><td><b>Jak</b></td><td>náhodné kopie (nejčastější) · <b>SMOTE, ADASYN</b>: nové body na úsečkách mezi sousedy · <b>augmentace</b>: otočení, šum (SMOTE pro obrazy a signály)</td><td>náhodné vyřazení (nejčastější) · čisticí pravidla: Tomek links, ENN, NearMiss, ClusterCentroids</td></tr>
+<tr><td><b>Plus</b></td><td>nic nezahodím, roste recall</td><td>rychlejší, může odstranit šum u hranice</td></tr>
+<tr><td><b>Minus</b></td><td>přeučení na kopiích, umělé artefakty</td><td>zahazuju informaci, hrozí podučení</td></tr>
+<tr><td><b>Kdy</b></td><td>vzácná třída je opravdu malá</td><td>častá třída je obrovská nebo je trénování drahé</td></tr></table></div>
+<p class="def"><b>Vzorkování jen na trénovacích datech</b>, uvnitř každého foldu cross-validace (A4). Validační a testovací data musí zůstat v původním poměru, jinak měříš svět, který neexistuje. Při dělení se třídy navíc <b>stratifikují</b> (stejný poměr ve všech částech).</p>
+<details class="ask"><summary>Zkus si: kolega udělal SMOTE na všech datech a pak rozdělil na trénink a test. Co je špatně?</summary><p>Umělé body z testu (nebo jejich sousedé) se dostaly do tréninku. Je to únik informace (data leakage) a výsledek je nadhodnocený.</p></details>
+
+<h2 id="s8">8 · Loss × metrika</h2>
+<div class="scroll"><table><tr><th></th><th>Loss (trénování)</th><th>Metrika (hodnocení)</th></tr>
+<tr><td><b>Kdo ji používá</b></td><td>optimalizátor, v každém kroku</td><td>ty, na validačních a testovacích datech</td></tr>
+<tr><td><b>Musí být</b></td><td>derivovatelná, po vzorcích</td><td>to, na čem v úloze záleží</td></tr>
+<tr><td><b>Příklady</b></td><td>cross-entropy, MSE, hinge</td><td>accuracy, F1, AUC, Dice, MAE</td></tr></table></div>
+<p>Proč se liší: accuracy je <b>schodek</b> (gradient skoro všude nula), F1 a AUC se počítají z celé sady najednou. Trénuje se tedy na hladké náhradě a hlásí se metrika (A2). U regrese s MSE se shodují. Pravidlo: <b>nejdřív zvol metriku podle úlohy, pak loss, který ji tlačí.</b></p>
+<h3>Kterou metriku bys zvolil?</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="a">Accuracy</button><button data-a="r">Recall (senzitivita)</button><button data-a="p">Precision</button><button data-a="f">Macro F1</button><button data-a="m">MAE</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2 id="s9">9 · Obrázky na papír</h2>
+<div class="ctl" id="tabs"><button data-d="0">A · Matice záměn</button><button data-d="1">B · Práh</button><button data-d="2">C · ROC</button><button data-d="3">D · Průměrování</button></div>
+<div class="card"><svg id="draw" viewBox="0 0 520 360" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2 id="s10">10 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<ol class="oral">
+<li><b>Proč metriky.</b><p class="say2">Potřebuju číslo, které říká, jak špatné predikce jsou, a to na datech, která model neviděl. Trénuju na loss, ale hlásím metriku, protože loss musí být derivovatelný a metrika má odpovídat úloze.</p></li>
+<li><b>Matice záměn</b> (kresba A).<p class="say2">Řádky skutečnost, sloupce predikce. Z ní accuracy, senzitivita, specificita, precision, NPV a F1, což je harmonický průměr precision a recall, v segmentaci Dice.</p></li>
+<li><b>Práh, ROC, AUC</b> (kresby B a C).<p class="say2">Model dává skóre a práh z něj udělá třídu. ROC je TPR proti FPR přes všechny prahy. AUC je pravděpodobnost, že náhodný pozitivní má vyšší skóre než náhodný negativní. Práh volím podle ceny chyb na validačních datech, třeba Youdenovo J.</p></li>
+<li><b>Kalibrace.</b><p class="say2">Vysoké AUC neznamená dobré pravděpodobnosti. To ukáže reliability diagram nebo Brier skóre.</p></li>
+<li><b>Regrese.</b><p class="say2">MSE trestá velké chyby kvadraticky, MAE lineárně, RMSE je v jednotkách výstupu a R² srovnává model s předpovědí průměrem.</p></li>
+<li><b>Víc tříd</b> (kresba D).<p class="say2">Multiclass má jednu správnou třídu, multilabel jich může mít víc. Macro dává třídám stejnou váhu, weighted váží počtem, micro sčítá všechna rozhodnutí.</p></li>
+<li><b>Nevyváženost.</b><p class="say2">Accuracy klame: model, který nikdy nehlásí, má 95 procent. Hodnotím macro F1 a recall, při trénování dám váhy tříd nebo převzorkuju, ale jen trénovací data.</p></li></ol>
+
+<h2 id="s11">11 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2 id="s12">12 · Kde se dá uklouznout</h2>
+<ul>
+<li><b>Řádky × sloupce.</b> Ve Slides jsou řádky skutečnost a sloupce predikce, některé knihy to mají obráceně. Vždy si osy popiš.</li>
+<li><b>Precision × recall:</b> precision se dělí tím, co <b>řekl model</b> (sloupec), recall tím, co je <b>doopravdy</b> (řádek).</li>
+<li><b>ROC nezávisí na prevalenci, precision a accuracy ano.</b> Proto pěkná ROC nezaručí použitelný model na vzácnou třídu.</li>
+<li><b>Macro × weighted při nevyváženosti:</b> snímek 24 doporučuje weighted jako „good default“, ale velké třídy v něm převáží. Chceš-li hlídat vzácnou třídu, řekni macro.</li>
+<li><b>Práh se neladí na testu.</b></li>
+<li><b>Accuracy 0,95</b> bez prevalence neznamená nic.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 2 (snímky 12–28). Příběh s hlásičem, příklad s osmi vzorky a ROC po krocích, obrázek kalibrace (ilustrační tvar), multilabel příklad, obrázek resamplingu a kvízy jsou vlastní. Deset vzorků (TP 4, FP 2, FN 1, TN 3), regresní čísla, tříděný příklad letadlo/loď/auto, prahy a paradox 1000/50 jsou ze Slides.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=2)=>v.toFixed(d).replace('.',',').replace('-','−');
+const L=(x1,y1,x2,y2,c='--ink',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="2" ${o}/>`;
+const T=(x,y,t,a='middle',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const C_=(x,y,r,c,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(${c})" ${o}/>`;
+const R_=(x,y,w,h,c='--ink2',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="var(${c})" stroke-width="2" ${o}/>`;
+const P_=(d,c,w=2.5,o='')=>`<path d="${d}" fill="none" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+const AR=(x1,y1,x2,y2,c='--ink',w=2)=>{const a=Math.atan2(y2-y1,x2-x1),p=(d,s)=>(x2-d*Math.cos(a+s)).toFixed(1)+' '+(y2-d*Math.sin(a+s)).toFixed(1);return `<path d="M${x1} ${y1}L${(x2-6*Math.cos(a)).toFixed(1)} ${(y2-6*Math.sin(a)).toFixed(1)}" stroke="var(${c})" stroke-width="${w}" fill="none"/><path d="M${x2} ${y2}L${p(12,.45)}L${p(12,-.45)}Z" fill="var(${c})"/>`};
+const TRI=(x,y,r,c,o='')=>`<path d="M${x} ${y-r*1.2}L${x+r*1.1} ${y+r*.8}L${x-r*1.1} ${y+r*.8}Z" fill="var(${c})" ${o}/>`;
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+/* bod v souřadnicích viewBoxu z události ukazatele */
+const svgPt=(s,e)=>{const p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(s.getScreenCTM().inverse());return[q.x,q.y]};
+/* písmo v grafech: na úzkém displeji se zvětší, aby nekleslo pod 11 px */
+function fitText(){document.querySelectorAll('svg[viewBox]').forEach(s=>{const w=s.viewBox.baseVal.width,c=s.getBoundingClientRect().width;if(c)s.style.setProperty('--fs',Math.max(14,11.3*w/c).toFixed(1)+'px')})}
+addEventListener('resize',fitText);addEventListener('load',fitText);document.addEventListener('toggle',fitText,true);
+/* kreslení po tazích */
+function drawing(DR){let di=0,ds=1;const r=()=>{const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').innerHTML=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+ $('next').onclick=()=>{ds++;r()};$('prev').onclick=()=>{ds--;r()};$('all').onclick=()=>{ds=DR[di].length;r()};$('tabs').onclick=e=>{const d=e.target.dataset.d;if(d!=null){di=+d;ds=1;r()}};r()}
+/* případy „poznej, co to je" */
+function quiz(Q){let i=0;const show=()=>{$('qz').innerHTML=Q[i][0];$('qzs').textContent='Vyber odpověď.'};
+ $('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){i=(i+1)%Q.length;show()}else if(a)$('qzs').innerHTML=(a==Q[i][1]?'<b>Správně.</b> ':'<b>Ne.</b> ')+Q[i][2]};show()}
+/* otázky zkoušejících */
+function cards(C,KEY){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: <a href="#${c[2]}">${c[3]}</a></p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=R.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`};
+ $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+
+const PATH=a=>a.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+const box=(x,y,w,h,fill,op,stroke='--ink2',sw=1.5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="var(${fill})" fill-opacity="${op}" stroke="var(${stroke})" stroke-width="${sw}"/>`;
+/* --- ctyri situace --- */
+(()=>{let h=T(195,22,'píská')+T(405,22,'mlčí')+T(10,85,'hoří','start','class="b"')+T(10,185,'nehoří','start','class="b"');
+ const c=[[95,34,'--noise','trefa','TP'],[305,34,'--bias','přehlédnutý požár','FN'],[95,134,'--bias','planý poplach','FP'],[305,134,'--noise','klid','TN']];
+ for(const[x,y,col,a,b]of c)h+=box(x,y,200,90,col,.18,col,2)+T(x+100,y+40,a)+T(x+100,y+68,b,'middle','class="b"');$('p1').innerHTML=h})();
+/* --- matice 10 --- */
+const CELL={TP:[150,70,4],FN:[330,70,1],FP:[150,170,2],TN:[330,170,3]};
+const MET={acc:['accuracy',['TP','TN'],['TP','TN','FP','FN'],'(4 + 3) / 10 = 0,70: diagonála ku všemu.'],
+se:['senzitivita',['TP'],['TP','FN'],'4 / (4 + 1) = 0,80: jen řádek „hoří“.'],
+sp:['specificita',['TN'],['TN','FP'],'3 / (3 + 2) = 0,60: jen řádek „nehoří“.'],
+fpr:['FPR',['FP'],['FP','TN'],'2 / (2 + 3) = 0,40: řádek „nehoří“, ta druhá část.'],
+pr:['precision',['TP'],['TP','FP'],'4 / (4 + 2) = 0,67: jen sloupec „píská“.'],
+npv:['NPV',['TN'],['TN','FN'],'3 / (3 + 1) = 0,75: jen sloupec „mlčí“.'],
+f1:['F1',['TP'],['TP','FP','FN'],'2·4 / (2·4 + 2 + 1) = 8/11 = 0,73: TN se vůbec nepočítá.']};
+function cm(k){const m=k?MET[k]:null;let h=T(330,22,'co řekl model (ŷ)','middle','class="t2"')+T(240,56,'píská','middle','class="b"')+T(420,56,'mlčí','middle','class="b"')+T(8,112,'hoří','start','class="b"')+T(8,212,'nehoří','start','class="b"')+T(8,56,'skutečnost','start','class="t2"');
+ for(const[n,[x,y,v]]of Object.entries(CELL)){const num=m&&m[1].includes(n),den=m&&m[2].includes(n),ok=n[0]=='T';h+=box(x,y,180,92,num?'--focus':ok?'--noise':'--bias',num?.38:(m&&!den?.03:.14),den?'--focus':'--line',den?4:1.5)+T(x+90,y+38,n,'middle','class="b"')+T(x+90,y+70,v,'middle','style="font-size:30px"')}
+ if(m)h+=T(330,286,'výplň = čitatel, rámeček = jmenovatel','middle','class="t2"');$('cm').innerHTML=h;
+ $('msay').textContent=m?`${m[0]} = ${m[3]}`:'Klikni na některou metriku.';document.querySelectorAll('#mb button').forEach(b=>b.classList.toggle('on',b.dataset.m==k));fitText()}
+$('mb').innerHTML=Object.entries(MET).map(([k,v])=>`<button data-m="${k}">${v[0]}</button>`).join('');$('mb').onclick=e=>{if(e.target.dataset.m)cm(e.target.dataset.m)};cm('acc');
+/* --- prah --- */
+const D=1.8,pdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+function Phi(x){const t=1/(1+.2316419*Math.abs(x)),p=pdf(x)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>0?1-p:p}
+const tpr=t=>1-Phi(t-D),fpr=t=>1-Phi(t);
+const SX=s=>20+(s+2.6)*66,SY=v=>185-v*380,RX=v=>45+v*235,RY=v=>240-v*220;
+let tx=null;
+function thr(){const t=tx??+$('t').value,pi=+$('prev2').value/100,P=Math.round(1000*pi),N=1000-P,TP=Math.round(tpr(t)*P),FP=Math.round(fpr(t)*N),FN=P-TP,TN=N-FP;
+ const dens=(m,col)=>{const pts=(a,b)=>Array.from({length:81},(_,i)=>{const s=a+(b-a)*i/80;return[SX(s),SY(pdf(s-m))]});const a=Math.max(t,-2.6);return`<path d="M${SX(a)} ${SY(0)}L${PATH(pts(a,4.6)).slice(1)}L${SX(4.6)} ${SY(0)}Z" fill="var(${col})" opacity=".3"/>`+P_(PATH(pts(-2.6,4.6)),col,2.5)};
+ $('dens').innerHTML=L(20,185,500,185)+dens(0,'--var')+dens(D,'--bias')+L(SX(t),25,SX(t),192,'--ink','style="stroke-width:3"')+T(SX(t),18,'práh t = '+cz(t,2),'middle','class="b"')+T(SX(-.9),50,'klid','middle','style="fill:var(--var)"')+T(SX(2.9),50,'požár','middle','style="fill:var(--bias)"')+T(SX(-2),210,'← mlčí','middle','class="t2"')+T(SX(3.9),210,'píská →','middle','class="t2"')+T(SX(1),210,'skóre','middle','class="t2"');
+ $('cmt').innerHTML=`<tr><th></th><th class="num">píská</th><th class="num">mlčí</th></tr><tr><th>hoří (${P})</th><td class="num">TP ${TP}</td><td class="num">FN ${FN}</td></tr><tr><th>nehoří (${N})</th><td class="num">FP ${FP}</td><td class="num">TN ${TN}</td></tr><tr><th>accuracy</th><td class="num" colspan="2"><b>${cz((TP+TN)/1000,3)}</b></td></tr>`;
+ let h=L(45,240,280,240)+L(45,240,45,20)+L(45,240,280,20,'--line','stroke-dasharray="5 4"')+P_(PATH(Array.from({length:141},(_,i)=>{const s=6-i*.07;return[RX(fpr(s)),RY(tpr(s))]})),'--ink',3)+C_(RX(fpr(t)),RY(tpr(t)),8,'--focus','stroke="var(--card)" stroke-width="2"')+T(162,272,'FPR →','middle','class="t2"')+`<text class="t2" x="18" y="130" text-anchor="middle" transform="rotate(-90 18 130)">TPR →</text>`+T(45,260,'0','middle','class="t2"')+T(280,260,'1','middle','class="t2"')+T(36,26,'1','end','class="t2"')+T(225,200,'AUC 0,90','middle','class="t2"');$('roc').innerHTML=h;
+ const se=TP/P,sp=TN/N,pr=TP+FP?TP/(TP+FP):0;$('mse').textContent=cz(se,2);$('msp').textContent=cz(sp,2);$('mpr').textContent=TP+FP?cz(pr,2):'–';$('mf1').textContent=cz(2*TP/(2*TP+FP+FN),2);$('tv').textContent=cz(t,2);$('pv').textContent=$('prev2').value+' %';
+ $('tsay').textContent=TP+FP?`Z ${TP+FP} pískání je ${TP} skutečných požárů. Přehlédnuto ${FN} požárů, planých poplachů ${FP}.`:`Nepíská nikdy: ${FN} přehlédnutých požárů, žádný planý poplach.`;fitText()}
+$('t').oninput=$('prev2').oninput=()=>{tx=null;thr()};
+$('op').onclick=e=>{const o=e.target.dataset.o;if(!o)return;const pi=+$('prev2').value/100;tx=o=='acc'?Math.min(4,D/2+Math.log((1-pi)/pi)/D):o=='j'?D/2:D-1.6448536;$('t').value=tx;thr()};
+let drag=false;const dmv=e=>{if(drag){tx=null;$('t').value=(svgPt($('dens'),e)[0]-20)/66-2.6;thr()}};$('dens').onpointerdown=e=>{drag=true;$('dens').setPointerCapture(e.pointerId);dmv(e)};$('dens').onpointermove=dmv;$('dens').onpointerup=$('dens').onpointercancel=()=>drag=false;thr();
+/* --- rucni ROC --- */
+const H=[[.9,1],[.8,1],[.7,0],[.6,1],[.5,0],[.4,1],[.3,0],[.1,0]];let hk=0;
+function hroc(){const X=v=>170+v*200,Y=v=>290-v*180;let h='';H.forEach(([s,y],i)=>{const x=35+i*64;h+=y?C_(x,35,13,'--bias'):C_(x,35,12,'--card','stroke="var(--var)" stroke-width="3"');if(i<hk)h+=`<circle cx="${x}" cy="35" r="19" fill="none" stroke="var(--focus)" stroke-width="2.5"/>`;h+=T(x,78,cz(s,1),'middle','class="t2"')});
+ const bx=3+hk*64;h+=L(bx,8,bx,88,'--focus','style="stroke-width:3"');
+ h+=L(X(0),Y(0),X(1),Y(0))+L(X(0),Y(0),X(0),Y(1))+L(X(0),Y(0),X(1),Y(1),'--line','stroke-dasharray="5 4"');
+ const pts=[[0,0]];let tp=0,fp=0;H.slice(0,hk).forEach(([s,y])=>{y?tp++:fp++;pts.push([fp/4,tp/4])});
+ if(hk==8)h+=`<path d="${PATH(pts.map(([a,b])=>[X(a),Y(b)]))}L${X(1)} ${Y(0)}Z" fill="var(--focus)" opacity=".18"/>`+T(X(.62),Y(.32),'AUC 13/16','middle','class="b"');
+ h+=P_(PATH(pts.map(([a,b])=>[X(a),Y(b)])),'--focus',3.5)+pts.map(([a,b])=>C_(X(a),Y(b),5,'--focus')).join('')+T(X(.5),318,'FPR →','middle','class="t2"')+T(X(0)-12,Y(1)+5,'TPR 1','end','class="t2"')+T(X(0)-12,Y(0)+5,'0','end','class="t2"');$('hroc').innerHTML=h;
+ $('hsay').textContent=hk==0?'Práh nade vším: nic nehlásí. TPR = 0, FPR = 0.':`Nad prahem ${hk} ${hk==1?'vzorek':hk<5?'vzorky':'vzorků'}: TP ${tp}, FP ${fp}. TPR = ${tp}/4, FPR = ${fp}/4. Poslední byl ${H[hk-1][1]?'požár, takže krok nahoru':'klid, takže krok doprava'}.`;$('hn').disabled=hk==8;fitText()}
+$('hn').onclick=()=>{hk++;hroc()};$('hr').onclick=()=>{hk=0;hroc()};hroc();
+/* --- losovani dvojic --- */
+let ar=rng(5),an=0,aw=0,last='';
+function draws(k){for(let i=0;i<k;i++){const p=D+gauss(ar),n=gauss(ar);an++;if(p>n)aw++;last=`požár ${cz(p,2)}, klid ${cz(n,2)} → ${p>n?'požár má víc':'klid má víc'}`}$('asay').textContent=an?`Poslední dvojice: ${last}. Požár vyhrál ${aw} z ${an} dvojic = ${cz(aw/an,3)}. AUC z křivky je 0,898.`:'Zatím žádná dvojice.'}
+$('d1').onclick=()=>draws(1);$('d100').onclick=()=>draws(100);$('d0').onclick=()=>{an=aw=0;draws(0)};draws(0);
+/* --- kalibrace --- */
+(()=>{const r=rng(21),sig=z=>1/(1+Math.exp(-z)),S=Array.from({length:20000},()=>{const y=r()<.5?1:0;return[y*D+gauss(r),y]});
+ const X=v=>80+v*390,Y=v=>285-v*260;let h=L(80,285,470,285)+L(80,285,80,25)+L(X(0),Y(0),X(1),Y(1),'--ink2','stroke-dasharray="6 5"');
+ for(const v of[0,.5,1])h+=T(X(v),307,cz(v,1),'middle','class="t2"')+T(70,Y(v)+5,cz(v,1),'end','class="t2"');h+=T(275,332,'předpověděná pravděpodobnost','middle','class="t2"')+`<text class="t2" x="20" y="155" text-anchor="middle" transform="rotate(-90 20 155)">skutečný podíl</text>`;
+ for(const[k,col]of[[1,'--noise'],[3,'--bias']]){const B=Array.from({length:10},()=>[0,0,0]);for(const[s,y]of S){const p=sig(k*(D*s-D*D/2)),b=B[Math.min(9,Math.floor(p*10))];b[0]+=p;b[1]+=y;b[2]++}
+  const pts=B.filter(b=>b[2]>30).map(b=>[X(b[0]/b[2]),Y(b[1]/b[2])]);h+=P_(PATH(pts),col,3)+pts.map(p=>C_(p[0],p[1],5,col)).join('')}
+ $('cal').innerHTML=h})();
+/* --- tresty --- */
+(()=>{const X=v=>260+v*90,Y=v=>215-v*44;let h=L(40,215,480,215)+L(260,215,260,20,'--line');for(const v of[-2,-1,0,1,2])h+=T(X(v),236,v,'middle','class="t2"');for(const v of[1,4])h+=T(252,Y(v)+5,v,'end','class="t2"')+L(256,Y(v),264,Y(v));
+ h+=P_(PATH(Array.from({length:101},(_,i)=>{const e=-2.1+i*.042;return[X(e),Y(e*e)]})),'--bias',3.5)+P_(PATH([[X(-2.1),Y(2.1)],[X(0),Y(0)],[X(2.1),Y(2.1)]]),'--var',3.5)+T(X(-2.1),Y(4.41)+40,'e² (MSE)','start','style="fill:var(--bias)"')+T(X(2.15),Y(2.2)-10,'|e| (MAE)','end','style="fill:var(--var)"')+T(260,256,'chyba e','middle','class="t2"');$('pen').innerHTML=h})();
+/* --- R2 --- */
+(()=>{const r=rng(12);let h='';for(const[off,s,cap]of[[0,.5,'málo šumu'],[265,2.2,'hodně šumu']]){const pts=Array.from({length:30},(_,i)=>{const x=i/3+.2;return[x,.8*x+1+s*gauss(r)]}),n=pts.length,mx=pts.reduce((a,p)=>a+p[0],0)/n,my=pts.reduce((a,p)=>a+p[1],0)/n,b=pts.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/pts.reduce((a,p)=>a+(p[0]-mx)**2,0),a0=my-b*mx,sse=pts.reduce((a,p)=>a+(p[1]-a0-b*p[0])**2,0),sst=pts.reduce((a,p)=>a+(p[1]-my)**2,0);
+  const X=v=>off+15+v*23,Y=v=>175-v*12.5;h+=L(off+12,190,off+250,190)+L(X(0),Y(my),X(10),Y(my),'--ink2','stroke-dasharray="6 5"')+L(X(0),Y(a0),X(10),Y(a0+b*10),'--var','style="stroke-width:3"')+pts.map(p=>C_(X(p[0]),Math.max(30,Math.min(186,Y(p[1]))),3.6,'--ink2')).join('')+T(off+125,20,`${cap}: R² = ${cz(1-sse/sst,2)}`,'middle','class="b"')}
+ h+=T(260,214,'čárkovaně: hádání průměrem','middle','class="t2"');$('r2').innerHTML=h})();
+/* --- tri tridy --- */
+const NAMES=['letadlo','loď','auto'],M0=[[2,1,0],[0,1,0],[1,2,3]];let M=M0.map(r=>r.slice()),sgn=1;
+function mc(){$('mc').innerHTML='<tr><th>skutečnost ↓ · model →</th>'+NAMES.map(n=>`<th class="num">${n}</th>`).join('')+'</tr>'+M.map((r,i)=>`<tr><th>${NAMES[i]}</th>${r.map((v,j)=>`<td class="num"><button data-i="${i}" data-j="${j}" aria-label="skutečnost ${NAMES[i]}, model ${NAMES[j]}" style="min-width:52px;${i==j?'border-color:var(--noise);border-width:2px':''}">${v}</button></td>`).join('')}</tr>`).join('');
+ const n=M.flat().reduce((a,b)=>a+b,0),S=NAMES.map((_,k)=>{const TP=M[k][k],FN=M[k].reduce((a,b)=>a+b,0)-TP,FP=M.reduce((a,r)=>a+r[k],0)-TP,p=TP+FP?TP/(TP+FP):0,r=TP+FN?TP/(TP+FN):0;return{TP,FP,FN,p,r,f:2*TP+FP+FN?2*TP/(2*TP+FP+FN):0,s:TP+FN}});
+ $('mct').innerHTML='<tr><th>třída</th><th class="num">TP</th><th class="num">FP</th><th class="num">FN</th><th class="num">prec.</th><th class="num">recall</th><th class="num">F1</th></tr>'+S.map((s,k)=>`<tr><td>${NAMES[k]} (${s.s})</td><td class="num">${s.TP}</td><td class="num">${s.FP}</td><td class="num">${s.FN}</td><td class="num">${cz(s.p,2)}</td><td class="num">${cz(s.r,2)}</td><td class="num">${cz(s.f,2)}</td></tr>`).join('');
+ const sum=k=>S.reduce((a,s)=>a+s[k],0),TP=sum('TP');$('ma').textContent=cz(sum('f')/3,2);$('we').textContent=n?cz(S.reduce((a,s)=>a+s.f*s.s,0)/n,2):'–';$('mi').textContent=n?cz(2*TP/(2*TP+sum('FP')+sum('FN')),2):'–';$('ac').textContent=n?cz(TP/n,2):'–'}
+$('mc').onclick=e=>{const d=e.target.dataset;if(d.i!=null){M[d.i][d.j]=Math.max(0,M[d.i][d.j]+sgn);mc();document.querySelector(`#mc [data-i="${d.i}"][data-j="${d.j}"]`).focus()}};
+$('mcm').onclick=()=>{sgn=-sgn;$('mcm').textContent=sgn>0?'klik přidává':'klik ubírá';$('mcm').classList.toggle('on',sgn<0)};$('mcr').onclick=()=>{M=M0.map(r=>r.slice());mc()};mc();
+/* --- paradox --- */
+(()=>{let h='';for(const[off,t,v,cap]of[[0,'nikdy nepískne',[0,50,0,950],['accuracy 0,95','recall 0 · macro F1 0,49']],[265,'skutečný hlásič',[39,11,151,799],['accuracy 0,84','recall 0,78 · macro F1 0,62']]]){
+  h+=T(off+125,20,t,'middle','class="b"')+T(off+95,48,'píská','middle','class="t2"')+T(off+190,48,'mlčí','middle','class="t2"')+T(off+4,92,'hoří','start','class="t2"')+T(off+4,152,'ne','start','class="t2"');
+  v.forEach((x,i)=>{const cx=off+50+(i%2)*95,cy=58+Math.floor(i/2)*60;h+=box(cx,cy,90,54,i==0||i==3?'--noise':'--bias',.2,'--line')+T(cx+45,cy+34,x,'middle','style="font-size:22px"')});h+=T(off+125,205,cap[0],'middle','class="b"')+T(off+125,232,cap[1])}
+ $('par').innerHTML=h})();
+/* --- resampling --- */
+let rs=3;
+function res(){const r=rng(rs),maj=Array.from({length:200},()=>[100+gauss(r)*34,95+gauss(r)*30]),mn=Array.from({length:20},()=>[165+gauss(r)*20,60+gauss(r)*17]);
+ const cp=p=>[Math.max(8,Math.min(232,p[0])),Math.max(8,Math.min(152,p[1]))];
+ const dm=a=>a.map(p=>{const q=cp(p);return C_(q[0],q[1],2.6,'--var','opacity=".55"')}).join(''),dn=(a,rad)=>a.map((p,i)=>{const q=cp(p);return TRI(q[0],q[1],rad?rad[i]:4,'--bias')}).join('');
+ const cnt=mn.map(()=>1);for(let i=0;i<180;i++)cnt[Math.floor(r()*20)]++;
+ const sm=[];for(let i=0;i<180;i++){const a=mn[Math.floor(r()*20)],nb=mn.filter(p=>p!==a).sort((p,q)=>Math.hypot(p[0]-a[0],p[1]-a[1])-Math.hypot(q[0]-a[0],q[1]-a[1])).slice(0,5),b=nb[Math.floor(r()*5)],u=r();sm.push([a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])])}
+ const und=maj.map(p=>[r(),p]).sort((a,b)=>a[0]-b[0]).slice(0,20).map(v=>v[1]);
+ const panel=(x,y,t,c)=>`<g transform="translate(${x} ${y})">${box(0,0,240,160,'--card',1,'--line')}${c}</g>`+T(x+120,y+182,t);
+ $('res').innerHTML=panel(10,6,'původní 200 : 20',dm(maj)+dn(mn))+panel(270,6,'oversampling (kopie)',dm(maj)+dn(mn,cnt.map(c=>2.5+Math.sqrt(c)*1.3)))+panel(10,204,'SMOTE',dm(maj)+sm.map(p=>{const q=cp(p);return C_(q[0],q[1],2.4,'--bias')}).join('')+dn(mn))+panel(270,204,'undersampling',dm(und)+dn(mn));fitText()}
+$('resn').onclick=()=>{rs++;res()};res();
+/* --- poznej --- */
+quiz([['Screening zhoubného nádoru: přehlédnutí je mnohem horší než zbytečné další vyšetření.','r','Hlídám FN, tedy recall. Precision sleduju vedle, ať nepozvu všechny.'],
+['Spam filtr: nesmí zahodit důležitou poštu.','p','Vadí FP (dobrý mail ve spamu), tedy precision.'],
+['Tři druhy buněk, jeden z nich je vzácný a stejně důležitý jako ostatní.','f','Macro F1 dá vzácné třídě stejnou váhu.'],
+['Rozpoznání číslic, všech deset je v datech stejně a chyby stojí stejně.','a','Vyvážené třídy a stejné ceny: accuracy je v pořádku.'],
+['Odhad věku z fotky, občas jsou v datech úplně špatné štítky.','m','Regrese s odlehlými hodnotami: MAE je méně citlivá než MSE.']]);
+/* --- kresby --- */
+(()=>{const g=(x,y,w,h_,c='--ink')=>R_(x,y,w,h_,c),t=(x,y,s,o='')=>T(x,y,s,'middle',o),hill=(mu,c)=>P_(PATH(Array.from({length:81},(_,i)=>{const s=-2.6+i*.09;return[260+(s-.9)*64,300-pdf(s-mu)*520]})),c,3);
+ const tx=260+(1.3-.9)*64,RX2=v=>100+v*280,RY2=v=>310-v*270;
+ drawing([
+ [[g(130,80,160,90)+g(290,80,160,90)+g(130,170,160,90)+g(290,170,160,90)+t(210,62,'model: +')+t(370,62,'model: −')+t(90,132,'je +')+t(90,222,'je −'),'Tabulka 2 × 2. Řádky skutečnost, sloupce co řekl model.'],
+  [t(210,132,'TP','class="b"')+t(370,132,'FN','class="b"')+t(210,222,'FP','class="b"')+t(370,222,'TN','class="b"'),'Diagonála správně (TP, TN), mimo ni chyby: FN přehlédnutí, FP planý poplach.'],
+  [`<rect x="124" y="84" width="332" height="82" rx="10" fill="none" stroke="var(--bias)" stroke-width="3"/>`+t(260,292,'řádek +: senzitivita = TP/(TP+FN)','style="fill:var(--bias)"'),'Senzitivita (recall) se počítá po řádku: z opravdu pozitivních.'],
+  [`<rect x="134" y="74" width="152" height="192" rx="10" fill="none" stroke="var(--var)" stroke-width="3"/>`+t(260,320,'sloupec +: precision = TP/(TP+FP)','style="fill:var(--var)"'),'Precision se počítá po sloupci: z toho, co model označil.'],
+  [t(260,348,'F1 = 2TP / (2TP + FP + FN)','class="b"'),'F1 je harmonický průměr precision a recall. TN v něm není.']],
+ [[L(30,300,500,300)+t(440,330,'skóre'),'Vodorovně skóre modelu.'],
+  [hill(0,'--var')+t(130,100,'negativní','style="fill:var(--var)"'),'Kopec skóre negativních vzorků.'],
+  [hill(D,'--bias')+t(400,100,'pozitivní','style="fill:var(--bias)"'),'Kopec skóre pozitivních, posunutý doprava. Kopce se překrývají, proto vznikají chyby.'],
+  [L(tx,50,tx,306,'--ink','style="stroke-width:3"')+t(tx,40,'práh t'),'Práh: napravo hlásím pozitivní.'],
+  [t(310,286,'FP','class="b"')+t(232,286,'FN','class="b"')+t(440,270,'TP')+t(120,270,'TN')+t(260,352,'t doprava: méně FP, víc FN'),'Pozitivní vlevo od prahu jsou FN, negativní vpravo FP. Posunem prahu vyměňuju jedny za druhé.']],
+ [[L(100,310,380,310)+L(100,310,100,40)+t(240,345,'FPR')+t(62,180,'TPR')+t(100,330,'0')+t(380,330,'1')+t(84,46,'1'),'Osy: vodorovně FPR (plané poplachy), svisle TPR (zachycené).'],
+  [L(100,310,380,40,'--ink2','stroke-dasharray="7 6"')+t(342,110,'náhoda'),'Úhlopříčka: náhodné hádání, AUC 0,5.'],
+  [P_(PATH(Array.from({length:81},(_,i)=>{const s=6-i*.12;return[RX2(fpr(s)),RY2(tpr(s))]})),'--focus',3.5),'Křivka modelu: čím víc se vyboulí k levému hornímu rohu, tím lépe.'],
+  [C_(100,40,8,'--noise')+t(150,32,'ideál (0, 1)')+C_(RX2(fpr(.9)),RY2(tpr(.9)),8,'--bias')+t(RX2(fpr(.9))+60,RY2(tpr(.9))+22,'jeden práh'),'Levý horní roh je dokonalý model. Jeden bod křivky = jeden práh.'],
+  [`<path d="M100 310${PATH(Array.from({length:81},(_,i)=>{const s=6-i*.12;return[RX2(fpr(s)),RY2(tpr(s))]})).replace('M','L')}L380 310Z" fill="var(--focus)" opacity=".18"/>`+t(280,250,'AUC = Pr(s+ > s−)','class="b"'),'Plocha pod křivkou = pravděpodobnost, že pozitivní dostane vyšší skóre než negativní.']],
+ [[[0,1,2].map(i=>[0,1,2].map(j=>g(90+j*55,50+i*45,55,45,'--ink2')+t(117+j*55,80+i*45,M0[i][j])).join('')).join('')+t(117,38,'A')+t(172,38,'B')+t(227,38,'C')+t(68,80,'A')+t(68,125,'B')+t(68,170,'C'),'Matice 3 × 3 (A letadlo, B loď, C auto). Správně je diagonála.'],
+  [t(400,80,'F1 A = 0,67')+t(400,125,'F1 B = 0,40')+t(400,170,'F1 C = 0,67'),'Pro každou třídu zvlášť spočítám precision, recall a F1.'],
+  [t(260,230,'macro = (0,67+0,40+0,67)/3 = 0,58'),'Macro: obyčejný průměr, každá třída stejně.'],
+  [t(260,268,'weighted = 0,3·0,67+0,1·0,40+0,6·0,67 = 0,64'),'Weighted: váhy jsou podíly tříd 3 : 1 : 6.'],
+  [t(260,306,'micro = 6/10 = 0,60 = accuracy'),'Micro: sečtu všechna TP, FP, FN. U jednoho štítku vyjde accuracy.']]])})();
+/* --- otazky --- */
+cards([
+['Nakresli matici záměn a řekni, co je FP a FN.','Řádky skutečnost, sloupce predikce. FP = model řekl pozitivní, ale není (chyba I. druhu). FN = model řekl negativní, ale je (chyba II. druhu).','s2','část 2'],
+['Definuj precision, recall a F1.','Precision = TP/(TP+FP): z označených kolik je správně. Recall = TP/(TP+FN): z opravdu pozitivních kolik jsem našel. F1 = harmonický průměr, 2TP/(2TP+FP+FN).','s2','část 2'],
+['Kdy accuracy klame? Jaké dvě lepší metriky pro vzácné pozitivní bys použil?','Při nevyvážených třídách: model, který nikdy nehlásí, má 95 % při prevalenci 5 %. Lépe macro F1 a recall (případně precision, F1 pozitivní třídy).','s7','část 7'],
+['Proč práh 0,5 není pravidlo? Uveď dva způsoby volby a na jakých datech.','Práh vyjadřuje ceny chyb a prevalenci. Youdenovo J, požadovaná senzitivita, maximální accuracy nebo t = c_FP/(c_FP+c_FN). Volí se na validačních datech, nikdy na testu.','s3','část 3'],
+['Jak vznikne ROC křivka?','Spočítám skóre všech vzorků, každé různé skóre použiju jako práh, pro každý spočítám TPR a FPR a body spojím.','s4','část 4'],
+['Jak interpretuješ AUC?','Pravděpodobnost, že náhodně vybraný pozitivní má vyšší skóre než náhodně vybraný negativní. 0,5 náhoda, 1 dokonalé.','s4','část 4'],
+['Proč může mít model s vysokým AUC nepoužitelné pravděpodobnosti a čím to odhalíš?','AUC závisí jen na pořadí. Monotonní úprava skóre ho nezmění, ale pravděpodobnosti zkazí. Odhalí to reliability diagram nebo Brier skóre.','s4','část 4'],
+['Čím se liší MSE, MAE a RMSE?','MSE průměr čtverců (citlivá na odlehlé), MAE průměr absolutních hodnot (robustnější), RMSE odmocnina z MSE, v jednotkách y.','s5','část 5'],
+['Co znamená R² = 0 a záporné R²?','0: model je stejně dobrý jako předpověď průměrem. Záporné: horší než průměr.','s5','část 5'],
+['Multiclass × multilabel?','Multiclass: právě jedna z K tříd (softmax). Multilabel: libovolný počet štítků najednou (K sigmoid).','s6','část 6'],
+['Vysvětli micro, macro a weighted průměrování.','Micro sečte TP, FP, FN přes třídy a počítá jednou. Macro zprůměruje metriky tříd se stejnou váhou. Weighted váží počtem vzorků tříd.','s6','část 6'],
+['Co je subset accuracy a Hamming loss?','Subset accuracy: podíl vzorků se všemi štítky správně. Hamming loss: podíl špatných jednotlivých štítků.','s6','část 6'],
+['Jeden oversampling a jeden undersampling. Kam patří v CV?','Náhodné kopie nebo SMOTE; náhodné vyřazení nebo Tomek links. Jen na trénovací část uvnitř každého foldu.','s7','část 7'],
+['Proč neladíme rovnou accuracy jako loss?','Je to schodovitá funkce s nulovým gradientem. Trénuje se na hladké náhradě (cross-entropy, hinge) a accuracy se jen hlásí.','s8','část 8']
+],'mlr-A03');
+fitText();
+</script></body></html>

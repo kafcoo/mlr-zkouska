@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A6 · Výběr příznaků</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.mem{grid-template-columns:1fr}}
+/* doplňky V2 */
+svg{max-width:640px;margin:0 auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:start}.two svg{max-width:420px}
+.two p{margin:4px 0 8px;font-size:15px;color:var(--ink2)}
+pre{background:var(--soft);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:14px;line-height:1.5}
+code{font-size:.92em}
+.formula{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--focus);border-radius:10px;padding:10px 14px;margin:12px 0;overflow-x:auto;font-size:19px}
+.formula math{font-size:1.1em}
+ul li,ol li{margin:4px 0}
+.cand{display:grid;gap:6px;margin:8px 0}.cand div{display:flex;justify-content:space-between;gap:10px;background:var(--soft);border:2px solid transparent;border-radius:8px;padding:6px 12px;font-variant-numeric:tabular-nums}.cand div.win{border-color:var(--noise)}
+.big4{grid-template-columns:repeat(3,1fr)}
+@media(max-width:560px){.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:17px}th,td{padding:7px 6px}table{font-size:14.5px}.formula{font-size:17px}.formula math{font-size:1em}pre{white-space:pre-wrap}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast A (Vičar) · přednáška 3, snímky 4–22 a 56–58</p>
+<h1>Výběr příznaků</h1>
+<p class="lead">V tabulce je spousta sloupců. <b>Které z nich si nechat?</b> Jsou tři rodiny postupů: ohodnotit sloupce podle statistiky, vyzkoušet je s modelem, nebo to nechat na modelu samotném.</p>
+<p class="toc">Jak to číst: části 1 a 2 popořadě. Část 3 jsou dvě ukázky, které počítají doopravdy. Vzorce v části 4. Části 5–8 jsou trénink na zkoušku.</p>
+
+<h2>1 · Příběh: trenér skládá tým</h2>
+<p>Trenér má na soupisce desítky hráčů a na hřiště jich smí poslat jen pár. Má tři možnosti:</p>
+<ul><li><b>Podívat se do statistik</b> každého hráče a vzít ty s nejlepšími čísly. Nikdo nemusí hrát.</li>
+<li><b>Zkoušet sestavy na přátelácích:</b> postaví tým, podívá se na výsledek, někoho vymění a zkouší dál.</li>
+<li><b>Nechat to na hře samotné:</b> během sezóny ti, kdo ničím nepřispívají, přestanou dostávat minuty.</li></ul>
+<p>A má dva háčky. Dva výborní brankáři jsou skoro totéž, tým potřebuje jen jednoho. A naopak: dva nenápadní hráči můžou být spolu skvělí, ačkoli každý sám nic neukáže.</p>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>hráč</td><td><b>příznak</b> (sloupec tabulky)</td></tr>
+<tr><td>výhra</td><td><b>cíl</b> (label), to, co chci předpovědět</td></tr>
+<tr><td>sestava na hřišti</td><td>vybraná <b>podmnožina příznaků</b></td></tr>
+<tr><td>statistiky hráče</td><td><b>filter</b> (filtr)</td></tr>
+<tr><td>zkoušení sestav na přátelácích</td><td><b>wrapper</b> (obal kolem modelu)</td></tr>
+<tr><td>minuty, které ubývají samy</td><td><b>embedded</b> (vestavěný) výběr</td></tr>
+<tr><td>dva brankáři</td><td><b>redundance</b> (nadbytečnost)</td></tr>
+<tr><td>dvojice, která funguje jen spolu</td><td><b>interakce</b> příznaků</td></tr></table></div>
+<p><b>Kde příběh přestává platit:</b> trenér hráče zná. Statistika v datech vidí jen souvislost, ne to, proč vzniká.</p>
+
+<h2>2 · Pojmy po jednom</h2>
+<h3>2.1 Výběr × redukce</h3>
+<div class="card"><svg viewBox="0 0 480 200" role="img" aria-label="Výběr ponechá některé původní sloupce, redukce vytvoří nové sloupce smícháním původních">
+<text x="120" y="20" text-anchor="middle" font-weight="600">výběr (selection)</text><text x="360" y="20" text-anchor="middle" font-weight="600">redukce (reduction)</text>
+<g fill="var(--soft)" stroke="var(--line)"><rect x="30" y="34" width="56" height="32"/><rect x="92" y="34" width="56" height="32"/><rect x="154" y="34" width="56" height="32"/><rect x="270" y="34" width="56" height="32"/><rect x="332" y="34" width="56" height="32"/><rect x="394" y="34" width="56" height="32"/></g>
+<text x="58" y="55" text-anchor="middle">tlak</text><text x="120" y="55" text-anchor="middle">věk</text><text x="182" y="55" text-anchor="middle">puls</text><text x="298" y="55" text-anchor="middle">tlak</text><text x="360" y="55" text-anchor="middle">věk</text><text x="422" y="55" text-anchor="middle">puls</text>
+<g stroke="var(--var)" stroke-width="2"><path d="M58 70V130M182 70L150 130"/></g>
+<g stroke="var(--bias)" stroke-width="1.6"><path d="M298 70L330 130M360 70L330 130M422 70L330 130M298 70L394 130M360 70L394 130M422 70L394 130"/></g>
+<rect x="30" y="132" width="90" height="32" fill="var(--var)" opacity=".8"/><rect x="126" y="132" width="90" height="32" fill="var(--var)" opacity=".8"/><rect x="298" y="132" width="64" height="32" fill="var(--bias)" opacity=".85"/><rect x="368" y="132" width="64" height="32" fill="var(--bias)" opacity=".85"/>
+<g style="fill:#fff" font-weight="600" text-anchor="middle"><text x="75" y="153" style="fill:#fff">tlak</text><text x="171" y="153" style="fill:#fff">puls</text><text x="330" y="153" style="fill:#fff">nový 1</text><text x="400" y="153" style="fill:#fff">nový 2</text></g>
+<text x="120" y="188" text-anchor="middle" class="t2">sloupce zůstávají</text><text x="365" y="188" text-anchor="middle" class="t2">vznikají směsi</text></svg></div>
+<p><b>Výběr příznaků</b> (feature selection) = nechám <b>podmnožinu původních sloupců</b>. <b>Redukce příznaků</b> (feature reduction, extraction) = vyrobím <b>nové sloupce</b> z původních (to je otázka A7). Po výběru mám pořád „tlak“ a „puls“, po redukci „komponentu 1“, které se špatně rozumí.</p>
+<p>Proč vůbec vybírat: méně sloupců znamená menší riziko přeučení (při málo datech další sloupce škodí, to je <i>Hughesův jev</i> z otázky A5), rychlejší model a výsledek, kterému jde rozumět.</p>
+
+<h3>2.2 Filter: ohodnoť statistikou, model netrénuj</h3>
+<p><b>Filter</b> = každý příznak dostane známku podle toho, <b>jak souvisí s cílem</b>. Žádný předpovídací model se netrénuje. Je to rychlé. Potřebuješ na to míru souvislosti.</p>
+<p><b>Korelace</b> říká, jak moc spolu dvě čísla jdou. Je od −1 do +1.</p>
+<div class="card"><svg id="pears" viewBox="0 0 480 190" role="img" aria-label="Tři bodové grafy s kladnou, zápornou a nulovou korelací"></svg></div>
+<p><b>Pearsonova korelace</b> měří, jak dobře body leží na <b>přímce</b>. Je citlivá na odlehlé hodnoty. <b>Spearmanova korelace</b> je Pearson spočítaný z <b>pořadí</b> (nejmenší = 1, další = 2 …), takže měří, jestli jedna veličina s druhou <b>pořád roste</b> (nebo pořád klesá), i když ne po přímce.</p>
+<div class="card"><svg id="spear" viewBox="0 0 480 210" role="img" aria-label="Exponenciální závislost: hodnoty neleží na přímce, pořadí ano"></svg></div>
+<p>Pozor: korelace 0 neznamená „nezávislé“. U paraboly (tvar U) vyjde 0, přestože y na x přímo závisí.</p>
+<p><b>Entropie</b> je míra <b>nejistoty</b> o výsledku, v bitech. Čím hůř se výsledek hádá, tím je vyšší.</p>
+<div class="card"><svg id="ent" viewBox="0 0 480 180" role="img" aria-label="Entropie férové mince, ošizené mince a jistého výsledku"></svg></div>
+<p><b>Vzájemná informace</b> (mutual information, MI) = <b>o kolik se sníží nejistota o cíli, když znám příznak</b>. Nula znamená, že příznak o cíli neříká nic. Zachytí i nelineární a nemonotónní závislost (parabolu) a funguje i s kategoriemi.</p>
+<div class="card"><svg viewBox="0 0 480 230" role="img" aria-label="Dva překrývající se kruhy: entropie X a Y, překryv je vzájemná informace">
+<circle cx="190" cy="110" r="95" fill="var(--var)" opacity=".25" stroke="var(--var)" stroke-width="2.5"/><circle cx="290" cy="110" r="95" fill="var(--bias)" opacity=".25" stroke="var(--bias)" stroke-width="2.5"/>
+<text x="130" y="105" text-anchor="middle">H(X|Y)</text><text x="240" y="105" text-anchor="middle" font-weight="700">I(X;Y)</text><text x="350" y="105" text-anchor="middle">H(Y|X)</text><text x="240" y="128" text-anchor="middle" class="t2">společné</text>
+<text x="80" y="28" text-anchor="middle">H(X)</text><text x="400" y="28" text-anchor="middle">H(Y)</text><text x="240" y="225" text-anchor="middle" class="t2">celá plocha obou kruhů = H(X,Y)</text></svg></div>
+<p><b>Matice korelací s cílem.</b> Spočítáš korelaci každého s každým a přidáš i cíl Y. Poslední sloupec říká, co je <b>relevantní</b> (souvisí s cílem). Zbytek říká, co je <b>redundantní</b> (příznaky se opakují navzájem).</p>
+<div class="card"><svg id="heat" viewBox="0 0 480 300" role="img" aria-label="Korelační matice čtyř příznaků a cíle"></svg></div>
+<p>F1 a F2 souvisí s cílem (0,65 a 0,60), jenže mezi sebou mají 0,92: skoro dvojníci. F3 a F4 spolu souvisí, s cílem skoro vůbec.</p>
+<p><b>mRMR</b> (minimum redundancy, maximum relevance) z toho dělá postup: první vezmu příznak s největší vzájemnou informací s cílem. Pak vždy přidávám ten, který má <b>velkou relevanci a malé překrytí s už vybranými</b>.</p>
+<details class="ask"><summary>Zkus si: máš „váhu v kilogramech“ a „váhu v librách“, obě silně souvisí s cílem. Co udělá jednoduché řazení podle korelace a co mRMR?</summary><p>Řazení vezme obě, i když nesou totéž. mRMR vezme jednu a druhou potrestá za překrytí.</p></details>
+
+<h3>2.3 Wrapper: zkoušej podmnožiny s modelem</h3>
+<p><b>Wrapper</b> = pro každou zkoušenou sadu sloupců <b>natrénuju model</b> a změřím ho (křížovou validací, to je opakované dělení trénovacích dat na učicí a zkušební díl). Vidí, jak sloupce fungují spolu, ale stojí to spoustu trénování.</p>
+<p>Zkusit všechny sady (<b>brute force</b>, hrubá síla) jde jen u pár sloupců. Proto se hledá chytřeji: náhodně (<b>random search</b>), nebo <b>hladově</b> (greedy): udělám vždy nejlepší krok, který je právě po ruce, a už se k němu nevracím.</p>
+<div class="two"><div class="card"><svg viewBox="0 0 360 230" role="img" aria-label="Forward selection: začínám s prázdnou sadou a přidávám">
+<text x="180" y="20" text-anchor="middle" font-weight="600">forward: přidávám</text>
+<rect x="130" y="35" width="100" height="34" rx="6" fill="var(--soft)" stroke="var(--line)"/><text x="180" y="57" text-anchor="middle">{ }</text>
+<path d="M180 72V102" stroke="var(--noise)" stroke-width="3"/><path d="M180 108l-6-11h12z" fill="var(--noise)"/>
+<rect x="130" y="110" width="100" height="34" rx="6" fill="var(--soft)" stroke="var(--noise)" stroke-width="2"/><text x="180" y="132" text-anchor="middle">{A}</text>
+<path d="M180 147V177" stroke="var(--noise)" stroke-width="3"/><path d="M180 183l-6-11h12z" fill="var(--noise)"/>
+<rect x="130" y="185" width="100" height="34" rx="6" fill="var(--soft)" stroke="var(--noise)" stroke-width="2"/><text x="180" y="207" text-anchor="middle">{A, C}</text></svg></div>
+<div class="card"><svg viewBox="0 0 360 230" role="img" aria-label="Backward elimination: začínám se všemi a ubírám">
+<text x="180" y="20" text-anchor="middle" font-weight="600">backward: ubírám</text>
+<rect x="110" y="35" width="140" height="34" rx="6" fill="var(--soft)" stroke="var(--line)"/><text x="180" y="57" text-anchor="middle">{A, B, C, D}</text>
+<path d="M180 72V102" stroke="var(--bias)" stroke-width="3"/><path d="M180 108l-6-11h12z" fill="var(--bias)"/>
+<rect x="110" y="110" width="140" height="34" rx="6" fill="var(--soft)" stroke="var(--bias)" stroke-width="2"/><text x="180" y="132" text-anchor="middle">{A, B, D}</text>
+<path d="M180 147V177" stroke="var(--bias)" stroke-width="3"/><path d="M180 183l-6-11h12z" fill="var(--bias)"/>
+<rect x="110" y="185" width="140" height="34" rx="6" fill="var(--soft)" stroke="var(--bias)" stroke-width="2"/><text x="180" y="207" text-anchor="middle">{A, B}</text></svg></div></div>
+<h4>Forward selection krok po kroku</h4>
+<p>Čísla jsou ze Slides (data o rakovině prsu, 4 příznaky, úspěšnost z 5násobné křížové validace).</p>
+<ol><li>Začni s prázdnou sadou.</li>
+<li>Zkus přidat <b>každý</b> nepoužitý příznak zvlášť: A 0,877 · B 0,694 · C 0,627 · D 0,617. Nech nejlepší: <b>A</b>.</li>
+<li>K vybranému A zkus přidat každý ze zbylých: {A,B} 0,88578 · {A,C} <b>0,88581</b> · {A,D} 0,87879. Nech <b>{A,C}</b>.</li>
+<li>Opakuj, dokud nepřijde zastavení. Tady se končí na 2 příznacích.</li></ol>
+<p><b>Kdy zastavit:</b> buď po předem daném počtu <i>k</i>, nebo když se chyba nezlepší aspoň o zvolené ε. K tomu potřebuješ srovnání pro prázdnou sadu: „hloupý model“, který vždy tipne nejčastější třídu.</p>
+<h4>Backward elimination krok po kroku</h4>
+<ol><li>Začni se všemi: {A,B,C,D}.</li>
+<li>Zkus <b>odebrat</b> po jednom a měř, co zbylo: bez A 0,726 · bez B 0,884 · bez C <b>0,889</b> · bez D 0,882. Odstraň C.</li>
+<li>Z {A,B,D} zkus odebrat: bez A 0,685 · bez B 0,879 · bez D <b>0,886</b>. Zůstane <b>{A,B}</b>.</li></ol>
+<p>Všimni si: forward skončil na {A,C}, backward na {A,B}. Jsou to různé cesty a <b>ani jedna nezaručuje nejlepší sadu</b>. Rozdíl 0,88581 × 0,88578 navíc nic neznamená.</p>
+<h4>Kde hladové hledání selže</h4>
+<div class="card"><svg id="greedy" viewBox="0 0 480 220" role="img" aria-label="Chyby jednotlivých příznaků a dvojic: hladový postup mine nejlepší dvojici BC"></svg></div>
+<p>Sám nejlepší je A, takže hladový postup se ho drží a skončí u AB (chyba 0,18). Nejlepší dvojice je přitom BC (0,10) a A v ní vůbec není. Pomáhají <b>heuristiky</b> (praktická pravidla bez záruky): <b>local search</b> (zkus vyměnit jeden příznak, AB → CB, a výměnu nech, když pomůže) a <b>náhodné restarty</b> (totéž z různých začátků).</p>
+
+<h3>2.4 Embedded: výběr vestavěný v modelu</h3>
+<p><b>Embedded</b> = model vybírá příznaky <b>sám během učení</b>, žádné zvláštní zkoušení sad.</p>
+<p><b>LASSO</b> (regularizace L1): lineární model, který každému příznaku dá váhu a výsledek sečte, dostane pokutu za součet velikostí vah. Některé váhy pak vyjdou <b>přesně nula</b>, a ty příznaky jsou vyřazené. <b>Elastic Net</b> míchá L1 a L2. Samotná L2 (ridge) váhy jen zmenšuje, na nulu je nedostane, takže nevybírá.</p>
+<div class="card"><svg viewBox="0 0 480 210" role="img" aria-label="Váhy příznaků: ridge je všechny zmenší, LASSO některé vynuluje">
+<g font-weight="600" text-anchor="middle"><text x="120" y="20">ridge (L2)</text><text x="360" y="20">LASSO (L1)</text></g>
+<g stroke="var(--ink2)"><path d="M30 170H210M270 170H450"/></g>
+<g fill="var(--var)"><rect x="40" y="60" width="26" height="110"/><rect x="74" y="105" width="26" height="65"/><rect x="108" y="140" width="26" height="30"/><rect x="142" y="155" width="26" height="15"/><rect x="176" y="160" width="26" height="10"/></g>
+<g fill="var(--bias)"><rect x="280" y="55" width="26" height="115"/><rect x="314" y="110" width="26" height="60"/></g>
+<g text-anchor="middle" class="t2"><text x="365" y="163">0</text><text x="399" y="163">0</text><text x="433" y="163">0</text></g>
+<g text-anchor="middle"><text x="53" y="190">w1</text><text x="87" y="190">w2</text><text x="121" y="190">w3</text><text x="155" y="190">w4</text><text x="189" y="190">w5</text><text x="293" y="190">w1</text><text x="327" y="190">w2</text><text x="361" y="190">w3</text><text x="395" y="190">w4</text><text x="429" y="190">w5</text></g></svg></div>
+<p><b>Stromy</b> (rozhodovací strom, random forest, boosting) vybírají příznak při každém větvení. Můžou ale vybrat i šum, a les jako celek může používat všechno, takže na vyřazení sloupců potřebuješ práh a ověření.</p>
+<div class="scroll"><table><tr><th></th><th>Filter</th><th>Wrapper</th><th>Embedded</th></tr>
+<tr><td><b>Trénuje model?</b></td><td>ne</td><td>ano, pro každou sadu</td><td>ano, jednou (výběr je v něm)</td></tr>
+<tr><td><b>Cena</b></td><td>nízká</td><td>vysoká</td><td>jako trénování</td></tr>
+<tr><td><b>Vidí spolupráci příznaků?</b></td><td>hodnocení po jednom ne</td><td>ano, u sad, které vyzkouší</td><td>podle modelu</td></tr>
+<tr><td><b>Nevýhoda</b></td><td>mine interakce, dvojníky (bez mRMR)</td><td>drahé, hladové cesty nemají záruku</td><td>platí jen pro ten model a jeho nastavení</td></tr>
+<tr><td><b>Příklady</b></td><td>korelace, MI, mRMR</td><td>forward, backward, brute force, random</td><td>LASSO, Elastic Net, stromy, L1 u SVM a logistické regrese</td></tr></table></div>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--var)"><b>Filter = statistiky</b><span>Rychlé, bez modelu, hodnotí hlavně po jednom.</span></div><div style="--c:var(--bias)"><b>Wrapper = přáteláky</b><span>Zkouším sady s modelem. Drahé.</span></div><div style="--c:var(--noise)"><b>Embedded = minuty</b><span>Model vyřadí sám (LASSO, stromy).</span></div></div>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<h3>3.1 Co která míra uvidí</h3>
+<p>Vyber tvar závislosti a sleduj tři čísla (300 bodů, MI se počítá z 6 × 6 přihrádek).</p>
+<ol><li><b>Přímka:</b> všechny tři míry ji vidí.</li><li><b>Exponenciála:</b> Spearman skoro 1, Pearson méně.</li><li><b>Parabola:</b> obě korelace skoro 0, vzájemná informace ne.</li><li><b>Odlehlý bod:</b> Pearson se nechá strhnout.</li></ol>
+<div class="card"><div class="ctl" id="shape"><button data-s="0" class="on">Přímka</button><button data-s="1">Exponenciála</button><button data-s="2">Parabola</button><button data-s="3">Nic</button><button data-s="4">Odlehlý bod</button></div>
+<div class="ctl"><label>šum <input type="range" id="noise" min="0" max="100" value="25"><b id="noisev">25 %</b></label></div>
+<svg id="corr" viewBox="0 0 480 300" role="img" aria-label="Bodový graf zvolené závislosti"></svg>
+<div class="nums big4"><div style="--c:var(--var)"><b id="rp"></b><span>Pearson</span></div><div style="--c:var(--bias)"><b id="rs"></b><span>Spearman</span></div><div style="--c:var(--noise)"><b id="rm"></b><span>MI (bity)</span></div></div>
+<p class="say" id="csay" aria-live="polite"></p></div>
+
+<h3>3.2 Tým, kde hladový trenér selže</h3>
+<p>Pět hráčů a 200 zápasů. <b>Adam</b> je dobrý sám. <b>Bára</b> a <b>Cyril</b> sami skoro nic, ale spolu výborní. <b>David</b> je Adamův dvojník. <b>Emil</b> je čistý šum. Model: lineární klasifikátor (každému sloupci dá váhu a sečte), hodnocený 5násobnou křížovou validací.</p>
+<ol><li><b>Filter:</b> podívej se, koho vezme řazení podle MI a koho mRMR.</li><li><b>Forward:</b> klikej „Další krok“. Končí na dvou hráčích: sleduj, že dvojici Bára + Cyril vůbec nezkusí.</li><li><b>Backward</b> a <b>brute force:</b> porovnej.</li></ol>
+<div class="card"><div class="ctl" id="mode"><button data-m="f" class="on">Filter</button><button data-m="fw">Forward</button><button data-m="bw">Backward</button><button data-m="all">Brute force</button></div>
+<div class="ctl" id="stepctl"><button id="step">Další krok</button><button id="restart">Od začátku</button></div>
+<div id="team"></div><p class="say" id="tsay" aria-live="polite"></p></div>
+
+<h2>4 · Vzorec po kouscích</h2>
+<h3>4.1 Pearson a Spearman</h3>
+<div class="formula"><math display="block"><msub><mi>ρ</mi><mi>P</mi></msub><mo>=</mo><mfrac><mrow><mi>cov</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow><mrow><msub><mi>σ</mi><mi>x</mi></msub><msub><mi>σ</mi><mi>y</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mo>∑</mo><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo>)</mo><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow><msqrt><mrow><mo>∑</mo><msup><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup><mo>∑</mo><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mfrac></math></div>
+<p>ρ („ró“) je korelace. x̄ je průměr (pruh = průměr). <b>Čitatel</b> (kovariance): pro každý vzorek vynásob, o kolik je x nad průměrem, s tím, o kolik je y nad průměrem. Když jsou obě zároveň nahoře nebo dole, sčítají se kladná čísla. <b>Jmenovatel</b> (směrodatné odchylky σ) to vydělí velikostí rozptylu, aby vyšlo číslo od −1 do 1.</p>
+<p><b>Spearman:</b> ρ<sub>S</sub>(x, y) = ρ<sub>P</sub>(pořadí x, pořadí y).</p>
+<p><b>Příklad ze Slides:</b> x = 1, 2, 3, 4, 5 a y = 1, 2, 4, 8, 16 (zdvojnásobuje se). Průměry 3 a 6,2.</p>
+<div class="scroll"><table><tr><th class="num">x − 3</th><th class="num">y − 6,2</th><th class="num">součin</th></tr>
+<tr><td class="num">−2</td><td class="num">−5,2</td><td class="num">10,4</td></tr><tr><td class="num">−1</td><td class="num">−4,2</td><td class="num">4,2</td></tr><tr><td class="num">0</td><td class="num">−2,2</td><td class="num">0</td></tr><tr><td class="num">1</td><td class="num">1,8</td><td class="num">1,8</td></tr><tr><td class="num">2</td><td class="num">9,8</td><td class="num">19,6</td></tr></table></div>
+<p>Součet součinů je 36, součty čtverců 10 a 148,8, takže ρ<sub>P</sub> = 36 / √(10 · 148,8) = <b>0,933</b>. Pořadí x i y je 1–5, takže ρ<sub>S</sub> = <b>1</b>. Když prohodíš poslední dvě y (16 a 8), Spearman klesne na 0,9 a Pearson na 0,73.</p>
+
+<h3>4.2 Entropie</h3>
+<div class="formula"><math display="block"><mi>H</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mi>x</mi></munder><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo><msub><mi>log</mi><mn>2</mn></msub><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo></math></div>
+<p>p(x) = jak často nastane výsledek x. log<sub>2</sub> p je „na kolikátou musím umocnit 2, abych dostal p“; minus před sumou dělá z výsledku kladné číslo. Férová mince: −(0,5 · (−1) + 0,5 · (−1)) = <b>1 bit</b>. Mince 90 : 10: <b>0,469 bitu</b>. Kostka: log<sub>2</sub> 6 = <b>2,585 bitu</b>. Jistý výsledek: <b>0</b>.</p>
+<p>Další dvě varianty ze Slides: <b>společná entropie</b> H(X,Y) = totéž pro dvojice hodnot; <b>podmíněná entropie</b> H(X|Y) = kolik nejistoty o X zbude, když už znám Y:</p>
+<div class="formula"><math display="block"><mi>H</mi><mo>(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>)</mo><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow></munder><mi>p</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo><msub><mi>log</mi><mn>2</mn></msub><mi>p</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></math>
+<math display="block"><mi>H</mi><mo>(</mo><mi>X</mi><mo>|</mo><mi>Y</mi><mo>)</mo><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mi>y</mi></munder><mi>p</mi><mo>(</mo><mi>y</mi><mo>)</mo><munder><mo>∑</mo><mi>x</mi></munder><mi>p</mi><mo>(</mo><mi>x</mi><mo>|</mo><mi>y</mi><mo>)</mo><msub><mi>log</mi><mn>2</mn></msub><mi>p</mi><mo>(</mo><mi>x</mi><mo>|</mo><mi>y</mi><mo>)</mo></math></div>
+
+<h3>4.3 Vzájemná informace</h3>
+<div class="formula"><math display="block"><mi>I</mi><mo>(</mo><mi>X</mi><mo>;</mo><mi>Y</mi><mo>)</mo><mo>=</mo><mi>H</mi><mo>(</mo><mi>Y</mi><mo>)</mo><mo>−</mo><mi>H</mi><mo>(</mo><mi>Y</mi><mo>|</mo><mi>X</mi><mo>)</mo></math>
+<math display="block"><mo>=</mo><mi>H</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>+</mo><mi>H</mi><mo>(</mo><mi>Y</mi><mo>)</mo><mo>−</mo><mi>H</mi><mo>(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>)</mo></math>
+<math display="block"><mo>=</mo><munder><mo>∑</mo><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow></munder><mi>p</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo><msub><mi>log</mi><mn>2</mn></msub><mfrac><mrow><mi>p</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow><mrow><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo><mi>p</mi><mo>(</mo><mi>y</mi><mo>)</mo></mrow></mfrac></math></div>
+<p>Čteš to jako „nejistota předtím minus nejistota potom“. Poslední tvar porovnává, jak často dvojice opravdu nastane, s tím, jak často by nastala, kdyby spolu veličiny nesouvisely. Nezávislé veličiny: zlomek je 1, logaritmus 0, MI = 0.</p>
+<p><b>Jak ji spočítat z tabulky četností.</b> 10 pacientů, příznak „horečka ano/ne“ a cíl „nemoc ano/ne“:</p>
+<div class="scroll"><table><tr><th></th><th class="num">nemoc ano</th><th class="num">nemoc ne</th><th class="num">součet</th></tr><tr><td>horečka ano</td><td class="num">4</td><td class="num">1</td><td class="num">5</td></tr><tr><td>horečka ne</td><td class="num">1</td><td class="num">4</td><td class="num">5</td></tr><tr><td>součet</td><td class="num">5</td><td class="num">5</td><td class="num">10</td></tr></table></div>
+<ol><li>Vyděl 10: p(ano, ano) = 0,4, p(ano, ne) = 0,1 a souměrně.</li><li>Krajní pravděpodobnosti jsou všude 0,5, takže „kdyby nezávisely“ = 0,25.</li><li>MI = 2 · 0,4 · log<sub>2</sub>(0,4/0,25) + 2 · 0,1 · log<sub>2</sub>(0,1/0,25) = <b>0,278 bitu</b>.</li></ol>
+<p>U <b>spojitých čísel</b> se hodnoty neopakují, takže se hustota odhaduje: přihrádkami (histogram), z nejbližších sousedů (kNN), nebo hladkými „kopečky“ kolem bodů (KDE, kernel density estimation). Výsledek závisí na volbě počtu přihrádek, sousedů nebo šířky kopečku. V knihovně scikit-learn: <code>mutual_info_classif</code> pro třídy, <code>mutual_info_regression</code> pro číselný cíl; vrací „naty“, na bity se dělí ln 2.</p>
+
+<h3>4.4 mRMR</h3>
+<div class="formula"><math display="block"><msup><mi>j</mi><mo>∗</mo></msup><mo>=</mo><munder><mi>arg max</mi><mrow><mi>j</mi><mo>∉</mo><mi mathvariant="script">S</mi></mrow></munder><mrow><mo>[</mo><mi>I</mi><mo>(</mo><msub><mi>X</mi><mi>j</mi></msub><mo>;</mo><mi>Y</mi><mo>)</mo><mo>−</mo><mfrac><mn>1</mn><mrow><mo>|</mo><mi mathvariant="script">S</mi><mo>|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi mathvariant="script">S</mi></mrow></munder><mi>I</mi><mo>(</mo><msub><mi>X</mi><mi>j</mi></msub><mo>;</mo><msub><mi>X</mi><mi>i</mi></msub><mo>)</mo><mo>]</mo></mrow></math></div>
+<p><b>arg max</b> = vyber to j, pro které je výraz největší. <i>j</i> ∉ 𝒮 = jen z ještě nevybraných. První člen je <b>relevance</b>, druhý <b>průměrné překrytí</b> s vybranými (|𝒮| je jejich počet).</p>
+<p><b>Na číslech:</b> relevance A = 0,40, D = 0,38, C = 0,10. První se vybere A. Překrytí s A: D 0,90, C 0,02. Skóre D = 0,38 − 0,90 = <b>−0,52</b>, skóre C = 0,10 − 0,02 = <b>0,08</b>. Vybere se C, přestože D má větší relevanci.</p>
+
+<h3>4.5 Wrapper jako optimalizace</h3>
+<div class="formula"><math display="block"><msup><mi>S</mi><mo>∗</mo></msup><mo>=</mo><munder><mi>arg min</mi><mrow><mi>S</mi><mo>⊆</mo><mi mathvariant="script">F</mi><mo>,</mo><mo>|</mo><mi>S</mi><mo>|</mo><mo>=</mo><mi>k</mi></mrow></munder><msub><mover><mi>R</mi><mo>^</mo></mover><mtext>CV</mtext></msub><mo>(</mo><msub><mi mathvariant="script">P</mi><mi>S</mi></msub><mo>)</mo></math></div>
+<p>Ze všech sad <i>S</i> o velikosti <i>k</i> z množiny všech příznaků ℱ vyber tu s nejmenší chybou z křížové validace; 𝒫<sub>S</sub> je celý postup (předzpracování + model) natrénovaný jen na sloupcích <i>S</i>. Hladový krok dopředu je <i>j</i>∗ = arg max CVAcc(S ∪ {j}), pak S ← S ∪ {j∗}. Dozadu arg max CVAcc(S \ {j}), pak S ← S \ {j∗}. (∪ přidat, \ odebrat, ← „ulož do“.)</p>
+<p><b>Kolik je to práce:</b> všech neprázdných sad je 2<sup>d</sup> − 1. Pro 30 příznaků <b>1 073 741 823</b>. Forward dotažený do konce vyzkouší d(d+1)/2 = <b>465</b> sad, s 5násobnou validací 2 325 trénování.</p>
+
+<h2>5 · Jak to poznáš v praxi</h2>
+<ul><li><b>Hodně tisíc sloupců, málo vzorků</b> (geny): začni filtrem, je levný.</li>
+<li><b>Desítky sloupců a čas:</b> wrapper.</li>
+<li><b>Model, který vybírat umí</b> (LASSO, stromy): nic navíc netřeba.</li>
+<li><b>Vždycky:</b> výběr dělej <b>jen na trénovací části</b>, uvnitř každého dílu validace. Jinak je to únik dat (A5). Nejlepší číslo z hledání je optimistické, poctivý výsledek dá až test stranou.</li></ul>
+<h3>Zkus poznat, co použít</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Čtyři obrázky na papír</h2>
+<div class="ctl" id="tabs"></div>
+<div class="card"><svg id="draw" viewBox="0 0 480 330" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<ol class="oral">
+<li><b>O co jde.</b><p class="say2">Z původních příznaků chci nechat podmnožinu. Na rozdíl od redukce nevytvářím nové, takže výsledek zůstane čitelný. Pomáhá to proti přeučení a šetří výpočet.</p></li>
+<li><b>Tři rodiny</b> (nakresli tři krabičky).<p class="say2">Filter hodnotí statistikou bez modelu. Wrapper zkouší sady s modelem a validací. Embedded vybírá model sám při učení.</p></li>
+<li><b>Filter:</b> korelace, entropie, MI (nakresli dva kruhy).<p class="say2">Pearson měří přímkovou závislost, Spearman monotónní. Entropie je nejistota a vzájemná informace říká, o kolik ji příznak sníží. mRMR k tomu odečte překrytí s už vybranými.</p></li>
+<li><b>Wrapper:</b> forward a backward na příkladu (nakresli strom kroků).<p class="say2">Forward začíná prázdnou sadou, zkusí přidat každý příznak, nechá nejlepší a pokračuje, dokud se to zlepšuje. Backward začne všemi a ubírá. Oba jsou hladové a nejlepší sadu nezaručují.</p></li>
+<li><b>Embedded.</b><p class="say2">LASSO s L1 pokutou vynuluje některé váhy. Stromy vybírají příznak v každém uzlu. L2 sama nevybírá.</p></li>
+<li><b>Pozor na únik.</b><p class="say2">Výběr patří dovnitř křížové validace, jinak je odhad moc dobrý.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>Korelace 0 ≠ nezávislost.</b> A korelace neříká nic o příčině.</li>
+<li><b>Slabý příznak sám může být důležitý ve dvojici.</b> Filtr po jednom ho zahodí.</li>
+<li><b>Hladový postup zkouší hodně sad, ale ne všechny.</b> Na otázku „proč to není vyčerpávající hledání“: rozhodnutí se nevracejí.</li>
+<li><b>mRMR je filter.</b> Model netrénuje, a sám je hladový.</li>
+<li><b>Vývojový diagram ve Slides</b> zastavuje podle zlepšení, měřený příklad hned za ním po 2 příznacích. Jsou to dvě různá pravidla zastavení, ne obě najednou.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 3 (Slides): čísla forward/backward, chybová tabulka dvojic, korelační matice a příklady s entropií, Pearsonem a MI. Příběh s trenérem, hráči A–E, obě interaktivní ukázky, příklad mRMR na číslech a tabulka pacientů s horečkou (čísla 4/1/1/4 jsou z poznámek ke snímku 12) jsou vlastní.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=2)=>{const s=v.toFixed(d);return(/^-0(\.0+)?$/.test(s)?s.slice(1):s).replace('-','−').replace('.',',')};
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gaussR=r=>()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+/* --- kreslici pomucky pro SVG --- */
+const L=(x1,y1,x2,y2,c='--ink',w=2,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+const T=(x,y,t,a='middle',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const T2=(x,y,t,a='middle',o='')=>`<text class="t2" x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const C=(x,y,r,c='--ink2',o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(${c})" ${o}/>`;
+const R=(x,y,w,h,f='--soft',s='--line',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f?`var(${f})`:'none'}" stroke="var(${s})" stroke-width="1.5" ${o}/>`;
+const A=(x1,y1,x2,y2,c='--ink',w=2,o='')=>{const a=Math.atan2(y2-y1,x2-x1),h=9,p=d=>`${(x2-h*Math.cos(a+d)).toFixed(1)},${(y2-h*Math.sin(a+d)).toFixed(1)}`;return L(x1,y1,x2-4*Math.cos(a),y2-4*Math.sin(a),c,w,o)+`<polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}" fill="var(${c})"/>`};
+const P=(pts,c='--ink',w=3,o='')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')}" fill="none" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+/* --- kresby po tazich: DR = [[nazev,[[svg,veta],...]],...] --- */
+function initDraw(DR){let di=0,ds=1;
+ $('tabs').innerHTML=DR.map((d,i)=>`<button data-d="${i}">${d[0]}</button>`).join('');
+ const dr=()=>{const a=DR[di][1];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+ $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di][1].length;dr()};
+ $('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr()}
+/* --- otazky zkousejicich: Q = [[otazka,odpoved,kde],...] --- */
+function initCards(Q,KEY){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ const Rt=['Umím','Váhám','Nevím'];
+ $('cards').innerHTML=Q.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${Rt.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=Rt.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${Q.length})`};
+ $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){}rate()}};rate()}
+/* --- kviz: QZ = [[zadani,[moznosti],spravna,proc],...] --- */
+function initQuiz(QZ){let i=0;const show=()=>{const q=QZ[i];$('qz').innerHTML=q[0];$('qzb').innerHTML=q[1].map((o,j)=>`<button data-a="${j}">${o}</button>`).join('')+'<button id="qzn">Další případ</button>';$('qzs').textContent='Vyber odpověď.'};
+ $('qzb').onclick=e=>{if(e.target.id=='qzn'){i=(i+1)%QZ.length;show();return}const a=e.target.dataset.a;if(a!=null)$('qzs').textContent=(+a==QZ[i][2]?'Správně. ':'Ne. ')+QZ[i][3]};show()}
+
+/* --- statistiky --- */
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+function pearson(a,b){const ma=mean(a),mb=mean(b);let n=0,x=0,y=0;a.forEach((v,i)=>{n+=(v-ma)*(b[i]-mb);x+=(v-ma)**2;y+=(b[i]-mb)**2});return n/Math.sqrt(x*y)}
+const ranks=a=>{const o=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]),r=[];o.forEach((p,k)=>r[p[1]]=k+1);return r};
+function disc(v){if(new Set(v).size<=2)return v.map(x=>x>0?1:0);const s=[...v].sort((a,b)=>a-b),q=[1,2,3,4,5].map(k=>{const h=(s.length-1)*k/6,l=Math.floor(h);return s[l]+(h-l)*(s[Math.min(l+1,s.length-1)]-s[l])});return v.map(x=>q.filter(t=>t<x).length)}
+function mi(a,b){const x=disc(a),y=disc(b),n=a.length,J={},X={},Y={};x.forEach((v,i)=>{const k=v+','+y[i];J[k]=(J[k]||0)+1;X[v]=(X[v]||0)+1;Y[y[i]]=(Y[y[i]]||0)+1});
+ return Object.entries(J).reduce((s,[k,c])=>{const[i,j]=k.split(',');return s+c/n*Math.log2(c*n/(X[i]*Y[j]))},0)}
+/* --- obrazky k pojmum --- */
+function scatter(x,y,w,h,xs,ys,c='--var',r=3.5){const lo=Math.min(...xs),hi=Math.max(...xs),a=Math.min(...ys),b=Math.max(...ys);return R(x,y,w,h,'','--line')+xs.map((v,i)=>C(x+8+(v-lo)/(hi-lo||1)*(w-16),y+h-8-(ys[i]-a)/(b-a||1)*(h-16),r,c)).join('')}
+{const r=mulberry(4),g=gaussR(r),xs=Array.from({length:40},()=>g());let h='';
+ [[xs.map(v=>v+.45*g()),'roste spolu'],[xs.map(v=>-v+.45*g()),'jedno klesá'],[xs.map(()=>g()),'bez souvislosti']].forEach(([ys,l],i)=>{const x=8+i*160;h+=scatter(x,30,145,130,xs,ys)+T(x+72,20,l)+T(x+72,182,'ρ = '+cz(pearson(xs,ys),2))});$('pears').innerHTML=h}
+{const x=[1,2,3,4,5,6],y=x.map(v=>2**v);$('spear').innerHTML=scatter(20,30,200,150,x,y,'--var',6)+scatter(260,30,200,150,x,ranks(y),'--bias',6)+T(120,20,'hodnoty')+T(360,20,'pořadí')+T(120,202,'Pearson '+cz(pearson(x,y),2))+T(360,202,'Spearman '+cz(pearson(ranks(x),ranks(y)),0))}
+{let h='';[[.5,'férová mince','1 bit'],[.9,'ošizená 90:10','0,47 bitu'],[1,'vždy hlava','0 bitů']].forEach(([p,l,v],i)=>{const x=50+i*150;h+=R(x,40,30,90,'','--line')+R(x+44,40,30,90,'','--line')+`<rect x="${x}" y="${130-90*p}" width="30" height="${90*p}" fill="var(--var)"/><rect x="${x+44}" y="${130-90*(1-p)}" width="30" height="${90*(1-p)}" fill="var(--bias)"/>`+T(x+37,24,l)+T2(x+15,148,'H')+T2(x+59,148,'O')+T(x+37,172,v,'middle','font-weight="600"')});$('ent').innerHTML=h}
+{const n=['F1','F2','F3','F4','Y'],M=[[1,.92,.10,-.05,.65],[.92,1,.08,-.12,.60],[.10,.08,1,.65,.05],[-.05,-.12,.65,1,.02],[.65,.60,.05,.02,1]];let h='';
+ M.forEach((row,i)=>{h+=T(130,58+i*46,n[i],'end')+T(164+i*58,22,n[i]);row.forEach((v,j)=>{h+=`<rect x="${136+j*58}" y="${30+i*46}" width="56" height="44" fill="var(${v<0?'--bias':'--var'})" opacity="${Math.abs(v)*.8+.04}"/>`+T(164+j*58,58+i*46,cz(v,2))})});
+ h+=`<rect x="135" y="213" width="290" height="46" fill="none" stroke="var(--noise)" stroke-width="3"/>`+T(60,292,'zelený řádek = relevance vůči Y','start');$('heat').innerHTML=h}
+{const it=[['A',.20],['B',.30],['C',.35],['AB',.18],['AC',.19],['BC',.10]],X=i=>45+i*68+(i>2?24:0);let h=L(30,170,465,170,'--ink2');
+ it.forEach(([n,v],i)=>{const col=n=='BC'?'--noise':n=='A'||n=='AB'?'--bias':'--var';h+=`<rect x="${X(i)}" y="${170-v*340}" width="42" height="${v*340}" fill="var(${col})"/>`+T(X(i)+21,162-v*340,cz(v,2))+T(X(i)+21,190,n)});
+ h+=T(120,214,'po jednom')+T(360,214,'dvojice')+T(240,16,'sloupec = chyba (nižší je lepší)','middle','class="t2"');$('greedy').innerHTML=h}
+/* --- ukazka 3.1 --- */
+let shape=0;
+function corr(){const s=+$('noise').value/100,r=mulberry(9),g=gaussR(r),x=[],y=[];
+ for(let i=0;i<300;i++){const u=-1+2*r(),e=g();x.push(u);y.push([u+1.2*s*e,Math.exp(3.5*u+1.5*s*e)/10,2*u*u-.7+1.2*s*e,g(),.8*s*e][shape])}
+ if(shape==4){x.forEach((v,i)=>x[i]=v*.5);x[0]=8;y[0]=8}
+ const p=pearson(x,y),sp=pearson(ranks(x),ranks(y)),m=mi(x,y);
+ const lx=Math.min(...x),hx=Math.max(...x),ly=Math.min(...y),hy=Math.max(...y);
+ $('corr').innerHTML=R(20,8,440,284,'','--line')+x.map((v,i)=>C(32+(v-lx)/(hx-lx)*416,280-(y[i]-ly)/(hy-ly)*260,shape==4&&i==0?7:2.8,shape==4&&i==0?'--bias':'--var')).join('');
+ $('rp').textContent=cz(p,2);$('rs').textContent=cz(sp,2);$('rm').textContent=cz(m,2);$('noisev').textContent=$('noise').value+' %';
+ $('csay').textContent=['Přímka: korelace i MI jsou vysoké. S rostoucím šumem všechny klesají.','Monotónní, ale zakřivené: Spearman (pořadí) vidí víc než Pearson.','Parabola: nahoru i dolů se to vyruší, korelace kolem nuly. MI závislost pořád vidí.','Žádná souvislost: korelace kolem nuly. MI vyjde malé kladné číslo jen proto, že bodů je konečně.','Jeden vzdálený bod vyrobí vysokého Pearsona, ačkoli ostatní spolu nesouvisí. Spearman a MI se skoro nehnou.'][shape];
+ document.querySelectorAll('#shape button').forEach(b=>b.classList.toggle('on',+b.dataset.s==shape))}
+$('shape').onclick=e=>{if(e.target.dataset.s){shape=+e.target.dataset.s;corr()}};$('noise').oninput=corr;corr();
+/* --- ukazka 3.2 --- */
+const NM=['Adam','Bára','Cyril','David','Emil'];
+const DATA=(()=>{const r=mulberry(3),g=gaussR(r),X=[],y=[];for(let i=0;i<200;i++){const t=i%2?1:-1,c=2.2*g(),A=t+1.15*g(),B=c+.55*t+.35*g(),Cy=c+.35*g(),D=A+.45*g(),E=g();X.push([A,B,Cy,D,E]);y.push(t)}return{X,y}})();
+function solve(M,b){const n=b.length,a=M.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(a[r][i])>Math.abs(a[p][i]))p=r;[a[i],a[p]]=[a[p],a[i]];for(let r=0;r<n;r++)if(r!==i){const f=a[r][i]/a[i][i];for(let c=i;c<=n;c++)a[r][c]-=f*a[i][c]}}return a.map((r,i)=>r[n]/r[i])}
+const memo={};
+function cv(S){const key=S.join('');if(key in memo)return memo[key];let ok=0;const{X,y}=DATA;
+ for(let f=0;f<5;f++){const m=S.length+1,M=Array.from({length:m},()=>Array(m).fill(0)),v=Array(m).fill(0);
+  X.forEach((x,i)=>{if(i%5==f)return;const b=[1,...S.map(j=>x[j])];for(let p=0;p<m;p++){v[p]+=b[p]*y[i];for(let q=0;q<m;q++)M[p][q]+=b[p]*b[q]}});
+  const w=solve(M,v);X.forEach((x,i)=>{if(i%5!=f)return;const s=w[0]+S.reduce((t,j,k)=>t+w[k+1]*x[j],0);if((s>0)==(y[i]>0))ok++})}
+ return memo[key]=ok/200}
+const col=j=>DATA.X.map(x=>x[j]);
+const REL=[0,1,2,3,4].map(j=>mi(col(j),DATA.y));
+const names=S=>S.map(j=>NM[j]).join(' + ');
+function path(mode){const st=[];if(mode=='fw'){let S=[];for(let k=0;k<2;k++){const c=[0,1,2,3,4].filter(j=>!S.includes(j)).map(j=>{const T2=[...S,j].sort();return{T:T2,l:'přidat '+NM[j],v:cv(T2)}});const b=c.reduce((p,q)=>q.v>p.v?q:p);st.push({cur:S,c,b});S=b.T}}
+ else{let S=[0,1,2,3,4];while(S.length>2){const c=S.map(j=>{const T2=S.filter(x=>x!=j);return{T:T2,l:'bez: '+NM[j],v:cv(T2)}});const b=c.reduce((p,q)=>q.v>p.v?q:p);st.push({cur:S,c,b});S=b.T}}return st}
+let mode='f',step=1;
+const row=(l,v,win)=>`<div class="${win?'win':''}"><span>${l}</span><b>${v}</b></div>`;
+function team(){const el=$('team'),say=$('tsay');$('stepctl').style.display=mode=='fw'||mode=='bw'?'':'none';
+ document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m==mode));
+ if(mode=='f'){const order=[0,1,2,3,4].sort((a,b)=>REL[b]-REL[a]);const sel=[order[0]];const sc={};
+  const rest=[0,1,2,3,4].filter(j=>j!=sel[0]).map(j=>({j,red:mi(col(j),col(sel[0]))}));rest.forEach(o=>o.s=REL[o.j]-o.red);const b=rest.reduce((p,q)=>q.s>p.s?q:p);
+  el.innerHTML='<p class="small">Relevance: MI každého hráče s výhrou (bity)</p><div class="cand">'+order.map((j,i)=>row(NM[j],cz(REL[j],2),i<2)).join('')+'</div>'+`<p class="small">mRMR, druhé místo (první je ${NM[sel[0]]}): relevance − překrytí s ním</p><div class="cand">`+rest.map(o=>row(NM[o.j],`${cz(REL[o.j],2)} − ${cz(o.red,2)} = ${cz(o.s,2)}`,o==b)).join('')+'</div>';
+  const top2=order.slice(0,2).sort();say.textContent=`Řazení po jednom bere ${names(top2)}: přesnost ${cz(cv(top2)*100,1)} %. mRMR bere ${names([sel[0],b.j])}: ${cz(cv([sel[0],b.j].sort())*100,1)} %. Dvojníka odmítl, ale dvojici Bára + Cyril (${cz(cv([1,2])*100,1)} %) neobjevil ani jeden.`;return}
+ if(mode=='all'){const all=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)all.push([i,j]);all.sort((a,b)=>cv(b)-cv(a));
+  el.innerHTML='<p class="small">Všech 10 dvojic, přesnost z křížové validace</p><div class="cand">'+all.map((S,i)=>row(names(S),cz(cv(S)*100,1)+' %',!i)).join('')+'</div>';
+  say.textContent=`Vyčerpávající hledání najde ${names(all[0])}. U 5 hráčů je to 10 dvojic, u 30 hráčů by všech sad byla přes miliarda.`;return}
+ const st=path(mode);step=Math.min(step,st.length);const s=st[step-1];
+ el.innerHTML=st.slice(0,step).map((s,k)=>`<p class="small">Krok ${k+1}: teď mám ${s.cur.length?names(s.cur):'prázdnou sadu'}</p><div class="cand">`+s.c.map(c=>row(c.l,cz(c.v*100,1)+' %',c==s.b)).join('')+'</div>').join('');
+ $('step').disabled=step>=st.length;
+ say.textContent=`Po kroku ${step}: ${names(s.b.T)} (${cz(s.b.v*100,1)} %). `+(mode=='fw'?(step==1?'Adam je sám nejlepší, takže ho hladový trenér vezme natrvalo.':`Končím na dvou hráčích. Dvojici Bára + Cyril (${cz(cv([1,2])*100,1)} %) forward vůbec nezkusil, protože Adama už zpátky nepošle. Kdyby směl přidat třetího, Cyril by se k Báře dostal.`):(step==st.length?(s.b.T.join('')=='12'?'Backward vidí Báru s Cyrilem pohromadě od začátku, a proto je udrží. Zaručené to ale obecně není.':'Tady backward skončil jinde než brute force.'):'Ubírá se vždy ten, bez kterého je výsledek nejlepší.'))}
+$('mode').onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;step=1;team()}};$('step').onclick=()=>{step++;team()};$('restart').onclick=()=>{step=1;team()};team();
+/* --- kresby --- */
+const bx=(x,y,w,t,c='--ink2')=>R(x,y,w,36,'',c)+T(x+w/2,y+23,t);
+initDraw([
+['A · Tři rodiny',[
+[T(70,24,'filter')+bx(10,40,120,'příznaky')+A(70,78,70,108)+bx(10,110,120,'skóre','--var')+A(70,148,70,178)+bx(10,180,120,'sada')+A(70,218,70,248)+bx(10,250,120,'model'),'Filter: statistika ohodnotí příznaky, model přijde až potom.'],
+[T(240,24,'wrapper')+bx(180,40,120,'příznaky')+A(240,78,240,108)+bx(180,110,120,'zkus sadu','--bias')+A(240,148,240,178)+bx(180,180,120,'model + CV','--bias')+P([[300,198],[318,198],[318,128],[302,128]],'--bias',2)+A(312,128,302,128,'--bias')+A(240,218,240,248)+bx(180,250,120,'nejlepší sada'),'Wrapper: smyčka. Zkus sadu, natrénuj, změř, zkus jinou.'],
+[T(410,24,'embedded')+bx(350,40,120,'příznaky')+A(410,78,410,128)+R(350,130,120,90,'','--noise')+T(410,170,'model')+T(410,195,'(sám vybírá)')+A(410,222,410,248)+bx(350,250,120,'model + sada'),'Embedded: výběr je uvnitř učení (LASSO, stromy).']]],
+['B · MI',[
+[`<circle cx="190" cy="160" r="100" fill="none" stroke="var(--var)" stroke-width="3"/>`+T(110,55,'H(X) příznak'),'Kruh: nejistota příznaku.'],
+[`<circle cx="290" cy="160" r="100" fill="none" stroke="var(--bias)" stroke-width="3"/>`+T(380,55,'H(Y) cíl'),'Druhý kruh: nejistota cíle.'],
+[T(240,155,'I(X;Y)','middle','font-weight="700"')+T(240,180,'MI'),'Překryv je vzájemná informace: kolik z nejistoty o cíli příznak vysvětlí.'],
+[T(240,305,'I = H(Y) − H(Y|X) = H(X)+H(Y)−H(X,Y)'),'Stejná věc dvěma zápisy.']]],
+['C · Forward',[
+[bx(190,10,100,'{ }'),'Začnu prázdnou sadou.'],
+[['A .88','B .69','C .63','D .62'].map((t,i)=>A(240,48,75+i*110,90)+bx(30+i*110,94,90,t,i?'--ink2':'--noise')).join(''),'Zkusím každý zvlášť. Nejlepší je A, toho si nechám.'],
+[['A+B .886','A+C .886','A+D .879'].map((t,i)=>A(75,132,85+i*155,190)+bx(30+i*155,194,115,t,i==1?'--noise':'--ink2')).join(''),'K A zkouším přidat každý další a nechám nejlepší.'],
+[T(240,270,'stop: dost příznaků')+T(240,295,'nebo zlepšení < ε'),'Zastavím po k příznacích, nebo když už zlepšení nestojí za to. Backward je totéž odzadu.']]],
+['D · Relevance × redundance',[
+[`<circle cx="240" cy="60" r="34" fill="none" stroke="var(--noise)" stroke-width="3"/>`+T(240,66,'Y'),'Cíl Y.'],
+[`<circle cx="110" cy="220" r="34" fill="none" stroke="var(--var)" stroke-width="3"/>`+T(110,226,'F1')+L(135,196,212,82,'--noise',5)+T(150,130,'0,65','end'),'F1 silně souvisí s cílem: relevantní.'],
+[`<circle cx="370" cy="220" r="34" fill="none" stroke="var(--var)" stroke-width="3"/>`+T(370,226,'F2')+L(345,196,268,82,'--noise',5)+T(330,130,'0,60','start'),'F2 taky.'],
+[L(146,220,334,220,'--bias',8)+T(240,250,'0,92: dvojníci')+T(240,300,'mRMR: vezmi jen jeden z nich'),'Jenže F1 a F2 říkají skoro totéž. To je redundance, a proto mRMR druhého potrestá.']]]]);
+initQuiz([
+['20 000 genů, 80 pacientů. Chceš rychle zahodit nezajímavé geny.',['Filter','Wrapper','Embedded'],0,'Filtr je levný. Wrapper by trénoval model mnohosettisíckrát. Hodnotit jen na trénovací části.'],
+['12 příznaků, model je rychlý a chceš sadu, která mu sedne nejlíp.',['Filter','Wrapper','Embedded'],1,'Tolik příznaků wrapper zvládne a hodnotí přímo tvůj model.'],
+['Trénuješ lineární regresi a chceš, aby sama zahodila zbytečné sloupce.',['Filter','Wrapper','Embedded'],2,'LASSO (L1) některé váhy vynuluje.'],
+['Vybíráš podle toho, jak moc se sníží nejistota o diagnóze, a trestáš překrytí.',['Filter','Wrapper','Embedded'],0,'To je mRMR, filtr nad vzájemnou informací.'],
+['Postavíš náhodný les a díváš se, podle kterých příznaků větví.',['Filter','Wrapper','Embedded'],2,'Stromy vybírají při větvení, výběr je součást modelu.']]);
+initCards([
+['Proč můžou být dva příznaky každý relevantní, a přesto zbytečné spolu?','Relevance se týká cíle, redundance překrytí mezi vybranými příznaky. Dva dvojníci nesou totéž.','části 2.2 a 4.4'],
+['Kdy použít Spearmana místo Pearsona?','Když je závislost monotónní, ale ne přímková, nebo jsou data pořadová; extrémní hodnoty ho ovlivní méně. Ani jeden nevidí nemonotónní závislost.','části 2.2 a 3.1'],
+['Co je entropie a jak spočítáš vzájemnou informaci?','Entropie je nejistota: −Σ p log₂ p. MI = H(Y) − H(Y|X). U diskrétních: spočítám dvojice do tabulky, vydělím počtem, dosadím do sumy. U spojitých odhaduju hustotu (přihrádky, kNN, KDE).','části 4.2 a 4.3'],
+['Vysvětli mRMR. Co maximalizuje a co minimalizuje?','Maximalizuje relevanci (MI s cílem), minimalizuje redundanci (průměrná MI s už vybranými). Přidává se po jednom.','část 4.4'],
+['Popiš forward selection přesně a pravidlo zastavení.','Prázdná sada a srovnávací chyba hloupého modelu. Zkusím přidat každý nepoužitý příznak (CV), vyberu nejlepší, přijmu, když chyba klesne o víc než ε (nebo do počtu k), opakuju.','části 2.3 a 4.5'],
+['Proč není zkoušení všech dalších přidání vyčerpávající hledání?','Jednou přidaný příznak se už nevyndá, takže spoustu sad nikdy nevidím. Příklad: nejlepší dvojice BC, ale hladový začne A a skončí u AB.','část 2.3'],
+['Liší se backward od forwardu výsledkem?','Může. Backward vidí příznaky od začátku pohromadě, takže může udržet spolupracující dvojici. Ani jeden nezaručuje optimum. Backward navíc trénuje větší modely.','části 2.3 a 3.2'],
+['Výhody a nevýhody LASSO jako výběru příznaků?','Výběr je součást učení, žádná smyčka přes sady. Ale výběr platí jen pro ten model a sílu pokuty; je potřeba správně zvolit λ a škálovat.','část 2.4'],
+['Kolik sad vyzkouší brute force a forward pro d = 30?','Brute force 2³⁰ − 1, přes miliardu. Forward do konce 465.','část 4.5'],
+['Co se stane, když vybereš příznaky na všech datech a pak validuješ?','Únik dat: výběr viděl testovací odpovědi, odhad je optimistický. Výběr patří dovnitř každého dílu.','část 5']],'mlr-A06');
+</script></body></html>

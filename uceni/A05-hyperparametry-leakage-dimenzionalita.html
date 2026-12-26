@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A5 · Hyperparametry, data leakage, prokletí dimenzionality</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.mem{grid-template-columns:1fr}}
+/* doplňky V2 */
+svg{max-width:640px;margin:0 auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:start}.two svg{max-width:420px}
+.two p{margin:4px 0 8px;font-size:15px;color:var(--ink2)}
+pre{background:var(--soft);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:14px;line-height:1.5}
+code{font-size:.92em}
+.formula{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--focus);border-radius:10px;padding:10px 14px;margin:12px 0;overflow-x:auto;font-size:19px}
+.formula math{font-size:1.1em}
+ul li,ol li{margin:4px 0}
+.cand{display:grid;gap:6px;margin:8px 0}.cand div{display:flex;justify-content:space-between;gap:10px;background:var(--soft);border:2px solid transparent;border-radius:8px;padding:6px 12px;font-variant-numeric:tabular-nums}.cand div.win{border-color:var(--noise)}
+.big4{grid-template-columns:repeat(3,1fr)}
+@media(max-width:560px){.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:17px}th,td{padding:7px 6px}table{font-size:14.5px}.formula{font-size:17px}.formula math{font-size:1em}pre{white-space:pre-wrap}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast A (Vičar) · přednáška 2, snímky 9–11 a 28–31 · přednáška 3, snímky 2–3 · přednáška 7, snímek 54</p>
+<h1>Hyperparametry, data leakage a prokletí dimenzionality</h1>
+<p class="lead">Tři pasti při stavbě modelu: <b>jak nastavit to, co se model sám nenaučí</b>, jak se při tom <b>nepodvést</b> a proč <b>víc sloupců v datech může škodit</b>.</p>
+<p class="toc">Jak to číst: části 1 a 2 popořadě, bez vzorců. V části 3 si to vyzkoušíš, vzorce přijdou v části 4. Části 5–8 jsou trénink na zkoušku.</p>
+
+<h2>1 · Příběh: chystáš se na zkoušku</h2>
+<p>Máš sbírku řešených příkladů a chceš udělat zkoušku. Jsou tu dvě různé věci, které se mění:</p>
+<ul><li><b>Co si z příkladů odneseš do hlavy.</b> To se děje samo při učení.</li>
+<li><b>Jak se učíš:</b> kolik hodin, kartičky nebo počítání, po kolika příkladech si dáš pauzu. To se samo nenastaví. Musíš to zkusit a podívat se, co funguje.</li></ul>
+<p>Jak zjistíš, co funguje? Necháš si stranou pár <b>cvičných testů</b> a po každém způsobu učení si jeden napíšeš. A <b>ostrou zkoušku</b> píšeš jen jednou.</p>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>to, co si z příkladů zapamatuješ</td><td><b>parametry</b> modelu</td></tr>
+<tr><td>jak se učíš (hodiny, metoda)</td><td><b>hyperparametry</b></td></tr>
+<tr><td>sbírka, ze které se učíš</td><td><b>trénovací data</b></td></tr>
+<tr><td>cvičné testy, podle kterých měníš způsob učení</td><td><b>validační data</b></td></tr>
+<tr><td>ostrá zkouška</td><td><b>testovací data</b></td></tr>
+<tr><td>viděl jsi zadání zkoušky předem</td><td><b>data leakage</b> (únik informace)</td></tr>
+<tr><td>příklady se můžou lišit v desítkách věcí a ty jich máš jen patnáct</td><td><b>prokletí dimenzionality</b></td></tr></table></div>
+<p><b>Kde příběh přestává platit:</b> student látku chápe a umí ji přenést jinam. Model jen hledá čísla, která sedí na data, která dostal.</p>
+
+<h2>2 · Pojmy po jednom</h2>
+<h3>2.1 Parametr × hyperparametr</h3>
+<div class="card"><svg viewBox="0 0 480 270" role="img" aria-label="Dvě vnořené smyčky: vnitřní ladí parametry na trénovacích datech, vnější zkouší hyperparametry na validačních datech">
+<rect x="8" y="8" width="464" height="212" rx="10" fill="none" stroke="var(--bias)" stroke-width="2.5"/>
+<text x="20" y="32" font-weight="600">vnější smyčka: zkouším hyperparametry</text>
+<rect x="40" y="48" width="290" height="100" rx="10" fill="var(--soft)" stroke="var(--var)" stroke-width="2.5"/>
+<text x="185" y="74" text-anchor="middle" font-weight="600">vnitřní smyčka: trénování</text>
+<text x="185" y="102" text-anchor="middle">model sám ladí parametry θ</text>
+<text x="185" y="128" text-anchor="middle" class="t2">na trénovacích datech</text>
+<text x="404" y="92" text-anchor="middle">výsledek</text><text x="404" y="112" text-anchor="middle" class="t2">na validaci</text>
+<path d="M332 98H356" stroke="var(--ink)" stroke-width="2"/><path d="M364 98l-10-6v12z" fill="var(--ink)"/>
+<path d="M404 122V182H185V158" fill="none" stroke="var(--bias)" stroke-width="2.5"/><path d="M185 150l-6 11h12z" fill="var(--bias)"/>
+<text x="296" y="208" text-anchor="middle" class="t2">zkus jiné nastavení</text>
+<text x="240" y="252" text-anchor="middle">test: <tspan font-weight="600">jednou</tspan>, až je všechno rozhodnuto</text></svg></div>
+<p>Vnitřní modrá smyčka je obyčejné trénování: počítač sám upravuje čísla v modelu, aby chyba na trénovacích datech klesala. Vnější oranžová smyčka je tvoje práce: nastavíš něco, co trénování samo nemění, necháš model natrénovat a podíváš se, jak dopadl na validačních datech. Pak zkusíš jiné nastavení.</p>
+<p><b>Parametr</b> = číslo, které se model <b>naučí sám</b> při trénování (váhy u proměnných, prahy v rozhodovacím stromu).<br>
+<b>Hyperparametr</b> = nastavení, které <b>trénování samo nevidí a nemění</b>; volíš ho ty zvenku.</p>
+<p>Příklady hyperparametrů: <i>k</i> u k-NN (kolik nejbližších sousedů hlasuje), hloubka stromu, síla regularizace λ (brzda, která modelu brání být moc klikatý), u neuronové sítě rychlost učení (learning rate), pravděpodobnost dropoutu (náhodné vypínání neuronů), velikost dávky (kolik vzorků se zpracuje najednou) a samotná architektura.</p>
+<details class="ask"><summary>Zkus si: je k v k-NN parametr, nebo hyperparametr?</summary><p>Hyperparametr. Nic ho při trénování nespočítá, musíš ho zvolit a ověřit na validaci.</p></details>
+
+<h3>2.2 Tři hromádky dat</h3>
+<div class="card"><svg viewBox="0 0 480 150" role="img" aria-label="Data rozdělená na trénovací, validační a testovací část">
+<rect x="10" y="30" width="276" height="50" fill="var(--var)" opacity=".75"/><rect x="286" y="30" width="92" height="50" fill="var(--bias)" opacity=".8"/><rect x="378" y="30" width="92" height="50" fill="var(--noise)" opacity=".85"/>
+<text x="148" y="61" text-anchor="middle" style="fill:#fff" font-weight="600">trénovací 60 %</text><text x="332" y="61" text-anchor="middle" style="fill:#fff" font-weight="600">valid. 20 %</text><text x="424" y="61" text-anchor="middle" style="fill:#fff" font-weight="600">test 20 %</text>
+<text x="148" y="106" text-anchor="middle">ladí parametry</text><text x="332" y="106" text-anchor="middle">výběr</text><text x="424" y="106" text-anchor="middle">odhad</text>
+<text x="332" y="126" text-anchor="middle" class="t2">smíš mockrát</text><text x="424" y="126" text-anchor="middle" class="t2">jen jednou</text></svg></div>
+<p>Poměr 60/20/20 je jen zvyk, záleží na množství dat. Testovací část se „zamkne do šuplíku“ hned na začátku.</p>
+<p><b>Validační sada</b> = data oddělená od trénovacích, na kterých porovnáváš modely, ladíš hyperparametry a vybíráš příznaky. <b>Testovací sada</b> = data, která použiješ jednou na úplném konci, abys odhadl, jak si model povede na nových datech.</p>
+<p>Proč nestačí dvě hromádky? Když se podle testu rozhoduješ („zkusím ještě jinou hloubku a mrknu na test“), postupně vybereš nastavení, které sedí právě na tenhle test. Číslo z testu pak už není poctivé. Říká se tomu <b>overfitting na testovací sadu</b>.</p>
+<p>Když je dat málo, používá se místo pevné validační sady <b>křížová validace</b> (k-fold): trénovací data rozdělíš na <i>k</i> dílů, <i>k</i>-krát trénuješ na <i>k</i>−1 dílech, zkoušíš na zbylém a výsledky zprůměruješ. Podrobně je to v otázce A4.</p>
+
+<h3>2.3 Jak hyperparametry hledat: grid search × random search</h3>
+<p>Máš dva hyperparametry a rozpočet na 9 pokusů. Kam je dát?</p>
+<div class="card"><div class="two"><svg id="gs" viewBox="0 0 360 300" role="img" aria-label="Grid search: mřížka 3 krát 3, na důležité ose jen tři různé hodnoty"></svg><svg id="rs" viewBox="0 0 360 300" role="img" aria-label="Random search: 9 náhodných bodů, na důležité ose devět různých hodnot"></svg></div>
+<p class="small">Křivka dole ukazuje, jak výsledek závisí na důležitém hyperparametru. Na druhém skoro nezáleží. Šedé čárky jsou hodnoty důležitého hyperparametru, které jsi opravdu vyzkoušel.</p></div>
+<p>U mřížky je devět pokusů v pravidelné mřížce, ale na důležité ose z nich vzniknou jen <b>tři různé hodnoty</b>. U náhodného hledání je devět pokusů a na důležité ose je <b>devět různých hodnot</b>, takže máš větší šanci trefit vrchol.</p>
+<p><b>Grid search</b> = vyzkouším všechny kombinace předem daných hodnot (mřížku). <b>Random search</b> = vyzkouším daný počet náhodných kombinací. Podle přednášky je random search lepší než grid, protože obvykle záleží opravdu jen na jednom nebo dvou hyperparametrech.</p>
+<ul><li><b>Coarse-to-fine:</b> nejdřív hrubě přes široký rozsah, pak jemně kolem nejlepšího místa.</li>
+<li>Když vyjde nejlepší hodnota <b>na okraji</b> rozsahu, rozsah byl špatně, rozšiř ho.</li>
+<li><b>Bayesian optimization:</b> podle dosavadních pokusů si staví odhad, kde bude dobrý výsledek, a tam zkusí další (knihovny jako Hyperopt, SMAC). Existují i <b>evoluční algoritmy</b>.</li></ul>
+
+<h3>2.4 Data leakage</h3>
+<p><b>Data leakage</b> (únik dat) = do trénování nebo rozhodování se dostane informace z dat, která model neměl vidět. Výsledek pak vypadá <b>lépe, než je pravda</b>, a v praxi model selže.</p>
+<p><b>Příklad 1: škálování před rozdělením.</b> <i>Standardizace</i> je převod čísel tak, aby měla průměr 0 a rozptyl 1: od hodnoty odečtu průměr a vydělím směrodatnou odchylkou (tou říkáme, jak moc jsou čísla typicky daleko od průměru). Když průměr spočítáš ze všech dat, je v něm schovaná i informace o testu.</p>
+<div class="card"><svg id="scale" viewBox="0 0 480 250" role="img" aria-label="Průměr spočítaný jen z trénovacích dat a ze všech dat se liší, protože testovací hodnota je daleko"></svg></div>
+<p>Tři modré body jsou trénovací (10, 20, 30), oranžový je testovací (100). Poctivý průměr je 20. Když ho spočítáš i s testovacím bodem, vyjde 40 a všechny trénovací hodnoty se posunou. Model se tedy naučil něco, co závisí na testu. <b>Správně:</b> průměr a odchylku spočítej jen z trénovacích dat a stejná čísla pak použij na validaci i test.</p>
+
+<p><b>Příklad 2: jeden pacient v trénovací i testovací sadě.</b> Máš 12 signálů EKG od 4 pacientů.</p>
+<div class="card"><svg id="pat" viewBox="0 0 480 260" role="img" aria-label="Náhodné dělení rozdělí signály jednoho pacienta mezi trénování a test, skupinové dělení drží pacienta pohromadě"></svg></div>
+<p>Signály jednoho člověka jsou si hodně podobné. Když náhodně rozhodíš signály, model při testu pozná <b>člověka</b>, kterého už viděl, a ne nemoc. <b>Správně:</b> všechna data jednoho pacienta (přístroje, nemocnice) patří do jedné části. Říká se tomu <b>group split</b> (skupinové dělení).</p>
+
+<p><b>Další cesty úniku ze Slides:</b></p>
+<div class="scroll"><table><tr><th>Co se udělá špatně</th><th>Proč je to únik</th><th>Správně</th></tr>
+<tr><td>hyperparametry ladíš na testu</td><td>nastavení je vybrané na míru testu</td><td>ladit na validaci, test jednou</td></tr>
+<tr><td>výběr příznaků nebo PCA na všech datech</td><td>sloupce se vybraly i podle testovacích odpovědí nebo hodnot</td><td>uvnitř trénovací části každého dílu</td></tr>
+<tr><td>doplnění chybějících hodnot průměrem ze všech dat, mazání odlehlých hodnot podle všech dat</td><td>test ovlivnil, co do tabulky zapíšeš</td><td>pravidlo se spočítá na tréninku a jen se použije</td></tr>
+<tr><td>oversampling (namnožení vzácné třídy) před rozdělením</td><td>kopie téhož vzorku skončí v tréninku i v testu</td><td>množit jen trénovací část</td></tr>
+<tr><td>target encoding (město nahradím průměrným výsledkem lidí z toho města) spočítaný z celé tabulky</td><td>řádek si nese vlastní správnou odpověď</td><td>průměr počítat bez vlastního dílu</td></tr></table></div>
+<details class="ask"><summary>Zkus si: model má na testu 99,8 % a v nemocnici 60 %. Na co se podíváš jako první?</summary><p>Na únik: nejsou v trénovací i testovací sadě stejní pacienti? Neškálovalo nebo nevybíralo se na všech datech? Neladilo se na testu?</p></details>
+
+<h3>2.5 Prokletí dimenzionality</h3>
+<p><b>Příznak</b> (feature) = jeden sloupec tabulky, jedna vlastnost vzorku. <b>Dimenze</b> <i>d</i> = počet příznaků.</p>
+<p>Vezmi 15 příkladů a popiš je jednou vlastností. Osu rozděl na 4 políčka: v každém je v průměru skoro 4 příklady. Teď přidej druhou vlastnost: políček je 4 × 4 = 16. Třetí: 64.</p>
+<div class="card"><svg id="curse" viewBox="0 0 480 190" role="img" aria-label="Patnáct bodů v 1D se čtyřmi políčky, ve 2D se šestnácti a ve 3D se 64"></svg></div>
+<p>Bodů je pořád 15, políček přibývá násobením. Většina prostoru je prázdná, a kde model nic neviděl, může jen hádat.</p>
+<p><b>Prokletí dimenzionality</b> = s přibývajícími příznaky roste objem prostoru tak rychle, že data v něm řídnou a na spolehlivý odhad je potřeba mnohonásobně víc vzorků.</p>
+<p class="small">S přibývajícími příznaky se při stejném rozsahu hodnot sčítá víc rozdílů, takže body bývají od sebe dál. Slides ale varují: záleží i na měřítku a zvolené vzdálenosti, obecný zákon to není.</p>
+
+<h3>2.6 Hughesův jev</h3>
+<div class="card"><svg viewBox="0 0 480 270" role="img" aria-label="Kvalita klasifikátoru s počtem příznaků nejdřív roste a pak klesá">
+<path d="M50 20V220H460" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<path d="M55 205C90 80 130 52 165 52C230 52 270 150 455 190" fill="none" stroke="var(--var)" stroke-width="3.5"/>
+<path d="M165 52V220" stroke="var(--bias)" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="165" y="242" text-anchor="middle">d*</text><text x="260" y="262" text-anchor="middle">počet příznaků</text>
+<text x="22" y="120" text-anchor="middle" transform="rotate(-90 22 120)">kvalita na testu</text>
+<text x="175" y="40">nejlepší počet</text><text x="290" y="110" class="t2">další příznaky škodí</text></svg></div>
+<p>Na začátku každý nový příznak přidá informaci. Od jisté chvíle přidá víc <b>zmatku při odhadování</b> než informace a kvalita klesá.</p>
+<p><b>Hughesův jev</b> = při omezeném množství dat existuje nejlepší počet příznaků; přidávání dalších může výsledek zhoršit. Kde to místo je, záleží na datech, modelu a množství vzorků. Najde se zkoušením na validaci. Není to zákon: víc dat nebo regularizace křivku změní.</p>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--bias)"><b>Hyperparametr = jak se učím</b><span>Nastavím zvenku, vyberu na validaci.</span></div><div style="--c:var(--var)"><b>Leakage = viděl jsem zadání</b><span>Nejdřív rozděl, pak teprve cokoli počítej.</span></div><div style="--c:var(--noise)"><b>Dimenze = prázdná políčka</b><span>4, 16, 64 … bodů je pořád stejně.</span></div></div>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<h3>3.1 Laboratoř úniku dat</h3>
+<p>Obě ukázky počítají doopravdy. Model, který v nich klasifikuje, je co nejjednodušší, aby bylo jasné, že za „skvělý výsledek“ může jen způsob, jakým se s daty zachází.</p>
+<p><b>Pokus A: tabulka plná náhodných čísel.</b> 40 pacientů, 500 příznaků, všechno je čistý šum a diagnóza je náhodná. Správná úspěšnost je tedy 50 %. Vybere se 10 příznaků, které se mezi třídami nejvíc liší, a model (patří tomu, ke kterému průměru třídy má blíž) se ověří křížovou validací.</p>
+<ol><li>Klikni „Nový pokus“ několikrát.</li><li>Klikni „50 pokusů“ a porovnej průměry.</li></ol>
+<div class="card"><div class="ctl"><button id="l1">Nový pokus</button><button id="l50">50 pokusů</button></div>
+<div class="nums big4"><div style="--c:var(--bias)"><b id="lbad">–</b><span>výběr příznaků <b style="display:inline;font-size:13.5px">před</b> rozdělením</span></div><div style="--c:var(--noise)"><b id="lok">–</b><span>výběr uvnitř trénovací části</span></div><div style="--c:var(--ink)"><b>50 %</b><span>pravda (náhoda)</span></div></div>
+<p class="say" id="lsay" aria-live="polite"></p></div>
+<p><b>Pokus B: stejný pacient na obou stranách.</b> 10 pacientů, každý má 6 signálů. Každý pacient má svoje typické hodnoty a diagnózu přidělenou náhodně, takže z jiných lidí se nemoc naučit nedá. Model 1-NN se zeptá jediného nejbližšího trénovacího signálu.</p>
+<ol><li>Nech „náhodné dělení“: testovací signál (kroužek) má souseda od téhož člověka.</li><li>Přepni na „dělení po pacientech“ a sleduj úspěšnost.</li></ol>
+<div class="card"><div class="ctl" id="pm"><button data-g="0" class="on">Náhodné dělení</button><button data-g="1">Dělení po pacientech</button><button id="pnew">Jiní pacienti</button></div>
+<svg id="pts" viewBox="0 0 480 330" role="img" aria-label="Signály pacientů ve dvou příznacích, trénovací plné, testovací jako kroužky"></svg>
+<div class="key"><span>● trénovací, ○ testovací · barva = diagnóza, číslo = pacient</span></div>
+<p class="say" id="psay" aria-live="polite"></p></div>
+
+<h3>3.2 Kolik políček zůstane prázdných</h3>
+<p>Posouvej počet příznaků. Každý je rozdělený na 4 díly, body padají náhodně. Čtvereček = jedno políčko, modrý = je v něm aspoň jeden bod.</p>
+<div class="card"><div class="ctl"><label>příznaků d <input type="range" id="cd" min="1" max="10" value="1"><b id="cdv">1</b></label><label>vzorků n <input type="range" id="cn" min="15" max="1000" step="5" value="15"><b id="cnv">15</b></label></div>
+<div class="nums big4"><div style="--c:var(--ink)"><b id="cc"></b><span>políček 4<sup>d</sup></span></div><div style="--c:var(--var)"><b id="co"></b><span>obsazených</span></div><div style="--c:var(--bias)"><b id="ca"></b><span>bodů na políčko</span></div></div>
+<svg id="cells" viewBox="0 0 480 250" role="img" aria-label="Mřížka políček, obsazená zvýrazněna"></svg><p class="say" id="csay" aria-live="polite"></p></div>
+
+<h3>3.3 Hughesův jev na vlastní oči</h3>
+<p>Dvě třídy. Prvních 10 příznaků o třídě něco říká (první nejvíc, desátý už málo), dalších 50 je čistý šum. Příznaky se přidávají popořadě. Model zařadí vzorek k tomu průměru třídy, ke kterému má blíž.</p>
+<ol><li>Při 20 trénovacích vzorcích najdi vrchol křivky.</li><li>Dej 10 vzorků: propad je hlubší.</li><li>Dej 1000 vzorků: šum přestane vadit. Nejlepší počet příznaků tedy závisí na množství dat.</li></ol>
+<div class="card"><div class="ctl" id="hn"><span class="small">trénovacích vzorků:</span><button data-n="10">10</button><button data-n="20" class="on">20</button><button data-n="100">100</button><button data-n="1000">1000</button></div>
+<svg id="hug" viewBox="0 0 480 300" role="img" aria-label="Úspěšnost na testu v závislosti na počtu příznaků"></svg><p class="say" id="hsay" aria-live="polite"></p></div>
+
+<h2>4 · Vzorec po kouscích</h2>
+<h3>4.1 Dvě optimalizace v sobě</h3>
+<p><i>Optimalizace</i> = hledání toho, co dává nejmenší (nebo největší) číslo. Zápis <b>arg min</b> čti jako „vrať to, pro co je výraz nejmenší“. Ne tu nejmenší hodnotu, ale to nastavení, které ji dává.</p>
+<div class="formula"><math display="block"><msup><mi>θ</mi><mo>∗</mo></msup><mo>=</mo><munder><mi>arg min</mi><mi>θ</mi></munder><msub><mover><mi>R</mi><mo>^</mo></mover><mtext>train</mtext></msub><mo>(</mo><mi>θ</mi><mo>)</mo></math>
+<math display="block"><msup><mi mathvariant="script">P</mi><mo>∗</mo></msup><mo>=</mo><munder><mi>arg min</mi><mrow><mi mathvariant="script">P</mi><mo>∈</mo><mi mathvariant="script">H</mi></mrow></munder><msub><mover><mi>R</mi><mo>^</mo></mover><mtext>val</mtext></msub><mo>(</mo><mi mathvariant="script">P</mi><mo>)</mo></math></div>
+<div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>Znamená</th></tr>
+<tr><td>θ</td><td>„théta“</td><td>parametry modelu</td></tr>
+<tr><td>𝒫</td><td>„pé“</td><td>celý postup (pipeline): příznaky, předzpracování, model, hyperparametry</td></tr>
+<tr><td>ℋ</td><td>„há“</td><td>všechny postupy, které jsi ochoten zkusit</td></tr>
+<tr><td>R̂</td><td>„er se stříškou“</td><td>odhad chyby spočítaný z dat; stříška = odhad</td></tr>
+<tr><td>∗</td><td>„hvězdička“</td><td>ten nejlepší</td></tr></table></div>
+<p><b>První řádek</b> (vnitřní úloha): najdi parametry s nejmenší chybou na trénovacích datech. Umí to gradient descent (postupné kroky ve směru, kde chyba klesá). <b>Druhý řádek</b> (vnější úloha): najdi postup s nejmenší chybou na validačních datech. Tady žádný gradient není, jeden pokus znamená celé trénování, proto grid search, random search nebo bayesovská optimalizace a jen desítky pokusů. Úplně nakonec spočítáš R̂<sub>test</sub>(𝒫⋆), jednou.</p>
+
+<h3>4.2 Odhad chyby</h3>
+<div class="formula"><math display="block"><msub><mover><mi>R</mi><mo>^</mo></mover><mtext>test</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>ℒ</mi><mo>(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo>)</mo><mo>,</mo><msub><mi>y</mi><mi>j</mi></msub><mo>)</mo></math></div>
+<p>Po kouscích: pro každý z <i>n</i> vzorků dej modelu <i>f</i> vstup <b>x</b>, porovnej odpověď se správnou <i>y</i> funkcí ℒ (u klasifikace třeba 1 = chyba, 0 = správně), sečti (∑ = „sečti všechno“) a vyděl počtem. Příklad: z 5 vzorků je 1 špatně, chyba je (0+0+1+0+0)/5 = <b>0,2</b>.</p>
+
+<h3>4.3 Standardizace a proč záleží, z čeho se počítá</h3>
+<div class="formula"><math display="block"><msup><mi>x</mi><mo>′</mo></msup><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><msub><mi>μ</mi><mtext>train</mtext></msub></mrow><msub><mi>σ</mi><mtext>train</mtext></msub></mfrac></math></div>
+<p>μ („mí“) je průměr, σ („sigma“) směrodatná odchylka. Index <i>train</i> je to podstatné: obě čísla jen z trénovacích dat.</p>
+<div class="scroll"><table><tr><th>Trénovací 10, 20, 30 · test 100</th><th class="num">poctivě (jen trénink)</th><th class="num">s únikem (všechno)</th></tr>
+<tr><td>μ</td><td class="num">20</td><td class="num">40</td></tr>
+<tr><td>σ</td><td class="num">8,16</td><td class="num">35,36</td></tr>
+<tr><td>trénovací po převodu</td><td class="num">−1,22; 0; 1,22</td><td class="num">−0,85; −0,57; −0,28</td></tr>
+<tr><td>testovací 100 po převodu</td><td class="num"><b>9,80</b></td><td class="num"><b>1,70</b></td></tr></table></div>
+<p>Poctivě je vidět, že testovací hodnota je úplně mimo to, co model znal. S únikem vypadá skoro obyčejně a ještě se kvůli ní změnila trénovací data.</p>
+
+<h3>4.4 Kolik je políček</h3>
+<div class="formula"><math display="block"><mtext>políček</mtext><mo>=</mo><msup><mn>4</mn><mi>d</mi></msup><mspace width="2em"/><mtext>bodů na políčko</mtext><mo>=</mo><mfrac><mi>n</mi><msup><mn>4</mn><mi>d</mi></msup></mfrac></math></div>
+<p><i>d</i> = počet příznaků, <i>n</i> = počet vzorků, 4 = na kolik dílů jsme si rozdělili každou osu. Pro <i>d</i> = 1: 4 políčka, 15/4 = 3,75 bodu. Pro <i>d</i> = 3: 64 políček, 0,23 bodu. Pro <i>d</i> = 10: 1 048 576 políček. Na stejnou hustotu 3,75 bodu bys potřeboval <b>3 932 160 vzorků</b> místo 15.</p>
+
+<h2>5 · Jak to poznáš v praxi</h2>
+<div class="scroll"><table><tr><th>Co vidíš</th><th>Co to nejspíš je</th><th>Co udělat</th></tr>
+<tr><td>podezřele skvělý výsledek, který v reálu nevydrží</td><td>únik dat</td><td>zkontroluj pořadí: rozdělit, pak teprve počítat; pacienty po skupinách</td></tr>
+<tr><td>po stovkách pokusů je validace výrazně lepší než test</td><td>přizpůsobil ses validační sadě</td><td>test nech být do konce, případně vnější křížová validace</td></tr>
+<tr><td>trénovací chyba skoro nula, testovací velká, sloupců víc než vzorků</td><td>prokletí dimenzionality, přeučení</td><td>ubrat příznaky (A6, A7), přidat data, regularizace</td></tr>
+<tr><td>nejlepší hodnota hyperparametru je na okraji rozsahu</td><td>rozsah byl moc úzký</td><td>rozšířit a zkusit znovu</td></tr></table></div>
+<p class="small">V knihovně scikit-learn se úniku brání objektem <code>Pipeline</code>: předzpracování a model slepíš do jednoho celku a křížová validace pak v každém dílu všechno spočítá jen z trénovací části. Psát to umět nemusíš, stačí vědět proč.</p>
+<h3>Zkus poznat, co je špatně</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Čtyři obrázky na papír</h2>
+<p>Klikej „Další tah“, kresli zároveň a větu pod obrázkem řekni nahlas.</p>
+<div class="ctl" id="tabs"></div>
+<div class="card"><svg id="draw" viewBox="0 0 480 330" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Tučně je kostra, pod ní příklad, jak to může znít. Neuč se věty nazpaměť.</p>
+<ol class="oral">
+<li><b>Parametry × hyperparametry</b> (nakresli dvě smyčky).<p class="say2">Parametry se model naučí sám na trénovacích datech. Hyperparametry trénování nevidí, třeba k u k-NN nebo hloubka stromu, takže je zkouším zvenku a vybírám podle validační sady.</p></li>
+<li><b>Tři sady.</b><p class="say2">Trénovací na parametry, validační na výběr, testovací jen jednou na konci. Kdybych vybíral podle testu, přizpůsobím se mu a odhad bude moc optimistický.</p></li>
+<li><b>Jak hledat.</b><p class="say2">Grid search zkouší mřížku, random search náhodné body. Random bývá lepší, protože u důležitého hyperparametru vyzkouší víc různých hodnot. Dá se zjemňovat od hrubého, nebo použít bayesovskou optimalizaci.</p></li>
+<li><b>Data leakage</b> (nakresli pacienty).<p class="say2">Je to únik informace z validace nebo testu do trénování. Dva typické příklady: standardizace celé tabulky před rozdělením a signály jednoho pacienta v obou sadách. Bráním se tím, že nejdřív rozdělím, a to po pacientech, a všechno ostatní počítám jen z trénovací části.</p></li>
+<li><b>Prokletí dimenzionality</b> (nakresli políčka).<p class="say2">Se čtyřmi díly na příznak je políček čtyři na d-tou. Vzorků je pořád stejně, takže prostor zůstává prázdný a odhady jsou nespolehlivé.</p></li>
+<li><b>Hughesův jev a co s tím</b> (nakresli křivku).<p class="say2">Při omezených datech kvalita s počtem příznaků nejdřív roste a pak klesá. Proto se příznaky vybírají nebo redukují, nejlepší počet najdu na validaci.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>Předzpracování není „příprava před modelem“.</b> Je to součást modelu a učí se jen z trénovacích dat.</li>
+<li><b>„Víc dimenzí = vždycky větší vzdálenosti“</b> takhle obecně neříkej. Slides upozorňují, že to závisí na měřítku a metrice. Bezpečné je: při stejném počtu vzorků data řídnou.</li>
+<li><b>Hughesův jev není nevyhnutelný.</b> Obrázek se Slides je jeden změřený experiment (LDA, 20 vzorků, vrchol při 6 příznacích).</li>
+<li><b>Jakou sadou vybírat práh, kalibraci nebo příznaky:</b> validační, nikdy testovací.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednášky 2, 3 a 7 (Slides). Příběh se zkouškou, obě laboratoře úniku, ukázka s políčky a simulace Hughesova jevu (jiný, jednodušší model než na snímku, proto i jiná čísla) jsou vlastní.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=2)=>{const s=v.toFixed(d);return(/^-0(\.0+)?$/.test(s)?s.slice(1):s).replace('-','−').replace('.',',')};
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gaussR=r=>()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+/* --- kreslici pomucky pro SVG --- */
+const L=(x1,y1,x2,y2,c='--ink',w=2,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+const T=(x,y,t,a='middle',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const T2=(x,y,t,a='middle',o='')=>`<text class="t2" x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const C=(x,y,r,c='--ink2',o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(${c})" ${o}/>`;
+const R=(x,y,w,h,f='--soft',s='--line',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f?`var(${f})`:'none'}" stroke="var(${s})" stroke-width="1.5" ${o}/>`;
+const A=(x1,y1,x2,y2,c='--ink',w=2,o='')=>{const a=Math.atan2(y2-y1,x2-x1),h=9,p=d=>`${(x2-h*Math.cos(a+d)).toFixed(1)},${(y2-h*Math.sin(a+d)).toFixed(1)}`;return L(x1,y1,x2-4*Math.cos(a),y2-4*Math.sin(a),c,w,o)+`<polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}" fill="var(${c})"/>`};
+const P=(pts,c='--ink',w=3,o='')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')}" fill="none" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+/* --- kresby po tazich: DR = [[nazev,[[svg,veta],...]],...] --- */
+function initDraw(DR){let di=0,ds=1;
+ $('tabs').innerHTML=DR.map((d,i)=>`<button data-d="${i}">${d[0]}</button>`).join('');
+ const dr=()=>{const a=DR[di][1];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+ $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di][1].length;dr()};
+ $('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr()}
+/* --- otazky zkousejicich: Q = [[otazka,odpoved,kde],...] --- */
+function initCards(Q,KEY){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ const Rt=['Umím','Váhám','Nevím'];
+ $('cards').innerHTML=Q.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${Rt.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=Rt.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${Q.length})`};
+ $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){}rate()}};rate()}
+/* --- kviz: QZ = [[zadani,[moznosti],spravna,proc],...] --- */
+function initQuiz(QZ){let i=0;const show=()=>{const q=QZ[i];$('qz').innerHTML=q[0];$('qzb').innerHTML=q[1].map((o,j)=>`<button data-a="${j}">${o}</button>`).join('')+'<button id="qzn">Další případ</button>';$('qzs').textContent='Vyber odpověď.'};
+ $('qzb').onclick=e=>{if(e.target.id=='qzn'){i=(i+1)%QZ.length;show();return}const a=e.target.dataset.a;if(a!=null)$('qzs').textContent=(+a==QZ[i][2]?'Správně. ':'Ne. ')+QZ[i][3]};show()}
+
+/* --- obrazky k pojmum --- */
+const hill=x=>Math.exp(-(((x-.68)/.17)**2));
+function search(id,title,pts){let h=T(180,18,title,'middle','font-weight="600"')+R(50,28,280,160,'','--line');
+ const X=u=>50+u*280,Y=v=>28+160-v*160;
+ pts.forEach(([u,v])=>{h+=L(X(u),Y(v),X(u),240,'--line',1.5,'stroke-dasharray="3 3"')+C(X(u),Y(v),7,'--var')+L(X(u),238,X(u),250,'--ink2',2.5)});
+ h+=P(Array.from({length:81},(_,i)=>[X(i/80),290-hill(i/80)*48]),'--bias',3)+L(50,290,330,290,'--ink2',1.5)+T2(40,120,'méně důležitý','middle','transform="rotate(-90 40 120)"')+T2(190,210,'důležitý →','middle');
+ $(id).innerHTML=h}
+search('gs','Grid: 3 různé hodnoty',[.17,.5,.83].flatMap(u=>[.2,.5,.8].map(v=>[u,v])));
+search('rs','Random: 9 různých hodnot',[[.06,.55],[.17,.2],[.27,.85],[.38,.4],[.47,.7],[.57,.12],[.69,.62],[.8,.9],[.93,.33]]);
+{const X=v=>20+v*4.2;let h='';
+ for(const[y,mu,lab,c]of[[80,20,'poctivě: průměr jen z tréninku = 20','--noise'],[185,40,'s únikem: průměr ze všeho = 40','--bias']]){
+  h+=T(240,y-42,lab,'middle','font-weight="600"')+L(20,y,460,y,'--ink2',1.5);
+  [10,20,30].forEach(v=>h+=C(X(v),y,7,'--var')+T2(X(v),y+24,v));
+  h+=C(X(100),y,7,'--bias')+T2(X(100),y+24,'100 (test)')+L(X(mu),y-24,X(mu),y+10,c,4)+T(X(mu)+6,y-14,'μ','start')}
+ $('scale').innerHTML=h}
+{const cols=['--var','--bias','--noise','--focus'],box=(x,y,p)=>`<rect x="${x}" y="${y}" width="28" height="28" rx="5" fill="var(${cols[p]})"/><text x="${x+14}" y="${y+19}" text-anchor="middle" style="fill:#fff" font-weight="600">${p+1}</text>`;
+ let h=T(8,18,'Náhodné dělení signálů (špatně)','start','font-weight="600"'),g=T(8,150,'Dělení po pacientech (správně)','start','font-weight="600"');
+ const rows=(y0,tr,te)=>{let s=T2(8,y0+19,'trénink','start')+T2(8,y0+62,'test','start');tr.forEach((p,i)=>s+=box(78+i*33,y0,p));te.forEach((p,i)=>s+=box(78+i*33,y0+43,p));return s};
+ h+=rows(30,[0,1,2,3,0,2,1,3,1],[0,2,3]);g+=rows(162,[0,0,0,1,1,1,2,2,2],[3,3,3]);
+ $('pat').innerHTML=h+g+T2(240,250,'číslo = pacient, každý čtverec je jeden signál','middle')}
+{const r=mulberry(11),pts=Array.from({length:15},()=>[r(),r(),r()]);let h=T(70,18,'1D: 4 políčka','middle','font-weight="600"')+T(235,18,'2D: 16','middle','font-weight="600"')+T(400,18,'3D: 64','middle','font-weight="600"');
+ h+=R(10,70,120,30,'','--ink2');for(let i=1;i<4;i++)h+=L(10+i*30,70,10+i*30,100,'--line',1.5);pts.forEach(p=>h+=C(10+p[0]*120,85,3.5,'--var'));
+ h+=R(175,40,120,120,'','--ink2');for(let i=1;i<4;i++)h+=L(175+i*30,40,175+i*30,160,'--line',1.5)+L(175,40+i*30,295,40+i*30,'--line',1.5);pts.forEach(p=>h+=C(175+p[0]*120,40+p[1]*120,3.5,'--var'));
+ const pr=(x,y,z)=>[340+x*88+z*38,162-y*88-z*32];
+ for(let i=0;i<=4;i++){const u=i/4;for(const[a,b]of[[[u,0,0],[u,1,0]],[[0,u,0],[1,u,0]],[[0,1,u],[1,1,u]],[[u,1,0],[u,1,1]],[[1,u,0],[1,u,1]],[[1,0,u],[1,1,u]]])h+=L(...pr(...a),...pr(...b),'--line',1)}
+ pts.forEach(p=>h+=C(...pr(...p),3.5,'--var'));
+ $('curse').innerHTML=h+T2(240,185,'pořád těch samých 15 bodů','middle')}
+/* --- laborator A: vyber priznaku pred a po rozdeleni (nahodna data) --- */
+let lr=mulberry(5);
+function leakTrial(){const g=gaussR(lr),n=40,p=500,k=10,y=Array.from({length:n},(_,i)=>i%2);
+ const X=y.map(()=>{const a=new Float64Array(p);for(let j=0;j<p;j++)a[j]=g();return a});
+ const idx=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(lr()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+ const means=tr=>{const m=[new Float64Array(p),new Float64Array(p)],c=[0,0];tr.forEach(i=>{c[y[i]]++;for(let j=0;j<p;j++)m[y[i]][j]+=X[i][j]});m.forEach((v,k)=>v.forEach((x,j)=>v[j]=x/c[k]));return m};
+ const top=m=>[...Array(p).keys()].sort((a,b)=>Math.abs(m[1][b]-m[0][b])-Math.abs(m[1][a]-m[0][a])).slice(0,k);
+ const all=top(means(idx));let bad=0,ok=0;
+ for(let f=0;f<5;f++){const te=idx.filter((_,i)=>i%5==f),tr=idx.filter((_,i)=>i%5!=f),m=means(tr),own=top(m);
+  for(const[sel,w]of[[all,0],[own,1]])for(const i of te){let s=0;for(const j of sel)s+=(X[i][j]-(m[0][j]+m[1][j])/2)*(m[1][j]-m[0][j]);if((s>0?1:0)==y[i])w?ok++:bad++}}
+ return[bad/n*100,ok/n*100]}
+function leak(times){let a=0,b=0;for(let i=0;i<times;i++){const[x,z]=leakTrial();a+=x;b+=z}
+ $('lbad').textContent=cz(a/times,0)+' %';$('lok').textContent=cz(b/times,0)+' %';
+ $('lsay').textContent=(times==1?'Jeden pokus. Jednotlivé výsledky dost skáčou, proto zkus i 50 pokusů. ':'Průměr z 50 pokusů. ')+'Data jsou čistý šum. Výběr před rozdělením přesto „něco našel“, protože sloupce se vybíraly i podle testovacích odpovědí.'}
+$('l1').onclick=()=>leak(1);$('l50').onclick=()=>leak(50);
+/* --- laborator B: pacienti --- */
+let pseed=3,group=0;
+function patients(seed){const r=mulberry(seed),g=gaussR(r),lab=[0,1,0,1,0,1,0,1,0,1];for(let i=9;i>0;i--){const j=Math.floor(r()*(i+1));[lab[i],lab[j]]=[lab[j],lab[i]]}
+ const pts=[];lab.forEach((c,p)=>{const cx=-2+4*r(),cy=-2+4*r();for(let k=0;k<6;k++)pts.push({p,c,x:cx+.13*g(),y:cy+.13*g(),u:r()})});
+ const order=[...Array(10).keys()];for(let i=9;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ const rnd=[...pts].sort((a,b)=>a.u-b.u).slice(0,18),grp=pts.filter(q=>order.slice(0,3).includes(q.p));
+ return{pts,tests:[new Set(rnd),new Set(grp)]}}
+function nn(d,g){const te=d.tests[g],tr=d.pts.filter(q=>!te.has(q));let ok=0;const links=[];
+ for(const q of te){let b=null,bd=1e9;for(const t of tr){const v=(t.x-q.x)**2+(t.y-q.y)**2;if(v<bd){bd=v;b=t}}if(b.c==q.c)ok++;links.push([q,b])}
+ return{acc:ok/te.size*100,links,te}}
+const avgP=[0,1].map(g=>{let s=0;for(let i=0;i<200;i++)s+=nn(patients(1000+i),g).acc;return s/200});
+function drawP(){const d=patients(pseed),res=nn(d,group),X=x=>240+x*92,Y=y=>165-y*62;let h=R(8,8,464,314,'','--line');
+ res.links.forEach(([a,b])=>h+=L(X(a.x),Y(a.y),X(b.x),Y(b.y),'--ink2',1.2));
+ d.pts.forEach(q=>{const c=q.c?'--bias':'--var';h+=res.te.has(q)?`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="5.5" fill="var(--card)" stroke="var(${c})" stroke-width="2.5"/>`:C(X(q.x),Y(q.y),5.5,c)});
+ const placed=[];for(let p=0;p<10;p++){const q=d.pts.filter(z=>z.p==p),x=X(q.reduce((s,z)=>s+z.x,0)/6);let y=Y(q.reduce((s,z)=>s+z.y,0)/6)-13;const hit=()=>placed.some(([u,v])=>Math.abs(u-x)<24&&Math.abs(v-y)<18);for(let i=0;hit()&&i<8;i++)y+=y>40?-18:36;placed.push([x,y]);h+=T(x,Math.max(22,y),p+1)}
+ $('pts').innerHTML=h;$('psay').textContent=`Tady: úspěšnost na testu ${cz(res.acc,0)} %. Průměr z 200 takových pokusů: ${cz(avgP[group],0)} %. `+(group?'Testovací pacienty model nikdy neviděl, takže jen hádá. To je poctivý obraz: z těchhle dat se nemoc poznat nedá.':'Vypadá to skvěle, ale model jen pozná člověka, jehož jiné signály má v tréninku.');
+ document.querySelectorAll('#pm button[data-g]').forEach(b=>b.classList.toggle('on',+b.dataset.g==group))}
+$('pm').onclick=e=>{if(e.target.dataset.g!=null)group=+e.target.dataset.g;else if(e.target.id=='pnew')pseed++;drawP()};drawP();
+/* --- policka --- */
+function cells(){const d=+$('cd').value,n=+$('cn').value,K=4**d,r=mulberry(77),occ=new Set();
+ for(let i=0;i<n;i++){let c=0;for(let j=0;j<d;j++)c=c*4+Math.floor(r()*4);occ.add(c)}
+ $('cdv').textContent=d;$('cnv').textContent=n;$('cc').textContent=K.toLocaleString('cs-CZ');
+ $('co').textContent=cz(occ.size/K*100,occ.size/K<.1?2:0)+' %';$('ca').textContent=cz(n/K,n/K<.01?4:2);
+ const show=Math.min(K,1024),cols=show<=4?4:show<=16?4:show<=64?8:show<=256?16:32,rows=Math.ceil(show/cols),s=Math.min(460/cols,236/rows,56),x0=240-cols*s/2;let h='';
+ for(let i=0;i<show;i++)h+=`<rect x="${x0+(i%cols)*s+.7}" y="${6+Math.floor(i/cols)*s+.7}" width="${s-1.4}" height="${s-1.4}" fill="var(${occ.has(i)?'--var':'--soft'})"/>`;
+ $('cells').innerHTML=h;
+ $('csay').textContent=(K>1024?`Zobrazeno prvních 1024 z ${K.toLocaleString('cs-CZ')} políček. `:'')+(occ.size/K>.9?'Skoro každé políčko má data, model tu může odhadovat.':occ.size/K>.4?'Část prostoru už je prázdná.':'Prostor je prakticky prázdný. O naprosté většině kombinací model neví nic.')}
+$('cd').oninput=$('cn').oninput=cells;cells();
+/* --- Hughes --- */
+const DEL=Array.from({length:60},(_,i)=>i<10?1-.7*i/9:0),HC={};
+function hughes(n){if(HC[n])return HC[n];const r=mulberry(21),g=gaussR(r),reps=n>100?20:60,m=800,acc=new Float64Array(60);
+ for(let k=0;k<reps;k++){const mu=[new Float64Array(60),new Float64Array(60)];
+  for(let i=0;i<n;i++){const c=i%2;for(let j=0;j<60;j++)mu[c][j]+=(g()+c*DEL[j])/(n/2)}
+  for(let t=0;t<m;t++){const c=t%2;let s=0;for(let j=0;j<60;j++){const x=g()+c*DEL[j];s+=(x-(mu[0][j]+mu[1][j])/2)*(mu[1][j]-mu[0][j]);if((s>0?1:0)==c)acc[j]++}}}
+ return HC[n]=Array.from(acc,v=>v/(reps*m)*100)}
+let hn=20;
+function drawH(){const a=hughes(hn),X=d=>48+(d-1)*7,Y=v=>250-(v-50)*5.6;let h=R(X(1),Y(90),X(10)-X(1)+4,Y(50)-Y(90),'--soft','--soft');
+ for(const v of[50,60,70,80,90])h+=L(48,Y(v),465,Y(v),'--line',1)+T2(42,Y(v)+5,v+'%','end');
+ for(const d of[1,10,20,30,40,50,60])h+=T2(X(d),270,d);
+ let b=0;a.forEach((v,i)=>{if(v>a[b])b=i});
+ h+=P(a.map((v,i)=>[X(i+1),Y(v)]),'--var',3)+L(X(b+1),Y(a[b]),X(b+1),250,'--bias',2,'stroke-dasharray="6 4"')+C(X(b+1),Y(a[b]),6,'--bias')+T(256,292,'počet příznaků (šedý pruh = užitečné, dál jen šum)');
+ $('hug').innerHTML=h;
+ $('hsay').textContent=`${hn} trénovacích vzorků: nejlépe ${b+1} příznaků (${cz(a[b],0)} %). Se všemi 60 jen ${cz(a[59],0)} %. `+(a[b]-a[59]>8?'Šumové sloupce hodně škodí.':a[b]-a[59]>2?'Šumové sloupce trochu škodí.':'S tolika daty model pozná, že šum nic neříká, a skoro nevadí.');
+ document.querySelectorAll('#hn button').forEach(x=>x.classList.toggle('on',+x.dataset.n==hn))}
+$('hn').onclick=e=>{if(e.target.dataset.n){hn=+e.target.dataset.n;drawH()}};drawH();leak(1);
+/* --- kresby --- */
+const ax=(a,b)=>L(60,270,450,270)+L(60,270,60,30)+T(255,305,a)+T(30,150,b,'middle','transform="rotate(-90 30 150)"');
+const sq=(x,y,n,c)=>R(x,y,30,30,'',c)+T(x+15,y+20,n);
+initDraw([
+['A · Dvě smyčky',[
+[R(60,90,240,90,'','--var')+T(180,125,'trénování')+T(180,150,'parametry θ'),'Vnitřní smyčka: model sám ladí parametry na trénovacích datech.'],
+[R(20,40,440,200,'','--bias')+T(30,62,'hyperparametry','start')+A(302,135,360,135)+T(410,130,'chyba na')+T(410,150,'validaci'),'Vnější smyčka: zvolím hyperparametry, natrénuju a změřím chybu na validaci.'],
+[P([[410,162],[410,214],[180,214],[180,184]],'--bias',2.5)+A(180,200,180,182,'--bias')+T(300,206,'zkus jiné'),'Podle výsledku zkusím jiné nastavení. Gradient tu není, je to zkoušení: grid, random, bayesovské.'],
+[R(150,260,180,44,'','--noise')+T(240,288,'test: jen jednou'),'Testovací sada stojí stranou a použije se jednou, na vítězi.']]],
+['B · Pacienti',[
+[T(20,40,'trénink','start')+T(20,110,'test','start')+[1,2,3,4,1,3].map((n,i)=>sq(110+i*38,20,n,'--ink2')).join('')+[1,2,4].map((n,i)=>sq(110+i*38,90,n,'--ink2')).join(''),'Špatně: náhodně rozhozené signály. Čísla jsou pacienti.'],
+[`<ellipse cx="125" cy="70" rx="24" ry="62" fill="none" stroke="var(--bias)" stroke-width="3"/>`+T(360,80,'únik!','middle'),'Pacient 1 je v tréninku i v testu. Model pozná člověka, ne nemoc.'],
+[T(20,210,'trénink','start')+T(20,280,'test','start')+[1,1,2,2,3,3].map((n,i)=>sq(110+i*38,190,n,'--noise')).join(''),'Správně: dělím po pacientech.'],
+[[4,4].map((n,i)=>sq(110+i*38,260,n,'--noise')).join('')+T(330,280,'nový člověk'),'Pacient 4 je celý v testu. Teprve teď měřím, co model umí na novém člověku.']]],
+['C · Políčka',[
+[R(30,40,200,40,'','--ink')+[80,130,180].map(x=>L(x,40,x,80)).join('')+[45,62,95,112,140,170,188,210].map(x=>C(x,60,5,'--var')).join('')+T(130,105,'1 příznak: 4 políčka'),'Jedna vlastnost, čtyři políčka, v každém pár bodů.'],
+[R(260,30,200,200,'','--ink')+[310,360,410].map(x=>L(x,30,x,230)).join('')+[80,130,180].map(y=>L(260,y,460,y)).join('')+[[285,55],[300,190],[345,110],[390,60],[400,200],[440,150],[330,210],[430,90]].map(p=>C(...p,5,'--var')).join('')+T(360,255,'2 příznaky: 16'),'Druhá vlastnost: stejné body, 16 políček, půlka prázdná.'],
+[T(130,170,'d příznaků:')+T(130,195,'4ᵈ políček')+T(130,230,'d = 10: přes milion'),'Obecně 4 na d-tou. Data řídnou a je potřeba jich násobně víc.']]],
+['D · Hughes',[
+[ax('počet příznaků →','kvalita na testu'),'Osy: vodorovně počet příznaků, svisle kvalita na nových datech.'],
+[P(Array.from({length:30},(_,i)=>{const u=i/29;return[65+u*110,255-175*Math.sin(u*Math.PI/2)]}),'--var'),'Nejdřív každý příznak přidává informaci.'],
+[P(Array.from({length:40},(_,i)=>{const u=i/39;return[175+u*265,80+130*(1-Math.cos(u*Math.PI/2))]}),'--var'),'Pak převáží potíž s odhadováním z mála dat a kvalita klesá.'],
+[L(175,80,175,270,'--bias',2,'stroke-dasharray="6 5"')+T(175,292,'d*')+T(250,60,'nejlepší počet','start'),'d* je nejlepší počet. Závisí na datech a modelu, hledám ho na validaci.']]]]);
+/* --- kviz --- */
+initQuiz([
+['Celou tabulku standardizuješ a potom ji rozdělíš na trénink a test.',['Únik dat','V pořádku'],0,'Průměr a odchylka obsahují informaci z testu. Nejdřív rozděl, statistiky počítej jen z tréninku.'],
+['Signály rozdělíš tak, že každý pacient je celý buď v tréninku, nebo v testu.',['Únik dat','V pořádku'],1,'Tohle je group split, správný postup.'],
+['Zkusíš 30 hloubek stromu a vybereš tu s nejlepším výsledkem na testu. Tenhle výsledek ohlásíš.',['Únik dat','V pořádku'],0,'Test posloužil k výběru, takže už není nezávislý. Vybírat se má na validaci.'],
+['Na všech datech vybereš 20 genů nejvíc souvisejících s nemocí a pak děláš křížovou validaci.',['Únik dat','V pořádku'],0,'Výběr viděl i testovací odpovědi. Musí běžet uvnitř trénovací části každého dílu.'],
+['Vzácnou třídu namnožíš kopiemi, ale jen v trénovací části.',['Únik dat','V pořádku'],1,'Množit se smí jen trénink, validace a test zůstávají jako ve skutečnosti.']]);
+/* --- otazky --- */
+initCards([
+['Jaký je rozdíl mezi parametrem a hyperparametrem? Dej dva příklady od každého.','Parametr se naučí trénováním (váhy lineárního modelu, váhy neuronové sítě). Hyperparametr trénování nemění a volí se zvenku (k u k-NN, hloubka stromu, λ, learning rate).','část 2.1'],
+['Proč nestačí jen trénovací a testovací sada?','Protože hyperparametry je potřeba podle něčeho vybrat. Kdybych vybíral podle testu, nastavení se mu přizpůsobí a odhad bude optimistický. Proto validační sada a test jen jednou.','část 2.2'],
+['Proč je random search často lepší než grid search?','Obvykle záleží jen na jednom nebo dvou hyperparametrech. Mřížka 3 × 3 zkusí u důležitého jen 3 hodnoty, 9 náhodných bodů zkusí 9 hodnot.','část 2.3'],
+['Vnější optimalizace: proč ji neřešíme gradient descentem?','Nemá gradient (nedá se derivovat podle hloubky stromu nebo volby modelu), prostor je diskrétní a obrovský a jedno vyhodnocení znamená celé trénování.','část 4.1'],
+['Uveď dva příklady data leakage a jak jim zabránit.','Škálování před rozdělením: statistiky počítat jen z trénovací části (Pipeline). Jeden pacient v obou sadách: dělit po pacientech. Další: ladění na testu, výběr příznaků na všech datech, oversampling před rozdělením.','část 2.4'],
+['Jak únik dat poznáš?','Podezřele dobré výsledky, které v praxi neplatí. A projdu pořadí kroků: co všechno se počítalo z dat, která měla být skrytá.','část 5'],
+['Co je prokletí dimenzionality? Co dělá s odhadem hustoty a s potřebou dat?','Počet políček roste exponenciálně s počtem příznaků (4<sup>d</sup>). Při stejném počtu vzorků jsou skoro prázdná, hustota a hranice tříd se odhadují nespolehlivě a potřeba dat roste exponenciálně.','části 2.5 a 4.4'],
+['Popiš Hughesův jev a jak bys našel optimální počet příznaků.','Kvalita s počtem příznaků roste do d* a pak klesá, protože odhad z omezených dat zhoršuje. d* najdu tak, že pro různé počty příznaků měřím křížovou validaci (výběr uvnitř dílů).','části 2.6 a 3.3'],
+['Proč se to v Hughesově ukázce s 1000 vzorky skoro neprojeví?','Z mnoha vzorků se průměry tříd odhadnou přesně, takže u šumových příznaků vyjde rozdíl skoro nula a neškodí.','část 3.3'],
+['Co dělat, když je nejlepší hodnota hyperparametru na kraji zkoušeného rozsahu?','Rozsah je špatně zvolený, rozšířit ho tím směrem a hledat dál.','část 2.3']],'mlr-A05');
+</script></body></html>

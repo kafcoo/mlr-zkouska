@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A7 · Redukce příznaků: PCA, LDA, t-SNE, UMAP</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.mem{grid-template-columns:1fr}}
+/* doplňky V2 */
+svg{max-width:640px;margin:0 auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:start}.two svg{max-width:420px}
+.two p{margin:4px 0 8px;font-size:15px;color:var(--ink2)}
+pre{background:var(--soft);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:14px;line-height:1.5}
+code{font-size:.92em}
+.formula{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--focus);border-radius:10px;padding:10px 14px;margin:12px 0;overflow-x:auto;font-size:19px}
+.formula math{font-size:1.1em}
+ul li,ol li{margin:4px 0}
+.cand{display:grid;gap:6px;margin:8px 0}.cand div{display:flex;justify-content:space-between;gap:10px;background:var(--soft);border:2px solid transparent;border-radius:8px;padding:6px 12px;font-variant-numeric:tabular-nums}.cand div.win{border-color:var(--noise)}
+.big4{grid-template-columns:repeat(3,1fr)}
+@media(max-width:560px){.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:17px}th,td{padding:7px 6px}table{font-size:14.5px}.formula{font-size:17px}.formula math{font-size:1em}pre{white-space:pre-wrap}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast A (Vičar) · přednáška 3, snímky 23–48, 53, 59–72 a 75–76</p>
+<h1>Redukce příznaků: PCA, LDA, t-SNE, UMAP</h1>
+<p class="lead">Máš u každého vzorku desítky čísel a chceš jich mít jen pár, nejlíp dvě, abys je mohl nakreslit. Nevybíráš sloupce, <b>vyrábíš nové</b>.</p>
+<p class="toc">Jak to číst: nejdůležitější je PCA (části 2.2–2.6, ukázky 3.1 a 3.2, příklad 4.4). Tu nauč jako první. LDA je druhá, t-SNE a UMAP stačí na úrovni principu. Části 2.11 a 4.7–4.9 jsou na doptávání. Kresby a zkouška jsou v částech 6–8.</p>
+
+<h2>1 · Příběh: jak vyfotit rybu</h2>
+<p>Ryba je prostorová, fotka plochá. Když ji vyfotíš <b>z boku</b>, poznáš, jak je dlouhá a vysoká, a ztratíš jen to, jak je tlustá. Když ji vyfotíš <b>zepředu</b>, uvidíš úzký ovál a o rybě se nedozvíš skoro nic. Obě fotky mají dva rozměry, ale ta první <b>zachová mnohem víc</b>.</p>
+<div class="card"><svg viewBox="0 0 480 200" role="img" aria-label="Ryba z boku je velký tvar, ryba zepředu úzký ovál">
+<g fill="var(--var)" opacity=".75"><ellipse cx="150" cy="95" rx="110" ry="48"/><path d="M255 95l52 -40v80z"/></g><circle cx="80" cy="82" r="7" fill="var(--card)"/>
+<g fill="var(--bias)" opacity=".75"><ellipse cx="400" cy="95" rx="20" ry="48"/></g><circle cx="393" cy="82" r="4" fill="var(--card)"/><circle cx="407" cy="82" r="4" fill="var(--card)"/>
+<text x="170" y="180" text-anchor="middle">z boku: hodně se dozvíš</text><text x="400" y="180" text-anchor="middle">zepředu: skoro nic</text></svg></div>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>ryba jako mrak teček v prostoru</td><td><b>data</b>: každá tečka je jeden vzorek</td></tr>
+<tr><td>délka, výška, tloušťka</td><td><b>příznaky</b> (dimenze)</td></tr>
+<tr><td>úhel, ze kterého fotíš</td><td><b>směr</b>, na který promítáš</td></tr>
+<tr><td>fotka</td><td><b>nové příznaky</b> (projekce), méně rozměrů</td></tr>
+<tr><td>jak velkou část fotky ryba zabere</td><td><b>rozptyl</b> (variance)</td></tr>
+<tr><td>to, co na fotce chybí (hloubka)</td><td><b>chyba rekonstrukce</b></td></tr>
+<tr><td>vyfoť tak, abys rozeznal dva druhy ryb</td><td><b>LDA</b></td></tr>
+<tr><td>jen nakresli, kdo plave vedle koho</td><td><b>t-SNE, UMAP</b></td></tr></table></div>
+<p><b>Kde příběh přestává platit:</b> data nemají tři rozměry, ale klidně stovky, a „osy“ nejsou délka ani výška, nýbrž směsi původních příznaků.</p>
+
+<h2>2 · Pojmy po jednom</h2>
+<h3>2.1 Výběr × redukce, lineární × nelineární</h3>
+<p><b>Výběr</b> (otázka A6) nechá některé původní sloupce. <b>Redukce</b> vyrobí z <i>d</i> původních příznaků <i>k</i> nových, kde <i>k</i> je mnohem menší. Nový příznak je „směs“ starých.</p>
+<p>U <b>lineární</b> redukce je ta směs jen <b>vážený součet</b>: každý starý příznak vynásobím váhou a sečtu. Příklad ze Slides: nový = 0,7·x<sub>1</sub> − 0,2·x<sub>2</sub> + 0,5·x<sub>3</sub>. Žádné mocniny ani součiny. Patří sem PCA a LDA. <b>Nelineární</b> (t-SNE, UMAP, kernel PCA, autoenkodéry) umí ohnout i zakřivené tvary, ale už se nedá říct, jakou váhu má který sloupec.</p>
+
+<h3>2.2 Průmět: stín bodu na přímce</h3>
+<div class="card"><svg id="proj" viewBox="0 0 480 320" role="img" aria-label="Bod spuštěný kolmo na přímku, vzdálenost od počátku je nová souřadnice"></svg></div>
+<p>Zvol si přímku procházející středem. Z bodu spusť na ni <b>kolmici</b>. Kam dopadne, tam je jeho „stín“. <b>Číslo z</b> říká, jak daleko od středu stín leží (se znaménkem). To číslo je nový příznak. Vzdálenost bodu od stínu je to, co jsi ztratil.</p>
+<p>Směr přímky zapisujeme jako šipku <b>w</b> délky 1 (<i>jednotkový vektor</i>). Kdyby šipka byla delší, „nové příznaky“ by šly libovolně nafouknout.</p>
+
+<h3>2.3 Rozptyl</h3>
+<p><b>Rozptyl</b> (variance) = jak moc jsou čísla roztažená kolem svého průměru: průměr ze čtverců vzdáleností od průměru. Stíny natěsnané u sebe mají malý rozptyl, rozházené velký. Velký rozptyl stínů = <b>stíny od sebe body dobře rozlišují</b>.</p>
+<div class="card"><svg id="varpic" viewBox="0 0 480 130" role="img" aria-label="Malý a velký rozptyl bodů na přímce"></svg></div>
+
+<h3>2.4 PCA ve čtyřech krocích</h3>
+<p><b>PCA</b> (principal component analysis, analýza hlavních komponent) hledá směry, ve kterých jsou data nejvíc roztažená. Vezmi studenty: výška a váha. Ty dva sloupce se dost opakují (vyšší bývají těžší), takže je v nich méně informace, než se zdá.</p>
+<div class="card"><div class="two"><div><p><b>1.</b> Data: šikmý mrak.</p><svg id="s1" viewBox="0 0 360 300" role="img" aria-label="Šikmý mrak bodů"></svg></div><div><p><b>2.</b> Odečti průměr: mrak se posune do středu.</p><svg id="s2" viewBox="0 0 360 300" role="img" aria-label="Vycentrovaný mrak"></svg></div><div><p><b>3.</b> Najdi směr s největším roztažením stínů: <b>PC1</b>.</p><svg id="s3" viewBox="0 0 360 300" role="img" aria-label="První hlavní komponenta se stíny"></svg></div><div><p><b>4.</b> Kolmo na něj je <b>PC2</b>. Když ji zahodíš, zbydou jen stíny na PC1.</p><svg id="s4" viewBox="0 0 360 300" role="img" aria-label="Druhá komponenta a rekonstruované body na přímce"></svg></div></div></div>
+<p><b>PC1</b> (první hlavní komponenta) = směr s největším rozptylem. <b>PC2</b> = směr kolmý na PC1 s druhým největším rozptylem, a tak dál. <b>Skóre</b> = čísla <i>z</i>, tedy souřadnice vzorků v nových osách.</p>
+<div class="formula" style="font-size:17px"><b>PCA vlastními slovy (tohle si zapamatuj):</b> „PCA otočí souřadné osy tak, aby první mířila tam, kde jsou data nejvíc roztažená, druhá kolmo na ni, kde je roztažení druhé největší, a tak dál. Pak si nechám jen prvních pár os. Nové příznaky jsou vážené součty původních a jsou mezi sebou nekorelované. Štítky (správné odpovědi) PCA vůbec nepoužívá.“</div>
+<details class="ask"><summary>Zkus si: jak se liší PC1 od přímky, kterou bys proložil při regresi (předpověď váhy z výšky)?</summary><p>Regrese měří chyby svisle (jen ve váze), protože váhu předpovídá. PCA měří kolmo k přímce, protože oba sloupce bere rovnocenně a žádný nepředpovídá.</p></details>
+<p class="small"><i>Nekorelované</i> = když roste jedna nová souřadnice, o druhé to nic lineárně neříká.</p>
+
+<h3>2.5 Kolik komponent: scree plot a biplot</h3>
+<p>Každá komponenta nese nějaký kus celkového rozptylu (<b>explained variance ratio</b>). <b>Scree plot</b> je sloupcový graf těchto kusů. Komponenty si necháváš, dokud sloupce něco přidávají (hledá se „loket“, kde se graf zlomí). <b>Biplot</b> je graf bodů v PC1 × PC2 se šipkami původních příznaků.</p>
+<div class="card"><div class="two"><svg id="scree" viewBox="0 0 360 280" role="img" aria-label="Scree plot dat Iris: 73, 23, 4 a půl procenta"></svg><svg viewBox="0 0 360 280" role="img" aria-label="Schéma biplotu Iris: šipky příznaků">
+<path d="M20 150H345M180 20V260" stroke="var(--line)"/><text x="340" y="170" text-anchor="end" class="t2">PC1</text><text x="190" y="34" class="t2">PC2</text>
+<g stroke="var(--ink)" stroke-width="2"><path d="M180 150L126 42M180 150L285 90M180 150L297 140M180 150L297 156"/></g>
+<text x="112" y="34" text-anchor="middle">šířka kališ.</text><text x="286" y="80" text-anchor="middle">délka kališ.</text><text x="300" y="124" text-anchor="middle">šířka koruny</text><text x="300" y="190" text-anchor="middle">délka koruny</text></svg></div>
+<p class="small">Data Iris (3 druhy kosatců, 4 míry květu), standardizovaná. Čísla a směry šipek ze Slides, snímek 38; kresba šipek je schematická.</p></div>
+<p>Jak to čtu: PC1 nese 73,0 %, PC2 22,9 %, dohromady asi 96 %, takže dvě osy stačí na obrázek. Šipka ukazuje, kterým směrem příznak roste; delší šipka = větší podíl na těchto dvou osách. Šipky délky a šířky koruny míří skoro přesně po PC1, takže PC1 je hlavně „velikost květu“.</p>
+
+<h3>2.6 Měřítko a standardizace</h3>
+<p>PCA honí rozptyl. Když jeden sloupec zapíšeš v milimetrech místo v metrech, jeho čísla jsou tisíckrát větší, rozptyl milionkrát a PC1 se přilepí k němu. Když jednotky nemají rozhodovat, sloupce nejdřív <b>standardizuj</b> (odečti průměr, vyděl směrodatnou odchylkou). Když rozdíly v měřítku něco znamenají, neruš je. Vyzkoušíš to v části 3.1.</p>
+
+<h3>2.7 K čemu se PCA používá</h3>
+<ul><li><b>Prozkoumat data:</b> nakreslit 2D nebo 3D, najít trendy a podivné vzorky. Žádný model není potřeba.</li>
+<li><b>Zhustit a odšumět:</b> zahodit směry, kde je hlavně šum.</li>
+<li><b>Připravit vstupy pro model:</b> nejdřív rozděl data, škálování a PCA nauč <b>jen na trénovací části</b>, ostatní tím jen převeď a počet komponent <i>k</i> vyber křížovou validací (jinak únik dat, otázka A5).</li></ul>
+<p>Pozor: směr s velkým rozptylem <b>nemusí být ten, který rozlišuje třídy</b>. Proto existuje LDA.</p>
+
+<h3>2.8 LDA: použij štítky</h3>
+<p><b>Štítek</b> (label) = správná odpověď u vzorku, třeba druh ryby. Dva druhy se můžou lišit jen tloušťkou, tedy zrovna tím, co PCA zahodí.</p>
+<div class="card"><svg id="lpic" viewBox="0 0 480 240" role="img" aria-label="Dvě třídy protáhlé šikmo: PCA je smíchá, LDA oddělí"></svg></div>
+<p>Zleva: dva šikmé proužky. PCA vezme směr podél proužků (tam je rozptyl největší) a po promítnutí se třídy <b>úplně smíchají</b>. LDA se podívá na štítky a vybere směr napříč, kde se třídy <b>rozejdou</b>, přestože je tam rozptyl malý.</p>
+<p><b>LDA</b> (linear discriminant analysis) = lineární projekce <b>s učitelem</b>, která chce, aby po promítnutí byly <b>průměry tříd daleko od sebe</b> a <b>každá třída byla sama sevřená</b>. Směrů dostaneš nejvýš <i>počet tříd − 1</i> (a nejvýš <i>d</i>). Pro dvě třídy je to jedno číslo, a s prahem (hranicí na té ose) je z LDA přímo klasifikátor. Kam práh dát, je v A10.</p>
+
+<h3>2.9 t-SNE: kdo sedí vedle koho</h3>
+<p>Když jsou data zamotaná (jako srolovaný koberec), žádný stín nepomůže. <b>t-SNE</b> si místo toho vypíše, kdo je komu blízko, a pak rozmístí tečky na papír tak, aby <b>sousedé zůstali sousedy</b>.</p>
+<div class="card"><svg id="tpic" viewBox="0 0 480 200" role="img" aria-label="Tři kroky t-SNE: sousedé v původním prostoru, náhodné tečky na mapě, přitahování a odpuzování"></svg></div>
+<ol><li>V původním prostoru dá blízkým dvojicím vysokou „podobnost“, dalekým skoro nulu.</li>
+<li>Rozhodí tečky na mapu a spočítá podobnosti tam.</li>
+<li>Postupně tečkami hýbe: kdo si má být blízko a není, <b>přitahuje se</b>; kdo je blízko a nemá, <b>odpuzuje se</b>.</li></ol>
+<p>Nastavení: <b>perplexity</b> = přibližně s kolika sousedy každý bod počítá (často 5–50), malá zdůrazní detail, velká širší okolí. <b>learning_rate</b> = velikost kroku. <b>init</b> a <b>random_state</b> = počáteční rozmístění. Standardní t-SNE v knihovně scikit-learn <b>neumí umístit nový bod</b> (nemá transform); jiné implementace (openTSNE) to umí.</p>
+
+<h3>2.10 UMAP: nejdřív graf sousedů</h3>
+<div class="card"><svg id="upic" viewBox="0 0 480 190" role="img" aria-label="UMAP: body, graf sousedů, rozložený graf na mapě"></svg></div>
+<p><b>UMAP</b> spojí každý bod s jeho nejbližšími sousedy hranami s váhami (blízký soused = silná hrana) a pak hledá rozmístění v málo rozměrech, které silné hrany zachová. Nastavení: <b>n_neighbors</b> (jak velké okolí), <b>min_dist</b> (jak těsně se tečky smějí namačkat), <b>metric</b> (jak měřit vzdálenost), <b>n_components</b> (kolik rozměrů, nemusí být 2). Na rozdíl od t-SNE ve scikit-learn má <b>transform</b>: nové vzorky umístí, takže se dá použít před klasifikátorem.</p>
+<h4>Co z mapy číst nejde</h4>
+<div class="mem"><div style="--c:var(--bias)"><b>Mezery</b><span>Vzdálenost mezi ostrovy nic neměří.</span></div><div style="--c:var(--bias)"><b>Velikost a hustota</b><span>Velký ostrov neznamená velký rozptyl.</span></div><div style="--c:var(--bias)"><b>Důkaz tříd</b><span>Pěkné ostrovy nedokazují třídy ani dobrou přesnost.</span></div></div>
+<p>Čteš jen <b>místní sousedství</b>. Obrázek navíc závisí na nastavení, proto ke každému t-SNE obrázku patří hyperparametry. Na snímku 47 dávají stejná data číslic pro perplexity 2, 5, 30 a 150 čtyři různé obrázky.</p>
+<div class="scroll"><table><tr><th></th><th>PCA</th><th>LDA</th><th>t-SNE</th><th>UMAP</th></tr>
+<tr><td><b>Štítky</b></td><td>ne</td><td>ano</td><td>ne</td><td>ne (volitelně i s nimi)</td></tr>
+<tr><td><b>Lineární</b></td><td>ano</td><td>ano</td><td>ne</td><td>ne</td></tr>
+<tr><td><b>Zachovává</b></td><td>rozptyl</td><td>oddělení tříd</td><td>sousedství</td><td>sousedství</td></tr>
+<tr><td><b>Nové body</b></td><td>ano</td><td>ano</td><td>ne (scikit-learn)</td><td>ano</td></tr>
+<tr><td><b>K čemu</b></td><td>zhuštění, pohled na data, před modelem</td><td>oddělení tříd, klasifikátor</td><td>obrázek</td><td>obrázek i vstup modelu</td></tr></table></div>
+
+<h3>2.11 Ostatní metody (stačí jedna věta)</h3>
+<p><b>Kernel</b> = funkce, která ze dvou vzorků spočítá, jak moc jsou si „podobné“ v nějakém bohatším prostoru, aniž by ten prostor musela stavět (podrobně v A9).</p>
+<div class="card"><svg id="rings" viewBox="0 0 480 200" role="img" aria-label="Dva soustředné kruhy: ve dvou rozměrech je přímka neoddělí, po přidání třetího příznaku ano"></svg></div>
+<ul><li><b>Kernel PCA:</b> PCA v tom bohatším prostoru, takže v původním umí zakřivené tvary. Umí i nové vzorky.</li>
+<li><b>Isomap:</b> vzdálenosti měří po povrchu (po cestách mezi sousedy), ne vzduchem, a pak je nakreslí do mapy. Na srolovaném listu jdeš po listu, ne skrz.</li>
+<li><b>NMF</b> (nonnegative matrix factorization): u nezáporných dat skládá každý vzorek jako součet několika „dílků“, nic se neodečítá.</li>
+<li><b>Factor analysis:</b> několik skrytých faktorů vysvětluje, co mají sloupce společného; zbytek je vlastní šum každého sloupce.</li>
+<li><b>Autoencoder:</b> neuronová síť, která vstup stlačí do úzkého hrdla a pak ho z něj zkouší zrekonstruovat.</li></ul>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<h3>3.1 Otáčej přímkou a najdi PC1</h3>
+<ol><li>Posuvníkem „úhel“ otáčej přímkou. Křížky jsou stíny, čárkované úsečky to, co se ztrácí.</li><li>Sleduj graf: <b>modrá</b> (rozptyl stínů) je nejvýš právě tam, kde je <b>oranžová</b> (chyba) nejníž. Jejich součet (šedá) se nemění.</li><li>Klikni „Najdi nejlepší“. To je PC1.</li><li>Zapni „x v jiných jednotkách“ a potom „standardizovat“ a sleduj, kam PC1 uteče.</li></ol>
+<div class="card"><div class="ctl"><label>úhel <input type="range" id="ang" min="0" max="179" value="100"><b id="angv"></b></label><button id="best">Najdi nejlepší</button><label><input type="checkbox" id="units"> x v jiných jednotkách</label><label><input type="checkbox" id="std"> standardizovat</label></div>
+<div class="two"><svg id="pl" viewBox="0 0 360 360" role="img" aria-label="Body, přímka, stíny a chyby"></svg><svg id="pc" viewBox="0 0 360 360" role="img" aria-label="Rozptyl stínů a chyba podle úhlu"></svg></div>
+<div class="nums big4"><div style="--c:var(--var)"><b id="nv"></b><span>rozptyl stínů</span></div><div style="--c:var(--bias)"><b id="ne"></b><span>průměrná chyba²</span></div><div style="--c:var(--ink2)"><b id="nsum"></b><span>součet (pořád stejný)</span></div></div>
+<p class="say" id="psay" aria-live="polite"></p></div>
+
+<h3>3.2 Co je to vlastní vektor</h3>
+<p><b>Matice</b> je tabulka čísel, která umí z jedné šipky udělat jinou. Kovarianční matice z ručního příkladu (část 4.4) je S = [2,5 2; 2 2,5]. Většinu šipek otočí jinam. Šipky, které <b>zůstanou ve svém směru</b> a jen se natáhnou, se jmenují <b>vlastní vektory</b> a číslo, kolikrát se natáhly, je <b>vlastní číslo</b> λ.</p>
+<ol><li>Otáčej šipkou <b>v</b> (modrá). Oranžová je S·v.</li><li>Najdi úhly, kde obě míří stejně. Jsou dva: 45° (natažení 4,5) a 135° (natažení 0,5).</li></ol>
+<div class="card"><div class="ctl"><label>směr šipky v <input type="range" id="ev" min="0" max="180" value="10"><b id="evv"></b></label></div>
+<svg id="eig" viewBox="0 0 360 340" role="img" aria-label="Šipka v a šipka S krát v"></svg><p class="say" id="esay" aria-live="polite"></p></div>
+<p>Proč nás to zajímá: <b>vlastní vektory kovarianční matice jsou přesně směry PC1, PC2 …</b> a vlastní čísla jsou rozptyly podél nich. Není potřeba nic otáčet, stačí je spočítat.</p>
+
+<h3>3.3 PCA × LDA</h3>
+<p>Dvě třídy, každá je protáhlý proužek. PCA se dívá jen na body, LDA i na barvy.</p>
+<ol><li>Nech posun <b>napříč</b> (90°): PCA třídy smíchá, LDA oddělí.</li><li>Posuň třídy <b>podél</b> proužků (0°): teď se PCA a LDA shodnou.</li><li>Změň roztažení na 1 (kulaté mraky) a sleduj, jak se směry mění.</li></ol>
+<div class="card"><div class="ctl"><label>posun tříd vůči proužkům <input type="range" id="lang" min="0" max="90" value="90"><b id="langv"></b></label><label>roztažení <input type="range" id="lel" min="1" max="6" step="0.5" value="4"><b id="lelv"></b></label></div>
+<svg id="ld" viewBox="0 0 480 360" role="img" aria-label="Dvě třídy a směry PCA a LDA"></svg>
+<div class="two"><svg id="stripP" viewBox="0 0 360 120" role="img" aria-label="Průmět na PCA směr"></svg><svg id="stripL" viewBox="0 0 360 120" role="img" aria-label="Průmět na LDA směr"></svg></div>
+<p class="say" id="lsay" aria-live="polite"></p></div>
+
+<h3>3.4 Co t-SNE zkreslí</h3>
+<p>Vlevo jsou skutečná 2D data: <b>modrý</b> shluk je malý, <b>oranžový</b> široký a <b>zelený</b> hodně daleko. Vpravo je z nich opravdu spočítané t-SNE (90 bodů).</p>
+<ol><li>Při perplexity 15 porovnej velikosti a vzdálenosti vlevo a vpravo.</li><li>Zkus 5 a 30: obrázek se změní, data ne.</li></ol>
+<div class="card"><div class="ctl" id="tp"><span class="small">perplexity:</span><button data-p="5">5</button><button data-p="15" class="on">15</button><button data-p="30">30</button><button id="tseed">Jiný start</button></div>
+<div class="two"><div><p>skutečná data</p><svg id="to" viewBox="0 0 360 260" role="img" aria-label="Původní tři shluky"></svg></div><div><p>mapa z t-SNE</p><svg id="tm" viewBox="0 0 360 260" role="img" aria-label="Mapa z t-SNE"></svg></div></div>
+<p class="say" id="tsay" aria-live="polite"></p></div>
+
+<h2>4 · Vzorec po kouscích</h2>
+<h3>4.1 Promítnutí</h3>
+<div class="formula"><math display="block"><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><msup><mi>𝐰</mi><mi>⊤</mi></msup><msub><mi>𝐱</mi><mi>i</mi></msub></math>
+<math display="block"><msub><mover><mi>𝐱</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><msub><mi>z</mi><mi>i</mi></msub><mi>𝐰</mi></math>
+<math display="block"><msub><mi>𝐞</mi><mi>i</mi></msub><mo>=</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>𝐱</mi><mo>^</mo></mover><mi>i</mi></msub></math></div>
+<div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>Znamená</th></tr>
+<tr><td><b>x</b><sub>i</sub></td><td>„iks í“</td><td>i-tý vzorek, seznam jeho d čísel</td></tr>
+<tr><td><b>w</b></td><td>„dvojité vé“</td><td>směr přímky, šipka délky 1</td></tr>
+<tr><td><b>w</b><sup>⊤</sup><b>x</b></td><td>„skalární součin“</td><td>vynásob po složkách a sečti</td></tr>
+<tr><td>z<sub>i</sub></td><td>„zet í“</td><td>nová souřadnice (skóre)</td></tr>
+<tr><td>x̂<sub>i</sub></td><td>„iks se stříškou“</td><td>stín vrácený do původního prostoru (rekonstrukce)</td></tr>
+<tr><td><b>e</b><sub>i</sub></td><td>„é í“</td><td>co se ztratilo</td></tr></table></div>
+<p><b>Příklad:</b> <b>x</b> = (2, 1), <b>w</b> = (0,71; 0,71). z = 2·0,71 + 1·0,71 = <b>2,12</b>. Stín x̂ = 2,12 · w = (1,5; 1,5). Chyba e = (0,5; −0,5).</p>
+<p>Skalární součin se dá číst i geometricky: <b>x</b>·<b>w</b> = ‖x‖ ‖w‖ cos θ, kde ‖·‖ je délka a θ úhel mezi nimi. Pro ‖w‖ = 1 je to přesně délka stínu.</p>
+
+<h3>4.2 Pythagoras: proč „největší rozptyl“ = „nejmenší chyba“</h3>
+<div class="card"><svg id="pyt" viewBox="0 0 480 220" role="img" aria-label="Pravoúhlý trojúhelník: délka bodu, stín a chyba"></svg></div>
+<div class="formula"><math display="block"><msup><mrow><mo>‖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>=</mo><msubsup><mi>z</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mrow><mo>‖</mo><msub><mi>𝐞</mi><mi>i</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup></math></div>
+<p>Délka bodu od středu je daná, na přímce nezávisí. Co stín získá, to chyba ztratí. V příkladu: 5 = 4,5 + 0,5. Po zprůměrování přes všechny vzorky:</p>
+<div class="formula"><math display="block"><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>‖</mo><msub><mi>𝐞</mi><mi>i</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>=</mo><munder><mrow><mi>trace</mi><mo>(</mo><mi>S</mi><mo>)</mo></mrow><mtext>celkem, pevné</mtext></munder><mo>−</mo><munder><mrow><msup><mi>𝐰</mi><mi>⊤</mi></msup><mi>S</mi><mi>𝐰</mi></mrow><mtext>rozptyl stínů</mtext></munder></math></div>
+<p><b>trace</b> (stopa) = součet čísel na úhlopříčce matice. Je to celkový rozptyl všech příznaků dohromady.</p>
+
+<h3>4.3 Kovarianční matice a optimalizace</h3>
+<div class="formula"><math display="block"><mi>S</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi></math>
+<math display="block"><munder><mi>max</mi><mi>𝐰</mi></munder><msup><mi>𝐰</mi><mi>⊤</mi></msup><mi>S</mi><mi>𝐰</mi><mspace width="1em"/><mtext>za podmínky</mtext><mspace width=".5em"/><mo>‖</mo><mi>𝐰</mi><mo>‖</mo><mo>=</mo><mn>1</mn></math></div>
+<p><i>X</i> je tabulka vycentrovaných dat (<i>n</i> řádků = vzorky, <i>d</i> sloupců = příznaky); <i>X</i><sup>⊤</sup> je tatáž tabulka překlopená. <i>S</i> (<b>kovarianční matice</b>) má na úhlopříčce rozptyl každého příznaku a mimo ni <b>kovariance</b>: jak moc se dva příznaky mění společně. <b>w</b><sup>⊤</sup>S<b>w</b> je rozptyl stínů ve směru w. Dělí se <i>n</i>; s <i>n</i> − 1 (jako knihovny) vyjdou stejné směry i podíly.</p>
+<p>Bez podmínky délky 1 by šlo rozptyl zvětšovat donekonečna prodlužováním šipky. Pro <i>k</i> směrů najednou (matice <i>W</i> má směry ve sloupcích):</p>
+<div class="formula"><math display="block"><munder><mi>max</mi><mi>W</mi></munder><mi>trace</mi><mo>(</mo><msup><mi>W</mi><mi>⊤</mi></msup><mi>S</mi><mi>W</mi><mo>)</mo></math>
+<math display="block"><mtext>za podmínky</mtext><mspace width=".5em"/><msup><mi>W</mi><mi>⊤</mi></msup><mi>W</mi><mo>=</mo><msub><mi>I</mi><mi>k</mi></msub></math></div>
+<p><i>I</i><sub>k</sub> je jednotková matice; podmínka říká „směry mají délku 1 a jsou na sebe kolmé“.</p>
+<p><b>Jak se to vyřeší.</b> Triku se říká <b>Lagrangeova funkce</b>: podmínku přidám přímo do toho, co optimalizuju, s pomocným číslem λ („lambda“).</p>
+<div class="formula"><math display="block"><mi>ℒ</mi><mo>(</mo><mi>𝐰</mi><mo>,</mo><mi>λ</mi><mo>)</mo><mo>=</mo><msup><mi>𝐰</mi><mi>⊤</mi></msup><mi>S</mi><mi>𝐰</mi><mo>−</mo><mi>λ</mi><mo>(</mo><msup><mi>𝐰</mi><mi>⊤</mi></msup><mi>𝐰</mi><mo>−</mo><mn>1</mn><mo>)</mo></math>
+<math display="block"><msub><mo>∇</mo><mi>𝐰</mi></msub><mi>ℒ</mi><mo>=</mo><mn>2</mn><mi>S</mi><mi>𝐰</mi><mo>−</mo><mn>2</mn><mi>λ</mi><mi>𝐰</mi><mo>=</mo><mn>0</mn><mspace width="1em"/><mo>⟹</mo><mspace width="1em"/><mi>S</mi><mi>𝐰</mi><mo>=</mo><mi>λ</mi><mi>𝐰</mi></math></div>
+<p>∇ („nabla“) je derivace podle všech složek w; v nejlepším místě musí být nulová. Vyjde rovnice pro <b>vlastní vektor</b>. A rozptyl v tom směru je <b>w</b><sup>⊤</sup>S<b>w</b> = λ<b>w</b><sup>⊤</sup><b>w</b> = <b>λ</b>. Chci největší rozptyl, takže beru <b>vlastní vektor s největším vlastním číslem</b>. Pro <i>k</i> komponent beru <i>k</i> největších. V praxi se počítá přes vlastní rozklad nebo SVD (singulární rozklad).</p>
+
+<h3>4.4 Ruční příklad: čtyři body (snímek 36)</h3>
+<p>Body (2, 1), (−2, −1), (1, 2), (−1, −2). Průměry sloupců jsou 0, takže už jsou vycentrované.</p>
+<div class="card"><svg id="hand" viewBox="0 0 360 340" role="img" aria-label="Čtyři body, osy PC1 a PC2 a průměty na PC1"></svg></div>
+<p><b>Krok 1: matice S.</b></p>
+<div class="scroll"><table><tr><th>Buňka</th><th>Co sečtu</th><th class="num">Součet</th><th class="num">÷ 4</th></tr>
+<tr><td>x<sub>1</sub> s x<sub>1</sub></td><td>4 + 4 + 1 + 1</td><td class="num">10</td><td class="num">2,5</td></tr>
+<tr><td>x<sub>2</sub> s x<sub>2</sub></td><td>1 + 1 + 4 + 4</td><td class="num">10</td><td class="num">2,5</td></tr>
+<tr><td>x<sub>1</sub> s x<sub>2</sub></td><td>2·1 + (−2)(−1) + 1·2 + (−1)(−2)</td><td class="num">8</td><td class="num">2</td></tr></table></div>
+<div class="formula"><math display="block"><mi>S</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>2,5</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>2,5</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+<p><b>Krok 2: vlastní čísla.</b> Řeší se det(S − λI) = 0 (<i>det</i> u matice 2 × 2 je součin na jedné úhlopříčce minus součin na druhé). Tady (2,5 − λ)² − 4 = 0, takže 2,5 − λ = ±2 a <b>λ<sub>1</sub> = 4,5</b>, <b>λ<sub>2</sub> = 0,5</b>.</p>
+<p><b>Krok 3: vlastní vektory.</b> Pro λ = 4,5: (2,5 − 4,5)·w<sub>1</sub> + 2·w<sub>2</sub> = 0, tedy w<sub>1</sub> = w<sub>2</sub>. Po zkrácení na délku 1: <b>PC1 = (1, 1)/√2</b>. Pro λ = 0,5 vyjde w<sub>1</sub> = −w<sub>2</sub>: <b>PC2 = (1, −1)/√2</b>.</p>
+<p><b>Krok 4: promítni.</b> z = (x<sub>1</sub> + x<sub>2</sub>)/√2:</p>
+<div class="scroll"><table><tr><th>bod</th><th class="num">z na PC1</th><th class="num">z na PC2</th></tr>
+<tr><td>(2, 1)</td><td class="num">3/√2 = 2,12</td><td class="num">0,71</td></tr><tr><td>(−2, −1)</td><td class="num">−2,12</td><td class="num">−0,71</td></tr><tr><td>(1, 2)</td><td class="num">2,12</td><td class="num">−0,71</td></tr><tr><td>(−1, −2)</td><td class="num">−2,12</td><td class="num">0,71</td></tr></table></div>
+<p>Body (2, 1) a (1, 2) mají na PC1 stejné číslo. Rozliší je až PC2.</p>
+<p><b>Krok 5: kontrola.</b> Rozptyl na PC1 je (4 · 4,5)/4 = <b>4,5 = λ<sub>1</sub></b>. Celkový rozptyl je 2,5 + 2,5 = 5 = 4,5 + 0,5. Zachováno <b>4,5 / 5 = 90 %</b>. Zahozením PC2 tedy ztratím desetinu.</p>
+
+<h3>4.5 Obecný zápis lineární redukce</h3>
+<div class="formula"><math display="block"><mi>𝐳</mi><mo>=</mo><msup><mi>W</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>,</mo><mspace width="1em"/><mi>W</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>d</mi><mo>×</mo><mi>k</mi></mrow></msup></math>
+<math display="block"><mi>Z</mi><mo>=</mo><mi>X</mi><mi>W</mi></math></div>
+<p><i>W</i> má <i>d</i> řádků a <i>k</i> sloupců; sloupec = váhy jednoho nového příznaku. <b>z</b> má <i>k</i> čísel. Pro celou tabulku naráz je <i>Z</i> = <i>XW</i>. Slovo <b>lineární</b> znamená, že platí f(a<b>x</b><sub>1</sub> + b<b>x</b><sub>2</sub>) = a f(<b>x</b><sub>1</sub>) + b f(<b>x</b><sub>2</sub>) (sčítání a násobení číslem projde skrz), a to splňují jen vážené součty.</p>
+
+<h3>4.6 LDA: Fisherovo kritérium</h3>
+<div class="formula"><math display="block"><mi>J</mi><mo>(</mo><mi>𝐰</mi><mo>)</mo><mo>=</mo><mfrac><msup><mrow><mo>(</mo><msup><mi>𝐰</mi><mi>⊤</mi></msup><mo>(</mo><msub><mi>𝝁</mi><mn>1</mn></msub><mo>−</mo><msub><mi>𝝁</mi><mn>2</mn></msub><mo>)</mo><mo>)</mo></mrow><mn>2</mn></msup><mrow><msup><mi>𝐰</mi><mi>⊤</mi></msup><msub><mi>S</mi><mi>W</mi></msub><mi>𝐰</mi></mrow></mfrac></math>
+<math display="block"><msub><mi>S</mi><mi>W</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>c</mi></munder><munder><mo>∑</mo><mrow><mi>i</mi><mo>:</mo><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>c</mi></mrow></munder><mo>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝝁</mi><mi>c</mi></msub><mo>)</mo><msup><mrow><mo>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝝁</mi><mi>c</mi></msub><mo>)</mo></mrow><mi>⊤</mi></msup></math></div>
+<p>μ<sub>c</sub> je průměr třídy <i>c</i>. <b>Čitatel:</b> jak daleko jsou od sebe průměry po promítnutí (chci velké). <b>Jmenovatel:</b> jak jsou třídy po promítnutí rozházené kolem svých průměrů (chci malé). <i>S</i><sub>W</sub> je „rozptyl uvnitř tříd“ (součet, nedělený počtem). Na délce w nezáleží, jen na směru.</p>
+<div class="formula"><math display="block"><msub><mi>S</mi><mi>W</mi></msub><mi>𝐰</mi><mo>=</mo><msub><mi>𝝁</mi><mn>1</mn></msub><mo>−</mo><msub><mi>𝝁</mi><mn>2</mn></msub></math>
+<math display="block"><mo>⟹</mo><mspace width=".5em"/><mi>𝐰</mi><mo>=</mo><msubsup><mi>S</mi><mi>W</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mo>(</mo><msub><mi>𝝁</mi><mn>1</mn></msub><mo>−</mo><msub><mi>𝝁</mi><mn>2</mn></msub><mo>)</mo></math></div>
+<p>Geometricky: vezmi spojnici průměrů a „oprav ji“ podle toho, jak jsou třídy protáhlé. Kdyby byly kulaté, LDA míří přesně po spojnici. Když S<sub>W</sub> nejde invertovat (málo vzorků na mnoho příznaků), použije se regularizace.</p>
+<p><b>Příklad na číslech.</b> Třída A: (1,2), (3,4), (2,2), (2,4). Třída B: totéž posunuté o 2 doprava. Průměry (2,3) a (4,3), S<sub>W</sub> = [4 4; 4 8]. Rovnice 4a + 4b = −2 a 4a + 8b = 0 dávají w = (−1; 0,5), směr (2, −1). Průměty 2x<sub>1</sub> − x<sub>2</sub>: A = 0, 2, 2, 0; B = 4, 6, 6, 4. <b>Úplně oddělené</b>, hranice 3. PC1 stejných osmi bodů míří pod úhlem asi 32° a třídy se na ní překrývají. J pro LDA je 2, pro PC1 jen 0,33.</p>
+<p><b>Víc tříd:</b> S<sub>B</sub><b>w</b> = λS<sub>W</sub><b>w</b>, kde S<sub>B</sub> = Σ<sub>c</sub> n<sub>c</sub>(μ<sub>c</sub> − μ)(μ<sub>c</sub> − μ)<sup>⊤</sup> je rozptyl <b>mezi</b> třídami (μ = celkový průměr, n<sub>c</sub> = počet ve třídě). Zase se berou vlastní vektory s největším λ.</p>
+
+<h3>4.7 t-SNE (doptávací)</h3>
+<div class="formula"><math display="block"><msub><mi>p</mi><mrow><mi>j</mi><mo>|</mo><mi>i</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>exp</mi><mo>(</mo><mo>−</mo><msup><mrow><mo>‖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>/</mo><mn>2</mn><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>)</mo></mrow><mrow><munder><mo>∑</mo><mrow><mi>ℓ</mi><mo>≠</mo><mi>i</mi></mrow></munder><mi>exp</mi><mo>(</mo><mo>−</mo><msup><mrow><mo>‖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐱</mi><mi>ℓ</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>/</mo><mn>2</mn><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>)</mo></mrow></mfrac></math>
+<math display="block"><mi>Perp</mi><mo>(</mo><msub><mi>P</mi><mi>i</mi></msub><mo>)</mo><mo>=</mo><msup><mn>2</mn><mrow><mi>H</mi><mo>(</mo><msub><mi>P</mi><mi>i</mi></msub><mo>)</mo></mrow></msup></math>
+<math display="block"><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mrow><mi>j</mi><mo>|</mo><mi>i</mi></mrow></msub><mo>+</mo><msub><mi>p</mi><mrow><mi>i</mi><mo>|</mo><mi>j</mi></mrow></msub></mrow><mrow><mn>2</mn><mi>n</mi></mrow></mfrac></math></div>
+<p><b>p<sub>j|i</sub></b> = „jak moc bod i považuje j za souseda“: čím dál, tím rychleji klesá (zvonovitá křivka, Gaussovka). σ<sub>i</sub> je šířka zvonu, pro každý bod jiná: v řídkém místě širší. Nastaví se tak, aby vyšla zvolená perplexity. <b>H</b> je entropie (nejistota, otázka A6): 4 stejně pravděpodobní sousedé → 2 bity → perplexity 2² = <b>4</b>. <b>p<sub>ij</sub></b> je zprůměrovaný pohled obou stran, všechny dohromady dávají 1.</p>
+<div class="formula"><math display="block"><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msup><mrow><mo>‖</mo><msub><mi>𝐳</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐳</mi><mi>j</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mrow><munder><mo>∑</mo><mrow><mi>a</mi><mo>≠</mo><mi>b</mi></mrow></munder><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msup><mrow><mo>‖</mo><msub><mi>𝐳</mi><mi>a</mi></msub><mo>−</mo><msub><mi>𝐳</mi><mi>b</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></mfrac></math>
+<math display="block"><mi>ℒ</mi><mo>=</mo><mi>KL</mi><mo>(</mo><mi>P</mi><mo>∥</mo><mi>Q</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow></munder><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>log</mi><mfrac><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mfrac></math></div>
+<p><b>q<sub>ij</sub></b> je totéž na mapě (<b>z</b> = poloha na mapě), jen místo Gaussovky křivka s <b>tlustšími chvosty</b> (klesá pomaleji), takže se středně vzdálení sousedé na plochu vejdou. <b>KL divergence</b> měří, jak moc se dvě rozdělení liší; minimalizuje se posouváním teček. Draho vyjde, když jsou skuteční sousedé na mapě daleko.</p>
+<div class="formula"><math display="block"><msub><mo>∇</mo><msub><mi>𝐳</mi><mi>i</mi></msub></msub><mi>ℒ</mi><mo>=</mo><mn>4</mn><munder><mo>∑</mo><mrow><mi>j</mi><mo>≠</mo><mi>i</mi></mrow></munder><mo>(</mo><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>)</mo><mfrac><mrow><msub><mi>𝐳</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐳</mi><mi>j</mi></msub></mrow><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo>‖</mo><msub><mi>𝐳</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐳</mi><mi>j</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup></mrow></mfrac></math>
+<math display="block"><msub><mi>𝐳</mi><mi>i</mi></msub><mo>←</mo><msub><mi>𝐳</mi><mi>i</mi></msub><mo>−</mo><mi>η</mi><msub><mo>∇</mo><msub><mi>𝐳</mi><mi>i</mi></msub></msub><mi>ℒ</mi></math></div>
+<p>Krok gradientu: posuň bod proti gradientu o kousek η („éta“, learning rate). Kde je p &gt; q, dvojice se přitahuje, kde p &lt; q, odpuzuje. Úloha není konvexní (má víc „dolíků“), proto záleží na startu a nastavení.</p>
+
+<h3>4.8 UMAP (doptávací)</h3>
+<div class="formula"><math display="block"><msub><mi>a</mi><mrow><mi>j</mi><mo>|</mo><mi>i</mi></mrow></msub><mo>=</mo><mi>exp</mi><mrow><mo>(</mo><mo>−</mo><mfrac><mrow><mi>max</mi><mo>(</mo><mn>0</mn><mo>,</mo><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>ρ</mi><mi>i</mi></msub><mo>)</mo></mrow><msub><mi>σ</mi><mi>i</mi></msub></mfrac><mo>)</mo></mrow></math>
+<math display="block"><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>a</mi><mrow><mi>j</mi><mo>|</mo><mi>i</mi></mrow></msub><mo>+</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>|</mo><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mi>j</mi><mo>|</mo><mi>i</mi></mrow></msub><msub><mi>a</mi><mrow><mi>i</mi><mo>|</mo><mi>j</mi></mrow></msub></math></div>
+<p>a = síla hrany od i k j (0 až 1). <i>d<sub>ij</sub></i> je vzdálenost k sousedovi, ρ<sub>i</sub> („ró“) posun, díky kterému mají nejbližší spojení plnou sílu, σ<sub>i</sub> místní měřítko; kdo není mezi sousedy, má 0. <b>v</b> spojí obě strany („aspoň jeden z nich to tak vidí“): 0,8 + 0,5 − 0,8·0,5 = <b>0,9</b>. Na rozdíl od p<sub>ij</sub> u t-SNE se tyto váhy nesčítají do 1.</p>
+<div class="formula"><math display="block"><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mi>a</mi><msup><mrow><mo>‖</mo><msub><mi>𝐳</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐳</mi><mi>j</mi></msub><mo>‖</mo></mrow><mrow><mn>2</mn><mi>b</mi></mrow></msup></mrow></mfrac></math>
+<math display="block"><mi>ℒ</mi><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><mo>[</mo><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>log</mi><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>)</mo><mi>log</mi><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>)</mo><mo>]</mo></math></div>
+<p><i>q</i> = síla spojení na mapě; <i>a</i>, <i>b</i> se určí z nastavení min_dist a spread. Ztráta (cross-entropy, křížová entropie) má dvě poloviny: silná hrana <b>přitahuje</b> (chce velké q), slabá nebo chybějící <b>odpuzuje</b>, aby se všechno nesesypalo. Prakticky se hrany a „nehrany“ jen vzorkují, takže skutečná ztráta se od tohoto vzorce trochu liší.</p>
+<p><b>Nový bod</b> (transform): najde sousedy mezi trénovacími, postaví ho na vážený průměr jejich poloh a doladí, trénovací mapa se nehýbe.</p>
+
+<h3>4.9 Kernel a duální PCA (doptávací)</h3>
+<p><b>Primární</b> PCA rozkládá matici S o rozměru <i>d × d</i>. <b>Duální</b> rozkládá matici <i>n × n</i> ze skalárních součinů vzorků; vyplatí se, když je příznaků víc než vzorků (10 000 příznaků, 100 vzorků → 100 × 100).</p>
+<div class="formula"><math display="block"><msup><mi>S</mi><mo>′</mo></msup><mo>=</mo><mi>X</mi><msup><mi>X</mi><mi>⊤</mi></msup></math>
+<math display="block"><msup><mi>S</mi><mo>′</mo></msup><msub><mi>𝜶</mi><mi>k</mi></msub><mo>=</mo><mi>n</mi><msub><mi>λ</mi><mi>k</mi></msub><msub><mi>𝜶</mi><mi>k</mi></msub></math>
+<math display="block"><msub><mi>𝐰</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>X</mi><mi>⊤</mi></msup><msub><mi>𝜶</mi><mi>k</mi></msub></mrow><msqrt><mrow><mi>n</mi><msub><mi>λ</mi><mi>k</mi></msub></mrow></msqrt></mfrac></math>
+<math display="block"><msub><mi>t</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>α</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msubsup><mi>𝐱</mi><mtext>nový</mtext><mi>⊤</mi></msubsup><msub><mi>𝐱</mi><mi>i</mi></msub></mrow><msqrt><mrow><mi>n</mi><msub><mi>λ</mi><mi>k</mi></msub></mrow></msqrt></mfrac></math></div>
+<p>α<sub>k</sub> = vlastní vektor velké matice (jedna váha na každý vzorek). Směr w se dá poskládat ze vzorků. Dělení √(nλ) ho zkrátí na délku 1. Důležité je, že vzorky se v posledním vzorci objevují <b>jen ve skalárních součinech</b>. Ty lze nahradit kernelem:</p>
+<div class="formula"><math display="block"><mi>k</mi><mo>(</mo><mi>𝐱</mi><mo>,</mo><mi>𝐮</mi><mo>)</mo><mo>=</mo><mi>Φ</mi><msup><mrow><mo>(</mo><mi>𝐱</mi><mo>)</mo></mrow><mi>⊤</mi></msup><mi>Φ</mi><mo>(</mo><mi>𝐮</mi><mo>)</mo></math>
+<math display="block"><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>k</mi><mo>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>,</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo>)</mo></math>
+<math display="block"><mover><mi>K</mi><mo>~</mo></mover><mo>=</mo><mi>H</mi><mi>K</mi><mi>H</mi><mo>,</mo><mspace width=".6em"/><mi>H</mi><mo>=</mo><mi>I</mi><mo>−</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><mn>𝟏</mn><msup><mn>𝟏</mn><mi>⊤</mi></msup><mo>,</mo><mspace width=".6em"/><mover><mi>K</mi><mo>~</mo></mover><msub><mi>𝜶</mi><mi>k</mi></msub><mo>=</mo><mi>n</mi><msub><mi>λ</mi><mi>k</mi></msub><msub><mi>𝜶</mi><mi>k</mi></msub></math></div>
+<p>Φ („fí“) = převod do bohatšího prostoru, <i>K</i> = tabulka podobností všech dvojic (Gramova matice). <i>H</i> vycentruje data v tom prostoru, aniž bych ho sestavil (<b>1</b> = sloupec jedniček). <b>Kernel trick na číslech:</b> <b>x</b> = (1, 2), <b>u</b> = (3, 4), Φ = (x<sub>1</sub>², x<sub>2</sub>², √2 x<sub>1</sub>x<sub>2</sub>). Přes Φ: 9 + 64 + 48 = <b>121</b>. Kernelem (x<sup>⊤</sup>u)² = 11² = <b>121</b>. Nový vzorek se centruje stejnými trénovacími průměry:</p>
+<div class="formula" style="font-size:16px"><math display="block"><mover><mi>k</mi><mo>~</mo></mover><mo>(</mo><mi>𝐱</mi><mo>,</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>)</mo><mo>=</mo><mi>k</mi><mo>(</mo><mi>𝐱</mi><mo>,</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>)</mo><mo>−</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>j</mi></munder><mi>k</mi><mo>(</mo><mi>𝐱</mi><mo>,</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo>)</mo></math>
+<math display="block"><mo>−</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>K</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><mo>+</mo><mfrac><mn>1</mn><msup><mi>n</mi><mn>2</mn></msup></mfrac><munder><mo>∑</mo><mrow><mi>j</mi><mo>,</mo><mi>ℓ</mi></mrow></munder><msub><mi>K</mi><mrow><mi>j</mi><mi>ℓ</mi></mrow></msub></math></div>
+<p>Čte se to: podobnost nového se vzorkem i, minus jeho průměrná podobnost s tréninkem, minus průměr sloupce i, plus celkový průměr. Projekce: t<sub>k</sub> = Σ<sub>i</sub> α<sub>ik</sub> k̃(x, x<sub>i</sub>) / √(nλ<sub>k</sub>).</p>
+
+<h3>4.10 Ostatní metody (vzorce)</h3>
+<ul><li><b>Isomap:</b> ‖<b>z</b><sub>i</sub> − <b>z</b><sub>j</sub>‖ ≈ d<sub>graph</sub>(i, j): vzdálenosti na mapě se snaží odpovídat nejkratším cestám grafem sousedů (přibližně, ne přesně).</li>
+<li><b>NMF:</b> X ≈ ZH, hledá se min ‖X − ZH‖²<sub>F</sub> pro Z, H ≥ 0. H = <i>k</i> vzorových dílků, Z = kolik kterého je ve vzorku, ‖·‖<sub>F</sub> = součet čtverců všech chyb.</li>
+<li><b>Factor analysis:</b> <b>x</b> = <b>μ</b> + W<b>z</b> + <b>ε</b>: průměr + vliv několika skrytých faktorů + vlastní šum každého sloupce.</li>
+<li><b>Autoencoder:</b> <b>x</b> → f<sub>θ</sub> → <b>z</b> → g<sub>φ</sub> → <b>x̂</b>, trénuje se min<sub>θ,φ</sub> (1/n) Σ‖<b>x</b><sub>i</sub> − g<sub>φ</sub>(f<sub>θ</sub>(<b>x</b><sub>i</sub>))‖². f = kodér, g = dekodér, θ a φ jejich váhy.</li></ul>
+
+<h2>5 · Jak to poznáš v praxi</h2>
+<h3>Kterou metodu vzít</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Čtyři obrázky na papír</h2>
+<div class="ctl" id="tabs"></div>
+<div class="card"><svg id="draw" viewBox="0 0 480 330" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<ol class="oral">
+<li><b>Rozdíl proti výběru.</b><p class="say2">Redukce nevybírá sloupce, ale vytváří nové jako směsi původních, buď lineární (PCA, LDA), nebo nelineární (t-SNE, UMAP).</p></li>
+<li><b>PCA, obrázek A.</b><p class="say2">Data vycentruju a hledám směr, kde mají průměty největší rozptyl. Díky Pythagorově větě je to totéž jako nejmenší chyba rekonstrukce. Druhá komponenta je kolmá.</p></li>
+<li><b>Jak se počítá.</b><p class="say2">Spočítám kovarianční matici S. Směry jsou její vlastní vektory, rozptyly vlastní čísla. Podíl vysvětleného rozptylu je lambda lomeno součet. Když mají příznaky různé jednotky, nejdřív standardizuju.</p></li>
+<li><b>LDA, obrázek B.</b><p class="say2">PCA štítky nevidí a může třídy smíchat. LDA je s učitelem: chce průměry tříd daleko a třídy sevřené. Dává nejvýš počet tříd minus jedna směrů.</p></li>
+<li><b>t-SNE a UMAP.</b><p class="say2">Nelineární mapy, které zachovávají sousedy. t-SNE porovnává pravděpodobnosti sousedství, UMAP staví graf sousedů. UMAP umí nové body, t-SNE ve scikit-learn ne.</p></li>
+<li><b>Varování.</b><p class="say2">Z mapy nečtu vzdálenosti ostrovů ani jejich velikosti a výsledek záleží na perplexity nebo počtu sousedů. A redukci učím jen na trénovacích datech.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>„PCA vybírá nejlepší příznaky“</b> je špatně. Vytváří nové jako směsi všech.</li>
+<li><b>Velký rozptyl ≠ důležité pro předpověď.</b> Vysvětlený rozptyl popisuje data, ne přesnost modelu.</li>
+<li><b>Bez centrování</b> by PC1 mohla mířit k průměru dat místo po směru jejich roztažení.</li>
+<li><b>Znaménko komponenty je libovolné:</b> (1,1) a (−1,−1) je tatáž osa.</li>
+<li><b>LDA není omezená na dvě třídy</b>, ale počet směrů je omezený.</li>
+<li><b>„t-SNE neumí nové body“</b> platí pro standardní verzi ve scikit-learn, ne pro každou implementaci.</li>
+<li><b>Barvy štítků na mapě</b> PCA/t-SNE/UMAP nejsou součást učení, přidávají se až potom.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 3 (Slides): ruční příklad PCA, čísla pro Iris, vzorce a příklad kernel trick. Příběh s rybou, všechny interaktivní ukázky (i t-SNE, počítané zjednodušenou vlastní implementací) a ruční příklad LDA jsou vlastní.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=2)=>{const s=v.toFixed(d);return(/^-0(\.0+)?$/.test(s)?s.slice(1):s).replace('-','−').replace('.',',')};
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gaussR=r=>()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+/* --- kreslici pomucky pro SVG --- */
+const L=(x1,y1,x2,y2,c='--ink',w=2,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+const T=(x,y,t,a='middle',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const T2=(x,y,t,a='middle',o='')=>`<text class="t2" x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const C=(x,y,r,c='--ink2',o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(${c})" ${o}/>`;
+const R=(x,y,w,h,f='--soft',s='--line',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f?`var(${f})`:'none'}" stroke="var(${s})" stroke-width="1.5" ${o}/>`;
+const A=(x1,y1,x2,y2,c='--ink',w=2,o='')=>{const a=Math.atan2(y2-y1,x2-x1),h=9,p=d=>`${(x2-h*Math.cos(a+d)).toFixed(1)},${(y2-h*Math.sin(a+d)).toFixed(1)}`;return L(x1,y1,x2-4*Math.cos(a),y2-4*Math.sin(a),c,w,o)+`<polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}" fill="var(${c})"/>`};
+const P=(pts,c='--ink',w=3,o='')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')}" fill="none" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+/* --- kresby po tazich: DR = [[nazev,[[svg,veta],...]],...] --- */
+function initDraw(DR){let di=0,ds=1;
+ $('tabs').innerHTML=DR.map((d,i)=>`<button data-d="${i}">${d[0]}</button>`).join('');
+ const dr=()=>{const a=DR[di][1];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+ $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di][1].length;dr()};
+ $('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr()}
+/* --- otazky zkousejicich: Q = [[otazka,odpoved,kde],...] --- */
+function initCards(Q,KEY){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ const Rt=['Umím','Váhám','Nevím'];
+ $('cards').innerHTML=Q.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${Rt.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=Rt.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${Q.length})`};
+ $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){}rate()}};rate()}
+/* --- kviz: QZ = [[zadani,[moznosti],spravna,proc],...] --- */
+function initQuiz(QZ){let i=0;const show=()=>{const q=QZ[i];$('qz').innerHTML=q[0];$('qzb').innerHTML=q[1].map((o,j)=>`<button data-a="${j}">${o}</button>`).join('')+'<button id="qzn">Další případ</button>';$('qzs').textContent='Vyber odpověď.'};
+ $('qzb').onclick=e=>{if(e.target.id=='qzn'){i=(i+1)%QZ.length;show();return}const a=e.target.dataset.a;if(a!=null)$('qzs').textContent=(+a==QZ[i][2]?'Správně. ':'Ne. ')+QZ[i][3]};show()}
+
+function tsne(X,perp,seed){const n=X.length,r=mulberry(seed),g=gaussR(r),D=X.map(a=>X.map(b=>a.reduce((s,v,k)=>s+(v-b[k])**2,0)));
+ const P=X.map((_,i)=>{let lo=0,hi=1e9,beta=1,p;for(let t=0;t<60;t++){let s=0,h=0;const mn=Math.min(...D[i].filter((_,j)=>j!=i));p=D[i].map((d,j)=>j==i?0:Math.exp(-(d-mn)*beta));s=p.reduce((a,b)=>a+b,0);p=p.map(v=>v/s);h=-p.reduce((a,v)=>a+(v>1e-12?v*Math.log2(v):0),0);if(2**h>perp){lo=beta;beta=hi>1e8?beta*2:(beta+hi)/2}else{hi=beta;beta=(beta+lo)/2}}return p});
+ const Q=P.map((row,i)=>row.map((v,j)=>Math.max((v+P[j][i])/(2*n),1e-12)));
+ let Y=X.map(()=>[g()*1e-2,g()*1e-2]),V=X.map(()=>[0,0]),G=X.map(()=>[1,1]);
+ for(let it=0;it<600;it++){const ex=it<120?4:1,num=Y.map(()=>new Float64Array(n));let Z=0;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const v=1/(1+(Y[i][0]-Y[j][0])**2+(Y[i][1]-Y[j][1])**2);num[i][j]=num[j][i]=v;Z+=2*v}
+  const gr=Y.map((y,i)=>{let a=0,b=0;for(let j=0;j<n;j++)if(j!=i){const m=(ex*Q[i][j]-num[i][j]/Z)*num[i][j];a+=4*m*(y[0]-Y[j][0]);b+=4*m*(y[1]-Y[j][1])}return[a,b]});
+  for(let i=0;i<n;i++)for(let k=0;k<2;k++){G[i][k]=Math.max(.01,Math.sign(gr[i][k])!=Math.sign(V[i][k])?G[i][k]+.2:G[i][k]*.8);V[i][k]=(it<250?.5:.8)*V[i][k]-20*G[i][k]*gr[i][k];Y[i][k]+=V[i][k]}
+  const mx=Y.reduce((s,y)=>s+y[0],0)/n,my=Y.reduce((s,y)=>s+y[1],0)/n;Y=Y.map(y=>[y[0]-mx,y[1]-my])}
+ return Y}
+function clusters3(seed){const r=mulberry(seed),g=gaussR(r),X=[];for(const[cx,cy,s]of[[0,0,.35],[5,0,1.4],[28,0,.35]])for(let i=0;i<30;i++)X.push([cx+s*g(),cy+s*g()]);return X}
+/* --- obrazky k pojmum --- */
+const arrowXY=(x,y,c='--ink2')=>A(x[0],x[1],y[0],y[1],c,2);
+{ /* prumet */
+ const ox=170,oy=230,a=25*Math.PI/180,u=[Math.cos(a),-Math.sin(a)],p=[280,70];
+ const z=(p[0]-ox)*u[0]+(p[1]-oy)*u[1],f=[ox+z*u[0],oy+z*u[1]];
+ let h=L(ox-140*u[0],oy-140*u[1],ox+300*u[0],oy+300*u[1],'--line',3)+L(ox,oy,p[0],p[1],'--ink2',1.5)+L(p[0],p[1],f[0],f[1],'--bias',3,'stroke-dasharray="7 5"')+L(ox,oy,f[0],f[1],'--var',5)+A(ox,oy,ox+60*u[0],oy+60*u[1],'--ink',3)+C(ox,oy,5,'--ink')+C(p[0],p[1],8,'--ink')+C(f[0],f[1],7,'--var');
+ h+=T(p[0]+14,p[1]-4,'bod x','start')+T(188,194,'w (délka 1)','end')+T(f[0]+18,f[1]+22,'stín bodu','start')+T(262,214,'z = délka stínu','start')+T((p[0]+f[0])/2+14,(p[1]+f[1])/2-4,'ztráta e','start')+T(ox-8,oy+24,'střed','middle');
+ $('proj').innerHTML=h}
+{let h='';[[[-18,-10,-3,4,12,15],'malý rozptyl',35],[[-160,-105,-30,45,100,150],'velký rozptyl',95]].forEach(([v,l,y])=>{h+=L(40,y,440,y,'--line',2)+L(240,y-10,240,y+10,'--ink2',2)+v.map(x=>C(240+x,y,6,'--var')).join('')+T(40,y-16,l,'start')});$('varpic').innerHTML=h}
+/* --- PCA ve ctyrech krocich --- */
+function cloud(n,seed){const r=mulberry(seed),g=gaussR(r),p=[];for(let i=0;i<n;i++){const x=g();p.push([x,.75*x+.5*g()])}const m=[0,1].map(k=>p.reduce((s,q)=>s+q[k],0)/n);return p.map(q=>[q[0]-m[0],q[1]-m[1]])}
+const cov=p=>{const n=p.length;let a=0,b=0,c=0;p.forEach(([x,y])=>{a+=x*x;b+=x*y;c+=y*y});return[a/n,b/n,c/n]};
+const eig=([a,b,c])=>{const m=(a+c)/2,d=Math.hypot((a-c)/2,b),th=.5*Math.atan2(2*b,a-c);return{l1:m+d,l2:m-d,th}};
+{const p=cloud(30,6),{th}=eig(cov(p)),u=[Math.cos(th),Math.sin(th)],v=[-u[1],u[0]],k=55,X=x=>180+x*k,Y=y=>150-y*k;
+ const axes=R(4,4,352,292,'','--line')+L(10,150,350,150,'--line',1.5)+L(180,10,180,290,'--line',1.5);
+ const dots=(sx=0,sy=0,c='--var',r=4.5)=>p.map(([x,y])=>C(X(x)+sx,Y(y)+sy,r,c)).join('');
+ $('s1').innerHTML=R(4,4,352,292,'','--line')+A(30,270,340,270,'--ink2')+A(30,270,30,20,'--ink2')+T(300,290,'výška')+T(44,30,'váha','start')+dots(14,-10);
+ $('s2').innerHTML=axes+dots()+C(180,150,6,'--bias')+L(186,156,246,212,'--ink2',1.5)+T(250,228,'průměr');
+ const pr=q=>{const z=q[0]*u[0]+q[1]*u[1];return[z*u[0],z*u[1]]};
+ const line=(d,c,len)=>L(X(-d[0]*len),Y(-d[1]*len),X(d[0]*len),Y(d[1]*len),c,3);
+ $('s3').innerHTML=axes+line(u,'--bias',3)+p.map(q=>L(X(q[0]),Y(q[1]),X(pr(q)[0]),Y(pr(q)[1]),'--ink2',1,'stroke-dasharray="3 3"')+C(X(pr(q)[0]),Y(pr(q)[1]),3,'--bias')).join('')+dots()+L(X(u[0]*1.1),Y(u[1]*1.1),272,226,'--ink2',1.5)+T(280,246,'PC1','middle','font-weight="700"');
+ $('s4').innerHTML=axes+line(u,'--bias',3)+line(v,'--noise',1.5)+p.map(q=>C(X(pr(q)[0]),Y(pr(q)[1]),4.5,'--bias')).join('')+T(X(u[0]*2.2)-4,Y(u[1]*2.2)-12,'PC1','end','font-weight="700"')+T(X(v[0]*1.5)-8,Y(v[1]*1.5),'PC2','end','font-weight="700"')}
+{const v=[73,22.9,3.7,.5];let h=L(30,240,350,240,'--ink2');v.forEach((x,i)=>{const bx=50+i*76;h+=`<rect x="${bx}" y="${240-x*2.6}" width="50" height="${x*2.6}" fill="var(--noise)"/>`+T(bx+25,230-x*2.6,cz(x,1)+' %')+T(bx+25,260,'PC'+(i+1))});$('scree').innerHTML=h}
+/* --- LDA obrazek --- */
+{const r=mulberry(8),g=gaussR(r),pts=[];for(const c of[0,1])for(let i=0;i<14;i++){const t=26*g(),s=5*g()+(c?20:-20);pts.push([c,(t-s)*.707,(t+s)*.707])}
+ let h='';const P0=[[80,'data'],[240,'PCA'],[400,'LDA']];P0.forEach(([cx,n],k)=>{h+=R(cx-76,30,152,170,'','--line')+T(cx,20,n,'middle','font-weight="600"');
+  const d=k==1?[.707,.707]:[-.707,.707];if(k)h+=L(cx-66*d[0],115+66*d[1],cx+66*d[0],115-66*d[1],'--noise',2.5);
+  pts.forEach(([c,x,y])=>{h+=C(cx+x*1.15,115-y*1.15,3.5,c?'--bias':'--var');})});
+ [[240,[.707,.707]],[400,[-.707,.707]]].forEach(([cx,d])=>{pts.forEach(([c,x,y])=>{const z=(x*d[0]+y*d[1])*1.0;h+=C(cx+z,c?222:232,3.5,c?'--bias':'--var')})});
+ $('lpic').innerHTML=h+T(8,230,'stíny:','start')}
+/* --- t-SNE a UMAP obrazky --- */
+{const a=[[30,70],[52,52],[60,86],[40,108],[92,130],[112,112],[120,142]];let h=T(80,18,'1 · sousedé')+T(240,18,'2 · náhodná mapa')+T(400,18,'3 · po posouvání');
+ h+=[[0,1],[0,2],[1,2],[2,3],[4,5],[4,6],[5,6]].map(([i,j])=>L(...a[i],...a[j],'--noise',2)).join('')+a.map((p,i)=>C(...p,7,i<4?'--var':'--bias')).join('');
+ const b=[[210,130],[280,60],[195,62],[268,150],[240,95],[290,110],[215,170]];h+=b.map((p,i)=>C(...p,7,i<4?'--var':'--bias')).join('')+A(214,124,234,104,'--noise')+A(276,66,250,66,'--bias');
+ const c=[[370,60],[392,48],[398,76],[376,86],[420,140],[442,126],[440,154]];h+=c.map((p,i)=>C(...p,7,i<4?'--var':'--bias')).join('')+T(240,195,'přitahování (sousedé) a odpuzování (ostatní)','middle','class="t2"');$('tpic').innerHTML=h}
+{const a=[[30,60],[60,45],[70,85],[38,100],[100,120],[125,100],[132,135],[84,104]];let h=T(80,18,'body')+T(240,18,'graf sousedů')+T(400,18,'rozložený graf');
+ const e=[[0,1],[0,3],[1,2],[2,3],[4,5],[4,6],[5,6],[2,7],[7,4]],w=[4,4,3,3,4,4,4,1,1];
+ h+=a.map(p=>C(...p,6,'--var')).join('');h+=e.map(([i,j],k)=>L(a[i][0]+160,a[i][1],a[j][0]+160,a[j][1],'--ink2',w[k])).join('')+a.map(p=>C(p[0]+160,p[1],6,'--var')).join('');
+ const c=[[370,50],[396,40],[400,66],[374,72],[420,128],[444,118],[438,148],[404,96]];h+=e.map(([i,j],k)=>L(...c[i],...c[j],'--noise',w[k])).join('')+c.map(p=>C(...p,6,'--var')).join('');
+ $('upic').innerHTML=h+T(240,178,'tlustá hrana = blízký soused','middle','class="t2"')}
+{const r=mulberry(3),g=gaussR(r);const pts=[];for(const[rad,c]of[[.45,0],[1.25,1]])for(let i=0;i<36;i++){const t=i/36*2*Math.PI;pts.push([rad*Math.cos(t)+.06*g(),rad*Math.sin(t)+.06*g(),c])}
+ let h=T(120,18,'2D: přímka nestačí')+T(360,18,'přidán třetí příznak x₁² + x₂²');pts.forEach(([x,y,c])=>{h+=C(120+x*60,110-y*60,3.5,c?'--bias':'--var');h+=C(360+x*60,180-(x*x+y*y)*78-y*10,3.5,c?'--bias':'--var')});
+ h+=L(285,118,435,118,'--noise',3)+T(443,112,'rovina','end','class="t2"');$('rings').innerHTML=h}
+/* --- ukazka 3.1 --- */
+const BASE=cloud(24,12).map(([x,y])=>[x*1.25,y*1.25]);
+function pdata(){let p=BASE.map(([x,y])=>[$('units').checked?x*3:x,y]);if($('std').checked){const[a,,c]=cov(p);p=p.map(([x,y])=>[x/Math.sqrt(a),y/Math.sqrt(c)])}return p}
+function pca31(){const p=pdata(),S=cov(p),deg=+$('ang').value,t=deg*Math.PI/180,u=[Math.cos(t),Math.sin(t)],tot=S[0]+S[2];
+ const varOf=a=>S[0]*Math.cos(a)**2+2*S[1]*Math.sin(a)*Math.cos(a)+S[2]*Math.sin(a)**2;
+ const ext=Math.max(...p.map(([x,y])=>Math.hypot(x,y)))*1.05,k=168/ext,X=x=>180+x*k,Y=y=>180-y*k;
+ let h=R(4,4,352,352,'','--line')+L(10,180,350,180,'--line',1.5)+L(180,10,180,350,'--line',1.5)+L(X(-u[0]*ext),Y(-u[1]*ext),X(u[0]*ext),Y(u[1]*ext),'--noise',3);
+ let ve=0,ee=0;p.forEach(([x,y])=>{const z=x*u[0]+y*u[1],f=[z*u[0],z*u[1]];ve+=z*z;ee+=(x-f[0])**2+(y-f[1])**2;h+=L(X(x),Y(y),X(f[0]),Y(f[1]),'--bias',1.5,'stroke-dasharray="4 3"')+L(X(f[0])-4,Y(f[1])-4,X(f[0])+4,Y(f[1])+4,'--noise',2)+L(X(f[0])-4,Y(f[1])+4,X(f[0])+4,Y(f[1])-4,'--noise',2)});
+ h+=p.map(([x,y])=>C(X(x),Y(y),4.5,'--var')).join('');$('pl').innerHTML=h;ve/=p.length;ee/=p.length;
+ const GX=a=>40+a*1.66,m=tot*1.12,GY=v=>310-v/m*280;let g=R(4,4,352,352,'','--line');
+ for(const d of[0,45,90,135,180])g+=L(GX(d),30,GX(d),310,'--line',1)+T2(GX(d),328,d+'°');
+ const curve=f=>Array.from({length:91},(_,i)=>[GX(i*2),GY(f(i*2*Math.PI/180))]);
+ g+=P(curve(varOf),'--var',3)+P(curve(a=>tot-varOf(a)),'--bias',3)+L(GX(0),GY(tot),GX(180),GY(tot),'--ink2',2,'stroke-dasharray="6 5"')+L(GX(deg),30,GX(deg),310,'--ink',1.5)+C(GX(deg),GY(ve),6,'--var')+C(GX(deg),GY(ee),6,'--bias');
+ g+=T(190,349,'úhel přímky')+T(52,GY(tot)-8,'součet','start','class="t2"');$('pc').innerHTML=g;
+ const e=eig(S);let bt=e.th*180/Math.PI;bt=(bt+180)%180;
+ $('angv').textContent=deg+'°';$('nv').textContent=cz(ve,2);$('ne').textContent=cz(ee,2);$('nsum').textContent=cz(ve+ee,2);
+ const diff=Math.min(Math.abs(deg-bt),180-Math.abs(deg-bt));
+ $('psay').textContent=(diff<=1?`Tohle je PC1 (${Math.round(bt)}°): rozptyl stínů je největší, chyba nejmenší. `:`PC1 je na ${Math.round(bt)}°. Tady je rozptyl ${cz(ve/e.l1*100,0)} % maxima. `)+`Zachováno ${cz(ve/tot*100,0)} % celkového rozptylu.`+($('std').checked?' Po standardizaci dvou příznaků vychází PC1 pod úhlem 45°.':$('units').checked?' Osa x má třikrát větší čísla, a proto si PC1 přitáhla k sobě.':'')}
+$('ang').oninput=$('units').onchange=$('std').onchange=pca31;$('best').onclick=()=>{let t=eig(cov(pdata())).th*180/Math.PI;$('ang').value=Math.round((t+180)%180)%180;pca31()};pca31();
+/* --- ukazka 3.2 --- */
+function eigdemo(){const d=+$('ev').value,t=d*Math.PI/180,v=[Math.cos(t),Math.sin(t)],s=[2.5*v[0]+2*v[1],2*v[0]+2.5*v[1]],k=34,X=x=>180+x*k,Y=y=>170-y*k,len=Math.hypot(...s);
+ let h=R(4,4,352,332,'','--line')+L(10,170,350,170,'--line',1.5)+L(180,10,180,330,'--line',1.5)+L(X(-3.4),Y(-3.4),X(3.4),Y(3.4),'--line',1.5,'stroke-dasharray="5 5"')+L(X(-3.4),Y(3.4),X(3.4),Y(-3.4),'--line',1.5,'stroke-dasharray="5 5"')+`<circle cx="180" cy="170" r="${k}" fill="none" stroke="var(--line)"/>`;
+ h+=A(180,170,X(s[0]),Y(s[1]),'--bias',4)+A(180,170,X(v[0]),Y(v[1]),'--var',4)+T(X(s[0]*1.14),Y(s[1]*1.14)+4,'S·v')+T(16,26,'modrá v, oranžová S·v','start','class="t2"');$('eig').innerHTML=h;
+ const cr=Math.abs(v[0]*s[1]-v[1]*s[0])/len,ang=Math.asin(Math.min(1,cr))*180/Math.PI;$('evv').textContent=d+'°';
+ $('esay').textContent=ang<1.2?`Stejný směr! v je vlastní vektor a λ = ${cz(len,1)}. ${len>2?'To je PC1.':'To je PC2.'}`:`S šipku otočila o ${cz(ang,0)}° a natáhla ${cz(len,2)}krát. Vlastní vektor to není.`}
+$('ev').oninput=eigdemo;eigdemo();
+/* --- ukazka 3.3 --- */
+function ldademo(){const la=+$('lang').value*Math.PI/180,el=+$('lel').value,r=mulberry(5),g=gaussR(r),al=35*Math.PI/180,pts=[];
+ const rot=(a,b)=>[a*Math.cos(al)-b*Math.sin(al),a*Math.sin(al)+b*Math.cos(al)];
+ const off=rot(1.5*Math.cos(la),1.5*Math.sin(la));
+ for(const c of[0,1])for(let i=0;i<30;i++){const q=rot(.4*el*g(),.4*g()),s=c?.5:-.5;pts.push([c,q[0]+s*off[0],q[1]+s*off[1]])}
+ const mu=[0,1].map(c=>[1,2].map(k=>pts.filter(p=>p[0]==c).reduce((s,p)=>s+p[k],0)/30));
+ const all=[(mu[0][0]+mu[1][0])/2,(mu[0][1]+mu[1][1])/2],cp=pts.map(p=>[p[0],p[1]-all[0],p[2]-all[1]]);
+ let a=0,b=0,c2=0;pts.forEach(([c,x,y])=>{const dx=x-mu[c][0],dy=y-mu[c][1];a+=dx*dx;b+=dx*dy;c2+=dy*dy});
+ const d=[mu[1][0]-mu[0][0],mu[1][1]-mu[0][1]],det=a*c2-b*b;let w=[(c2*d[0]-b*d[1])/det,(-b*d[0]+a*d[1])/det];const n=Math.hypot(...w);w=w.map(v=>v/n);
+ const th=eig(cov(cp.map(p=>[p[1],p[2]]))).th;let u=[Math.cos(th),Math.sin(th)];if(u[0]*d[0]+u[1]*d[1]<0)u=u.map(v=>-v);
+ const ext=Math.max(...cp.map(p=>Math.hypot(p[1],p[2])))*1.02,k=170/ext,X=x=>240+x*k,Y=y=>180-y*k;
+ let h=R(8,4,464,352,'','--line');for(const[dir,col]of[[u,'--noise'],[w,'--focus']])h+=L(X(-dir[0]*ext),Y(-dir[1]*ext),X(dir[0]*ext),Y(dir[1]*ext),col,3);
+ h+=cp.map(([c,x,y])=>C(X(x),Y(y),4.5,c?'--bias':'--var')).join('')+L(20,24,50,24,'--noise',3)+T(56,29,'PCA (PC1)','start')+L(20,46,50,46,'--focus',3)+T(56,51,'LDA','start');$('ld').innerHTML=h;
+ const acc=[];for(const[id,dir,col,name]of[['stripP',u,'--noise','PCA'],['stripL',w,'--focus','LDA']]){const z=cp.map(([c,x,y])=>[c,x*dir[0]+y*dir[1]]),m=Math.max(...z.map(q=>Math.abs(q[1]))),Z=v=>180+v/m*160;
+  const thr=[0,1].map(c=>z.filter(q=>q[0]==c).reduce((s,q)=>s+q[1],0)/30).reduce((s,v)=>s+v,0)/2;const ok=z.filter(([c,v])=>(v>thr)==(c==1)).length/60*100;acc.push(ok);
+  $(id).innerHTML=T(180,20,`stíny na ${name}: ${cz(ok,0)} % správně`)+L(10,62,350,62,col,2)+L(10,94,350,94,col,2)+L(Z(thr),40,Z(thr),110,'--ink',2,'stroke-dasharray="5 4"')+z.map(([c,v])=>C(Z(v),c?94:62,4.5,c?'--bias':'--var')).join('')}
+ $('langv').textContent=$('lang').value+'°';$('lelv').textContent=cz(el,1);
+ $('lsay').textContent=acc[1]-acc[0]>10?'PCA jde za největším roztažením a třídy smíchá. LDA vybere směr, kde se rozejdou.':el<1.5?'Kulaté mraky: roztažení nic nenapovídá a PC1 určuje hlavně posun tříd.':'Teď vyjdou PCA i LDA podobně. PCA to ale trefila jen proto, že se třídy liší zrovna ve směru největšího roztažení. Štítky neviděla.'}
+$('lang').oninput=$('lel').oninput=ldademo;ldademo();
+/* --- ukazka 3.4 --- */
+const TX=clusters3(1),TC=['--var','--bias','--noise'];let tperp=15,tsd=2;const tmemo={};
+function scat(id,pts){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),lx=Math.min(...xs),hx=Math.max(...xs),ly=Math.min(...ys),hy=Math.max(...ys),k=Math.min(330/(hx-lx),230/(hy-ly));
+ $(id).innerHTML=R(4,4,352,252,'','--line')+pts.map((p,i)=>C(180+(p[0]-(lx+hx)/2)*k,130-(p[1]-(ly+hy)/2)*k,3.5,TC[i/30|0])).join('')}
+function tstats(Y){const c=[0,1,2].map(k=>{const p=Y.slice(k*30,k*30+30),m=[0,1].map(d=>p.reduce((s,y)=>s+y[d],0)/30);return{m,s:Math.sqrt(p.reduce((s,y)=>s+(y[0]-m[0])**2+(y[1]-m[1])**2,0)/30)}});
+ const d=(i,j)=>Math.hypot(c[i].m[0]-c[j].m[0],c[i].m[1]-c[j].m[1]);return{size:c[1].s/c[0].s,dist:d(0,2)/d(0,1)}}
+const orig=tstats(TX);
+function tdraw(){const key=tperp+'-'+tsd;const Y=tmemo[key]||(tmemo[key]=tsne(TX,tperp,tsd)),s=tstats(Y);scat('to',TX);scat('tm',Y);
+ $('tsay').textContent=`Oranžový shluk je ve skutečnosti ${cz(orig.size,1)}krát širší než modrý, na mapě ${cz(s.size,1)}krát. Zelený je ${cz(orig.dist,1)}krát dál od modrého než oranžový, na mapě ${cz(s.dist,1)}krát. Sousedi drží pohromadě, ale velikosti a vzdálenosti se číst nedají.`;
+ document.querySelectorAll('#tp button[data-p]').forEach(b=>b.classList.toggle('on',+b.dataset.p==tperp))}
+$('tp').onclick=e=>{if(e.target.dataset.p)tperp=+e.target.dataset.p;else if(e.target.id=='tseed')tsd++;else return;tdraw()};tdraw();
+/* --- rucni priklad a Pythagoras --- */
+{const k=52,X=x=>180+x*k,Y=y=>170-y*k,p=[[2,1],[-2,-1],[1,2],[-1,-2]];let h=R(4,4,352,332,'','--line')+L(10,170,350,170,'--line',1.5)+L(180,10,180,330,'--line',1.5)+L(X(-2.6),Y(-2.6),X(2.6),Y(2.6),'--bias',3)+L(X(-2.4),Y(2.4),X(2.4),Y(-2.4),'--noise',2,'stroke-dasharray="7 5"');
+ p.forEach(([x,y])=>{const f=(x+y)/2;h+=L(X(x),Y(y),X(f),Y(f),'--ink2',1.5,'stroke-dasharray="3 3"')+L(X(f)-5,Y(f)-5,X(f)+5,Y(f)+5,'--bias',2.5)+L(X(f)-5,Y(f)+5,X(f)+5,Y(f)-5,'--bias',2.5)+C(X(x),Y(y),7,'--var')});
+ h+=T(X(2)+6,Y(1)+24,'(2, 1)','middle')+T(X(1)-6,Y(2)-12,'(1, 2)','middle')+T(X(-2)-6,Y(-1)-12,'(−2, −1)','middle')+T(X(-1)+6,Y(-2)+24,'(−1, −2)','middle')+T(X(2.5)-10,Y(2.5),'PC1','end','font-weight="700"')+T(X(2.2),Y(-2.2)+20,'PC2','middle','font-weight="700"');$('hand').innerHTML=h}
+{let h=L(40,180,340,180,'--var',5)+L(340,180,340,50,'--bias',4,'stroke-dasharray="7 5"')+L(40,180,340,50,'--ink',3)+`<path d="M322 180v-18h18" fill="none" stroke="var(--ink2)" stroke-width="2"/>`+C(340,50,8,'--ink')+C(40,180,5,'--ink')+C(340,180,7,'--var');
+ h+=T(190,206,'z (stín): 4,5 po umocnění')+T(350,110,'e: 0,5','start')+T(175,100,'‖x‖: 5','end')+T(354,48,'x','start')+T(40,206,'střed')+L(40,180,470,180,'--line',1,'stroke-dasharray="3 5"');$('pyt').innerHTML=h}
+/* --- kresby --- */
+const ax2=(cx,cy,w,h)=>L(cx-w,cy,cx+w,cy,'--line',1.5)+L(cx,cy-h,cx,cy+h,'--line',1.5);
+const CL=[[-120,-70],[-95,-30],[-70,-55],[-50,-15],[-25,-35],[-10,5],[15,-5],[35,35],[55,20],[75,55],[100,45],[120,80]];
+const dl=Math.atan(.62),du=[Math.cos(dl),Math.sin(dl)];
+initDraw([
+['A · PCA',[
+[ax2(240,165,180,140)+CL.map(([x,y])=>C(240+x,165-y,5,'--var')).join(''),'Vycentrovaný šikmý mrak bodů. Osy jsou dva původní příznaky.'],
+[L(240-170*du[0],165+170*du[1],240+170*du[0],165-170*du[1],'--bias',3)+T(392,60,'PC1','start','font-weight="700"'),'PC1: přímka středem ve směru největšího roztažení.'],
+[CL.map(([x,y])=>{const z=x*du[0]+y*du[1];return L(240+x,165-y,240+z*du[0],165-z*du[1],'--ink2',1.5,'stroke-dasharray="3 3"')+C(240+z*du[0],165-z*du[1],3.5,'--bias')}).join(''),'Kolmé stíny. Jejich rozptyl je největší možný a ztráta nejmenší.'],
+[L(240+80*du[1],165+80*du[0],240-80*du[1],165-80*du[0],'--noise',3)+T(190,98,'PC2','end','font-weight="700"'),'PC2 kolmo na PC1. Když ji zahodím, ztratím jen malý rozptyl.'],
+[T(240,322,'S·w = λ·w   (λ = rozptyl podél w)'),'Směry jsou vlastní vektory kovarianční matice, rozptyly vlastní čísla.']]],
+['B · PCA × LDA',[
+[CL.slice(1,11).map(([x,y])=>C(240+x*.9-18,165-y*.9-28,5,'--var')+C(240+x*.9+18,165-y*.9+28,5,'--bias')).join(''),'Dvě třídy jako dva rovnoběžné šikmé proužky.'],
+[L(240-160*du[0],165+160*du[1],240+160*du[0],165-160*du[1],'--noise',3)+T(384,62,'PCA','start'),'PCA: podél proužků. Po promítnutí se třídy smíchají.'],
+[L(240-140*du[1],165-140*du[0],240+140*du[1],165+140*du[0],'--focus',3)+T(324,296,'LDA','start'),'LDA: napříč. Průměry tříd daleko, každá třída sevřená.'],
+[T(240,322,'J = vzdálenost průměrů² / rozptyl uvnitř tříd'),'Fisherovo kritérium, které LDA maximalizuje.']]],
+['C · t-SNE, UMAP',[
+[[[70,70],[95,55],[105,95],[75,105],[120,220],[145,205],[150,240],[115,245]].map((p,i)=>C(...p,8,i<4?'--var':'--bias')).join('')+T(105,285,'mnoho rozměrů'),'Body v původním prostoru.'],
+[[[0,1],[0,3],[1,2],[2,3],[4,5],[4,7],[5,6],[6,7]].map(([i,j])=>{const p=[[70,70],[95,55],[105,95],[75,105],[120,220],[145,205],[150,240],[115,245]];return L(...p[i],...p[j],'--noise',2.5)}).join(''),'Kdo je komu soused (pravděpodobnosti u t-SNE, graf u UMAP).'],
+[A(175,165,265,165,'--ink',3)+[[340,80],[362,66],[372,100],[346,112],[370,220],[394,206],[400,238],[366,244]].map((p,i)=>C(...p,8,i<4?'--var':'--bias')).join('')+T(370,285,'mapa ve 2D'),'Rozmístím body na papír tak, aby sousedé zůstali sousedy.'],
+[T(372,170,'mezera nic neměří'),'Vzdálenost a velikost ostrovů nečtu.']]],
+['D · Scree plot',[
+[L(60,270,440,270)+L(60,270,60,40)+T(250,306,'komponenta')+T(30,150,'podíl rozptylu','middle','transform="rotate(-90 30 150)"'),'Osy: komponenta a její podíl rozptylu.'],
+[[73,23,4,1].map((v,i)=>`<rect x="${90+i*90}" y="${270-v*3}" width="54" height="${v*3}" fill="var(--noise)"/>`+T(117+i*90,260-v*3,v+' %')+T(117+i*90,290,'PC'+(i+1))).join(''),'Iris: první komponenta 73 %, druhá 23 %, zbytek skoro nic.'],
+[L(243,60,243,270,'--bias',2,'stroke-dasharray="6 5"')+T(254,75,'loket: nech 2','start'),'Nechám komponenty před zlomem. Tady dvě, dohromady asi 96 %.']]]]);
+initQuiz([
+['1000 genových sloupců, 50 pacientů, žádné diagnózy. Chceš se na data podívat a najít podivné vzorky.',['PCA','LDA','t-SNE'],0,'Bez štítků je LDA mimo hru. PCA je lineární, rychlá a ukáže i odlehlé vzorky; t-SNE může přijít jako doplněk.'],
+['Máš štítky dvou druhů a chceš jednu osu, která je co nejlíp oddělí.',['PCA','LDA','t-SNE'],1,'LDA používá štítky a hledá oddělující směr.'],
+['Obrázek 10 000 buněk, kde chceš vidět skupiny podobných, nové vzorky přidávat nebudeš.',['PCA','LDA','t-SNE'],2,'Zachování sousedství je přesně úloha pro t-SNE (nebo UMAP).'],
+['Redukci chceš použít před klasifikátorem a potom na nové pacienty. Které z těchto dvou to umí?',['t-SNE (scikit-learn)','UMAP'],1,'UMAP má transform, standardní TSNE ve scikit-learn ne.'],
+['Na mapě t-SNE jsou dva ostrovy blízko sebe a třetí daleko. Můžeš říct, že třetí skupina je nejodlišnější?',['Ano','Ne'],1,'Vzdálenosti mezi ostrovy se číst nedají, viz ukázka 3.4.']]);
+initCards([
+['Řekni vlastními slovy, co dělá PCA.','Otočí osy tak, aby první vedla směrem největšího rozptylu, další kolmo s postupně menším. Nechám prvních k os. Bez štítků.','část 2.4'],
+['Co PCA optimalizuje? Co se dá maximalizovat a co minimalizovat?','Maximalizuje rozptyl průmětů, což je totéž jako minimalizovat chybu rekonstrukce, protože ‖x‖² = z² + ‖e‖².','části 4.2 a 4.3'],
+['Proč vyjdou zrovna vlastní vektory?','Maximalizace wᵀSw za podmínky délky 1 (Lagrange) dá Sw = λw. Rozptyl v tom směru je λ, takže beru největší λ.','část 4.3'],
+['Proč data centrovat a kdy standardizovat?','Bez centrování se do S plete průměr. Standardizace, když různé jednotky nemají rozhodovat o tom, co je „velký rozptyl“.','části 2.6 a 3.1'],
+['Spočítej PCA pro body (2,1), (−2,−1), (1,2), (−1,−2).','S = [2,5 2; 2 2,5], λ = 4,5 a 0,5, směry (1,1)/√2 a (1,−1)/√2, na PC1 ±2,12, vysvětleno 90 %.','část 4.4'],
+['Proč PCA může schovat rozdíl tříd, který LDA udrží?','PCA nevidí štítky a hledá jen velký rozptyl. Když se třídy liší ve směru s malým rozptylem, PCA ho zahodí.','části 2.8 a 3.3'],
+['Proč říkáme, že nové příznaky jsou lineární směsi? K čemu skalární součin a jednotková délka w?','Nový příznak z = wᵀx je vážený součet původních. Skalární součin s jednotkovým w je délka průmětu; bez normy by šel libovolně nafouknout.','části 2.2, 4.1 a 4.5'],
+['Proč se začíná lineárními metodami?','Jednoduchá matematika (násobení maticí), čitelné váhy, jasná geometrie, rychlý výpočet. Nelineární až když to úloha potřebuje.','části 2.1 a 4.5'],
+['Kolik směrů dá LDA pro 3 třídy a 100 příznaků?','Nejvýš 2 (min(d, C − 1)).','části 2.8 a 4.6'],
+['Vysvětli t-SNE a UMAP slovy. Co mění jejich hlavní parametry?','Obě zachovávají sousedy. t-SNE: perplexity = efektivní počet sousedů. UMAP: n_neighbors = velikost okolí, min_dist = těsnost shluků.','části 2.9 a 2.10'],
+['Které závěry o shlucích z 2D mapy nejsou bezpečné?','Vzdálenosti a mezery, velikosti a hustoty, počet shluků, oddělitelnost tříd a přesnost klasifikátoru.','části 2.10 a 3.4'],
+['Které metody umí zpracovat nové vzorky?','PCA, LDA, kernel PCA a UMAP ano; standardní t-SNE ve scikit-learn ne (openTSNE ano).','část 2.10'],
+['Čemu se kernel trick vyhne a co je v Gramově matici?','Explicitnímu sestavení rozšířených příznaků. V Gramově matici jsou hodnoty kernelu (skalární součiny v tom prostoru) pro všechny dvojice vzorků.','části 4.9 a 2.11']],'mlr-A07');
+</script></body></html>

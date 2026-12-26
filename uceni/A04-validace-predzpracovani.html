@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A4 · Validace a předzpracování</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:break-word}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:26px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}li{max-width:66ch}.lead{font-size:20px}.meta,.small{color:var(--ink2);font-size:14.5px}a{color:var(--var)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;max-width:660px;height:auto;margin:0 auto}svg text{fill:var(--ink);font:var(--fs,14px) system-ui,sans-serif}svg .t2{fill:var(--ink2)}svg .b{font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:disabled{opacity:.45;cursor:default}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c,var(--line))}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2);display:block;line-height:1.35}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:17px;line-height:1.3;margin-bottom:4px}.mem span{font-size:15px;color:var(--ink2);line-height:1.45;display:block}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+.def{border-left:4px solid var(--noise);padding:2px 0 2px 14px;margin:12px 0}
+.f{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;overflow-x:auto;font-size:19px;text-align:center}math{font-size:1.08em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0;margin:0}
+pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}code{font-size:.94em}
+@media(max-width:560px){.mem,.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}table{font-size:14.5px}th,td{padding:7px 6px}.card{padding:12px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast A (Vičar) · přednáška 2, snímky 3–11 a 28–40</p>
+<h1>Validace a předzpracování</h1>
+<p class="lead">Jak vypadá cesta od surových dat k modelu, kterému se dá věřit? Jak ho poctivě vyzkoušet a co udělat s daty, která mají díry, nesmysly a slova místo čísel?</p>
+<p class="toc">Jak to číst: části 1–3 jsou o zkoušení modelu, části 4–7 o čištění dat. Od části 9 trénink na zkoušku.</p>
+<p class="toc"><a href="#s1">1 Příběh</a> · <a href="#s2">2 Postup a tři sady</a> · <a href="#s3">3 Hold-out a CV</a> · <a href="#s4">4 Škálování</a> · <a href="#s5">5 Chybějící hodnoty</a> · <a href="#s6">6 Odlehlé hodnoty</a> · <a href="#s7">7 Kategorie</a> · <a href="#s8">8 Poznej to</a> · <a href="#s9">9 Kresby</a> · <a href="#s10">10 Ústní odpověď</a> · <a href="#s11">11 Otázky</a></p>
+
+<h2 id="s1">1 · Příběh: dotazník od prváků</h2>
+<p>Chceš z krátkého dotazníku odhadnout, <b>kdo ze studentů udělá zkoušku</b>. Máš vyplněné lístky z loňska i s výsledky.</p>
+<p>Jenže: někdo nevyplnil výšku, někdo napsal, že měří <b>400 cm</b>, město je <b>slovo</b> a ne číslo, věk je v desítkách a výška ve stovkách. A hlavně: až model sestavíš, chceš vědět, jestli bude fungovat <b>na letošních studentech</b>, které neznáš.</p>
+<div class="scroll"><table><tr><th>V příběhu</th><th>V machine learningu</th></tr>
+<tr><td>co chci z dotazníku zjistit</td><td><b>cíl</b> (udělá / neudělá zkoušku)</td></tr>
+<tr><td>opravit díry, nesmysly a slova</td><td><b>předzpracování</b> (preprocessing)</td></tr>
+<tr><td>lístky, na kterých se model učí</td><td><b>trénovací sada</b></td></tr>
+<tr><td>lístky, na kterých zkouším varianty a vybírám</td><td><b>validační sada</b></td></tr>
+<tr><td>obálka, kterou otevřu jen jednou na konci</td><td><b>testovací sada</b></td></tr>
+<tr><td>volby, které dělám já (kolik sousedů, které sloupce)</td><td><b>hyperparametry</b></td></tr></table></div>
+
+<h2 id="s2">2 · Postup a tři sady</h2>
+<div class="card"><svg id="pipe" viewBox="0 0 520 330" role="img" aria-label="Šest kroků: cíl, rozdělení dat, předzpracování, trénování a ladění, vyhodnocení, finální test"></svg></div>
+<p>Šest kroků se v praxi opakuje v kole, jen <b>finální test proběhne jednou</b>. A pořadí 2 → 3 je důležité: <b>nejdřív rozděl, pak předzpracuj</b>. Jinak se informace z testu vloudí do tréninku (<b>data leakage</b>, únik informace; podrobně v A5).</p>
+<p>Krok 3 obvykle obsahuje: <b>čištění</b> (díry, odlehlé hodnoty, nejednotné kategorie), <b>škálování</b>, <b>kódování</b> kategorií a někdy <b>redukci počtu sloupců</b> (PCA nebo výběr příznaků, to jsou témata A6 a A7).</p>
+
+<h3>Proč zkoušet na datech, která model neviděl</h3>
+<p>Trénovací chybu jde stlačit skoro na nulu (stačí si data zapamatovat). Nás zajímá, jak se model splete na <b>budoucích</b> vzorcích. To číslo se jmenuje <b>populační riziko</b>:</p>
+<div class="f"><math><mi>R</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mi>𝔼</mi><mrow><mo>(</mo><mi mathvariant="bold">x</mi><mo>,</mo><mi>y</mi><mo>)</mo><mo>∼</mo><mi>P</mi></mrow></msub><mrow><mo>[</mo><mi>ℒ</mi><mo>(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>,</mo><mi>y</mi><mo>)</mo><mo>]</mo></mrow></math></div>
+<p>Čti: „průměrná chyba ℒ modelu f s parametry θ přes všechny vzorky, jaké kdy můžou přijít ze skutečného rozdělení dat P“. P neznáme, takže R(θ) <b>nejde spočítat</b>. Odhadujeme ho průměrem z konečné sady:</p>
+<div class="f" style="font-size:16px"><math><msub><mover><mi>R</mi><mo>^</mo></mover><mtext>test</mtext></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><msub><mi>n</mi><mtext>test</mtext></msub></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>n</mi><mtext>test</mtext></msub></munderover><mi>ℒ</mi><mo>(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">x</mi><mi>j</mi></msub><mo>)</mo><mo>,</mo><msub><mi>y</mi><mi>j</mi></msub><mo>)</mo><mo>≈</mo><mi>R</mi><mo>(</mo><mi>θ</mi><mo>)</mo></math></div>
+<p>Stříška = „odhad“. Stejný vzorec na trénovacích datech je <b>empirické riziko</b> R̂<sub>train</sub>. To model minimalizuje, ale jako odhad je <b>příliš optimistické</b>. Testovací odhad je nezkreslený, jen dokud se podle testu <b>nic nerozhoduje</b> a test pochází ze stejného rozdělení jako budoucí data.</p>
+
+<h3>Tři sady, tři role</h3>
+<div class="card"><svg id="split" viewBox="0 0 520 170" role="img" aria-label="Data rozdělená na trénovací, validační a testovací část"></svg></div>
+<ul><li><b>Trénovací:</b> model se na ní učí (najde parametry).</li>
+<li><b>Validační:</b> ladím hyperparametry, vybírám příznaky, porovnávám modely. Smím se na ni dívat opakovaně.</li>
+<li><b>Testovací:</b> zamčená v šuplíku od začátku. <b>Použiju ji jednou</b>, na konci, pro odhad výkonu.</li></ul>
+<p>Poměry 70/15/15 nebo 60/20/20 jsou zvyk, ne zákon. Validační sada se ukrajuje z trénovací části, ne z testovací.</p>
+<p class="def"><b>Proč nestačí jen trénink a test?</b> Kdybych varianty vybíral podle testu, po každém „zkusím ještě jeden model“ se testu přizpůsobím a výsledek bude nadsazený. Test by tím přestal být „neviděný“.</p>
+
+<h3>Dvě optimalizace v sobě</h3>
+<div class="card"><svg id="nest" viewBox="0 0 520 240" role="img" aria-label="Vnitřní trénování uvnitř vnějšího výběru postupu"></svg></div>
+<div class="f"><math><msup><mi>θ</mi><mo>⋆</mo></msup><mo>=</mo><mi>arg</mi><munder><mi>min</mi><mi>θ</mi></munder><msub><mover><mi>R</mi><mo>^</mo></mover><mtext>train</mtext></msub><mo>(</mo><mi>θ</mi><mo>)</mo></math><br><math display="inline"><msup><mi>𝒫</mi><mo>⋆</mo></msup><mo>=</mo><mi>arg</mi><munder><mi>min</mi><mrow><mi>𝒫</mi><mo>∈</mo><mi>ℋ</mi></mrow></munder><msub><mover><mi>R</mi><mo>^</mo></mover><mtext>val</mtext></msub><mo>(</mo><mi>𝒫</mi><mo>)</mo></math></div>
+<p><b>Vnitřní:</b> trénování hledá parametry θ na trénovacích datech (má gradient). <b>Vnější:</b> já hledám nejlepší celý <b>postup</b> 𝒫 (předzpracování, příznaky, model, hyperparametry) z množiny kandidátů ℋ na validačních datech. Gradient tu není a jedno vyhodnocení znamená celé trénování, proto grid search, random search nebo Bayesovská optimalizace (A5).</p>
+<details class="ask"><summary>Zkus si: čím se hyperparametr liší od parametru?</summary><p>Parametr najde trénování (váhy). Hyperparametr trénování nikdy nevidí jako proměnnou, nastavuju ho zvenku a vybírám na validaci (k u k-NN, λ u ridge).</p></details>
+
+<h2 id="s3">3 · Hold-out a k-násobná cross-validace</h2>
+<h3>Hold-out: jedno rozdělení</h3>
+<p>Data jednou rozdělím (třeba 70/15/15), trénuju na trénovací, ladím na validační, na konci změřím na testovací. <b>Plus:</b> rychlé a jednoduché, test zůstane čistý, na velkých datech stačí. <b>Minus:</b> výsledek závisí na tom, jaké lístky kam náhodou spadly, a u malých dat mi část chybí k trénování.</p>
+<h3>k-fold cross-validace: každý je jednou zkoušený</h3>
+<p>Data rozdělím na <b>k přibližně stejných dílů</b> (foldů). V každém z k kol trénuju na k − 1 dílech a zkouším na zbylém. Výsledek je <b>průměr ± směrodatná odchylka</b> přes kola.</p>
+<div class="card"><svg id="cv" viewBox="0 0 520 330" role="img" aria-label="Schéma cross-validace s barevně vyznačenými třídami"></svg>
+<div class="ctl"><label>k <input type="range" id="k" min="2" max="10" value="5"><b id="kv">5</b></label><button id="strat">stratifikace: vypnuto</button><button id="shuf">Zamíchat</button></div>
+<p class="say" id="cvsay" aria-live="polite"></p>
+<p class="small">30 studentů, z nich 6 zkoušku neudělalo (oranžová). Rámeček = v tomhle kole se na nich zkouší. Vypni a zapni stratifikaci a sleduj počty oranžových v jednotlivých foldech.</p></div>
+<ul><li><b>Větší k</b> = víc trénování (dražší), ale každý model má víc dat: n·(k − 1)/k. <b>Menší k</b> naopak.</li>
+<li><b>k = n</b> je <b>leave-one-out</b> (vynechám vždy jeden vzorek): drahé a odhad má velký rozptyl. Obvyklé je k = 5 nebo 10.</li>
+<li>Testovací sada zůstává stranou. U malých dat se ale CV dá použít i pro testování.</li>
+<li>Škálování i vzorkování se dělá <b>uvnitř každého foldu</b>.</li></ul>
+
+<h3>Kolik z výsledku je štěstí?</h3>
+<p>Vezmu jedna a táž data, 200× je jinak zamíchám a pokaždé změřím přesnost (accuracy) dvěma způsoby: jedním rozdělením 80/20 a 5-fold CV.</p>
+<div class="card"><svg id="hist" viewBox="0 0 520 300" role="img" aria-label="Histogramy přesnosti z hold-outu a z cross-validace přes 200 zamíchání"></svg>
+<div class="ctl" id="nn"><button data-n="100" class="on">100 vzorků</button><button data-n="1000">1000 vzorků</button></div>
+<p class="say" id="hsay" aria-live="polite"></p>
+<p class="small">Spočítáno přímo v prohlížeči: dvě překrývající se třídy, klasifikátor 3-NN. Zkus přepnout na 1000 vzorků: obě hromádky se zúží.</p></div>
+<p>Data jsou tu pořád stejná, mění se jen to, kdo kam spadne. Ve Slides má u jejich dat hold-out asi <b>dvojnásobný rozptyl</b> proti 5-fold CV a při n = 100 se odhad hýbe o ±5 procentních bodů; přesná čísla závisí na datech a modelu. S pár sty vzorky se rozdíl mezi dvěma modely v takovém šumu ztratí, proto CV. Kompromis je opakovaný hold-out s různými zamícháními.</p>
+
+<h3>Stratifikace a skupiny</h3>
+<div class="card"><svg id="grp" viewBox="0 0 520 210" role="img" aria-label="Náhodné rozdělení rozdělí signály pacienta, skupinové je drží pohromadě"></svg></div>
+<ul><li><b>Stratifikace:</b> v každé části i foldu je <b>stejný poměr tříd</b> jako v celku.</li>
+<li><b>Skupiny</b> (pacient, přístroj, nemocnice): všechna data jedné skupiny patří <b>do jediné části</b>. Jinak model v testu pozná „svého“ pacienta, protože jeho signály jsou si hodně podobné, a výsledek je nadsazený.</li></ul>
+
+<h2 id="s4">4 · Škálování: všechno na srovnatelné měřítko</h2>
+<p>k-NN měří vzdálenosti. Když je výška v centimetrech (150–200) a „počet pokusů“ 1–3, rozhoduje skoro jen výška. Proto se sloupce přepočítají. Vždy s čísly <b>spočítanými z trénovací části</b>, a ta samá čísla se použijí na validaci i test.</p>
+<div class="scroll"><table><tr><th>Metoda</th><th>Vzorec</th><th>Kdy</th></tr>
+<tr><td><b>Standardizace</b> (z-score)</td><td><math><mi>x</mi><mo>′</mo><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></math></td><td>výchozí volba: lineární modely, SVM, PCA, sítě. Výsledek má průměr 0 a odchylku 1, tvar rozdělení zůstane.</td></tr>
+<tr><td><b>Min–max</b></td><td><math><mi>x</mi><mo>′</mo><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>min</mi></mrow><mrow><mi>max</mi><mo>−</mo><mi>min</mi></mrow></mfrac></math></td><td>přesně [0, 1], omezené vstupy (obrázky). Jediná odlehlá hodnota zmáčkne zbytek.</td></tr>
+<tr><td><b>Robustní</b></td><td><math><mi>x</mi><mo>′</mo><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mtext>medián</mtext></mrow><mtext>IQR</mtext></mfrac></math></td><td>data s odlehlými hodnotami.</td></tr>
+<tr><td><b>Percentilový min–max</b></td><td><math><mi>x</mi><mo>′</mo><mo>=</mo><mi>clip</mi><mrow><mo>(</mo><mfrac><mrow><mi>x</mi><mo>−</mo><msub><mi>P</mi><mn>1</mn></msub></mrow><mrow><msub><mi>P</mi><mn>99</mn></msub><mo>−</mo><msub><mi>P</mi><mn>1</mn></msub></mrow></mfrac><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>)</mo></mrow></math></td><td>omezené i odolné: krajní 1 % se ořízne (cena: za mezí se nic nerozliší).</td></tr></table></div>
+<p class="small">μ („mí“) průměr, σ („sigma“) směrodatná odchylka = typická vzdálenost od průměru. <b>Medián</b> = prostřední hodnota po seřazení. <b>Q1, Q3</b> = hodnoty, pod kterými leží čtvrtina a tři čtvrtiny dat, <b>IQR</b> = Q3 − Q1. <b>P1, P99</b> = hodnoty, pod kterými leží 1 % a 99 % dat. <b>clip</b> = co je pod 0, nastav na 0, co nad 1, na 1.</p>
+<h3>Zkus si, co udělá jedna odlehlá hodnota</h3>
+<p>99 hodnot kolem 50 a jedna „ulítlá“. Táhni ji pryč a sleduj, kam se poděje těch 99 normálních.</p>
+<div class="card"><svg id="sc" viewBox="0 0 520 420" role="img" aria-label="Surová data a čtyři způsoby škálování"></svg>
+<div class="ctl"><label>odlehlá hodnota <input type="range" id="out" min="50" max="400" step="5" value="200"><b id="outv">200</b></label></div>
+<p class="say" id="scsay" aria-live="polite"></p></div>
+<p class="def"><b>Stromy škálovat nepotřebují</b> (ptají se „je x větší než mez?“, a na tom monotónní přepočet nic nezmění). <b>k-NN, SVM, lineární a logistická regrese ano.</b></p>
+
+<h2 id="s5">5 · Chybějící hodnoty</h2>
+<p><b>Imputace</b> = doplnění chybějící hodnoty. Tabulka osmi studentů ze Slides (— chybí):</p>
+<div class="card"><div class="scroll"><table id="imp"></table></div>
+<div class="ctl" id="impm"><button data-m="none" class="on">surová data</button><button data-m="mean">doplnit průměrem</button><button data-m="med">doplnit mediánem</button><button data-m="zero">body = 0</button></div>
+<p class="say" id="impsay" aria-live="polite"></p></div>
+<div class="scroll"><table><tr><th>Způsob</th><th>Co dělá</th><th>Pozor</th></tr>
+<tr><td><b>Průměr / medián / nejčastější</b></td><td>jedno číslo pro celý sloupec</td><td>sloupec zplošťuje a oslabuje vztahy; medián odolává odlehlým</td></tr>
+<tr><td><b>Indikátor chybění</b></td><td>nový sloupec 0/1 „chybělo“</td><td>často nejcennější informace (vyšetření neobjednáno = lékař ho nepotřeboval)</td></tr>
+<tr><td><b>kNN imputer</b></td><td>průměr z k nejpodobnějších řádků</td><td>drží trend, trochu moc hladce</td></tr>
+<tr><td><b>Iterativní (MICE)</b></td><td>každý sloupec se opakovaně odhaduje regresí z ostatních</td><td>jako kNN, dražší</td></tr>
+<tr><td><b>Smazat řádky</b></td><td></td><td>jen když jich je málo a chybí náhodně</td></tr></table></div>
+<div class="card"><svg id="imps" viewBox="0 0 520 232" role="img" aria-label="Doplnění průměrem leží na vodorovné čáře, doplnění podle sousedů drží trend"></svg></div>
+<p>Vlevo doplnění průměrem: všechny doplněné body leží v jedné vodorovné čáře, rozptyl se zmenší a vztah (korelace, „jak těsně spolu dvě veličiny jdou“, od −1 do 1) zeslábne. Ve Slides z 0,73 na 0,59. kNN imputace trend drží (0,79).</p>
+<p class="def"><b>Vše se počítá jen z trénovacích řádků</b> (průměr, sousedé, regrese) a stejně se použije na validaci a test.</p>
+
+<h2 id="s6">6 · Odlehlé hodnoty (outliery)</h2>
+<p>Odlehlá hodnota leží daleko od ostatních. <b>Nemusí být chyba</b>: může to být ten zajímavý pacient. Jak ji najít:</p>
+<ul><li><b>z-score pravidlo:</b> |x − μ| &gt; 3σ, tedy dál než tři směrodatné odchylky od průměru.</li>
+<li><b>Tukeyho meze:</b> pod Q1 − 1,5·IQR nebo nad Q3 + 1,5·IQR.</li>
+<li>Pro víc sloupců najednou: isolation forest, local outlier factor (stačí jména).</li></ul>
+<h3>Proč z-score selže: maskování</h3>
+<p>Výšky osmi lidí, jedna je nesmysl. Táhni ji a sleduj, co dělá σ.</p>
+<div class="card"><svg id="box" viewBox="0 0 520 190" role="img" aria-label="Osm výšek, mez z-score a Tukeyho mez"></svg>
+<div class="ctl"><label>osmá výška <input type="range" id="h8" min="175" max="600" step="5" value="400"><b id="h8v">400</b></label></div>
+<div class="nums"><div style="--c:var(--var)"><b id="bmu"></b><span>průměr μ</span></div><div style="--c:var(--var)"><b id="bsd"></b><span>odchylka σ</span></div><div style="--c:var(--bias)"><b id="bz"></b><span>z té osmé</span></div><div style="--c:var(--noise)"><b id="bf"></b><span>Tukeyho horní mez</span></div></div>
+<p class="say" id="bsay" aria-live="polite"></p></div>
+<p>Odlehlá hodnota <b>sama nafoukne σ</b>, podle kterého se posuzuje (ze 6,3 na 75,9), takže z = 2,6 &lt; 3 a pravidlo ji nechytí. U osmi hodnot dokonce z <b>nikdy</b> nepřekročí √7 ≈ 2,65. Kvartily se jednou krajní hodnotou nehnou, proto mez 193,5 funguje.</p>
+<h3>Co s ní</h3>
+<ol><li><b>Nechat</b> a použít robustní škálování (nejbezpečnější).</li>
+<li><b>Winsorizace:</b> oříznout na mez nebo percentil. Řádek zůstane, jen už netáhne výsledek.</li>
+<li><b>Smazat</b> jen to, co je <b>nemožné</b> (výška 400 cm), a pravidlo stanovit na trénovací části.</li></ol>
+
+<h2 id="s7">7 · Kategorie: z města udělat číslo</h2>
+<p><b>Nominální</b> příznak nemá pořadí (město, barva). <b>Ordinální</b> ho má (málo &lt; středně &lt; hodně).</p>
+<ul><li><b>One-hot:</b> pro každé město vlastní sloupec 0/1. Sloupce se sčítají do 1, takže u lineárních modelů jeden vypusť. Při stovkách kategorií sluč vzácné do „ostatní“.</li>
+<li><b>Ordinální kód:</b> jedno celé číslo. Jen když pořadí existuje. U měst by tvrdil, že Ostrava je „dvakrát Praha“, a model tomu uvěří.</li>
+<li><b>Target encoding:</b> kategorii nahradí <b>průměr cíle y</b> v ní. Jeden sloupec i pro tisíce kategorií, ale hrozí únik.</li></ul>
+<div class="card"><div class="scroll"><table id="enc"></table></div>
+<div class="ctl"><label>vyhlazení m <input type="range" id="m" min="0" max="10" step="1" value="2"><b id="mv">2</b></label></div>
+<p class="say" id="esay" aria-live="polite"></p></div>
+<p>Plzeň má jediný řádek, takže její „průměr“ je <b>jeho vlastní odpověď</b>: sloupec zná výsledek. Oprava: (1) průměry počítat <b>out-of-fold</b> (z ostatních foldů trénovacích dat, ne z vlastního řádku) a (2) <b>vyhladit</b> k celkovému průměru ȳ:</p>
+<div class="f"><math><mfrac><mrow><msub><mi>n</mi><mi>c</mi></msub><mspace width=".2em"/><msub><mover><mi>y</mi><mo>¯</mo></mover><mi>c</mi></msub><mo>+</mo><mi>m</mi><mspace width=".2em"/><mover><mi>y</mi><mo>¯</mo></mover></mrow><mrow><msub><mi>n</mi><mi>c</mi></msub><mo>+</mo><mi>m</mi></mrow></mfrac></math></div>
+<p class="small">n<sub>c</sub> = počet řádků kategorie, ȳ<sub>c</sub> = průměr y v ní, m = jako bych přidal m „průměrných“ studentů. Vzorec je z poznámek k přednášce.</p>
+
+<h3>Jak to přibližně vypadá v kódu</h3>
+<pre><code>pipe = make_pipeline(SimpleImputer(strategy="median"),   # doplň díry
+                     StandardScaler(),                   # z-score
+                     LogisticRegression())               # model
+scores = cross_val_score(pipe, X_train, y_train, cv=5)   # 5-fold CV</code></pre>
+<p><b>Pipeline</b> (scikit-learn) spojí předzpracování a model do jednoho objektu. Při CV se tak imputer i scaler v každém foldu <b>učí znovu jen z trénovací části</b>. Ručně se na to snadno zapomene.</p>
+
+<h2 id="s8">8 · Poznej, co je špatně</h2>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="ok">V pořádku</button><button data-a="x">Špatně</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2 id="s9">9 · Obrázky na papír</h2>
+<div class="ctl" id="tabs"><button data-d="0">A · Postup a sady</button><button data-d="1">B · k-fold</button><button data-d="2">C · Škálování</button><button data-d="3">D · Meze</button></div>
+<div class="card"><svg id="draw" viewBox="0 0 520 360" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2 id="s10">10 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<ol class="oral">
+<li><b>Pipeline.</b><p class="say2">Definuju cíl, rozdělím data, předzpracuju, trénuju a ladím, vyhodnotím na validaci a jednou na konci na testu. Zajímá mě chyba na neviděných datech, ta se jen odhaduje z testu.</p></li>
+<li><b>Tři sady</b> (kresba A).<p class="say2">Trénovací na parametry, validační na hyperparametry a výběr modelu, testovací jednou na konci. Kdybych ladil na testu, odhad bude optimistický.</p></li>
+<li><b>Hold-out a CV</b> (kresba B).<p class="say2">Hold-out je jedno rozdělení, rychlé, ale závisí na štěstí. k-fold CV rozdělí data na k dílů, každý je jednou validační a hlásím průměr a odchylku. Stratifikace drží poměr tříd, skupiny drží pacienta pohromadě.</p></li>
+<li><b>Škálování</b> (kresba C).<p class="say2">Standardizace, min-max, robustní a percentilové. Parametry z trénovacích dat. Stromy ho nepotřebují, k-NN a SVM ano.</p></li>
+<li><b>Chybějící hodnoty a outliery</b> (kresba D).<p class="say2">Doplním průměrem, mediánem nebo podle sousedů a přidám indikátor. Outliery hledám Tukeyho mezemi, protože z-score maskování selhává. Buď je nechám a škáluju robustně, nebo ořežu, mažu jen nemožné.</p></li>
+<li><b>Kategorie.</b><p class="say2">Nominální one-hot, ordinální číslem, hodně kategorií target encoding, ale out-of-fold a vyhlazený, jinak uniká odpověď. Celé to patří do Pipeline.</p></li></ol>
+
+<h2 id="s11">11 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2 id="s12">12 · Kde se dá uklouznout</h2>
+<ul>
+<li><b>Validační × testovací.</b> Na validační se rozhoduje, na testovací jen měří.</li>
+<li><b>Test se škáluje čísly z tréninku</b>, ne svými vlastními. Proto v něm po standardizaci nevyjde přesně průměr 0.</li>
+<li><b>Imputovat před ošetřením outlierů</b> umí nesmysl rozmnožit: průměrná výška 210 cm se zapíše do dalších dvou řádků.</li>
+<li><b>Ordinální kód pro města</b> vymýšlí pořadí.</li>
+<li><b>Směrodatná odchylka přes foldy</b> není přesný interval spolehlivosti, foldy sdílejí trénovací data. Je to hrubá informace o stabilitě.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 2 (snímky 3–11 a 28–40). Příběh s dotazníkem, ukázky foldů, histogramy, 99 generovaných hodnot, obrázek imputace, kód a kvízy jsou vlastní. Tabulky studentů, výšek a měst, vzorce a čísla 6,3 / 75,9 / 193,5 / 0,73 / 0,59 / 0,79 jsou ze Slides. Poslední bod v „Kde se dá uklouznout“ je vlastní upřesnění.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s),cz=(v,d=2)=>v.toFixed(d).replace('.',',').replace('-','−');
+const L=(x1,y1,x2,y2,c='--ink',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="2" ${o}/>`;
+const T=(x,y,t,a='middle',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const C_=(x,y,r,c,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(${c})" ${o}/>`;
+const R_=(x,y,w,h,c='--ink2',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="var(${c})" stroke-width="2" ${o}/>`;
+const P_=(d,c,w=2.5,o='')=>`<path d="${d}" fill="none" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+const AR=(x1,y1,x2,y2,c='--ink',w=2)=>{const a=Math.atan2(y2-y1,x2-x1),p=(d,s)=>(x2-d*Math.cos(a+s)).toFixed(1)+' '+(y2-d*Math.sin(a+s)).toFixed(1);return `<path d="M${x1} ${y1}L${(x2-6*Math.cos(a)).toFixed(1)} ${(y2-6*Math.sin(a)).toFixed(1)}" stroke="var(${c})" stroke-width="${w}" fill="none"/><path d="M${x2} ${y2}L${p(12,.45)}L${p(12,-.45)}Z" fill="var(${c})"/>`};
+const TRI=(x,y,r,c,o='')=>`<path d="M${x} ${y-r*1.2}L${x+r*1.1} ${y+r*.8}L${x-r*1.1} ${y+r*.8}Z" fill="var(${c})" ${o}/>`;
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+/* bod v souřadnicích viewBoxu z události ukazatele */
+const svgPt=(s,e)=>{const p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(s.getScreenCTM().inverse());return[q.x,q.y]};
+/* písmo v grafech: na úzkém displeji se zvětší, aby nekleslo pod 11 px */
+function fitText(){document.querySelectorAll('svg[viewBox]').forEach(s=>{const w=s.viewBox.baseVal.width,c=s.getBoundingClientRect().width;if(c)s.style.setProperty('--fs',Math.max(14,11.3*w/c).toFixed(1)+'px')})}
+addEventListener('resize',fitText);addEventListener('load',fitText);document.addEventListener('toggle',fitText,true);
+/* kreslení po tazích */
+function drawing(DR){let di=0,ds=1;const r=()=>{const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').innerHTML=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))};
+ $('next').onclick=()=>{ds++;r()};$('prev').onclick=()=>{ds--;r()};$('all').onclick=()=>{ds=DR[di].length;r()};$('tabs').onclick=e=>{const d=e.target.dataset.d;if(d!=null){di=+d;ds=1;r()}};r()}
+/* případy „poznej, co to je" */
+function quiz(Q){let i=0;const show=()=>{$('qz').innerHTML=Q[i][0];$('qzs').textContent='Vyber odpověď.'};
+ $('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){i=(i+1)%Q.length;show()}else if(a)$('qzs').innerHTML=(a==Q[i][1]?'<b>Správně.</b> ':'<b>Ne.</b> ')+Q[i][2]};show()}
+/* otázky zkoušejících */
+function cards(C,KEY){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: <a href="#${c[2]}">${c[3]}</a></p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=R.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`};
+ $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
+
+const box=(x,y,w,h,fill,op=.16,stroke=fill,sw=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="var(${fill})" fill-opacity="${op}" stroke="var(${stroke})" stroke-width="${sw}"/>`;
+/* --- pipeline --- */
+(()=>{const s=[['1 · cíl','co chci předpovídat','--ink2'],['2 · rozděl data','train / val / test','--focus'],['3 · předzpracuj','čísla z tréninku','--var'],['4 · trénuj a laď','parametry, hyperp.','--var'],['5 · vyhodnoť','na validaci','--noise'],['6 · finální test','jen jednou','--bias']];let h='';
+ s.forEach(([a,b,c],i)=>{const x=i<3?10:270,y=i<3?10+i*110:230-(i-3)*110;h+=box(x,y,240,80,c)+T(x+120,y+34,a,'middle','class="b"')+T(x+120,y+62,b,'middle','class="t2"')});
+ h+=AR(130,92,130,118)+AR(130,202,130,228)+AR(252,270,268,270)+AR(390,228,390,202)+AR(390,118,390,92)+AR(268,172,232,226,'--ink2',1.8);$('pipe').innerHTML=h})();
+/* --- tri sady --- */
+(()=>{let h=box(10,10,500,44,'--ink2',.08)+T(260,38,'všechna data')+AR(260,58,260,82);
+ for(const[x,w,c,a,b]of[[10,300,'--var','trénovací','učí se'],[314,96,'--noise','valid.','ladím'],[414,96,'--bias','test','jednou']])h+=box(x,86,w,70,c,.2)+T(x+w/2,116,a,'middle','class="b"')+T(x+w/2,142,b,'middle','class="t2"');$('split').innerHTML=h})();
+/* --- dve optimalizace --- */
+(()=>{let h=box(10,8,500,224,'--noise',.07)+T(260,34,'vnější: vyber postup 𝒫 (validační data)','middle','class="b"')+box(90,56,340,110,'--var',.12)+T(260,82,'vnitřní: trénování (train)','middle','class="b"')+T(260,118,'θ ← θ − η · gradient')+T(260,148,'mnoho kroků','middle','class="t2"')+AR(30,110,86,110)+AR(434,110,490,110)+T(48,98,'𝒫')+T(470,98,'R̂val')+P_('M470 122V200H48V128','--bias',2.5)+AR(48,160,48,122,'--bias')+T(260,222,'zkus další 𝒫 (desítky pokusů)');$('nest').innerHTML=h})();
+/* --- k-fold --- */
+const N=30,YS=Array.from({length:N},(_,i)=>[2,3,5,13,17,19].includes(i)?1:0);
+let order=Array.from({length:N},(_,i)=>i),stratOn=false,seedc=1;
+function folds(k){const f=Array(N);if(!stratOn){order.forEach((id,pos)=>f[id]=Math.floor(pos*k/N));return f}
+ let c=0;for(const cls of[1,0])order.filter(id=>YS[id]==cls).forEach(id=>f[id]=c++%k);return f}
+function cv(){const k=+$('k').value,f=folds(k),H=300/k,w=13;$('kv').textContent=k;let h=T(70,19,'30 studentů →','start','class="t2"');
+ const sorted=order.slice().sort((a,b)=>f[a]-f[b]),counts=Array.from({length:k},(_,j)=>sorted.filter(id=>f[id]==j&&YS[id]).length),sizes=Array.from({length:k},(_,j)=>sorted.filter(id=>f[id]==j).length);
+ for(let r=0;r<k;r++){const y=26+r*H,hh=Math.min(22,H-5);h+=T(62,y+hh/2+5,k<8?'kolo '+(r+1):r+1,'end','class="t2"');sorted.forEach((id,i)=>{const x=72+i*14.6;h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="2" fill="var(${YS[id]?'--bias':'--var'})" opacity="${f[id]==r?1:.28}"/>`});
+  const idx=sorted.map((id,i)=>f[id]==r?i:-1).filter(i=>i>=0);h+=`<rect x="${70+idx[0]*14.6}" y="${y-2}" width="${idx.length*14.6+1}" height="${hh+4}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`}
+ $('cv').innerHTML=h;$('strat').textContent='stratifikace: '+(stratOn?'zapnuto':'vypnuto');$('strat').classList.toggle('on',stratOn);
+ $('cvsay').textContent=`Ve validačních foldech je neúspěšných: ${counts.join(', ')} (velikosti ${sizes.join(', ')}). ${Math.max(...counts)-Math.min(...counts)<=1?'Poměr tříd je vyrovnaný.':'Některý fold jich má mnohem víc než jiný, výsledek kola pak záleží na náhodě.'} Každý student je zkoušený právě jednou, trénuje se vždy na ${N-Math.max(...sizes)}${Math.max(...sizes)!=Math.min(...sizes)?' až '+(N-Math.min(...sizes)):''}.`;fitText()}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+$('k').oninput=cv;$('strat').onclick=()=>{stratOn=!stratOn;cv()};$('shuf').onclick=()=>{shuffle(order,rng(seedc++));cv()};shuffle(order,rng(77));cv();
+/* --- histogram hold-out x CV --- */
+const cache={};
+function sim(n){if(cache[n])return cache[n];const r=rng(31),D=Array.from({length:n},(_,i)=>{const c=i%2;return[c*1.6+gauss(r),c*.6+gauss(r),c]});
+ const nb=D.map((p,i)=>D.map((q,j)=>[(p[0]-q[0])**2+(p[1]-q[1])**2,j]).filter(v=>v[1]!=i).sort((a,b)=>a[0]-b[0]).map(v=>v[1]));
+ const ho=[],kf=[],ids=D.map((_,i)=>i),f=new Int8Array(n);
+ for(let s=0;s<200;s++){shuffle(ids,r);ids.forEach((id,pos)=>f[id]=pos%5);
+  const acc=[0,0,0,0,0];for(let i=0;i<n;i++){let votes=0,c=0;for(const j of nb[i]){if(f[j]!=f[i]){votes+=D[j][2];if(++c==3)break}}if((votes>1?1:0)==D[i][2])acc[f[i]]++}
+  const size=n/5;ho.push(acc[0]/size);kf.push(acc.reduce((a,b)=>a+b,0)/n)}
+ return cache[n]={ho,kf}}
+const stats=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return[m,Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length),Math.min(...a),Math.max(...a)]};
+function hist(n){const S=sim(n),X=v=>30+(v-.5)*920,bins=40;let h='';
+ [['ho','hold-out 80/20','--bias',130],['kf','5-fold CV','--var',265]].forEach(([k,t,c,base])=>{const a=S[k],cnt=Array(bins).fill(0);a.forEach(v=>cnt[Math.max(0,Math.min(bins-1,Math.floor((v-.5)/.0125+1e-9)))]++);const mx=Math.max(...cnt),s=stats(a);
+  cnt.forEach((v,i)=>{if(v)h+=`<rect x="${30+i*11.5}" y="${base-v/mx*85}" width="10.3" height="${v/mx*85}" fill="var(${c})"/>`});h+=L(30,base,500,base)+T(34,base-92,t,'start','class="b"')+T(500,base-92,`od ${cz(s[2]*100,0)} do ${cz(s[3]*100,0)} %`,'end','class="t2"')});
+ for(const v of[.5,.6,.7,.8,.9,1])h+=T(X(v),290,v*100+' %','middle','class="t2"');$('hist').innerHTML=h;
+ const a=stats(S.ho),b=stats(S.kf);$('hsay').textContent=`n = ${n}. Hold-out: průměr ${cz(a[0]*100,1)} %, odchylka ${cz(a[1]*100,1)} procentního bodu. 5-fold CV: průměr ${cz(b[0]*100,1)} %, odchylka ${cz(b[1]*100,1)}. Stejná data, stejný model, mění se jen rozdělení.`;
+ document.querySelectorAll('#nn button').forEach(x=>x.classList.toggle('on',+x.dataset.n==n));fitText()}
+$('nn').onclick=e=>{if(e.target.dataset.n)hist(+e.target.dataset.n)};hist(100);
+/* --- skupiny --- */
+(()=>{const COL=['--var','--bias','--noise','--focus'];let h='';
+ [['náhodné rozdělení','0 0 1 0 1 0 0 1 0 0 0 1',20,'pacient je v tréninku i testu: únik'],['po skupinách','0 0 0 0 0 0 0 0 0 1 1 1',125,'celý pacient jen v jedné části']].forEach(([t,m,y,c])=>{h+=T(10,y,t,'start','class="b"');m.split(' ').forEach((te,i)=>{const p=Math.floor(i/3),x=10+i*42;h+=box(x,y+12,36,36,COL[p],.35)+T(x+18,y+36,'P'+(p+1));if(+te)h+=`<rect x="${x-2}" y="${y+10}" width="40" height="40" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="5 3"/>`});h+=T(10,y+74,c,'start','class="t2"')});$('grp').innerHTML=h})();
+/* --- skalovani --- */
+const BASE=(()=>{const r=rng(9),a=Array.from({length:99},()=>gauss(r)),m=a.reduce((x,y)=>x+y,0)/99,s=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/99);return a.map(v=>50+7*(v-m)/s)})();
+const quant=(a,q)=>{const s=a.slice().sort((x,y)=>x-y),p=(s.length-1)*q,i=Math.floor(p);return s[i]+(s[Math.min(i+1,s.length-1)]-s[i])*(p-i)};
+function scale(){const o=+$('out').value,a=BASE.concat(o),mean=a.reduce((x,y)=>x+y,0)/100,sd=Math.sqrt(a.reduce((x,y)=>x+(y-mean)**2,0)/100),mn=Math.min(...a),mx=Math.max(...a),med=quant(a,.5),iqr=quant(a,.75)-quant(a,.25),p1=quant(a,.01),p99=quant(a,.99);
+ $('outv').textContent=o;let h='';const rows=[['surová data',v=>v,0,400,[0,100,200,300,400]],['z-score',v=>(v-mean)/sd,-3,11,[-2,0,2,4,6,8,10]],['min–max',v=>(v-mn)/(mx-mn),0,1,[0,.5,1]],['robustní',v=>(v-med)/iqr,-3,38,[0,10,20,30]],['percentilový min–max',v=>Math.max(0,Math.min(1,(v-p1)/(p99-p1))),0,1,[0,.5,1]]];
+ const stat=[];rows.forEach(([name,f,lo,hi,tk],i)=>{const y=30+i*84,X=v=>20+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*480;h+=T(14,y-8,name,'start','class="b"')+L(20,y+20,500,y+20,'--line');tk.forEach(t=>h+=L(X(t),y+17,X(t),y+23)+T(X(t),y+44,cz(t,t%1?1:0),'middle','class="t2"'));
+  BASE.forEach((v,j)=>h+=`<circle cx="${X(f(v)).toFixed(1)}" cy="${y+10+(j%5)*4.5}" r="3" fill="var(--var)" opacity=".7"/>`);const w=f(o);h+=C_(X(w),y+20,7,'--bias');if(w>hi)h+=T(496,y-8,cz(w,0)+' →','end');const t=BASE.map(f);stat.push([Math.min(...t),Math.max(...t)])});
+ $('sc').innerHTML=h;const r=i=>`${cz(stat[i][0],2)} až ${cz(stat[i][1],2)}`;$('scsay').textContent=`99 normálních hodnot po přepočtu: z-score ${r(1)}, min–max ${r(2)}, robustní ${r(3)}, percentilový ${r(4)}. σ je ${cz(sd,1)}, IQR ${cz(iqr,1)}.`;fitText()}
+$('out').oninput=scale;scale();
+/* --- imputace --- */
+const ROWS=[[20,172,68],[21,null,74],[19,165,null],[23,180,91],[null,400,55],[20,168,62],[22,null,80],[21,175,null]];
+function imp(m){const col=j=>ROWS.map(r=>r[j]).filter(v=>v!=null),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const fill=m=='mean'?[mean(col(0)),mean(col(1)),mean(col(2))]:m=='med'?[quant(col(0),.5),quant(col(1),.5),quant(col(2),.5)]:m=='zero'?[null,null,0]:[null,null,null];
+ $('imp').innerHTML='<tr><th class="num">věk</th><th class="num">výška (cm)</th><th class="num">body</th><th class="num">výška chyběla</th><th class="num">body chyběly</th></tr>'+ROWS.map(r=>'<tr>'+r.map((v,j)=>v!=null?`<td class="num">${v}</td>`:fill[j]!=null?`<td class="num" style="background:var(--soft)"><b>${cz(fill[j],fill[j]%1?1:0)}</b></td>`:'<td class="num" style="color:var(--bias)"><b>—</b></td>').join('')+`<td class="num">${r[1]==null?1:0}</td><td class="num">${r[2]==null?1:0}</td></tr>`).join('');
+ $('impsay').textContent={none:'Tři druhy děr. Dva poslední sloupce jsou indikátory: pamatují si, že hodnota chyběla.',mean:'Průměr výšky vychází 210 cm, protože ho táhne ten 400cm nesmysl, a ten se teď zkopíroval do dalších dvou řádků.',med:'Medián výšky 173,5 cm si nesmyslu nevšímá.',zero:'0 bodů tvrdí „na test nepřišel“, průměr 71,7 tvrdí „průměrný student“. Ani jedno není neutrální.'}[m];
+ document.querySelectorAll('#impm button').forEach(b=>b.classList.toggle('on',b.dataset.m==m))}
+$('impm').onclick=e=>{if(e.target.dataset.m)imp(e.target.dataset.m)};imp('none');
+(()=>{const r=rng(17),P=Array.from({length:60},()=>{const x=gauss(r),y=.73*x+.68*gauss(r);return[x,y,r()<.33]}),known=P.filter(p=>!p[2]),my=known.reduce((s,p)=>s+p[1],0)/known.length;
+ let h='';[['doplnění průměrem',0,()=>my],['doplnění podle sousedů',265,p=>known.slice().sort((a,b)=>Math.abs(a[0]-p[0])-Math.abs(b[0]-p[0])).slice(0,5).reduce((s,q)=>s+q[1],0)/5]].forEach(([t,off,f])=>{const X=v=>off+130+v*46,Y=v=>115-v*32;h+=L(off+10,200,off+250,200)+L(off+10,200,off+10,28)+T(off+130,18,t,'middle','class="b"');P.forEach(p=>{const px=Math.max(off+14,Math.min(off+248,X(p[0])));if(p[2]){const y=Y(f(p));h+=`<path d="M${px} ${y-6}l6 6l-6 6l-6 -6z" fill="var(--bias)"/>`}else h+=C_(px,Math.max(30,Math.min(196,Y(p[1]))),3.5,'--var')})});
+ h+=T(260,224,'● naměřeno   ◆ doplněno','middle','class="t2"');$('imps').innerHTML=h})();
+/* --- outliery --- */
+function boxf(){const v=+$('h8').value,a=[172,165,180,168,175,161,177,v],mu=a.reduce((x,y)=>x+y,0)/8,sd=Math.sqrt(a.reduce((x,y)=>x+(y-mu)**2,0)/8),q1=quant(a,.25),q3=quant(a,.75),iqr=q3-q1,fence=q3+1.5*iqr,z=(v-mu)/sd,zf=mu+3*sd;
+ const X=x=>20+(x-150)/(650-150)*480;let h=L(20,110,500,110);for(const t of[200,300,400,500,600])h+=L(X(t),106,X(t),114)+T(X(t),134,t,'middle','class="t2"');
+ h+=`<rect x="${X(q1)}" y="84" width="${Math.max(3,X(q3)-X(q1))}" height="52" fill="var(--noise)" opacity=".25"/>`;
+ h+=L(X(fence),50,X(fence),116,'--noise','style="stroke-width:3.5"')+T(X(fence)+6,62,'Tukey '+cz(fence,1),'start','style="fill:var(--noise)"');
+ if(zf<=650)h+=L(X(zf),28,X(zf),116,'--var','style="stroke-width:3.5" stroke-dasharray="7 4"')+T(Math.min(X(zf)+6,420),40,'μ + 3σ = '+cz(zf,0),'start','style="fill:var(--var)"');else h+=T(500,40,`μ + 3σ = ${cz(zf,0)} →`,'end','style="fill:var(--var)"');
+ a.forEach((x,i)=>h+=C_(X(x),i==7?110:104+(i%3)*6,i==7?8:4,i==7?'--bias':'--ink'));h+=T(260,172,'výška (cm)','middle','class="t2"');$('box').innerHTML=h;
+ $('h8v').textContent=v;$('bmu').textContent=cz(mu,1);$('bsd').textContent=cz(sd,1);$('bz').textContent=cz(z,2);$('bf').textContent=cz(fence,1);
+ $('bsay').textContent=`z-score pravidlo (|z| > 3): ${Math.abs(z)>3?'chytilo':'nechytilo'}. Tukeyho mez: ${v>fence?'chytila':'nechytila (hodnota je v normě)'}.`;fitText()}
+$('h8').oninput=boxf;boxf();
+/* --- kodovani --- */
+const CITY=[['Brno',1],['Brno',1],['Brno',0],['Praha',1],['Praha',0],['Ostrava',0],['Ostrava',1],['Ostrava',0],['Plzeň',1]],NAMES=['Brno','Praha','Ostrava','Plzeň'];
+function enc(){const m=+$('m').value,g=CITY.reduce((s,r)=>s+r[1],0)/CITY.length;$('mv').textContent=m;
+ $('enc').innerHTML='<tr><th>město</th><th class="num">y</th>'+NAMES.map(n=>`<th class="num">${n}</th>`).join('')+'<th class="num">ordinální</th><th class="num">target (z celku)</th><th class="num">target vyhlazený</th></tr>'+CITY.map(([c,y])=>{const g2=CITY.filter(r=>r[0]==c),n=g2.length,s=g2.reduce((a,r)=>a+r[1],0);return`<tr><td>${c}</td><td class="num">${y}</td>${NAMES.map(x=>`<td class="num">${x==c?'<b>1</b>':0}</td>`).join('')}<td class="num">${NAMES.indexOf(c)}</td><td class="num">${n==1?'<b style="color:var(--bias)">'+cz(s/n,2)+'</b>':cz(s/n,2)}</td><td class="num">${cz((s+m*g)/(n+m),2)}</td></tr>`}).join('');
+ $('esay').textContent=`Celkový průměr ȳ = ${cz(g,2)}. Plzeň (1 řádek): bez vyhlazení 1,00, s m = ${m} vyjde ${cz((1+m*g)/(1+m),2)}. Čím větší m, tím víc se malé kategorie přitáhnou k průměru.`}
+$('m').oninput=enc;enc();
+/* --- poznej --- */
+quiz([['Nejdřív standardizuju celý dataset, pak ho rozdělím na trénink a test.','x','Průměr a odchylka se spočítaly i z testu: únik informace. Správně rozdělit a parametry spočítat jen z tréninku.'],
+['Imputer i scaler jsou v Pipeline uvnitř 5-fold CV.','ok','V každém foldu se naučí jen z trénovací části.'],
+['Zkusím 30 modelů, každý změřím na testu a nahlásím nejlepší číslo.','x','Test se stal validační sadou a číslo je optimistické.'],
+['Z jednoho pacienta mám 50 záznamů EKG a rozděluju záznamy náhodně.','x','Pacient musí být celý v jedné části (skupinové rozdělení).'],
+['Pro random forest jsem příznaky neškáloval.','ok','Stromy se ptají na meze, měřítko jim nevadí.'],
+['SMOTE jsem pustil na všechna data a pak dělal CV.','x','Umělé body z validačních sousedů se dostaly do tréninku. Vzorkuje se uvnitř foldu.']]);
+/* --- kresby --- */
+(()=>{const b=(x,y,w,h_,c,o=.16)=>box(x,y,w,h_,c,o),t=(x,y,s,o='')=>T(x,y,s,'middle',o),ax=y=>L(40,y,500,y);
+ const folds5=Array.from({length:5},(_,r)=>Array.from({length:5},(_,c)=>`<rect x="${60+c*66}" y="${70+r*44}" width="62" height="32" fill="var(${c==r?'--bias':'--var'})" opacity="${c==r?.85:.25}"/>`).join(''));
+ const dots=(xs,y,c)=>xs.map((x,i)=>C_(x,y+(i%3)*6-6,4,c)).join(''),bulk=Array.from({length:30},(_,i)=>60+(i*37%100));
+ drawing([
+ [[b(30,40,330,56,'--var',.2)+b(360,40,70,56,'--noise',.2)+b(430,40,70,56,'--bias',.2)+t(195,74,'train')+t(395,74,'val')+t(465,74,'test'),'Data rozdělím na tři části. Test hned zamknu.'],
+  [t(195,126,'čísla pro předzpracování + parametry','class="t2"')+AR(195,136,195,170)+b(120,174,150,50,'--var')+t(195,205,'model'),'Na trénovací se spočítá předzpracování a natrénuje model.'],
+  [AR(395,100,395,190)+AR(395,199,274,199)+P_('M120 199H40V100','--noise',2.5)+AR(40,130,40,100,'--noise')+t(395,240,'vyhodnoť')+t(70,160,'laď'),'Na validační vyhodnotím, upravím a zkusím znovu. Tohle kolo se opakuje.'],
+  [AR(465,100,465,290)+b(330,294,170,48,'--bias',.2)+t(415,324,'jednou na konci'),'Testovací použiju jednou, pro odhad na neviděných datech.']],
+ [[b(60,20,326,32,'--var',.25)+t(223,42,'data bez testu'),'Vezmu data bez testovací části.'],
+  [[1,2,3,4].map(c=>L(60+c*66-2,14,60+c*66-2,58,'--ink','style="stroke-width:3"')).join(''),'Rozdělím na k = 5 stejných dílů.'],
+  [folds5[0]+t(440,92,'→ skóre 1'),'1. kolo: první díl je validační (tmavý), na zbytku trénuju.'],
+  [folds5.slice(1).join('')+[2,3,4,5].map(i=>t(440,48+i*44,'→ skóre '+i)).join(''),'Dalších 4 kola, validační díl se posouvá. Každý vzorek je validační právě jednou.'],
+  [t(260,330,'výsledek = průměr ± směrodatná odchylka','class="b"'),'Nahlásím průměr a odchylku z pěti čísel.']],
+ [[ax(70)+dots(bulk,70,'--var')+C_(470,70,8,'--bias')+t(108,42,'99 hodnot')+t(470,42,'outlier'),'Surová data: shluk a jedna hodnota daleko.'],
+  [t(40,135,'min–max: [0, 1]','class="b" style="text-anchor:start"')+ax(170)+dots(bulk.map(x=>40+(x-60)*.55),170,'--var')+C_(500,170,8,'--bias'),'Min–max: outlier dostane 1 a shluk se zmáčkne k nule.'],
+  [t(40,235,'robustní: (x − medián) / IQR','class="b" style="text-anchor:start"')+ax(270)+dots(bulk.map(x=>40+(x-60)*1.4),270,'--var')+C_(500,270,8,'--bias'),'Robustní: max ani σ do vzorce nevstupují, takže shluk drží rozumný rozsah a outlier prostě zůstane daleko. Standardizaci (z-score) outlier kazí, protože nafoukne σ.'],
+  [t(260,330,'čísla (μ, σ, min, max) jen z tréninku'),'A nezapomenout říct: parametry se počítají z trénovacích dat.']],
+ [[ax(180)+dots(Array.from({length:14},(_,i)=>90+i*14),180,'--ink')+C_(450,180,8,'--bias'),'Hodnoty na ose, jedna odlehlá.'],
+  [b(135,140,95,80,'--noise',.25)+L(182,140,182,220,'--noise','style="stroke-width:3"')+t(135,244,'Q1')+t(230,244,'Q3')+t(182,126,'medián'),'Krabice od Q1 do Q3: prostřední polovina dat. Čára uvnitř je medián.'],
+  [L(135,112,230,112,'--ink','style="stroke-width:3"')+t(182,100,'IQR'),'Šířka krabice je IQR = Q3 − Q1.'],
+  [L(372,130,372,230,'--bias','style="stroke-width:4"')+L(30,130,30,230,'--bias','style="stroke-width:4"')+t(372,120,'Q3 + 1,5·IQR')+t(84,268,'Q1 − 1,5·IQR')+t(450,212,'outlier'),'Meze 1,5 IQR za krabicí. Co je za nimi, je odlehlé.']]])})();
+/* --- otazky --- */
+cards([
+['Popiš supervised learning pipeline.','Definuj cíl, rozděl data (train/val/test), předzpracuj, trénuj a laď, vyhodnoť na validaci, jednou otestuj. Předzpracování se učí jen z trénovací části.','s2','část 2'],
+['Čím se liší empirické a populační riziko, a které nás zajímá?','Populační je střední chyba přes skutečné rozdělení dat (neznámé), empirické je průměr přes konečnou sadu. Zajímá nás populační; odhadujeme ho na testu.','s2','část 2'],
+['Proč se testovací sada používá jen jednou?','Každé rozhodnutí podle testu model nebo postup testu přizpůsobí a odhad přestane být nezkreslený.','s2','část 2'],
+['Vysvětli jednou větou role train, validation a test.','Train učí parametry, validation vybírá hyperparametry a modely, test jednou odhadne výkon na neviděných datech.','s2','část 2'],
+['Uveď dva příklady data leakage a jak jim předejít.','Standardizace před rozdělením (fit jen na tréninku, Pipeline). Signály jednoho pacienta v tréninku i testu (skupinové rozdělení). Target encoding z celé tabulky (out-of-fold).','s3','část 3'],
+['Kdy stratifikované a kdy skupinové rozdělení?','Stratifikované, když chci ve všech částech stejný poměr tříd (hlavně při nevyváženosti). Skupinové, když jsou vzorky závislé: stejný pacient, přístroj, místo.','s3','část 3'],
+['Co se stane, když v k-fold CV zvětšíš k?','Víc trénování (dražší), každý model trénuje na víc datech, validační díly jsou menší. V krajním případě leave-one-out.','s3','část 3'],
+['Hold-out × cross-validace: kdy co?','Velká data: hold-out stačí a je levný. Malá data: CV, protože jedno rozdělení dává odhad s velkým rozptylem.','s3','část 3'],
+['Které modely potřebují škálování a které ne?','Potřebují: k-NN, SVM, lineární a logistická regrese, PCA, neuronové sítě. Nepotřebují: stromy a random forest.','s4','část 4'],
+['Napiš standardizaci a min–max. Kdy robustní škálování?','x′ = (x − μ)/σ, x′ = (x − min)/(max − min). Robustní (medián, IQR), když jsou v datech odlehlé hodnoty.','s4','část 4'],
+['Jak doplníš chybějící hodnoty? Co je indikátor chybění?','Průměr, medián, nejčastější hodnota, kNN nebo MICE, případně smazání řádků. Indikátor je sloupec 0/1, že hodnota chyběla; to samo nese informaci.','s5','část 5'],
+['Proč z-score pravidlo může outlier minout a co místo něj?','Outlier nafoukne σ, takže jeho z zůstane malé (maskování). Tukeyho meze z kvartilů se nehnou.','s6','část 6'],
+['One-hot, ordinální a target encoding: kdy co?','One-hot pro nominální s málo kategoriemi, ordinální jen se skutečným pořadím, target pro velmi mnoho kategorií s out-of-fold výpočtem a vyhlazením.','s7','část 7']
+],'mlr-A04');
+fitText();
+</script></body></html>

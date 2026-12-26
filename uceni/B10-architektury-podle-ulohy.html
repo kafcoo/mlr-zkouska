@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B10 · Architektury podle úlohy</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0 12px;max-width:68ch}.lead{font-size:20px}.o{text-decoration:overline}.meta,.small{color:var(--ink2);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:14px system-ui,sans-serif}svg .t2{fill:var(--ink2)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:10px 0}.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--focus)}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink2)}button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--ink2);margin:6px 0}.key i{display:inline-block;width:20px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.nums div{background:var(--soft);border-radius:8px;padding:8px 10px;border-top:4px solid var(--c)}.nums b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.nums span{font-size:13.5px;color:var(--ink2)}
+.eq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px}.eq button{font-size:18px;border-bottom:5px solid var(--c);background:var(--card);padding:10px 12px}.eq button.on{background:var(--soft);color:var(--ink)}
+.eq small{display:block;font-size:13px;color:var(--ink2)}math{font-size:1.08em}
+.say{border-left:4px solid var(--focus);padding:4px 0 4px 14px;margin:12px 0;min-height:56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
+.scroll{overflow-x:auto}details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}details .rate{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
+.ask{background:var(--soft);border-radius:10px;padding:10px 14px;margin:14px 0;border:0}.ask p{margin:8px 0 2px}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.mem div{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px}.mem b{display:block;font-size:18px}.mem span{font-size:15px;color:var(--ink2)}
+.say2{color:var(--ink2);border-left:3px solid var(--line);padding-left:12px;margin:4px 0 0}.toc{font-size:15px;color:var(--ink2)}
+@media(max-width:560px){.mem{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}}
+.fig svg{max-width:620px;margin:0 auto}svg text{font-size:15px}svg .s{font-size:13px}svg .b{font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.f{font-size:19px;overflow-x:auto;padding:12px 16px}.f p{margin:4px 0}
+pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}code{font-size:.92em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{padding:4px 11px}.tok{display:inline-block;border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:1px 7px;margin:2px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+.tok.hi{border-color:var(--bias);box-shadow:inset 0 -3px var(--bias)}input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:40px}input[type=number]{width:78px}
+table.mx{width:auto}table.mx td,table.mx th{padding:6px 9px;text-align:center}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.3;margin:0 4px}.fr>span{padding:1px 6px}.fr>span:first-child{border-bottom:1.5px solid var(--ink)}
+canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border-radius:8px}
+.hat{position:relative;display:inline-block}.hat::before{content:"^";position:absolute;left:0;right:0;top:-.42em;text-align:center;line-height:1.6;font-weight:400}
+@media(max-width:560px){.fig{padding:12px 6px}.fig>:not(svg){margin-left:6px;margin-right:6px}main{padding-left:12px;padding-right:12px}}
+@media(max-width:560px){table{font-size:14px}th,td{padding:6px 7px}}
+</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+<p class="meta">MLR · oblast B (Chmelík) · přednáška 10, snímky 3–33 a 53–55 (okrajově 34–51)</p>
+<h1>Architektury podle úlohy</h1>
+<p class="lead">Jedna síť se umí dívat na obrázek. Co z ní vyleze, záleží na tom, na co se zeptáš. Celé téma je o tom, jak se podle otázky mění konec sítě, chyba, kterou učíme, a způsob, jak výsledek měříme.</p>
+<p class="toc">Jak to číst: části 1–3 popořadě, v klidu. Vzorce a počítání rukou jsou v části 4. Části 5–8 jsou trénink na zkoušku.</p>
+
+<h2>1 · Příběh: jedna fotka, pět otázek</h2>
+<p>Jsi na brigádě v psím hotelu. Majitelka ti ukáže <b>jednu fotku</b> dvorku a postupně se ptá na různé věci. Díváš se pořád <b>stejnýma očima</b>. Jen odpověď pokaždé vypadá jinak.</p>
+<div class="card fig"><svg id="p1" viewBox="0 0 460 420" role="img" aria-label="Stejná fotka psa a kočky pětkrát: jméno, číslo, vyčištěný obrázek, vybarvený pes, rámečky"></svg></div>
+<div class="scroll"><table><tr><th>Majitelka se ptá</th><th>Co odevzdáš</th><th>V machine learningu</th></tr>
+<tr><td>„Je na fotce pes?“</td><td>jedno slovo</td><td><b>klasifikace</b> (classification)</td></tr>
+<tr><td>„Kolik asi váží?“</td><td>jedno číslo</td><td><b>regrese</b> (regression)</td></tr>
+<tr><td>„Fotka je zrnitá, vyčisti ji.“</td><td>jiný obrázek</td><td><b>image-to-image</b> (z obrázku obrázek)</td></tr>
+<tr><td>„Vybarvi přesně psa.“</td><td>omalovánku</td><td><b>segmentace</b> (segmentation)</td></tr>
+<tr><td>„Zarámuj každé zvíře a podepiš ho.“</td><td>rámečky se jmény</td><td><b>detekce objektů</b> (object detection)</td></tr></table></div>
+<p>Tvoje oči jsou v síti <b>páteř</b> (backbone, taky <b>encoder</b>). Ruka, která píše odpověď, je <b>hlava</b> (head).</p>
+<p><b>Nejdůležitější myšlenka:</b> páteř zůstává, mění se hlava a chyba, kterou při učení zmenšujeme.</p>
+<p class="small">Kde příběh přestává platit: ty ses dívat naučil jednou provždy. Páteř sítě se učí z příkladů a pro novou úlohu se obvykle ještě doladí.</p>
+
+<h2>2 · Úlohy jedna po druhé</h2>
+<h3>Páteř: obrázek se zmenšuje a „ztlušťuje“</h3>
+<p>Obrázek je pro počítač tabulka čísel. Páteř je <b>konvoluční síť (CNN)</b>: malá okénka jezdí po obrázku a hledají vzory, nejdřív hrany, pak uši a tlapky. Mezi nimi je <b>pooling</b>, který obrázek zmenší na polovinu. (Podrobně otázka B7.)</p>
+<div class="card fig"><svg id="p2" viewBox="0 0 460 210" role="img" aria-label="Páteř zmenšuje obrázek z 224 na 7 a za ní je hlava pro klasifikaci nebo regresi"></svg></div>
+<p>Co na obrázku vidíš: vlevo je velká a tenká fotka 224 × 224. Po pěti zmenšeních zbude malá, ale tlustá mapa 7 × 7 × 512. Ta už neříká „tady je světlý bod“, ale „tady je něco jako ucho“.</p>
+<p><b>Encoder</b> = část sítě, která obrázek stlačí do malé mapy s významem. V přednášce je to VGG-16, ale dá se vyměnit za ResNet nebo jiný.</p>
+
+<h3>Klasifikace a regrese: malá hlava na konci</h3>
+<p>Malá mapa se rozvine do řady čísel a za ní je <b>plně propojená vrstva</b> (FC, každý vstup je spojený s každým výstupem). Vyjde pár čísel. Podle otázky s nimi naložíš dvěma způsoby:</p>
+<ul><li><b>Klasifikace:</b> jedno číslo pro každou třídu. <b>Softmax</b> z nich udělá pravděpodobnosti, které dají dohromady 1. Třeba pes 81 %, kočka 12 %, králík 7 %.</li>
+<li><b>Regrese:</b> číslo se nechá, jak je, <b>bez aktivace</b>. Váha 23,4 kg se nesmí ořezat do rozsahu 0 až 1.</li></ul>
+<p><b>Klasifikace vybírá ze seznamu, regrese odhaduje množství.</b> Páteř je doslova stejná, liší se jen aktivace na konci a loss (chyba, kterou se síť učí zmenšovat).</p>
+
+<h3>Image-to-image: hlava zmizí, přibude cesta zpátky</h3>
+<p>Když má vyjít zase obrázek, nestačí pár čísel. Za encoder se přidá <b>decoder</b>, který malou mapu postupně zvětší zpátky.</p>
+<div class="card fig"><svg id="p3" viewBox="0 0 460 190" role="img" aria-label="Encoder zmenšuje, decoder zvětšuje, uprostřed je úzké hrdlo"></svg></div>
+<p>Uprostřed je nejužší místo, <b>bottleneck</b> (hrdlo láhve). Tahle stavba se jmenuje <b>encoder–decoder</b>. Zvětšuje se <b>transponovanou konvolucí</b> nebo prostým zvětšením a konvolucí (otázka B9).</p>
+<p><b>Image-to-image = pro každý pixel vstupu odhadnu nový pixel výstupu.</b> Používá se na odstranění šumu, rekonstrukci snímků z CT nebo převod jednoho typu snímku na jiný.</p>
+<p>Háček je v datech. Potřebuješ <b>páry</b>: zrnitou fotku a tutéž fotku čistou. Když je nemáš, vezmeš čistou a šum přidáš sám. Metoda <b>CycleGAN</b> se obejde bez párů: učí se cestu kůň → zebra → kůň a hlídá, aby se po cestě tam a zpátky vrátil původní obrázek.</p>
+<p>Chytrý trik: neučit síť čistý obrázek, ale jen <b>to, co se má odečíst</b> (šum). Skoro všude je to nula, takže je to lehčí. Když síť neumí nic a vrátí nulu, aspoň obrázek nezkazí.</p>
+
+<h3>Segmentace: omalovánka</h3>
+<p>Segmentace je image-to-image, kde výstup není barva, ale <b>třída každého pixelu</b>: pes, kočka, pozadí.</p>
+<p>Představ si, že na fotku položíš tolik průhledných fólií, kolik je tříd. Na fólii „pes“ je v každém bodě napsáno, jak moc si síť myslí, že tam je pes. V každém bodě pak vyhraje fólie s nejvyšším číslem.</p>
+<p><b>Výstup segmentace má rozměr W × H × C</b> (šířka × výška × počet tříd). <b>Softmax běží přes fólie v každém pixelu zvlášť</b>, ne přes plochu obrázku.</p>
+<p>Jenže čistý encoder–decoder má potíž. V hrdle ví, že na fotce <b>je</b> pes, ale zapomněl, <b>kde přesně</b> má okraj ucha. Řešením je <b>U-Net</b>:</p>
+<div class="card fig"><svg id="p4" viewBox="0 0 460 250" role="img" aria-label="U-Net ve tvaru písmene U s dlouhými přeskoky mezi stejně velkými patry"></svg>
+<div class="key"><span><i style="border-color:var(--var)"></i>dolů: zmenšuje, chápe co</span><span><i style="border-color:var(--bias)"></i>nahoru: zvětšuje</span><span><i style="border-color:var(--noise)"></i>přeskok: přinese kde</span></div></div>
+<p>Zelené šipky jsou <b>dlouhé přeskoky</b> (skip connections). Přenesou podrobnou mapu z cesty dolů rovnou na stejně velké patro cesty nahoru a <b>přiloží ji vedle</b> (concatenation), nesčítají se.</p>
+<p><b>Hrdlo říká decoderu CO, přeskoky mu říkají KDE.</b> U-Net je z roku 2015, vznikl pro lékařské snímky a pořád je to výchozí volba.</p>
+
+<h3>Detekce: rámečky</h3>
+<p>Někdy nepotřebuješ přesný obrys, stačí rámeček a jméno. Je tu ale nový problém: <b>předem nevíš, kolik zvířat na fotce je.</b> Může to být nula i dvacet. Síť má přitom pevný počet výstupů.</p>
+<p>Řeší se to tak, že síť navrhne <b>spoustu</b> rámečků a slabé a dvojité se vyhodí. Jsou dvě cesty:</p>
+<ul><li><b>Dva kroky (Faster R-CNN).</b> Nejdřív projdu fotku a řeknu „tady něco je“. Pak se na každé to místo podívám zblízka: „je to pes a rámeček posunu kousek doleva“.</li>
+<li><b>Jeden krok (YOLO, you only look once).</b> Fotku rozdělím mřížkou a každé políčko rovnou řekne, jaké zvíře má střed v něm a jak velký rámeček potřebuje.</li></ul>
+<div class="card fig"><svg id="p5" viewBox="0 0 460 210" role="img" aria-label="Vlevo dvoukrokový detektor s návrhy, vpravo YOLO s mřížkou"></svg></div>
+<p><b>Detekce = kde to je (rámeček) + co to je (třída) + jak si jsem jistý (skóre).</b></p>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--var)"><b>Slovo nebo číslo</b><span>Klasifikace a regrese. Encoder a malá hlava.</span></div><div style="--c:var(--bias)"><b>Obrázek</b><span>Image-to-image a segmentace. Encoder a decoder, u segmentace U-Net s přeskoky.</span></div><div style="--c:var(--noise)"><b>Rámečky</b><span>Detekce. Hodně návrhů, pak vyhodit dvojité.</span></div></div>
+<details class="ask"><summary>Zkus si: máš snímky buněk a chceš jen vědět, kolik jich je. Segmentace, nebo detekce?</summary><p>Stačí detekce. Rámeček na buňku je mnohem levnější nakreslit do trénovacích dat než přesný obrys. Segmentaci potřebuješ, když tě zajímá tvar nebo plocha.</p></details>
+<details class="ask"><summary>Zkus si: síť má z fotky odhadnout věk člověka. Jaká je poslední vrstva?</summary><p>Jeden neuron bez aktivace. Je to regrese, chceme libovolné číslo.</p></details>
+<details class="ask"><summary>Zkus si: co se u segmentace pokazí, když U-Netu vezmeš přeskoky?</summary><p>Bude vědět, co na obrázku je, ale okraje budou rozmazané. Přesná poloha se v hrdle ztratila.</p></details>
+
+<h2>3 · Teď si to vyzkoušej</h2>
+<h3>Ukázka A: jak dobrá je omalovánka</h3>
+<p>Modrý kruh je skutečný objekt (třeba nádor). Ty posouváš a zvětšuješ to, co vybarvila síť. Každý pixel patří do jedné skupiny:</p>
+<ul><li><b>TP</b> (true positive): vybarveno správně,</li><li><b>FP</b> (false positive): vybarveno navíc,</li><li><b>FN</b> (false negative): zapomenuto.</li></ul>
+<ol><li>Dej velikost <b>0,75</b>. Síť vybarvila málo, zbyl prstenec zapomenutých pixelů.</li><li>Dej velikost <b>1,25</b>. Teď je naopak vybarveno moc. Porovnej Dice v obou případech.</li><li>Přepni na „hlídám zapomenuté“ a zkus obojí znovu. Tversky teď trestá zapomenutí víc než přidání.</li><li>Zmenši kruh na 0,5 a podívej se na „správných pixelů“. Číslo je pořád vysoké, i když je objekt vybarvený jen ze čtvrtiny.</li></ol>
+<div class="card"><div class="ctl"><label>Velikost <input type="range" id="sr" min="0.4" max="1.5" step="0.05" value="0.75"><b id="srv"></b></label><label>Posun <input type="range" id="sh" min="0" max="1.5" step="0.05" value="0"><b id="shv"></b></label></div>
+<div class="ctl" id="tv"><button data-a=".5" data-b=".5">α = β = 0,5</button><button data-a="1" data-b="1">α = β = 1</button><button data-a=".3" data-b=".7" class="on">hlídám zapomenuté (0,3 a 0,7)</button></div>
+<canvas id="seg" width="480" height="300" role="img" aria-label="Skutečný objekt a predikce, pixely TP, FP a FN"></canvas>
+<div class="key"><span><i style="border-color:var(--noise)"></i>TP správně</span><span><i style="border-color:var(--bias)"></i>FP navíc</span><span><i style="border-color:var(--focus)"></i>FN zapomenuto</span></div>
+<div class="nums"><div style="--c:var(--var)"><b id="nd"></b><span>Dice</span></div><div style="--c:var(--bias)"><b id="ni"></b><span>IoU</span></div><div style="--c:var(--focus)"><b id="ntv"></b><span>Tversky</span></div><div style="--c:var(--ink)"><b id="na"></b><span>správných pixelů</span></div></div>
+<p class="say" id="segsay" aria-live="polite"></p></div>
+
+<h3>Ukázka B: jak se vyhazují dvojité rámečky</h3>
+<p>Detektor našel dva psy vedle sebe, ale nakreslil čtyři rámečky. U každého je skóre, tedy jak si je jistý. <b>NMS</b> (non-maximum suppression, potlačení slabších) dvojité vyhodí.</p>
+<ol><li>Nech práh <b>0,5</b> a klikej „Další krok“. Sleduj, s kým se vítěz porovnává.</li><li>Dej práh <b>0,3</b> a začni znovu. Správný rámeček druhého psa (0,70) zmizí, protože má s prvním IoU 0,33, a zůstane ten horší (0,60). Moc přísné.</li><li>Dej <b>0,7</b>. Nevyhodí se nic. Moc mírné.</li></ol>
+<div class="card fig"><div class="ctl"><button id="nmsn">Další krok</button><button id="nmsr">Od začátku</button><label>Práh IoU <input type="range" id="thr" min="0.1" max="0.9" step="0.05" value="0.5"><b id="thrv"></b></label></div>
+<svg id="nms" viewBox="0 0 460 300" role="img" aria-label="Čtyři překrývající se rámečky a postup NMS"></svg><p class="say" id="nmssay" aria-live="polite"></p></div>
+
+<h2>4 · Vzorce po kouscích</h2>
+<h3>Loss pro klasifikaci: softmax a cross-entropy</h3>
+<p>Síť dá tři syrová čísla (logity): králík 1,2, pes 3,1, kočka 0,7. Softmax každé z nich umocní (e na to číslo, tím bude kladné) a vydělí součtem:</p>
+<div class="scroll"><table><tr><th></th><th class="num">logit z</th><th class="num">e<sup>z</sup></th><th class="num">pravděpodobnost</th></tr><tr><td>králík</td><td class="num">1,2</td><td class="num">3,32</td><td class="num">3,32 / 27,53 = <b>0,121</b></td></tr><tr><td>pes</td><td class="num">3,1</td><td class="num">22,20</td><td class="num">22,20 / 27,53 = <b>0,806</b></td></tr><tr><td>kočka</td><td class="num">0,7</td><td class="num">2,01</td><td class="num">2,01 / 27,53 = <b>0,073</b></td></tr></table></div>
+<p>Na fotce byl ale králík. Síť mu dala jen 0,121, a zaplatí za to:</p>
+<div class="card f"><p>ℒ = − Σ<sub>c</sub> ω<sub>c</sub> · y<sub>c</sub> · log ŷ<sub>c</sub></p></div>
+<div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>V příběhu</th></tr>
+<tr><td>ŷ<sub>c</sub></td><td>„ypsilon se stříškou“</td><td>pravděpodobnost, kterou síť dala třídě c</td></tr>
+<tr><td>y<sub>c</sub></td><td>„ypsilon cé“</td><td>1 u správné třídy, 0 u ostatních (one-hot)</td></tr>
+<tr><td>ω<sub>c</sub></td><td>„omega cé“</td><td>váha: jak moc bolí chyba v téhle třídě</td></tr>
+<tr><td>Σ<sub>c</sub></td><td>„součet přes třídy“</td><td>díky nulám zbude jen správná třída</td></tr></table></div>
+<p>Stříška nad písmenem znamená <b>odhad sítě</b>. Bez vah: −log 0,121 = <b>2,12</b>. Když jsou králíci vzácní, dám jim váhu ω = 5 a chyba naroste na <b>10,58</b>. Síť si na ně začne dávat pozor. Tomu se říká <b>vážená cross-entropy</b>.</p>
+
+<h3>Loss pro regresi: L1 a L2</h3>
+<div class="card f"><p>L1: ℒ = Σ<sub>j</sub> |ŷ<sub>j</sub> − y<sub>j</sub>| &nbsp;&nbsp;&nbsp; L2: ℒ = Σ<sub>j</sub> (ŷ<sub>j</sub> − y<sub>j</sub>)²</p></div>
+<p>Čti: „rozdíl odhadu a pravdy, sečtený přes všechny výstupy j“. Příklad: síť odhaduje polohu psa jako podíl šířky a výšky fotky. Odhad (0,5; 0,8), pravda (0,4; 0,5). L1 = 0,1 + 0,3 = <b>0,4</b>. L2 = 0,01 + 0,09 = <b>0,1</b>. L2 velké chyby trestá víc, proto je citlivější na odlehlé hodnoty.</p>
+<p>Všimni si, že poloha je <b>podíl</b> (0 až 1), ne počet pixelů. Díky tomu nezáleží na velikosti fotky.</p>
+<p>U image-to-image je to totéž, jen se sčítá přes všechny pixely.</p>
+
+<h3>Segmentace: Dice, IoU a Tversky rukou</h3>
+<p>Fotka má jen 6 × 5 = 30 pixelů. Pes je na 7 z nich, síť jich vybarvila 9.</p>
+<div class="card fig"><svg id="p6" viewBox="0 0 460 200" role="img" aria-label="Mřížka 6 krát 5 se 6 TP, 3 FP a 1 FN"></svg></div>
+<p>Spočítej na obrázku: <b>TP = 6, FP = 3, FN = 1</b>.</p>
+<div class="card f"><p>Dice = <span class="fr"><span>2 TP</span><span>2 TP + FP + FN</span></span> = <span class="fr"><span>12</span><span>12 + 3 + 1</span></span> = <b>0,75</b></p><p>IoU = <span class="fr"><span>TP</span><span>TP + FP + FN</span></span> = <span class="fr"><span>6</span><span>6 + 3 + 1</span></span> = <b>0,60</b></p></div>
+<ul><li><b>IoU</b> (intersection over union): společná plocha děleno všechno, co aspoň jeden z nich vybarvil.</li><li><b>Dice</b>: správná plocha se počítá dvakrát. Je to totéž co F1 skóre. Vždy vyjde aspoň tolik co IoU a platí IoU = Dice / (2 − Dice): 0,75 / 1,25 = 0,60.</li></ul>
+<div class="card f"><p>TI = <span class="fr"><span>TP</span><span>TP + α·FP + β·FN</span></span></p></div>
+<p><b>Tverského index</b> má dva knoflíky: α (alfa) je cena za pixel navíc, β (beta) cena za zapomenutý. α = β = 0,5 dá Dice, α = β = 1 dá IoU. S α = 0,3 a β = 0,7 tu vyjde 6 / (6 + 0,9 + 0,7) = <b>0,79</b>. Při hledání nádorů chceš velké β: přehlédnout ho je horší než planý poplach.</p>
+<p>Všechny tři jsou <b>čím víc, tím líp</b>. Síť ale zmenšuje, takže loss je <b>1 − index</b>.</p>
+<p><b>Proč nestačí cross-entropy v každém pixelu?</b> Když pes zabírá 1 % fotky, dává jen 1 % sčítanců v chybě a pozadí ho přehluší. Síť, která řekne „všude pozadí“, má 99 % pixelů správně. Pomůžou váhy ω<sub>c</sub>, Dice, a v praxi nejčastěji <b>součet cross-entropy + Dice</b>.</p>
+
+<h3>U-Net: proč z 572 vyjde 388</h3>
+<p>Původní U-Net nepřidává okraje (konvoluce <b>valid</b>, bez paddingu). Stačí tři pravidla:</p>
+<ul><li>konvoluce 3 × 3 ubere <b>2</b> pixely (na každé straně jeden), na patře jsou dvě, tedy −4,</li><li>pooling <b>vydělí dvěma</b>,</li><li>up-konvoluce 2 × 2 <b>vynásobí dvěma</b>: (N − 1)·2 + 2 = 2N.</li></ul>
+<div class="card"><div class="ctl"><label>Vstup <input type="number" id="un" value="572" min="100" max="1024"></label><button id="uv" class="on">bez okrajů (2015)</button><button id="up">s paddingem</button></div>
+<div class="scroll"><table class="mx" id="ut"></table></div><p class="say" id="usay" aria-live="polite"></p></div>
+<p>Zkus <b>500 s paddingem</b>: 125 se nedá rozpůlit, patra na sebe nesednou a přilepení spadne. Proto se vstup volí jako násobek 16 (čtyři poolingy, 2⁴).</p>
+<p>Protože výstup 388 je menší než vstup, velký snímek se zpracuje po překrývajících se dlaždicích (<b>overlap-tile</b>). Dnešní U-Nety většinou používají padding a velikost se nemění.</p>
+
+<h3>Detekce: IoU dvou rámečků</h3>
+<div class="card fig"><svg id="p7" viewBox="0 0 460 240" role="img" aria-label="Rámeček A 6 krát 4 a B 6 krát 5 s průnikem 4 krát 3"></svg></div>
+<p>Rámeček A má roh (2, 2) a (8, 6), tedy plochu 6 × 4 = 24. B má (4, 3) a (10, 8), plocha 6 × 5 = 30. Průnik: vodorovně od 4 do 8, svisle od 3 do 6, tedy 4 × 3 = 12.</p>
+<div class="card f"><p>IoU = <span class="fr"><span>průnik</span><span>sjednocení</span></span> = <span class="fr"><span>12</span><span>24 + 30 − 12</span></span> = <span class="fr"><span>12</span><span>42</span></span> = <b>0,29</b></p></div>
+<p>Průnik musím od součtu odečíst, protože jsem ho započítal dvakrát. IoU má v detekci dvě práce: <b>při učení</b> určuje, který návrh patří ke kterému objektu (kladný příklad nad 0,7), <b>při hodnocení</b> rozhoduje, jestli je nález správně (aspoň 0,5).</p>
+<h3>NMS krok po kroku</h3>
+<p>Čísla jsou z ukázky B, práh 0,5:</p>
+<ol><li>Seřaď podle skóre: 0,90 · 0,80 · 0,70 · 0,60.</li><li>Nejlepší (0,90) nech. Porovnej ho s ostatními: s 0,80 má IoU 0,68, to je nad prahem, <b>ven</b>. S 0,70 má 0,33 a s 0,60 má 0,16, zůstávají.</li><li>Další nejlepší je 0,70, nech ho. S 0,60 má IoU 0,52, <b>ven</b>.</li><li>Zbyly dva rámečky, dva psi.</li></ol>
+
+<h3>Kolik čísel dává YOLO</h3>
+<div class="card f"><p>S × S × (5B + C) = 7 × 7 × (5·2 + 20) = 7 × 7 × 30 = 1 470</p></div>
+<p>S je počet políček na stranu mřížky (7), B počet rámečků na políčko (2), C počet tříd (20). Pětka je pět čísel na rámeček: střed x a y, šířka w, výška h a jistota. Celkem 7 · 7 · 2 = 98 rámečků, proto je potřeba NMS. Slabina: dva objekty se středem ve stejném políčku si konkurují.</p>
+<h3>Kolik návrhů zkouší Faster R-CNN</h3>
+<p>Na každé místo malé mapy položí 9 vzorových rámečků, <b>kotev</b> (anchors): 3 velikosti × 3 poměry stran. Síť k nim odhaduje jen posun a změnu velikosti. Fotka 600 × 800 zmenšená 16krát dá mapu 38 × 50, tedy 38 · 50 · 9 = <b>17 100</b> kotev. Po NMS zbude asi 2 000 návrhů.</p>
+
+<h2>5 · Jak se rozhodneš v praxi</h2>
+<p>Tuhle tabulku uměj vyprávět. Je to celá otázka na jednom místě. Jdi po řádku: co chci → jaký je konec sítě → jakou chybu učím → čím měřím.</p>
+<div class="scroll"><table><tr><th>Úloha</th><th>Výstup</th><th>Poslední vrstva</th><th>Loss</th><th>Metrika</th></tr>
+<tr><td><b>klasifikace</b></td><td>C pravděpodobností</td><td>FC + softmax</td><td>(vážená) cross-entropy</td><td>accuracy, F1, AUC</td></tr>
+<tr><td><b>regrese</b></td><td>m čísel</td><td>FC bez aktivace</td><td>L1, L2</td><td>MAE, MSE</td></tr>
+<tr><td><b>image-to-image</b></td><td>obrázek</td><td>konvoluce bez aktivace</td><td>L1, L2 na pixel</td><td>chyba proti referenci</td></tr>
+<tr><td><b>segmentace</b></td><td>W × H × C</td><td>konvoluce 1 × 1 s C filtry + softmax přes třídy</td><td>cross-entropy + Dice</td><td>Dice, IoU</td></tr>
+<tr><td><b>detekce</b></td><td>rámečky, třídy, skóre</td><td>hlava pro rámeček + hlava pro třídu</td><td>cross-entropy + regrese rámečku</td><td>mAP</td></tr></table></div>
+<p class="small">Vstup je u všech pěti obrázek. <b>mAP</b> (mean average precision): měním práh skóre a sleduju, kolik nálezů je správných (precision) a kolik objektů jsem našel (recall). Plocha pod touhle křivkou, zprůměrovaná přes třídy, je mAP. Správný nález = IoU se skutečným rámečkem aspoň 0,5.</p>
+<h3>Uvnitř Faster R-CNN</h3>
+<ol><li>Páteř spočítá mapu příznaků <b>jednou</b> pro celou fotku.</li><li><b>RPN</b> (region proposal network) z ní navrhne rámečky a každému dá <b>objectness</b>: jak moc tam vůbec něco je. Ještě neříká co.</li><li><b>RoI pooling</b> z každého návrhu, ať je jakkoli velký, udělá mřížku 7 × 7: rozdělí ho na 7 × 7 dílků a z každého vezme maximum. FC vrstva totiž potřebuje pevný počet vstupů.</li><li>Hlava řekne třídu a rámeček doladí.</li></ol>
+<p>Proč „Faster“: původní <b>R-CNN</b> pouštěla síť zvlášť na každý návrh (47 s na fotku). <b>Fast R-CNN</b> počítá mapu jednou. <b>Faster R-CNN</b> navíc bere z téže mapy i návrhy (0,2 s). <b>YOLO</b> návrhy úplně vynechá a běží v reálném čase. Dříve byly dvoukrokové detektory přesnější, dnes je jednokrokové dohnaly.</p>
+<h3>Když máš málo dat</h3>
+<ul><li><b>Transfer learning:</b> vezmu páteř naučenou na milionech běžných fotek, vyměním hlavu a doladím. Funguje to, protože hrany vypadají všude stejně. Čím méně mám dat, tím víc vrstev <b>zmrazím</b> (jejich váhy se nemění).</li>
+<li><b>Augmentace:</b> obrázky otáčím, zesvětluju, ořezávám. Smím jen to, co by mohlo vzniknout doopravdy a nezmění správnou odpověď. Zrcadlit rentgen hrudníku nesmím, srdce by bylo vpravo. U segmentace musím stejně otočit i masku.</li>
+<li><b>nnU-Net:</b> U-Net, který si nastavení (velikost výřezu, počet pater, předzpracování) odvodí z dat. Ukazuje, že často nerozhoduje architektura, ale správné nastavení.</li></ul>
+<p class="small">V přednášce jsou i <b>rekurentní sítě (RNN, LSTM)</b> pro signály a text: čtou vstup krok po kroku a nesou si paměť. V seznamu témat výslovně nejsou. Stačí vědět, že u dlouhých sekvencí zapomínají (gradient se ztrácí) a nejdou počítat paralelně, a proto je nahradil transformer (otázka B11).</p>
+<h3>Zkus poznat úlohu</h3>
+<div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="k">Klasifikace</button><button data-a="r">Regrese</button><button data-a="i">Image-to-image</button><button data-a="s">Segmentace</button><button data-a="d">Detekce</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
+
+<h2>6 · Čtyři obrázky na papír</h2>
+<p>Začni obrázkem A, ten je kostra celé odpovědi. Klikej „Další tah“, kresli zároveň a říkej větu nahlas.</p>
+<div class="ctl" id="tabs"><button data-d="0" class=on>A · Páteř a hlavy</button><button data-d="1">B · U-Net</button><button data-d="2">C · Detektory</button><button data-d="3">D · Překryv</button></div>
+<div class="card fig"><svg id="draw" viewBox="0 0 460 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
+<div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
+
+<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<p>Tučně je kostra, pod ní příklad, jak to může znít. Přečti si to, zavři stránku a řekni to po svém.</p>
+<ol class="oral">
+<li><b>Hlavní myšlenka.</b> Kreslím obrázek A.<p class="say2">Architektura je encoder a hlava. Encoder obrázek stlačí do malé mapy s významem a může být pro všechny úlohy stejný. Podle toho, jaký chci výstup, volím hlavu, loss a metriku.</p></li>
+<li><b>Klasifikace a regrese.</b><p class="say2">Za encoderem je plně propojená vrstva. U klasifikace má softmax a učí se cross-entropy, u nevyvážených tříd váženou. U regrese je bez aktivace a učí se L1 nebo L2.</p></li>
+<li><b>Image-to-image.</b><p class="say2">Když má vyjít obrázek, přidám decoder, který mapu zvětší zpátky. Loss je L1 nebo L2 v každém pixelu. Potřebuju párová data. U odšumování se vyplatí učit šum, ne čistý obrázek.</p></li>
+<li><b>Segmentace a U-Net.</b> Obrázek B.<p class="say2">Výstup je třída pro každý pixel, tedy mapa W krát H krát C se softmaxem přes třídy. U-Net přidává dlouhé přeskoky s přilepením. Hrdlo ví co, přeskoky vědí kde.</p></li>
+<li><b>Jak segmentaci měřím.</b> Obrázek D.<p class="say2">Dice je dvakrát TP děleno dvakrát TP plus FP plus FN. IoU je průnik děleno sjednocení. Loss je jedna minus Dice, často sečtená s cross-entropy, protože malý objekt by se v cross-entropy ztratil.</p></li>
+<li><b>Detekce.</b> Obrázek C.<p class="say2">Výstupem jsou rámečky s třídou a skóre a předem nevím kolik. Faster R-CNN nejdřív navrhne oblasti a pak je klasifikuje. YOLO to udělá najednou v mřížce. Dvojité rámečky odstraní NMS podle IoU. Měřím mAP.</p></li>
+<li><b>Praxe na závěr.</b><p class="say2">Nezačínám od nuly. Vezmu předtrénovaný encoder, doladím ho a přidám augmentaci.</p></li></ol>
+
+<h2>8 · Na co se můžou doptat</h2>
+<p>Tohle je zkouška, ne výklad. Když nevíš, u odpovědi je napsané, ke které části se vrátit. Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2>9 · Kde se dá uklouznout</h2>
+<ul><li><b>Softmax u segmentace neběží přes plochu.</b> Běží přes třídy v každém pixelu zvlášť. V poznámkách ke kvízu je to označené jako častá chyba.</li>
+<li><b>Tversky index × Tversky loss.</b> V přednášce 10 je TI index (víc je líp), v přednášce 7 písmeno T znamená rovnou loss 1 − TI.</li>
+<li><b>U-Net přeskoky lepí, ResNet sčítá.</b> Obojí je „skip connection“, ale jiná operace (otázka B8).</li>
+<li><b>Transponovaná konvoluce není opak konvoluce.</b> Vrátí jen velikost, ne původní hodnoty. Název „dekonvoluce“ je špatně.</li>
+<li><b>Hodně parametrů neznamená hodně výpočtu.</b> VGG-16 má 138 milionů vah, z toho 74 % v jediné plně propojené vrstvě, ale 99 % výpočtů dělají konvoluce. U-Net má 31 milionů, 46 % v hrdle.</li>
+<li><b>IoU je dvakrát.</b> Jednou pro pixely masky, jednou pro rámečky. Vzorec je stejný.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 10 (Slides). Ze Slides jsou čísla u softmaxu (třídy jsem pojmenoval), velikosti U-Netu, IoU rámečků, NMS, kotvy a YOLO. Vlastní jsou příběh s fotkou, mřížka 6 × 5, příklad na L1 a L2 a metriky u klasifikace a image-to-image v tabulce (v souhrnné tabulce přednášky metriky nejsou).</p>
+
+</main>
+<script>
+const KEY="mlr-B10";
+const $=s=>document.getElementById(s),cz=(v,d=2)=>(Object.is(+v.toFixed(d),-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
+const mkr=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const L=(x1,y1,x2,y2,c='--ink',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="2" ${o}/>`,
+T=(x,y,t,a='middle',k='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}">${t}</text>`,
+R=(x,y,w,h,c='--ink',f='none',o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${f=='none'?f:`var(${f})`}" stroke="var(${c})" stroke-width="2" ${o}/>`,
+BX=(x,y,w,h,t,c='--ink',k='')=>R(x,y,w,h,c,'--card')+t.split('|').map((s,i,a)=>T(x+w/2,y+h/2+5+(i-(a.length-1)/2)*17,s,'middle',k)).join(''),
+A=(x1,y1,x2,y2,c='--ink',w=2,o='')=>{const a=Math.atan2(y2-y1,x2-x1),q=8+w,p=s=>`${(x2-q*Math.cos(a+s)).toFixed(1)} ${(y2-q*Math.sin(a+s)).toFixed(1)}`;return`<path d="M${x1} ${y1}L${x2-6*Math.cos(a)} ${y2-6*Math.sin(a)}" stroke="var(${c})" stroke-width="${w}" fill="none" ${o}/><path d="M${x2} ${y2}L${p(.42)}L${p(-.42)}Z" fill="var(${c})"/>`},
+C0=(x,y,r,c,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(${c})" ${o}/>`;
+/* --- scena --- */
+const dog=(c,o='')=>`<g fill="${c}" ${o}><ellipse cx="42" cy="62" rx="24" ry="13"/><rect x="22" y="68" width="6" height="20"/><rect x="33" y="68" width="6" height="20"/><rect x="48" y="68" width="6" height="20"/><rect x="58" y="68" width="6" height="20"/><circle cx="68" cy="47" r="11"/><rect x="74" y="46" width="12" height="8" rx="4"/><path d="M58 40l2 16l7 -14z"/><path d="M20 58q-10 -8 -8 -20" stroke="${c}" stroke-width="5" fill="none"/></g>`,
+cat=(c,o='')=>`<g fill="${c}" ${o}><ellipse cx="112" cy="72" rx="13" ry="16"/><circle cx="112" cy="52" r="9"/><path d="M104 48l0 -12l7 6zM120 48l0 -12l-7 6z"/><path d="M124 82q12 -4 8 -20" stroke="${c}" stroke-width="4" fill="none"/></g>`,
+scene=(x,y,k=1,m='')=>{const a=m=='mask',g=`<rect width="140" height="100" fill="var(--${a?'ink2':'var'})" opacity="${a?.35:.22}"/>`+(a?'':`<rect y="70" width="140" height="30" fill="var(--noise)" opacity=".35"/>`);let n='';if(m=='noise'){const r=mkr(4);for(let i=0;i<420;i++)n+=`<rect x="${(r()*137).toFixed(0)}" y="${(r()*97).toFixed(0)}" width="3" height="3" fill="var(--${r()>.5?'ink':'card'})" opacity=".55"/>`}
+return`<g transform="translate(${x} ${y}) scale(${k})">${g}${dog(a?'var(--bias)':'var(--ink)',a?'':'opacity=".8"')}${cat(a?'var(--focus)':'var(--ink2)')}${n}<rect width="140" height="100" fill="none" stroke="var(--ink2)"/></g>`};
+$('p1').innerHTML=(()=>{let h=scene(160,8,1)+T(230,128,'stejná fotka','middle','b');const Y=170;
+ h+=A(200,136,80,Y-6,'--ink2')+A(260,136,380,Y-6,'--ink2')+A(230,136,230,Y-6,'--ink2');
+ h+=BX(10,Y,130,76,'pes|(z 10 druhů)','--var','b')+T(75,Y+98,'klasifikace')+BX(165,Y,130,76,'23,4 kg','--var','b')+T(230,Y+98,'regrese')+scene(327,Y-6,.88)+T(388,Y+98,'image-to-image');
+ h+=scene(70,300,.92,'mask')+T(134,410,'segmentace')+scene(262,300,.92)+R(262+8,300+31,74,52,'--bias','none')+R(262+90,300+31,36,52,'--focus','none')+T(284,326,'pes','start','s b')+T(354,326,'kočka','start','s b')+T(326,410,'detekce');return h})();
+const slab=(x,h,w,c)=>`<rect x="${x}" y="${100-h/2}" width="${w}" height="${h}" fill="var(${c})" opacity=".3" stroke="var(${c})" stroke-width="2"/>`;
+$('p2').innerHTML=scene(4,72,.52)+[[88,120,5],[108,92,9],[132,66,14],[162,44,20],[198,28,26],[240,16,32]].map(([x,h,w])=>slab(x,h,w,'--var')).join('')+T(94,30,'224','middle','s')+T(256,82,'7 × 7','middle','s')+T(170,186,'páteř (encoder)','middle','b')+A(278,100,318,56)+A(278,100,318,146)+BX(322,28,132,56,'softmax|pes 81 %','--bias')+BX(322,118,132,56,'bez aktivace|23,4 kg','--noise')+T(388,20,'hlava 1','middle','s')+T(388,194,'hlava 2','middle','s');
+$('p3').innerHTML=scene(2,68,.56,'noise')+[[92,120,6],[112,84,12],[138,52,20]].map(([x,h,w])=>slab(x,h,w,'--var')).join('')+slab(172,30,34,'--focus')+[[220,52,20],[252,84,12],[276,120,6]].map(([x,h,w])=>slab(x,h,w,'--bias')).join('')+A(290,96,312,96)+scene(318,58,.98)+T(124,180,'encoder','middle','b')+T(189,70,'hrdlo','middle','s')+T(252,180,'decoder','middle','b')+T(388,180,'čistá fotka','middle','s')+T(42,142,'zrnitá','middle','s');
+const lev=[[60,34,64],[100,82,44],[140,126,28],[186,166,16]];
+const unet=()=>{let h='';[[40,30,56],[86,92,38],[128,146,24]].forEach(([x,y,s],i)=>{const X=460-x;h+=`<rect x="${x-13}" y="${y}" width="26" height="${s}" fill="var(--var)" opacity=".35" stroke="var(--var)" stroke-width="2"/><rect x="${X-13}" y="${y}" width="26" height="${s}" fill="var(--bias)" opacity=".35" stroke="var(--bias)" stroke-width="2"/>`+A(x+18,y+s/2,X-18,y+s/2,'--noise',3)+T(230,y+s/2-8,i?'':'přilepit (concatenation)','middle','s');const n=[[86,92],[128,146],[196,205]][i];h+=A(x+6,y+s+3,n[0]-(i==2?4:6),n[1]-(i==2?-6:3),'--var')+A(460-n[0]+(i==2?4:6),n[1]-(i==2?-6:3),X-6,y+s+3,'--bias')});return h+`<rect x="196" y="200" width="68" height="16" fill="var(--focus)" opacity=".35" stroke="var(--focus)" stroke-width="2"/>`+T(230,238,'hrdlo: co na obrázku je','middle','s')+T(40,20,'vstup','middle','s')+T(420,20,'maska','middle','s')};$('p4').innerHTML=unet();
+$('p5').innerHTML=T(105,18,'dva kroky','middle','b')+scene(5,30,1.42)+[[14,68,60,56],[24,72,106,80],[134,74,52,72],[138,84,54,50]].map(b=>R(...b,'--bias','none','stroke-dasharray="5 4"')).join('')+T(105,194,'návrhy → pohled zblízka','middle','s')+T(354,18,'jeden krok','middle','b')+scene(254,30,1.42)+[1,2,3,4,5,6].map(i=>L(254+i*28.4,30,254+i*28.4,172,'--ink2','opacity=".6"')+L(254,30+i*20.3,453,30+i*20.3,'--ink2','opacity=".6"')).join('')+R(254+56.8,30+81.2,28.4,20.3,'--bias','--bias','fill-opacity=".45"')+R(266,74,110,80,'--bias')+T(354,194,'políčko se středem psa odpoví','middle','s');
+$('p6').innerHTML=(()=>{const tr=[[2,1],[3,1],[1,2],[2,2],[3,2],[2,3],[3,3]],pr=[[2,1],[3,1],[4,1],[2,2],[3,2],[4,2],[2,3],[3,3],[4,3]],q=(a,x,y)=>a.some(c=>c[0]==x&&c[1]==y);let h='',n={TP:0,FP:0,FN:0};for(let y=0;y<5;y++)for(let x=0;x<6;x++){const a=q(tr,x,y),b=q(pr,x,y),k=a&&b?'TP':b?'FP':a?'FN':'';if(k)n[k]++;h+=`<rect x="${20+x*36}" y="${8+y*36}" width="36" height="36" fill="${k?`var(--${{TP:'noise',FP:'bias',FN:'focus'}[k]})`:'none'}" fill-opacity=".4" stroke="var(--line)"/>`+(k?T(38+x*36,31+y*36,k,'middle','s b'):'')}
+ window._n=n;return h+C0(265,50,8,'--noise')+T(282,55,'TP správně (6)','start')+C0(265,85,8,'--bias')+T(282,90,'FP navíc (3)','start')+C0(265,120,8,'--focus')+T(282,125,'FN zapomenuto (1)','start')+T(257,160,'prázdné = správně pozadí','start','s t2')})();
+$('p7').innerHTML=(()=>{const X=v=>40+v*30,Y=v=>14+v*24;let h='';for(let i=0;i<=12;i+=2)h+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(0)}" y2="${Y(8.6)}" stroke="var(--line)"/>`+T(X(i),Y(8.6)+16,i,'middle','s t2');for(let i=0;i<=8;i+=2)h+=`<line x1="${X(0)}" x2="${X(12)}" y1="${Y(i)}" y2="${Y(i)}" stroke="var(--line)"/>`+T(X(0)-8,Y(i)+5,i,'end','s t2');
+ return h+`<rect x="${X(4)}" y="${Y(3)}" width="120" height="72" fill="var(--noise)" opacity=".35"/>`+R(X(2),Y(2),180,96,'--var')+R(X(4),Y(3),180,120,'--bias')+T(X(2)+6,Y(2)+18,'A = 24','start','b')+T(X(10)-6,Y(8)-8,'B = 30','end','b')+T(X(6),Y(4.6)+5,'4 × 3 = 12')})();
+/* --- ukazka A --- */
+let al=.3,be=.7;const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function segm(rr,sh){const W=160,H=100,R0=20,cx=62,cy=50;let tp=0,fp=0,fn=0;const m=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const a=(x+.5-cx)**2+(y+.5-cy)**2<=R0*R0,b=(x+.5-cx-sh*R0)**2+(y+.5-cy)**2<=(rr*R0)**2;m.push(a&&b?1:b?2:a?3:0);if(a&&b)tp++;else if(b)fp++;else if(a)fn++}return{tp,fp,fn,m,n:W*H}}
+function drawSeg(){const rr=+$('sr').value,sh=+$('sh').value,q=segm(rr,sh),c=$('seg').getContext('2d'),k=3,col=[css('--soft'),css('--noise'),css('--bias'),css('--focus')];q.m.forEach((v,i)=>{c.fillStyle=col[v];c.fillRect(i%160*k,(i/160|0)*k,k,k)});c.strokeStyle=css('--var');c.lineWidth=3;c.beginPath();c.arc(62*k,50*k,20*k,0,7);c.stroke();
+ const D=2*q.tp/(2*q.tp+q.fp+q.fn),I=q.tp/(q.tp+q.fp+q.fn),V=q.tp/(q.tp+al*q.fp+be*q.fn);$('srv').textContent=cz(rr);$('shv').textContent=cz(sh);$('nd').textContent=cz(D);$('ni').textContent=cz(I);$('ntv').textContent=cz(V);$('na').textContent=cz(100*(1-(q.fp+q.fn)/q.n),1)+' %';
+ $('segsay').textContent=(q.fp+q.fn==0?'Přesná shoda. Všechna tři skóre jsou 1.':q.fn>1.2*q.fp?`Převažují zapomenuté pixely (FN = ${q.fn}, FP = ${q.fp}).`:q.fp>1.2*q.fn?`Převažují pixely navíc (FP = ${q.fp}, FN = ${q.fn}).`:`Zapomenutých a přidaných pixelů je podobně (FN = ${q.fn}, FP = ${q.fp}).`)+(D<.5&&1-(q.fp+q.fn)/q.n>.85?` Skoro všechny pixely jsou „správně“, protože většina obrázku je pozadí. Dice přitom ukazuje, že objekt je vybarvený špatně.`:'')}
+$('sr').oninput=$('sh').oninput=drawSeg;$('tv').onclick=e=>{const d=e.target.dataset;if(d.a){al=+d.a;be=+d.b;document.querySelectorAll('#tv button').forEach(b=>b.classList.toggle('on',b==e.target));drawSeg()}};drawSeg();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',drawSeg);
+/* --- ukazka B: NMS --- */
+const BB=[[0,0,.9],[10,10,.8],[50,0,.7],[65,20,.6]].map(([x,y,s])=>({x,y,w:100,h:100,s})),iou=(a,b)=>{const w=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),h=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)),i=w*h;return i/(a.w*a.h+b.w*b.h-i)};
+let ns=[],np=0;function nmsRun(th){const S=BB.map(()=>'wait'),st=[{S:[...S],t:'Čtyři rámečky seřazené podle skóre. Zatím se nic nestalo.'}];for(;;){const i=S.indexOf('wait');if(i<0)break;S[i]='keep';st.push({S:[...S],t:`Nejlepší zbývající má skóre ${cz(BB[i].s)}. Ten nechám.`});for(let j=i+1;j<4;j++)if(S[j]=='wait'){const v=iou(BB[i],BB[j]),o=v>th;if(o)S[j]='out';st.push({S:[...S],t:`Porovnám ${cz(BB[i].s)} a ${cz(BB[j].s)}: IoU = ${cz(v)}. ${o?'To je nad prahem, je to nejspíš tentýž pes. Ven.':'To není nad prahem, asi jiný pes. Zůstává.'}`,p:[i,j]})}}const k=S.filter(s=>s=='keep').length;st.push({S:[...S],t:`Hotovo. ${k==1?'Zbyl 1 rámeček':k<5?`Zbyly ${k} rámečky`:''}. ${k==2&&S[2]=='keep'?'Na každého psa jeden.':k<2?'Psi byli dva.':k==4?'Psi jsou jen dva, takže dvojité rámečky zůstaly.':S[2]!='keep'?'Jenže správný rámeček druhého psa (0,70) zmizel a zůstal horší (0,60).':'Psi jsou jen dva, jeden rámeček je navíc.'}`});return st}
+function drawN(){const s=ns[np],c={wait:'--ink2',keep:'--noise',out:'--bias'},X=v=>95+v*1.75,Y=v=>38+v*1.75;$('nms').innerHTML=`<g transform="translate(74 -11) scale(2.2)">${dog('var(--ink)','opacity=".25"')}</g><g transform="translate(163 -11) scale(2.2)">${dog('var(--ink)','opacity=".25"')}</g>`+BB.map((b,i)=>R(X(b.x),Y(b.y),175,175,c[s.S[i]],'none',(s.S[i]=='out'?'stroke-dasharray="4 6" opacity=".55"':'')+(s.p&&s.p.includes(i)?' style="stroke-width:5"':s.S[i]=='keep'?' style="stroke-width:3.5"':''))).join('')+[[X(0)+4,28,'start'],[X(0)-2,Y(110)+20,'start'],[X(150),28,'end'],[X(165),Y(120)+20,'end']].map(([x,y,a],i)=>`<text x="${x}" y="${y}" text-anchor="${a}" class="b" style="fill:var(${c[s.S[i]]})">${cz(BB[i].s)}${s.S[i]=='keep'?' ✓':s.S[i]=='out'?' ven':''}</text>`).join('');$('nmssay').textContent=s.t;$('nmsn').disabled=np>=ns.length-1;$('thrv').textContent=cz(+$('thr').value)}
+const nres=()=>{ns=nmsRun(+$('thr').value);np=0;drawN()};$('nmsn').onclick=()=>{np++;drawN()};$('nmsr').onclick=$('thr').oninput=nres;nres();
+/* --- U-Net --- */
+let pad=0;function un(){const n=+$('un').value||0,c=pad?0:4;let s=n,d=[],u=[],err='',odd=0;for(let i=0;i<4;i++){const a=s,b=s-c;d.push([a,b]);s=Math.floor(b/2)}const bo=[s,s-c];s=s-c;for(let i=3;i>=0;i--){const a=2*s,k=d[i][1];if(k!=a&&pad&&!err)err=`Dole vyšlo ${a}, ale přeskok má ${k}. Mapy různé velikosti nejdou přilepit a síť skončí chybou.`;if((k-a)%2)odd=1;u[i]=[a,a-c,k];s=a-c}
+ $('ut').innerHTML='<tr><th>patro</th><th>dolů: vstup → po konvolucích</th><th>nahoru: po zvětšení → po konvolucích</th></tr>'+d.map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]} → ${x[1]}</td><td>${u[i][0]} → ${u[i][1]}</td></tr>`).join('')+`<tr><td>hrdlo</td><td colspan="2">${bo[0]} → ${bo[1]}</td></tr>`;
+ $('usay').textContent=bo[1]<1?'Vstup je moc malý, v hrdle by nic nezbylo.':err||(pad?`Všechna patra sedí, výstup má ${s} pixelů, stejně jako vstup.`:`Výstup má ${s} pixelů, o ${n-s} méně než vstup. Mapy z přeskoků se před přilepením oříznou.${odd?' Pozor, ořez vychází lichý, takže maska bude o půl pixelu posunutá. Síť přitom chybu nenahlásí.':''}`);$('uv').classList.toggle('on',!pad);$('up').classList.toggle('on',!!pad)}
+$('un').oninput=un;$('uv').onclick=()=>{pad=0;un()};$('up').onclick=()=>{pad=1;un()};un();
+/* --- poznej ulohu --- */
+const Q=[['Z rentgenu ruky odhadni věk dítěte v měsících.','r','Výstup je jedno číslo na souvislé stupnici. FC vrstva bez aktivace, L1 nebo L2.'],['V CT snímku označ přesný tvar jater, ať jde spočítat jejich objem.','s','Potřebuješ třídu každého pixelu. U-Net, cross-entropy + Dice.'],['Z krátce exponovaného snímku z mikroskopu udělej snímek, jako by byl exponovaný dlouho.','i','Obrázek na obrázek. Encoder–decoder, L1 nebo L2, párová data.'],['Najdi na fotce ulice všechna auta a chodce.','d','Neznámý počet objektů, stačí rámečky. YOLO nebo Faster R-CNN.'],['Urči, jestli je na snímku kůže zhoubné, nebo nezhoubné znaménko.','k','Výběr ze seznamu tříd. Softmax nebo sigmoid a cross-entropy, nejspíš vážená, protože zhoubných je málo.']];let qi=0;
+function qz(){$('qz').innerHTML='<b>'+Q[qi][0]+'</b> Co je to za úlohu?';$('qzs').textContent='Vyber odpověď.'}$('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){qi=(qi+1)%Q.length;qz()}else if(a)$('qzs').textContent=(a==Q[qi][1]?'Správně. ':'Ne. ')+Q[qi][2]};qz();
+/* --- kresby --- */
+const tr=(x1,h1,x2,h2,c,y=170)=>`<path d="M${x1} ${y-h1}L${x2} ${y-h2}V${y+h2}L${x1} ${y+h1}Z" fill="var(${c})" fill-opacity=".2" stroke="var(${c})" stroke-width="2"/>`;
+const DR=[[
+[R(12,130,60,80)+T(42,175,'obrázek','middle','s'),'Vlevo vstupní obrázek. Ten je u všech úloh stejný.'],
+[A(74,170,94,170)+tr(98,80,180,24,'--var')+T(139,176,'encoder','middle','b')+T(139,275,'zmenšuje'),'Encoder, tedy páteř. Kreslím ho jako trychtýř: obrázek se zmenšuje a přibývá význam. Je to libovolná CNN, třeba ResNet.'],
+[A(184,150,236,62)+BX(240,20,210,56,'klasifikace: FC + softmax|cross-entropy','--bias'),'První hlava: klasifikace. Plně propojená vrstva a softmax, učí se cross-entropy.'],
+[A(184,160,236,128)+BX(240,92,210,56,'regrese: FC, bez aktivace|L1 / L2','--bias'),'Regrese: stejná vrstva, ale bez aktivace. Loss L1 nebo L2.'],
+[A(184,178,236,196)+BX(240,164,210,64,'decoder → obrázek|L1 / L2','--noise'),'Image-to-image: místo malé hlavy decoder, který mapu zvětší zpátky na obrázek.'],
+[T(345,246,'+ softmax v pixelu = segmentace','middle','s'),'Segmentace je totéž, jen je na konci softmax přes třídy v každém pixelu. Loss cross-entropy a Dice.'],
+[A(184,190,236,286)+BX(240,262,210,56,'detekce: rámeček + třída|2 lossy, pak NMS','--focus'),'Detekce: jedna hlava pro rámečky, druhá pro třídy. Dvojité rámečky pak vyhodí NMS.']],
+[
+[[[50,40,70],[96,120,48],[140,182,32]].map(([x,y,s])=>R(x-12,y,24,s,'--var')).join('')+A(56,114,88,124,'--var')+A(102,172,132,188,'--var')+T(50,30,'vstup')+T(22,170,'','start'),'Cesta dolů: konvoluce a pooling. Patra se zmenšují a kanálů přibývá.'],
+[R(200,262,60,18,'--focus')+A(148,218,196,264,'--var')+T(230,304,'hrdlo: CO','middle','b'),'Dole je hrdlo. Tady síť ví, co na obrázku je, ale ztratila přesnou polohu.'],
+[[[50,40,70],[96,120,48],[140,182,32]].map(([x,y,s])=>R(460-x-12,y,24,s,'--bias')).join('')+A(264,264,312,218,'--bias')+A(328,188,358,172,'--bias')+A(372,124,404,114,'--bias')+T(410,30,'maska'),'Cesta nahoru: up-konvoluce patra zase zvětšuje. Celé to má tvar písmene U.'],
+[A(66,75,394,75,'--noise',3)+A(112,144,348,144,'--noise',3)+A(156,198,304,198,'--noise',3)+T(230,64,'přilepit: KDE','middle','b'),'Dlouhé přeskoky. Přinesou podrobnosti ze stejně velkého patra a přilepí se vedle, nesčítají se.'],
+[T(230,328,'572 → 28 → 388 (bez okrajů)'),'V původní verzi bez paddingu vyjde z 572 pixelů jen 388. Dnes se většinou přidává padding a velikost zůstane.']],
+[
+[T(20,24,'Faster R-CNN (dva kroky)','start','b')+BX(10,60,62,44,'fotka')+A(74,82,94,82)+BX(98,52,70,60,'CNN|mapa','--var'),'Dvoukrokový detektor. Páteř spočítá mapu příznaků jednou pro celou fotku.'],
+[A(170,68,204,52)+BX(208,30,90,44,'RPN|„něco tu je“','--bias','s'),'RPN z mapy navrhne oblasti a dá jim objectness: je tam vůbec něco?'],
+[A(253,76,253,96)+A(170,96,204,116)+BX(208,100,90,44,'RoI pooling|7 × 7','--bias','s'),'RoI pooling vyřízne každý návrh z téže mapy a převede ho na pevných 7 × 7.'],
+[A(300,122,324,122)+BX(328,92,122,60,'třída|+ doladěný rám','--noise'),'Hlava určí třídu a rámeček upřesní. Nakonec NMS.'],
+[T(20,196,'YOLO (jeden krok)','start','b')+R(20,212,98,98)+[1,2,3,4,5,6].map(i=>L(20+14*i,212,20+14*i,310,'--ink2','opacity=".5"')+L(20,212+14*i,118,212+14*i,'--ink2','opacity=".5"')).join('')+R(62,254,14,14,'--bias','--bias'),'YOLO: fotku rozdělím mřížkou 7 × 7. Zodpovídá políčko, ve kterém leží střed objektu.'],
+[A(122,261,150,261)+BX(154,234,180,54,'2 × (x, y, w, h, c)|+ 20 tříd = 30 čísel','--bias')+A(336,261,362,261)+BX(366,238,84,46,'NMS','--noise'),'Každé políčko dá dva rámečky po pěti číslech a 20 pravděpodobností tříd. 7 × 7 × 30 čísel, 98 rámečků, pak NMS.']],
+[
+[`<circle cx="175" cy="135" r="85" fill="none" stroke="var(--var)" stroke-width="3"/>`+T(120,40,'pravda','middle','b'),'Jeden ovál je pravda: skutečný objekt.'],
+[`<circle cx="275" cy="135" r="85" fill="none" stroke="var(--bias)" stroke-width="3"/>`+T(330,40,'síť','middle','b'),'Druhý ovál je to, co vybarvila síť.'],
+[T(225,140,'TP','middle','b')+T(130,140,'FN','middle','b')+T(320,140,'FP','middle','b'),'Průnik je TP. Jen pravda je FN, zapomenuté. Jen síť je FP, navíc.'],
+[T(230,262,'IoU = TP / (TP + FP + FN)','middle','b'),'IoU: průnik děleno sjednocení. Stejně se počítá u dvou rámečků.'],
+[T(230,290,'Dice = 2 TP / (2 TP + FP + FN)','middle','b'),'Dice: průnik počítám dvakrát. Je to totéž co F1. Nikdy není menší než IoU.'],
+[T(230,320,'loss = 1 − Dice (+ cross-entropy)'),'Index chci co největší, loss co nejmenší, proto jedna minus.']]];
+const C=[['Co se změní, když ze stejné páteře udělám místo klasifikace regresi?','Dvě věci: aktivace na konci a loss. Klasifikace má softmax a cross-entropy, regrese žádnou aktivaci a L1 nebo L2. Taky počet výstupů: jeden na třídu, nebo jeden na odhadované číslo.','část 2, klasifikace a regrese'],
+['Proč regresní hlava nemá aktivaci? Kdy bys ji tam přesto dal?','Sigmoid nebo softmax by výsledek ořízly do rozsahu 0 až 1. Výjimky: ReLU pro veličiny, které nemůžou být záporné (vzdálenost), softmax, když mají výstupy dát dohromady 1.','část 2'],
+['Jaký tvar má výstup segmentace a přes co běží softmax?','W × H × C. Softmax běží přes C tříd v každém pixelu zvlášť. Argmax pak v každém pixelu vybere nejpravděpodobnější třídu a vznikne maska.','část 2, segmentace'],
+['Co přenášejí přeskoky v U-Netu a proč se lepí, a nesčítají?','Přenášejí podrobné mapy z cesty dolů, tedy přesnou polohu hran. Přilepením zůstanou obě informace oddělené (co z hrdla, kde z přeskoku) a další konvoluce se naučí, jak je spojit.','část 2, U-Net'],
+['Odvoď velikosti v U-Netu z 572 na 28 a zpět na 388.','Dvě konvoluce bez okrajů uberou 4, pooling půlí: 572 → 568 → 284 → 280 → 140 → 136 → 68 → 64 → 32 → 28. Nahoru zdvojnásobit a zase ubrat 4: 56 → 52 → 104 → 100 → 200 → 196 → 392 → 388.','část 4, U-Net'],
+['Proč se u segmentace nepoužívá jen cross-entropy?','Počítá se po pixelech. Malý objekt tvoří zlomek chyby a pozadí ho přehluší. Pomůžou váhy tříd nebo ztráta z překryvu (Dice). V praxi se obě sčítají. Samotný Dice je zase nestabilní u prázdných masek, proto se do něj přidává malé epsilon.','část 4, segmentace'],
+['Rámečky (0, 0)–(4, 4) se skóre 0,9 a (2, 0)–(6, 4) se skóre 0,8. Jaké je IoU a co udělá NMS?','Průnik 2 × 4 = 8, sjednocení 16 + 16 − 8 = 24, IoU = 1/3. Při prahu 0,5 zůstanou oba. Při prahu 0,3 se druhý vyhodí.','část 4, IoU a NMS'],
+['Co dělají dva moduly Faster R-CNN a co je objectness?','RPN navrhuje oblasti a ke každé dává objectness, pravděpodobnost, že tam je nějaký objekt. Druhý modul každý návrh přes RoI pooling klasifikuje a doladí rámeček. Oba používají stejnou mapu příznaků.','část 5, uvnitř Faster R-CNN'],
+['K čemu je RoI pooling?','Návrhy jsou různě velké, ale plně propojená vrstva chce pevný počet vstupů. RoI pooling rozdělí každý návrh na 7 × 7 dílků a z každého vezme maximum.','část 5'],
+['Jak velký je výstup YOLOv1 a kolik dává rámečků?','7 × 7 × (2·5 + 20) = 7 × 7 × 30 = 1 470 čísel. Rámečků je 7 · 7 · 2 = 98. Překrývají se, proto následuje NMS.','část 4, YOLO'],
+['Jak nastavíš Tversky loss pro hledání nádorů?','Velké β, třeba α = 0,3 a β = 0,7. Beta násobí FN, takže přehlédnutý pixel stojí víc než planý poplach.','část 3 a 4'],
+['Kde má VGG-16 parametry a kde výpočet?','Po rozvinutí mapy 7 · 7 · 512 vznikne 25 088 čísel a první FC vrstva má 25 088 · 4096 + 4096, asi 103 milionů vah, 74 % sítě. Výpočet je ale z 99 % v konvolucích, protože malý filtr se použije na každém místě obrázku. Novější sítě proto místo FC používají globální průměrování.','část 9']];
+
+/* --- kresleni --- */
+let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))}
+$('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr();
+/* --- otazky --- */
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const RT=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${RT.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=RT.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
+$('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate();
+</script></body></html>
