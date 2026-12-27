@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Přehled vzorců · MLR</title>
+<link rel="stylesheet" href="pomucky.css">
+<style>
+[hidden]{display:none!important}
+a:focus-visible,input:focus-visible,select:focus-visible,.f:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.lista{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin:18px 0 8px}
+.lista>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lista>div+div{margin-top:8px}
+.lista input{flex:1 1 170px;min-width:0}.lista select{flex:1 1 200px;min-width:0;max-width:100%}
+.lista .stav{margin-left:auto;font-size:14.5px;color:var(--ink2)}
+section{scroll-margin-top:125px}section h2{margin:40px 0 4px;font-size:22px}section h2 a{color:inherit;text-decoration:none}section h2 a:hover{text-decoration:underline}
+.pocty{font-size:14.5px;color:var(--ink2);margin:0 0 10px}
+.v{scroll-margin-top:125px;border-left:7px solid var(--c)}
+.hl{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}.hl h3{margin:0;font-size:18px}
+.hl .zn{font-size:14px;color:var(--ink2);white-space:nowrap}.hv{color:var(--bias)}
+.zn b{border-bottom:3px solid var(--r);color:var(--ink);font-weight:600}
+.f{overflow-x:auto;overflow-y:hidden;padding:12px 0 10px}math{font-family:"STIX Two Math","Cambria Math","Noto Sans Math","Latin Modern Math",math}
+.f math{font-size:1.15em;margin:0;width:max-content;min-width:100%;text-align:left;display:block math}.f math+math{margin-top:14px}
+mtable.mat mtd{padding:.15em .45em}mtable.cases mtd{padding:.15em .9em .15em 0;text-align:left}
+.pokyn{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.pokyn span{color:var(--ink2);font-size:15px}
+.odp{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.odp h4{margin:14px 0 2px;font-size:14px;color:var(--ink2);font-weight:600}.odp p{margin:2px 0 8px}
+.cti{font-size:18px;border-left:4px solid var(--focus);padding-left:14px}
+.odp td{padding:6px 10px 6px 0}.odp td:first-child{white-space:nowrap;width:1%;padding-right:20px}.odp table{width:auto;max-width:100%}
+.slo a{display:inline-flex;align-items:center;min-height:40px;padding:5px 12px}
+.pozn{border-left:4px solid var(--bias);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:12px 0;font-size:15px}
+.hodnot{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 2px}.hodnot button{min-height:48px;border-bottom:5px solid var(--c)}
+@media print{.lista,.pokyn,.hodnot{display:none!important}.odp[hidden]{display:block!important}.v{break-inside:avoid}.f{overflow:visible}}
+</style></head><body><main>
+<nav class="zpet"><a href="index.html">← Všechny otázky</a></nav>
+<h1>Přehled vzorců</h1>
+<p class="lead">Podívej se na vzorec, řekni nahlas, co znamená, a pak odkryj vysvětlení.</p>
+<p>Vzorce se neučíš zpaměti. U zkoušky ale musíš umět vysvětlit každý, který je na snímcích.</p>
+<p class="small"><span class="hv">★</span> označuje vzorce, které vyučující v poznámkách ke snímkům sami spojují se zkouškou. Důvod najdeš pod vzorcem.</p>
+<div class="lista" id="lista">
+<div><span id="obl" role="group" aria-label="Oblast" style="display:flex;gap:8px"><button type="button" data-o="" class="on" aria-pressed="true">Vše</button><button type="button" data-o="A" aria-pressed="false">A</button><button type="button" data-o="B" aria-pressed="false">B</button></span>
+<select id="ot" aria-label="Zkoušková otázka"><option value="">Všechny otázky</option></select>
+<input type="search" id="hledej" placeholder="Hledat: rozptyl, softmax…" aria-label="Hledat ve vzorcích" autocomplete="off"></div>
+<div><button type="button" id="slabe" aria-pressed="false">Jen slabé</button><button type="button" id="hvezdy" aria-pressed="false">Jen ★</button><button type="button" id="vse">Odkrýt vše</button><span class="stav" id="stav" role="status"></span></div>
+</div>
+<div id="nic" class="pozn" hidden></div>
+<div id="app"><p>Stránka potřebuje zapnutý JavaScript.</p></div>
+</main>
+<script src="data/stranky.js"></script>
+<script src="data/vzorce.js"></script>
+<script>
+const $=s=>document.querySelector(s),KLIC='mlr-x-vzorce',R=['Umím','Váhám','Nevím'],BARVA=['var(--noise)','var(--focus)','var(--bias)'];
+const WEB='https://tomasvicar.github.io/MLR-public/lectures/';
+// ---- hodnocení: {"B1-2": 0|1|2}, cizí klíče se při zápisu zachovají ----
+let ukladaSe=true,pamet={};
+function cti(){try{const v=JSON.parse(localStorage.getItem(KLIC));if(v&&typeof v=='object'&&!Array.isArray(v))return v;return {}}catch(e){return pamet}}
+const hodn=id=>{const h=cti()[id];return [0,1,2].includes(h)?h:null};
+function zapis(id,h){const v=cti();if(h===null)delete v[id];else v[id]=h;pamet=v;try{localStorage.setItem(KLIC,JSON.stringify(v))}catch(e){ukladaSe=false}}
+// ---- vykreslení ----
+const tvar=n=>n+' '+(n==1?'vzorec':n>1&&n<5?'vzorce':'vzorců');
+const snimek=([t,i])=>`<a href="${WEB+t.split('/')[0]}.html#/${i}" target="_blank" rel="noopener">${t}</a>`;
+const karta=v=>`<article class="card v ${v.q[0]}" id="${v.id}"><div class="hl"><h3>${v.hv?'<span class="hv" title="Vyučující ho spojují se zkouškou" aria-label="častý u zkoušky">★</span> ':''}${v.nazev}</h3><span class="zn"></span></div>
+<div class="f" tabindex="-1">${v.m.join('')}</div>
+<div class="pokyn"><button type="button" data-a="odkryj" aria-expanded="false" aria-controls="o-${v.id}">Odkrýt vysvětlení</button><span>Nejdřív řekni nahlas, co to znamená.</span></div>
+<div class="odp" id="o-${v.id}" hidden>
+<h4>Přečti nahlas</h4><p class="cti">${v.cti}</p>
+<h4>K čemu je</h4><p>${v.kcemu}</p>
+<h4>Co znamená která značka</h4><div class="scroll"><table><tbody>${v.sym.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table></div>
+<h4>Co se stane, když…</h4><p>${v.zmena}</p>
+${v.hv?`<p class="pozn"><span class="hv">★</span> ${v.hv}</p>`:''}
+<p class="slo">Snímek: ${v.slo.map(snimek).join('')}</p>
+<p class="slo">Naše stránka: ${v.kde.map(([u,t])=>`<a href="${u}">${t}</a>`).join('')}</p>
+<div class="hodnot" role="group" aria-label="Jak to šlo">${R.map((r,j)=>`<button type="button" data-a="hod" data-j="${j}" style="--c:${BARVA[j]}" aria-pressed="false">${r}</button>`).join('')}</div>
+</div></article>`;
+const SKUP=STRANKY.map(s=>({s,v:VZORCE.filter(v=>v.q===s.id)})).filter(x=>x.v.length);
+$('#app').innerHTML=SKUP.map(({s,v})=>`<section id="${s.id}" data-q="${s.id}"><h2><span class="id ${s.id[0]}">${s.id}</span> <a href="uceni/${s.soubor}.html">${s.nazev}</a></h2><p class="pocty"></p>${v.map(karta).join('')}</section>`).join('');
+$('#ot').insertAdjacentHTML('beforeend',SKUP.map(({s,v})=>`<option value="${s.id}">${s.id} · ${s.nazev} (${v.length})</option>`).join(''));
+const bez=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const text=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+const nazvy=Object.fromEntries(STRANKY.map(s=>[s.id,s.nazev]));
+const K=VZORCE.map(v=>({v,el:document.getElementById(v.id),t:bez(text([v.id,nazvy[v.q],v.nazev,v.cti,v.kcemu,v.zmena,...v.sym.flat(),...v.m].join(' ')))}));
+const odkryta=k=>!k.el.querySelector('.odp').hidden;
+function odkryj(k,ano){k.el.querySelector('.odp').hidden=!ano;const b=k.el.querySelector('[data-a=odkryj]');b.textContent=ano?'Skrýt vysvětlení':'Odkrýt vysvětlení';b.setAttribute('aria-expanded',ano);b.nextElementSibling.hidden=ano}
+function znacka(k){const h=hodn(k.v.id);k.el.querySelector('.zn').innerHTML=k.v.id+(h===null?'':` · <b style="--r:${BARVA[h]}">${R[h]}</b>`);
+ k.el.querySelectorAll('.hodnot button').forEach((b,j)=>{b.classList.toggle('on',j===h);b.setAttribute('aria-pressed',j===h)})}
+// ---- filtr ----
+let F={o:'',q:'',s:'',slabe:false,hv:false};
+const videt=()=>K.filter(k=>!k.el.hidden);
+function filtruj(){const sl=bez(F.s).split(/\s+/).filter(Boolean),H=cti();
+ K.forEach(k=>{const v=k.v;k.el.hidden=!((!F.o||v.q[0]===F.o)&&(!F.q||v.q===F.q)&&(!F.hv||v.hv)&&(!F.slabe||H[v.id]===1||H[v.id]===2)&&sl.every(x=>k.t.includes(x)))});
+ document.querySelectorAll('#app section').forEach(s=>s.hidden=!s.querySelector('.v:not([hidden])'));
+ document.querySelectorAll('#obl button').forEach(b=>{const o=b.dataset.o===F.o;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});
+ [['#slabe','slabe'],['#hvezdy','hv']].forEach(([i,x])=>{$(i).classList.toggle('on',F[x]);$(i).setAttribute('aria-pressed',F[x])});
+ $('#ot').value=F.q;
+ const n=videt().length,j=F.o||F.q||F.s||F.hv;$('#nic').hidden=!!n;
+ if(!n)$('#nic').innerHTML=(F.slabe?`<p><b>Žádný slabý vzorec${j?' v tomhle výběru':''}.</b> Slabé jsou ty, které ohodnotíš Váhám nebo Nevím. Hodnocení je pod odkrytým vysvětlením.</p>`:'<p><b>Nic nenalezeno.</b> Zkus jiné slovo nebo zruš výběr.</p>')+'<p><button type="button" id="zrus">Zrušit výběr</button></p>';
+ stav()}
+function stav(){const H=cti(),p=l=>[0,1,2].map(j=>l.filter(v=>H[v.id]===j).length);
+ document.querySelectorAll('#app section').forEach(s=>{const l=VZORCE.filter(v=>v.q===s.dataset.q),[a,b,c]=p(l);s.querySelector('.pocty').textContent=tvar(l.length)+(a+b+c?` · Umím ${a} · Váhám ${b} · Nevím ${c}`:'')});
+ const l=videt(),[a,b,c]=p(l.map(k=>k.v));$('#stav').textContent=(ukladaSe?'':'Prohlížeč nedovolil ukládat! · ')+tvar(l.length)+` · Umím ${a} · Váhám ${b} · Nevím ${c}`;
+ $('#vse').textContent=l.length&&l.every(odkryta)?'Skrýt vše':'Odkrýt vše';$('#vse').disabled=!l.length}
+const nahoru=()=>{const y=$('#lista').offsetTop,t=$('#app').getBoundingClientRect().top+scrollY-$('#lista').offsetHeight-8;if(scrollY>t)scrollTo(0,t)};
+$('#obl').onclick=e=>{const b=e.target.closest('button');if(!b)return;F.o=b.dataset.o;if(F.q&&F.o&&F.q[0]!==F.o)F.q='';if(!F.o)F.q='';filtruj();nahoru()};
+$('#ot').onchange=e=>{F.q=e.target.value;if(F.q)F.o=F.q[0];filtruj();nahoru()};
+$('#hledej').oninput=e=>{F.s=e.target.value;filtruj();nahoru()};
+$('#slabe').onclick=()=>{F.slabe=!F.slabe;filtruj();nahoru()};
+$('#hvezdy').onclick=()=>{F.hv=!F.hv;filtruj();nahoru()};
+$('#vse').onclick=()=>{const l=videt(),ano=!l.every(odkryta);l.forEach(k=>odkryj(k,ano));stav();if(!ano)nahoru()};
+$('#nic').onclick=e=>{if(e.target.id!='zrus')return;F={o:'',q:'',s:'',slabe:false,hv:false};$('#hledej').value='';filtruj();$('#hledej').focus()};
+$('#app').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const k=K.find(k=>k.el.contains(b));
+ if(b.dataset.a=='odkryj'){odkryj(k,!odkryta(k));stav();return}
+ // druhé klepnutí na stejné hodnocení ho zruší; karta při „jen slabé“ zmizí až při dalším filtrování
+ const j=+b.dataset.j;zapis(k.v.id,hodn(k.v.id)===j?null:j);znacka(k);stav()};
+// hodnocení změněné v jiném panelu
+const obnov=()=>{K.forEach(znacka);stav()};
+addEventListener('storage',e=>{if(!e.key||e.key===KLIC)obnov()});addEventListener('pageshow',e=>{if(e.persisted)obnov()});
+// vzorce.html#B5 nebo #B5-3
+function skoc(){let i=decodeURIComponent(location.hash.slice(1));const el=/^[AB]\d+(-\d+)?$/.test(i)&&document.getElementById(i);if(!el)return;
+ if(el.hidden||el.closest('section').hidden){F={o:'',q:'',s:'',slabe:false,hv:false};$('#hledej').value='';filtruj()}el.scrollIntoView()}
+addEventListener('hashchange',skoc);
+K.forEach(znacka);filtruj();skoc();
+</script></body></html>
