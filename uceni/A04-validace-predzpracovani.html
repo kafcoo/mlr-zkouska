@@ -30,10 +30,10 @@ ol.oral{padding-left:22px}ol.oral li{margin:10px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0;margin:0}
 pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}code{font-size:.94em}
 @media(max-width:560px){.mem,.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}table{font-size:14.5px}th,td{padding:7px 6px}.card{padding:12px}}
-</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
 <p class="meta">MLR · oblast A (Vičar) · přednáška 2, snímky 3–11 a 28–40</p>
 <h1>Validace a předzpracování</h1>
-<p class="lead">Jak vypadá cesta od surových dat k modelu, kterému se dá věřit? Jak ho poctivě vyzkoušet a co udělat s daty, která mají díry, nesmysly a slova místo čísel?</p>
+<p class="lead">Jak vypadá cesta od surových dat k modelu, kterému se dá věřit? Jak ho poctivě vyzkoušet a co udělat s daty, která mají díry, nesmysly a slova místo čísel?</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html" target="_blank" rel="noopener">L2 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L2/L2-cs-f6b1efff77.html" target="_blank" rel="noopener">L2 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L2/L2-talk-cs-c0c03211e2.m4a" target="_blank" rel="noopener">L2 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 jsou o zkoušení modelu, části 4–7 o čištění dat. Od části 9 trénink na zkoušku.</p>
 <p class="toc"><a href="#s1">1 Příběh</a> · <a href="#s2">2 Postup a tři sady</a> · <a href="#s3">3 Hold-out a CV</a> · <a href="#s4">4 Škálování</a> · <a href="#s5">5 Chybějící hodnoty</a> · <a href="#s6">6 Odlehlé hodnoty</a> · <a href="#s7">7 Kategorie</a> · <a href="#s8">8 Poznej to</a> · <a href="#s9">9 Kresby</a> · <a href="#s10">10 Ústní odpověď</a> · <a href="#s11">11 Otázky</a></p>
 
@@ -48,19 +48,19 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <tr><td>obálka, kterou otevřu jen jednou na konci</td><td><b>testovací sada</b></td></tr>
 <tr><td>volby, které dělám já (kolik sousedů, které sloupce)</td><td><b>hyperparametry</b></td></tr></table></div>
 
-<h2 id="s2">2 · Postup a tři sady</h2>
+<h2 id="s2">2 · Postup a tři sady</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/supervised-learning-pipeline" target="_blank" rel="noopener">L2/4</a></p>
 <div class="card"><svg id="pipe" viewBox="0 0 520 330" role="img" aria-label="Šest kroků: cíl, rozdělení dat, předzpracování, trénování a ladění, vyhodnocení, finální test"></svg></div>
 <p>Šest kroků se v praxi opakuje v kole, jen <b>finální test proběhne jednou</b>. A pořadí 2 → 3 je důležité: <b>nejdřív rozděl, pak předzpracuj</b>. Jinak se informace z testu vloudí do tréninku (<b>data leakage</b>, únik informace; podrobně v A5).</p>
 <p>Krok 3 obvykle obsahuje: <b>čištění</b> (díry, odlehlé hodnoty, nejednotné kategorie), <b>škálování</b>, <b>kódování</b> kategorií a někdy <b>redukci počtu sloupců</b> (PCA nebo výběr příznaků, to jsou témata A6 a A7).</p>
 
-<h3>Proč zkoušet na datech, která model neviděl</h3>
+<h3>Proč zkoušet na datech, která model neviděl</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/supervised-learning-goal" target="_blank" rel="noopener">L2/7</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/evaluating-on-a-test-set" target="_blank" rel="noopener">L2/8</a></p>
 <p>Trénovací chybu jde stlačit skoro na nulu (stačí si data zapamatovat). Nás zajímá, jak se model splete na <b>budoucích</b> vzorcích. To číslo se jmenuje <b>populační riziko</b>:</p>
 <div class="f"><math><mi>R</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mi>𝔼</mi><mrow><mo>(</mo><mi mathvariant="bold">x</mi><mo>,</mo><mi>y</mi><mo>)</mo><mo>∼</mo><mi>P</mi></mrow></msub><mrow><mo>[</mo><mi>ℒ</mi><mo>(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>,</mo><mi>y</mi><mo>)</mo><mo>]</mo></mrow></math></div>
 <p>Čti: „průměrná chyba ℒ modelu f s parametry θ přes všechny vzorky, jaké kdy můžou přijít ze skutečného rozdělení dat P“. P neznáme, takže R(θ) <b>nejde spočítat</b>. Odhadujeme ho průměrem z konečné sady:</p>
 <div class="f" style="font-size:16px"><math><msub><mover><mi>R</mi><mo>^</mo></mover><mtext>test</mtext></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><msub><mi>n</mi><mtext>test</mtext></msub></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>n</mi><mtext>test</mtext></msub></munderover><mi>ℒ</mi><mo>(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo>(</mo><msub><mi mathvariant="bold">x</mi><mi>j</mi></msub><mo>)</mo><mo>,</mo><msub><mi>y</mi><mi>j</mi></msub><mo>)</mo><mo>≈</mo><mi>R</mi><mo>(</mo><mi>θ</mi><mo>)</mo></math></div>
 <p>Stříška = „odhad“. Stejný vzorec na trénovacích datech je <b>empirické riziko</b> R̂<sub>train</sub>. To model minimalizuje, ale jako odhad je <b>příliš optimistické</b>. Testovací odhad je nezkreslený, jen dokud se podle testu <b>nic nerozhoduje</b> a test pochází ze stejného rozdělení jako budoucí data.</p>
 
-<h3>Tři sady, tři role</h3>
+<h3>Tři sady, tři role</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/dataset-division" target="_blank" rel="noopener">L2/6</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/role-of-the-validation-set" target="_blank" rel="noopener">L2/11</a></p>
 <div class="card"><svg id="split" viewBox="0 0 520 170" role="img" aria-label="Data rozdělená na trénovací, validační a testovací část"></svg></div>
 <ul><li><b>Trénovací:</b> model se na ní učí (najde parametry).</li>
 <li><b>Validační:</b> ladím hyperparametry, vybírám příznaky, porovnávám modely. Smím se na ni dívat opakovaně.</li>
@@ -68,16 +68,16 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p>Poměry 70/15/15 nebo 60/20/20 jsou zvyk, ne zákon. Validační sada se ukrajuje z trénovací části, ne z testovací.</p>
 <p class="def"><b>Proč nestačí jen trénink a test?</b> Kdybych varianty vybíral podle testu, po každém „zkusím ještě jeden model“ se testu přizpůsobím a výsledek bude nadsazený. Test by tím přestal být „neviděný“.</p>
 
-<h3>Dvě optimalizace v sobě</h3>
+<h3>Dvě optimalizace v sobě</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/two-optimization-problems-in-supervised-learning" target="_blank" rel="noopener">L2/10</a></p>
 <div class="card"><svg id="nest" viewBox="0 0 520 240" role="img" aria-label="Vnitřní trénování uvnitř vnějšího výběru postupu"></svg></div>
 <div class="f"><math><msup><mi>θ</mi><mo>⋆</mo></msup><mo>=</mo><mi>arg</mi><munder><mi>min</mi><mi>θ</mi></munder><msub><mover><mi>R</mi><mo>^</mo></mover><mtext>train</mtext></msub><mo>(</mo><mi>θ</mi><mo>)</mo></math><br><math display="inline"><msup><mi>𝒫</mi><mo>⋆</mo></msup><mo>=</mo><mi>arg</mi><munder><mi>min</mi><mrow><mi>𝒫</mi><mo>∈</mo><mi>ℋ</mi></mrow></munder><msub><mover><mi>R</mi><mo>^</mo></mover><mtext>val</mtext></msub><mo>(</mo><mi>𝒫</mi><mo>)</mo></math></div>
 <p><b>Vnitřní:</b> trénování hledá parametry θ na trénovacích datech (má gradient). <b>Vnější:</b> já hledám nejlepší celý <b>postup</b> 𝒫 (předzpracování, příznaky, model, hyperparametry) z množiny kandidátů ℋ na validačních datech. Gradient tu není a jedno vyhodnocení znamená celé trénování, proto grid search, random search nebo Bayesovská optimalizace (A5).</p>
 <details class="ask"><summary>Zkus si: čím se hyperparametr liší od parametru?</summary><p>Parametr najde trénování (váhy). Hyperparametr trénování nikdy nevidí jako proměnnou, nastavuju ho zvenku a vybírám na validaci (k u k-NN, λ u ridge).</p></details>
 
 <h2 id="s3">3 · Hold-out a k-násobná cross-validace</h2>
-<h3>Hold-out: jedno rozdělení</h3>
+<h3>Hold-out: jedno rozdělení</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/hold-out-validation-single-split" target="_blank" rel="noopener">L2/31</a></p>
 <p>Data jednou rozdělím (třeba 70/15/15), trénuju na trénovací, ladím na validační, na konci změřím na testovací. <b>Plus:</b> rychlé a jednoduché, test zůstane čistý, na velkých datech stačí. <b>Minus:</b> výsledek závisí na tom, jaké lístky kam náhodou spadly, a u malých dat mi část chybí k trénování.</p>
-<h3>k-fold cross-validace: každý je jednou zkoušený</h3>
+<h3>k-fold cross-validace: každý je jednou zkoušený</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/cross-validation-k-fold" target="_blank" rel="noopener">L2/30</a></p>
 <p>Data rozdělím na <b>k přibližně stejných dílů</b> (foldů). V každém z k kol trénuju na k − 1 dílech a zkouším na zbylém. Výsledek je <b>průměr ± směrodatná odchylka</b> přes kola.</p>
 <div class="card"><svg id="cv" viewBox="0 0 520 330" role="img" aria-label="Schéma cross-validace s barevně vyznačenými třídami"></svg>
 <div class="ctl"><label>k <input type="range" id="k" min="2" max="10" value="5"><b id="kv">5</b></label><button id="strat">stratifikace: vypnuto</button><button id="shuf">Zamíchat</button></div>
@@ -96,12 +96,12 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p class="small">Spočítáno přímo v prohlížeči: dvě překrývající se třídy, klasifikátor 3-NN. Zkus přepnout na 1000 vzorků: obě hromádky se zúží.</p></div>
 <p>Data jsou tu pořád stejná, mění se jen to, kdo kam spadne. Ve Slides má u jejich dat hold-out asi <b>dvojnásobný rozptyl</b> proti 5-fold CV a při n = 100 se odhad hýbe o ±5 procentních bodů; přesná čísla závisí na datech a modelu. S pár sty vzorky se rozdíl mezi dvěma modely v takovém šumu ztratí, proto CV. Kompromis je opakovaný hold-out s různými zamícháními.</p>
 
-<h3>Stratifikace a skupiny</h3>
+<h3>Stratifikace a skupiny</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/best-practices-sampling-splits" target="_blank" rel="noopener">L2/28</a></p>
 <div class="card"><svg id="grp" viewBox="0 0 520 210" role="img" aria-label="Náhodné rozdělení rozdělí signály pacienta, skupinové je drží pohromadě"></svg></div>
 <ul><li><b>Stratifikace:</b> v každé části i foldu je <b>stejný poměr tříd</b> jako v celku.</li>
 <li><b>Skupiny</b> (pacient, přístroj, nemocnice): všechna data jedné skupiny patří <b>do jediné části</b>. Jinak model v testu pozná „svého“ pacienta, protože jeho signály jsou si hodně podobné, a výsledek je nadsazený.</li></ul>
 
-<h2 id="s4">4 · Škálování: všechno na srovnatelné měřítko</h2>
+<h2 id="s4">4 · Škálování: všechno na srovnatelné měřítko</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/scaling-normalization" target="_blank" rel="noopener">L2/34</a></p>
 <p>k-NN měří vzdálenosti. Když je výška v centimetrech (150–200) a „počet pokusů“ 1–3, rozhoduje skoro jen výška. Proto se sloupce přepočítají. Vždy s čísly <b>spočítanými z trénovací části</b>, a ta samá čísla se použijí na validaci i test.</p>
 <div class="scroll"><table><tr><th>Metoda</th><th>Vzorec</th><th>Kdy</th></tr>
 <tr><td><b>Standardizace</b> (z-score)</td><td><math><mi>x</mi><mo>′</mo><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></math></td><td>výchozí volba: lineární modely, SVM, PCA, sítě. Výsledek má průměr 0 a odchylku 1, tvar rozdělení zůstane.</td></tr>
@@ -116,7 +116,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p class="say" id="scsay" aria-live="polite"></p></div>
 <p class="def"><b>Stromy škálovat nepotřebují</b> (ptají se „je x větší než mez?“, a na tom monotónní přepočet nic nezmění). <b>k-NN, SVM, lineární a logistická regrese ano.</b></p>
 
-<h2 id="s5">5 · Chybějící hodnoty</h2>
+<h2 id="s5">5 · Chybějící hodnoty</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/missing-values-outliers-encodings" target="_blank" rel="noopener">L2/35</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/imputation-filling-the-missing-values" target="_blank" rel="noopener">L2/36</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/imputation-a-worked-table" target="_blank" rel="noopener">L2/37</a></p>
 <p><b>Imputace</b> = doplnění chybějící hodnoty. Tabulka osmi studentů ze Slides (— chybí):</p>
 <div class="card"><div class="scroll"><table id="imp"></table></div>
 <div class="ctl" id="impm"><button data-m="none" class="on">surová data</button><button data-m="mean">doplnit průměrem</button><button data-m="med">doplnit mediánem</button><button data-m="zero">body = 0</button></div>
@@ -131,12 +131,12 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p>Vlevo doplnění průměrem: všechny doplněné body leží v jedné vodorovné čáře, rozptyl se zmenší a vztah (korelace, „jak těsně spolu dvě veličiny jdou“, od −1 do 1) zeslábne. Ve Slides z 0,73 na 0,59. kNN imputace trend drží (0,79).</p>
 <p class="def"><b>Vše se počítá jen z trénovacích řádků</b> (průměr, sousedé, regrese) a stejně se použije na validaci a test.</p>
 
-<h2 id="s6">6 · Odlehlé hodnoty (outliery)</h2>
+<h2 id="s6">6 · Odlehlé hodnoty (outliery)</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/outliers-detection-and-handling" target="_blank" rel="noopener">L2/38</a></p>
 <p>Odlehlá hodnota leží daleko od ostatních. <b>Nemusí být chyba</b>: může to být ten zajímavý pacient. Jak ji najít:</p>
 <ul><li><b>z-score pravidlo:</b> |x − μ| &gt; 3σ, tedy dál než tři směrodatné odchylky od průměru.</li>
 <li><b>Tukeyho meze:</b> pod Q1 − 1,5·IQR nebo nad Q3 + 1,5·IQR.</li>
 <li>Pro víc sloupců najednou: isolation forest, local outlier factor (stačí jména).</li></ul>
-<h3>Proč z-score selže: maskování</h3>
+<h3>Proč z-score selže: maskování</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/outliers-a-worked-table" target="_blank" rel="noopener">L2/39</a></p>
 <p>Výšky osmi lidí, jedna je nesmysl. Táhni ji a sleduj, co dělá σ.</p>
 <div class="card"><svg id="box" viewBox="0 0 520 190" role="img" aria-label="Osm výšek, mez z-score a Tukeyho mez"></svg>
 <div class="ctl"><label>osmá výška <input type="range" id="h8" min="175" max="600" step="5" value="400"><b id="h8v">400</b></label></div>
@@ -148,7 +148,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <li><b>Winsorizace:</b> oříznout na mez nebo percentil. Řádek zůstane, jen už netáhne výsledek.</li>
 <li><b>Smazat</b> jen to, co je <b>nemožné</b> (výška 400 cm), a pravidlo stanovit na trénovací části.</li></ol>
 
-<h2 id="s7">7 · Kategorie: z města udělat číslo</h2>
+<h2 id="s7">7 · Kategorie: z města udělat číslo</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/encoding-categorical-features" target="_blank" rel="noopener">L2/40</a></p>
 <p><b>Nominální</b> příznak nemá pořadí (město, barva). <b>Ordinální</b> ho má (málo &lt; středně &lt; hodně).</p>
 <ul><li><b>One-hot:</b> pro každé město vlastní sloupec 0/1. Sloupce se sčítají do 1, takže u lineárních modelů jeden vypusť. Při stovkách kategorií sluč vzácné do „ostatní“.</li>
 <li><b>Ordinální kód:</b> jedno celé číslo. Jen když pořadí existuje. U měst by tvrdil, že Ostrava je „dvakrát Praha“, a model tomu uvěří.</li>
@@ -160,7 +160,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <div class="f"><math><mfrac><mrow><msub><mi>n</mi><mi>c</mi></msub><mspace width=".2em"/><msub><mover><mi>y</mi><mo>¯</mo></mover><mi>c</mi></msub><mo>+</mo><mi>m</mi><mspace width=".2em"/><mover><mi>y</mi><mo>¯</mo></mover></mrow><mrow><msub><mi>n</mi><mi>c</mi></msub><mo>+</mo><mi>m</mi></mrow></mfrac></math></div>
 <p class="small">n<sub>c</sub> = počet řádků kategorie, ȳ<sub>c</sub> = průměr y v ní, m = jako bych přidal m „průměrných“ studentů. Vzorec je z poznámek k přednášce.</p>
 
-<h3>Jak to přibližně vypadá v kódu</h3>
+<h3>Jak to přibližně vypadá v kódu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/preprocessing-1" target="_blank" rel="noopener">L2/33</a></p>
 <pre><code>pipe = make_pipeline(SimpleImputer(strategy="median"),   # doplň díry
                      StandardScaler(),                   # z-score
                      LogisticRegression())               # model

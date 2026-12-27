@@ -38,10 +38,10 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 .hat{position:relative;display:inline-block}.hat::before{content:"^";position:absolute;left:0;right:0;top:-.42em;text-align:center;line-height:1.6;font-weight:400}
 @media(max-width:560px){.fig{padding:12px 6px}.fig>:not(svg){margin-left:6px;margin-right:6px}main{padding-left:12px;padding-right:12px}}
 @media(max-width:560px){table{font-size:14px}th,td{padding:6px 7px}}
-</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
 <p class="meta">MLR · oblast B (Chmelík) · přednáška 11, snímky 3–9 a 37–39; přednáška 12, snímky 31–44; přednáška 5, snímky 6–8</p>
 <h1>Tokenizace, embeddingy a trénování LLM</h1>
-<p class="lead">Jak se z obyčejného textu stane model, který odpovídá na otázky? Rozsekat text na kousky, dát kouskům místo na mapě, naučit se hádat další kousek a nakonec se naučit slušně odpovídat.</p>
+<p class="lead">Jak se z obyčejného textu stane model, který odpovídá na otázky? Rozsekat text na kousky, dát kouskům místo na mapě, naučit se hádat další kousek a nakonec se naučit slušně odpovídat.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html" target="_blank" rel="noopener">L11 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L11/L11-cs-6d05181fbe.html" target="_blank" rel="noopener">L11 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L11/L11-talk-cs-5cda034476.m4a" target="_blank" rel="noopener">L11 podcast česky ↓</a> <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html" target="_blank" rel="noopener">L12 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L12/L12-cs-72303083f4.html" target="_blank" rel="noopener">L12 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L12/L12-talk-cs-6e7206709d.m4a" target="_blank" rel="noopener">L12 podcast česky ↓</a> <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html" target="_blank" rel="noopener">L5 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L5/L5-cs-df7d97ac64.html" target="_blank" rel="noopener">L5 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L5/L5-talk-cs-63faca33dd.m4a" target="_blank" rel="noopener">L5 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 popořadě, v klidu. Vzorce a počítání rukou jsou v části 4. Části 5–8 jsou trénink na zkoušku. Co se děje uvnitř sítě (attention), je na stránce B11. Slovo „koruna“ nás provází na obou.</p>
 
 <h2>1 · Příběh: praktikant, který neumí česky</h2>
@@ -59,48 +59,48 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p class="small">Kde příběh přestává platit: praktikant by časem začal rozumět. O modelu to tvrdit nemůžeme. Víme jen, že umí věrohodně pokračovat v textu a že z toho vznikly i schopnosti, které užitečně řeší úlohy.</p>
 
 <h2>2 · Pojmy jeden po druhém</h2>
-<h3>Tokenizace: na jaké kousky stříhat</h3>
+<h3>Tokenizace: na jaké kousky stříhat</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/tokenization-from-words-to-numbers" target="_blank" rel="noopener">L11/4</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/tokens-and-the-context-window" target="_blank" rel="noopener">L5/8</a></p>
 <p>Síť násobí čísla, takže se text musí převést na čísla. Jak velké mají být kousky?</p>
 <ul><li><b>Celá slova?</b> Oxfordský slovník jich má 171 476 a stejně přijde nové slovo nebo překlep, který v něm není.</li><li><b>Jednotlivá písmena?</b> Stačí jich pár, ale věta je pak strašně dlouhá.</li><li><b>Něco mezi: časté skupiny písmen.</b> To se používá.</li></ul>
 <div class="card fig"><svg id="p2" viewBox="0 0 460 170" role="img" aria-label="Věta Koruna stromu roste rozdělená na tokeny s čísly"></svg></div>
 <p><b>Token = kousek textu:</b> slovo, část slova, číslo nebo čárka. <b>Tokenizace</b> = rozsekání textu na tokeny a převod každého na číslo podle <b>slovníku</b> 𝒱. Číslo je jen pořadí ve slovníku, samo nic neznamená.</p>
 
-<h3>BPE: jak se slovník vytvoří</h3>
+<h3>BPE: jak se slovník vytvoří</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/byte-pair-encoding-by-hand" target="_blank" rel="noopener">L11/5</a></p>
 <p><b>Byte-pair encoding</b> (BPE) si kousky najde samo. Dělá pořád dokola tohle:</p>
 <ol><li>Začni od jednotlivých písmen (znak _ značí konec slova).</li><li>Spočítej, která <b>dvojice sousedů</b> se vyskytuje nejčastěji.</li><li>Slep ji do jednoho nového kousku. A znovu.</li></ol>
 <p>Když se ve slovech strom, roste a list pořád opakuje „s“ a „t“ vedle sebe, vznikne kousek „st“. Později třeba „rost“.</p>
 <p><b>BPE neskládá podle gramatiky, ale podle četnosti.</b> A nikdy nenarazí na slovo, které by neumělo zapsat, protože jednotlivá písmena ve slovníku zůstanou.</p>
 
-<h3>Embedding: místo na nástěnce</h3>
+<h3>Embedding: místo na nástěnce</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/why-one-hot-is-not-enough" target="_blank" rel="noopener">L11/6</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/embedding-the-definition" target="_blank" rel="noopener">L11/7</a></p>
 <p>Token má číslo, třeba koruna = 1 a banka = 2. Neznamená to, že jsou si podobné. Kdybych místo čísla dal vektor samých nul s jedinou jedničkou (<b>one-hot</b>), bude každé slovo od každého <b>stejně daleko</b>. Pes by byl kočce stejně vzdálený jako knihovně.</p>
 <p>Proto dostane každý token stovky až tisíce čísel, kterým říkáme <b>embedding</b>. Je to jeho místo na nástěnce.</p>
 <div class="card fig"><svg id="p3" viewBox="0 0 460 220" role="img" aria-label="Vlevo one-hot, kde je vše stejně daleko, vpravo embedding se shluky"></svg></div>
 <p><b>Embedding = převod tokenu na vektor tak, aby podobné tokeny ležely blízko sebe.</b> V počítači je to obyčejná tabulka, řádek na token.</p>
 
-<h3>Word2Vec: podobnost podle sousedů</h3>
+<h3>Word2Vec: podobnost podle sousedů</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/word2vec-how-embeddings-are-learned" target="_blank" rel="noopener">L11/9</a></p>
 <p>Kdo praktikantovi řekl, že „banka“ a „mince“ patří k sobě? Nikdo. Všiml si, že mívají <b>stejné sousedy</b>.</p>
 <p><b>Word2Vec</b> (2013) je malá síť s jedním úkolem. Varianta <b>Skip-Gram</b>: dám ti slovo, uhodni jeho sousedy. Varianta <b>CBOW</b>: dám ti sousedy, uhodni slovo. Na hádání samotném nezáleží. Aby hádala dobře, musí síť dát slovům se stejnými sousedy podobné vektory. A ty chceme.</p>
 <p>Učitel tu není potřeba, správnou odpověď obsahuje sám text. Tomu se říká <b>self-supervised</b> učení (samo si dělá zadání).</p>
 <p>Slabina: slovo „koruna“ dostane jedno místo pro krále, peníze i strom. Embedding je <b>statický</b>, nevidí větu. To pak opraví attention (B11).</p>
 
-<h3>Předtrénování: hádej další token</h3>
+<h3>Předtrénování: hádej další token</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/pre-training-a-document-completer" target="_blank" rel="noopener">L12/33</a></p>
 <div class="card fig"><svg id="p4" viewBox="0 0 460 190" role="img" aria-label="Koruna stromu a tabulka pravděpodobností dalšího slova"></svg></div>
 <p>Model čte biliony tokenů a u každého hádá, co následuje. Když dal správnému tokenu malou pravděpodobnost, upraví si váhy. Vznikne <b>doplňovač dokumentů</b>, ne asistent. Na otázku „Jaké je hlavní město Francie?“ může pokračovat „Jaké je hlavní město Německa?“, protože takhle vypadají kvízy.</p>
 <p><b>Předtrénování = učení předpovědi dalšího tokenu na obrovském množství textu.</b> Tady vznikají znalosti.</p>
 
-<h3>Z doplňovače asistentem</h3>
+<h3>Z doplňovače asistentem</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/instruction-tuning-and-the-chat-template" target="_blank" rel="noopener">L12/36</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/rewards-that-can-be-checked-thinking-models" target="_blank" rel="noopener">L12/39</a></p>
 <div class="card fig"><svg id="p5" viewBox="0 0 460 250" role="img" aria-label="Tři fáze trénování: předtrénování, instruction tuning, preference"></svg></div>
 <ul><li><b>Instruction tuning (SFT):</b> stejné učení, jen na ukázkách „otázka a dobrá odpověď“. Stačí tisíce až statisíce. Model se učí hlavně <b>formu</b>: odpovídat, a taky včas skončit.</li>
 <li><b>Učení z preferencí (RLHF):</b> člověk porovná dvě odpovědi. Vybrat lepší je snazší než napsat dokonalou. Podle toho se naučí hodnotitel (<b>reward model</b>) a asistent se posouvá k odpovědím, které mají vysoké hodnocení.</li>
 <li><b>Odměny, které jdou ověřit:</b> u matematiky a programů netřeba člověka, výsledek sedí, nebo ne. Tak vznikly modely, které před odpovědí dlouho „přemýšlejí“.</li></ul>
 <p>Tvůj chat už model neučí. Opravu vidí jen do konce konverzace.</p>
 
-<h3>Volba dalšího tokenu: teplota</h3>
+<h3>Volba dalšího tokenu: teplota</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/choosing-the-next-token-temperature-and-top-p" target="_blank" rel="noopener">L12/34</a></p>
 <p>Síť dá jen pravděpodobnosti. Kdo vybere? <b>Losuje se.</b> Teplota určuje, jak odvážně:</p>
 <ul><li><b>nízká teplota:</b> skoro vždycky vyhraje nejpravděpodobnější slovo, text je jistý a nudný,</li><li><b>vysoká teplota:</b> šanci dostanou i slabší slova, text je pestřejší a častěji ujede.</li></ul>
 <p><b>Top-p</b> navíc uřízne chvost: nechá jen nejlepší tokeny, které dohromady dají třeba 90 %, a losuje z nich.</p>
 
-<h3>Proč modely halucinují</h3>
+<h3>Proč modely halucinují</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/why-language-models-hallucinate" target="_blank" rel="noopener">L12/44</a></p>
 <p><b>Halucinace</b> = tvrzení, které zní jistě, ale není pravdivé. Praktikant se naučil psát, co <b>zní věrohodně</b>, ne co je pravda. Dva důvody:</p>
 <ul><li>Fakt, který byl v knihách <b>jednou</b> (narozeniny neznámého člověka), nejde spolehlivě odlišit od pěkně znějícího výmyslu.</li><li>Test, kde je za špatnou odpověď 0 a za „nevím“ taky 0, učí <b>tipovat</b>.</li></ul>
 
@@ -122,13 +122,13 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <ol><li>Na začátku je vše na hromádce uprostřed, čísla jsou náhodná.</li><li>Klikni na <b>Trénuj</b>. Vzniknou tři shluky.</li><li>Najdi <b>korunu</b>. Zůstane blízko středu a k žádné skupině se nepřidá naplno, protože má sousedy ze všech tří. K některé může mít o něco blíž.</li><li>Dej <b>Jiný náhodný začátek</b> a trénuj znovu. Mapa bude jinak natočená, ale shluky budou stejné. Záleží jen na vzájemných vzdálenostech.</li></ol>
 <div class="card fig"><div class="ctl"><button id="wt">Trénuj</button><button id="wr">Jiný náhodný začátek</button><span class="small" id="wi"></span></div><svg id="w2" viewBox="0 0 460 330" role="img" aria-label="Mapa slov, která se učí ze sousedů"></svg><p class="say" id="wsay" aria-live="polite"></p></div>
 
-<h3>Ukázka C: teplota a top-p</h3>
+<h3>Ukázka C: teplota a top-p</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/playground-sampling-temperature" target="_blank" rel="noopener">L12/35</a></p>
 <p>Věta zní <b>„Koruna stromu …“</b>. Síť dala pěti slovům syrová čísla (logity) 2; 1; 0,5; 0; −1.</p>
 <ol><li>Teplota <b>0,5</b> a „Losuj 20×“. Skoro samé „roste“.</li><li>Teplota <b>2</b>. Občas padne „zdražuje“: plynulá věta, ale o jiné koruně.</li><li>Teplota 1 a top-p <b>0,9</b>. „Zdražuje“ zmizí úplně.</li></ol>
 <div class="card fig"><div class="ctl"><label>Teplota τ <input type="range" id="tt" min="0.1" max="3" step="0.1" value="1"><b id="ttv"></b></label><label>Top-p <input type="range" id="tp" min="0.5" max="1" step="0.05" value="1"><b id="tpv"></b></label><button id="td">Losuj 20×</button></div><svg id="tb" viewBox="0 0 460 200" role="img" aria-label="Pravděpodobnosti pěti slov"></svg><p class="say" id="tsay" aria-live="polite"></p></div>
 
 <h2>4 · Vzorce po kouscích</h2>
-<h3>BPE rukou</h3>
+<h3>BPE rukou</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/byte-pair-encoding-by-hand" target="_blank" rel="noopener">L11/5</a></p>
 <p>Text: koruna, strom, roste, rostou, rostl, list. Rozepsáno na znaky a konce slov je to 37 kousků a 13 různých znaků.</p>
 <div class="scroll"><table><tr><th>Krok</th><th>Nejčastější dvojice</th><th>Kde je</th><th class="num">Kolikrát</th><th class="num">Druhá nejčastější</th><th class="num">Slovník</th><th class="num">Kousků v textu</th></tr>
 <tr><td>start</td><td>–</td><td></td><td class="num">–</td><td class="num">–</td><td class="num">13</td><td class="num">37</td></tr>
@@ -138,7 +138,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p>Každý krok přidá do slovníku jeden kousek a zkrátí text přesně o tolik, kolikrát dvojice byla: 37 − 5 = 32, 32 − 4 = 28, 28 − 3 = 25. Nové slovo <b>starosta</b> se zapíše jako st · a · rost · a · _.</p>
 <p>Počet slepení si volím. Málo = krátké kousky a dlouhé texty. Hodně = velký slovník a velká tabulka embeddingů. Původní transformer měl asi 37 000 tokenů, GPT-2 má 50&nbsp;257 a Llama&nbsp;3 má 128&nbsp;000.</p>
 
-<h3>One-hot a embedding</h3>
+<h3>One-hot a embedding</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/why-one-hot-is-not-enough" target="_blank" rel="noopener">L11/6</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/embedding-the-definition" target="_blank" rel="noopener">L11/7</a></p>
 <div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>U praktikanta</th></tr>
 <tr><td>𝒱, |𝒱|</td><td>„slovník, velikost slovníku“</td><td>všechny očíslované kousky, jejich počet</td></tr>
 <tr><td>d</td><td>„dé“</td><td>kolika čísly popíšu místo na nástěnce</td></tr>
@@ -150,7 +150,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p>One-hot krát tabulka E = jeden řádek tabulky. Proto se ve skutečnosti nic nenásobí, jen se řádek vyhledá. V PyTorchi to je <code>nn.Embedding(|V|, d)</code>.</p>
 <p>Skip-Gram má dvě tabulky. W<sub>in</sub> vybere řádek slova (to je hledaný embedding), W<sub>out</sub> z něj udělá skóre pro všechna slova a softmax řekne, které bude soused. Mezi nimi není aktivace. Ztráta je cross-entropy. Na začátku síť tipuje naslepo a ztráta je ln |𝒱|, v naší ukázce ln 13 = 2,56.</p>
 
-<h3>Předtrénování: ztráta</h3>
+<h3>Předtrénování: ztráta</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/pre-training-a-document-completer" target="_blank" rel="noopener">L12/33</a></p>
 <div class="card f"><p>ℒ(θ) = − <span class="fr"><span>1</span><span>n</span></span> Σ<sub>k</sub> log p<sub>θ</sub>(t<sub>k</sub> | t<sub>1</sub>, …, t<sub>k−1</sub>)</p></div>
 <div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>U praktikanta</th></tr>
 <tr><td>t<sub>k</sub></td><td>„k-tý token“</td><td>kousek, který právě hádá</td></tr>
@@ -162,28 +162,28 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p>Odkud se ty pravděpodobnosti vezmou: poslední vektor sítě <b>r</b> projde lineární vrstvou a softmaxem, ŷ = softmax(<b>r</b>W + <b>b</b>). Matice W má rozměr d × |𝒱|, u původního transformeru 512 × 37 000, tedy zase 18,9 milionu vah. Proto se často použije tatáž tabulka jako pro embedding.</p>
 <p class="small"><b>Kolik to stojí:</b> přibližně 6 × parametry × tokeny operací (2 na průchod tam, 4 zpátky). Llama 3.1 405B: 6 · 405 · 10⁹ · 15,6 · 10¹² = 3,8 · 10²⁵.</p>
 
-<h3>Teplota a top-p</h3>
+<h3>Teplota a top-p</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/choosing-the-next-token-temperature-and-top-p" target="_blank" rel="noopener">L12/34</a></p>
 <div class="card f"><p>p<sub>i</sub> = <span class="fr"><span>e<sup>z<sub>i</sub>/τ</sup></span><span>Σ<sub>j</sub> e<sup>z<sub>j</sub>/τ</sup></span></span></p></div>
 <p>z<sub>i</sub> jsou logity, τ (tau) je teplota. Je to softmax, jen se všechny logity předem vydělí τ. Malé τ rozdíly zvětší, velké je smaže.</p>
 <div class="scroll"><table><tr><th>τ</th><th class="num">roste</th><th class="num">kvete</th><th class="num">usychá</th><th class="num">šumí</th><th class="num">zdražuje</th></tr><tr><td>0,5</td><td class="num">0,829</td><td class="num">0,112</td><td class="num">0,041</td><td class="num">0,015</td><td class="num">0,002</td></tr><tr><td>1</td><td class="num">0,563</td><td class="num">0,207</td><td class="num">0,126</td><td class="num">0,076</td><td class="num">0,028</td></tr><tr><td>2</td><td class="num">0,375</td><td class="num">0,227</td><td class="num">0,177</td><td class="num">0,138</td><td class="num">0,084</td></tr></table></div>
 <p>Pro τ = 1: e² = 7,39; e¹ = 2,72; e<sup>0,5</sup> = 1,65; e⁰ = 1; e⁻¹ = 0,37. Součet 13,12. Slovo roste má 7,39 / 13,12 = 0,563.</p>
 <p><b>Top-p = 0,9:</b> přičítám od největšího: 0,563 → 0,770 → 0,896 → 0,972. Teprve čtvrtý překročil 0,9, takže zůstanou <b>čtyři</b> slova a „zdražuje“ se nikdy nevylosuje.</p>
 
-<h3>Instruction tuning: počítá se jen odpověď</h3>
+<h3>Instruction tuning: počítá se jen odpověď</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/instruction-tuning-and-the-chat-template" target="_blank" rel="noopener">L12/36</a></p>
 <div class="card f"><p>ℒ<sub>SFT</sub> = − Σ<sub>k ∈ odpověď</sub> log p<sub>θ</sub>(t<sub>k</sub> | t<sub>1</sub>, …, t<sub>k−1</sub>)</p></div>
 <p>Stejná ztráta, jen se sčítá přes tokeny odpovědi (k ∈ odpověď čti „k patří do odpovědi“). Konverzace je jeden dlouhý text se značkami:</p>
 <p id="chat"></p>
 <p>Šedé tokeny model čte, ale není za ně hodnocený, protože se nemá učit psát otázky za uživatele. Token <b>konec</b> hodnocený je: model se musí naučit přestat.</p>
 
-<h3>Preference: která odpověď je lepší</h3>
+<h3>Preference: která odpověď je lepší</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/learning-from-preferences-a-logistic-regression" target="_blank" rel="noopener">L12/37</a></p>
 <div class="card f"><p>P(A je lepší) = σ(r<sub>A</sub> − r<sub>B</sub>), &nbsp;&nbsp; ℒ = −log σ(r<sub>A</sub> − r<sub>B</sub>)</p></div>
 <p>r je známka od reward modelu, σ (sigma) je sigmoid, který z rozdílu udělá číslo mezi 0 a 1. Příklad: r<sub>A</sub> = 2, r<sub>B</sub> = 1. σ(1) = <b>0,731</b>, ztráta −ln 0,731 = <b>0,313</b>. Je to logistická regrese (otázka A10) na rozdílu dvou známek.</p>
 <p>Asistent se pak posouvá k vysokým známkám, ale je <b>na vodítku</b>: nesmí se moc vzdálit od modelu po instruction tuningu. Jinak by našel skulinu, která se líbí hodnotiteli, a ne lidem (<b>reward hacking</b>).</p>
 <p><b>DPO</b> (direct preference optimization) hodnotitele vynechá a stejnou logistickou ztrátu použije rovnou na asistenta: zvyš pravděpodobnost lepší odpovědi a sniž horší.</p>
-<details><summary>Navíc: vzorec DPO a příklad</summary><p>ℒ<sub>DPO</sub> = −log σ( β[ (ℓ<sub>w</sub><sup>θ</sup> − ℓ<sub>w</sub><sup>ref</sup>) − (ℓ<sub>l</sub><sup>θ</sup> − ℓ<sub>l</sub><sup>ref</sup>) ] )</p><p>ℓ je logaritmus pravděpodobnosti celé odpovědi, w (winner) ta lepší, l (loser) ta horší, ref je zmrazený model před učením a β síla vodítka. Na začátku je model stejný jako ref, takže v závorce je 0 a ztráta ln 2 = 0,693. Když lepší odpověď vzroste z −12 na −10 a horší klesne z −10 na −14, je v závorce 2 + 4 = 6. S β = 0,1 vyjde −log σ(0,6) = 0,437.</p></details>
-<details><summary>Navíc: odměny, které jdou ověřit (GRPO)</summary><p>Model napíše 8 řešení příkladu a 3 jsou správně. Odměny jsou 1 a 0, průměr 0,375, směrodatná odchylka 0,484. Každou odměnu převedu na z-skóre: správné (1 − 0,375) / 0,484 = +1,29, špatné −0,77. Řešení s kladným skóre se posílí, se záporným oslabí.</p></details>
+<details><summary>Navíc: vzorec DPO a příklad</summary><p>ℒ<sub>DPO</sub> = −log σ( β[ (ℓ<sub>w</sub><sup>θ</sup> − ℓ<sub>w</sub><sup>ref</sup>) − (ℓ<sub>l</sub><sup>θ</sup> − ℓ<sub>l</sub><sup>ref</sup>) ] )</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/dpo-by-hand" target="_blank" rel="noopener">L12/38</a></p><p>ℓ je logaritmus pravděpodobnosti celé odpovědi, w (winner) ta lepší, l (loser) ta horší, ref je zmrazený model před učením a β síla vodítka. Na začátku je model stejný jako ref, takže v závorce je 0 a ztráta ln 2 = 0,693. Když lepší odpověď vzroste z −12 na −10 a horší klesne z −10 na −14, je v závorce 2 + 4 = 6. S β = 0,1 vyjde −log σ(0,6) = 0,437.</p></details>
+<details><summary>Navíc: odměny, které jdou ověřit (GRPO)</summary><p>Model napíše 8 řešení příkladu a 3 jsou správně. Odměny jsou 1 a 0, průměr 0,375, směrodatná odchylka 0,484. Každou odměnu převedu na z-skóre: správné (1 − 0,375) / 0,484 = +1,29, špatné −0,77. Řešení s kladným skóre se posílí, se záporným oslabí.</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/rewards-that-can-be-checked-thinking-models" target="_blank" rel="noopener">L12/39</a></p></details>
 
-<h3>Halucinace na číslech</h3>
+<h3>Halucinace na číslech</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/why-language-models-hallucinate" target="_blank" rel="noopener">L12/44</a></p>
 <p>Model si je jistý na 30 %. Má tipovat, nebo říct „nevím“?</p>
 <div class="scroll"><table><tr><th>Známkování</th><th class="num">Tip</th><th class="num">„Nevím“</th><th>Co se vyplatí</th></tr><tr><td>správně 1, špatně 0</td><td class="num">0,3</td><td class="num">0</td><td>tipovat vždycky</td></tr><tr><td>správně 1, špatně −1</td><td class="num">0,3 − 0,7 = −0,4</td><td class="num">0</td><td>přiznat, že nevím</td></tr></table></div>
 
@@ -194,10 +194,10 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <tr><td><b>3 · preference (RLHF, DPO)</b></td><td>dvojice odpovědí, člověk vybral lepší</td><td>−log σ(r<sub>A</sub> − r<sub>B</sub>), pak se zvyšuje odměna</td><td>chová se užitečně</td></tr>
 <tr><td><b>4 · ověřitelné odměny</b></td><td>matematika, programy s testy</td><td>zvyšuje se podíl správných</td><td>„přemýšlí“, než odpoví</td></tr></table></div>
 <p>Kolik znamená chování: lidé dávali přednost doučenému modelu InstructGPT s 1,3 miliardy parametrů před GPT-3 se 175 miliardami.</p>
-<h3>Jak model píše</h3>
+<h3>Jak model píše</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/generation-step-by-step" target="_blank" rel="noopener">L11/37</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/two-ways-to-generate" target="_blank" rel="noopener">L12/32</a></p>
 <p>Předpověz další token → vylosuj → připoj → znovu. Jeden průchod sítí na jeden token, proto chat odpověď „vypisuje“. Při učení se naopak všechny pozice počítají naráz, protože správný text je známý (víc v B11, decoder).</p>
 <p><b>Kontextové okno</b> = kolik tokenů model přečte najednou. Počítá se do něj všechno: tvoje zpráva, soubory i předchozí konverzace.</p>
-<h3>Když mi model nestačí</h3>
+<h3>Když mi model nestačí</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/adapting-a-model-yourself-lora" target="_blank" rel="noopener">L12/42</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/knowledge-or-behaviour-retrieval-or-fine-tuning" target="_blank" rel="noopener">L12/43</a></p>
 <ul><li><b>Chybí mu znalost?</b> Vyhledávání (<b>RAG</b>, retrieval-augmented generation): dokumenty rozdělím, každému kousku spočítám embedding, najdu nejbližší k otázce a vložím je do kontextu.</li>
 <li><b>Vadí mi chování nebo formát?</b> Doučení (fine-tuning), úsporně přes <b>LoRA</b>: původní matici W zmrazím a učím jen malý přídavek BA. U matice 512 × 512 s hodností 8 je to 8 · (512 + 512) = 8 192 vah místo 262 144, tedy 3,1 %.</li>
 <li><b>Chci menší model?</b> <b>Destilace</b>: malý žák se učí napodobovat odpovědi velkého učitele, nebo rovnou celé jeho rozdělení pravděpodobností při vyšší teplotě. Z něj pozná i to, které špatné tokeny byly „skoro správně“. Rozdíl obou rozdělení měří KL divergence (0 = stejné).</li>

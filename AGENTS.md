@@ -26,6 +26,12 @@ Statický web bez buildu. `index.html` je rozcestník, `uceni/<ID>-<nazev>.html`
 - Jeden soubor na stránku, bez externích zdrojů, světlý i tmavý motiv, vzorce v MathML nebo HTML, barvy a CSS podle vzoru.
 - Hodnocení se ukládá do `localStorage` pod klíčem `mlr-<písmeno><dvě číslice>` jako `{index otázky: 0|1|2}` (Umím, Váhám, Nevím). Rozcestník ho čte, formát neměnit.
 
+## Pomocné stránky a nástroje
+
+- Stránky v kořeni (`zkouska.html` a další) mají společný vzhled v `pomucky.css` a čtou `data/stranky.js`: otázky, osnovy a kresby vytažené z `uceni/`. Po změně těchto částí stránky spusť `node nastroje/vytahni-data.mjs` (potřebuje Chromium od Playwrightu), soubor ručně neupravuj.
+- Odkazy na snímky („Na snímcích: L7/6“) vkládá `nastroje/prokliky.py` podle `nastroje/prokliky.json`. Ručně je do stránek nepiš, skript by je smazal.
+- Vlastní data pomocných stránek jsou v `localStorage` pod `mlr-x-…`.
+
 ## Kontrola před nahráním
 
 1. Každý číselný příklad přepočítat skriptem, simulaci ověřit jinou cestou.

@@ -40,10 +40,10 @@ input[type=number]{font:inherit;width:70px;padding:5px 7px;border:1px solid var(
 select{font:inherit;font-size:15px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 @media(max-width:560px){td,th{padding:6px 5px}table{font-size:14.5px}.formula{font-size:16px}}
-</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
 <p class="meta">MLR · oblast B (Chmelík) · přednáška 8, snímky 3–41</p>
 <h1>Konvoluční sítě (CNN)</h1>
-<p class="lead">Jak má počítač poznat, co je na obrázku, a neutopit se přitom v milionech čísel? Odpověď: dívá se přes malé okénko a to samé okénko posouvá po celém obrázku. Celé téma je o tom, co se s okénkem dá dělat.</p>
+<p class="lead">Jak má počítač poznat, co je na obrázku, a neutopit se přitom v milionech čísel? Odpověď: dívá se přes malé okénko a to samé okénko posouvá po celém obrázku. Celé téma je o tom, co se s okénkem dá dělat.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html" target="_blank" rel="noopener">L8 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L8/L8-cs-ee6f736d6c.html" target="_blank" rel="noopener">L8 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L8/L8-talk-cs-4ddf0b9041.m4a" target="_blank" rel="noopener">L8 podcast česky ↓</a> <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html" target="_blank" rel="noopener">L9 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L9/L9-cs-cddc81ec23.html" target="_blank" rel="noopener">L9 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L9/L9-talk-cs-92358d852c.m4a" target="_blank" rel="noopener">L9 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak číst: části 1 a 2 popořadě, bez vzorců. V části 3 si s okénkem pohraješ, vzorce přijdou až v části 4. Části 5–9 jsou trénink na zkoušku.</p>
 
 <div class="card terms"><p style="margin:0"><b>Než začneš: pět slov, která budou potřeba</b></p>
@@ -76,7 +76,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 
 <h2 id="s2">2 · Pojmy po jednom</h2>
 
-<h3 id="s21">2.1 Proč ne plně propojená síť</h3>
+<h3 id="s21">2.1 Proč ne plně propojená síť</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/ann-fully-connected" target="_blank" rel="noopener">L8/9</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/cnn-local-connections-and-shared-weights" target="_blank" rel="noopener">L8/10</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/counting-the-weights" target="_blank" rel="noopener">L8/12</a></p>
 <p>Obyčejná síť z otázky B4 spojí <b>každý pixel s každým neuronem</b>. U obrázku to nefunguje ze dvou důvodů.</p>
 <div class="card"><div class="fig2"><svg id="fc" viewBox="0 0 320 250" role="img" aria-label="Plně propojená vrstva: čáry z každého pixelu"></svg><svg id="cnv" viewBox="0 0 320 250" role="img" aria-label="Konvoluce: čáry jen z okénka 3 na 3"></svg></div>
 <p class="small">Vlevo: každý neuron dostane čáru ze všech pixelů. Vpravo: neuron vidí jen okénko 3 × 3 a sousední neuron používá stejná čísla na jiném místě.</p></div>
@@ -89,7 +89,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <details class="ask"><summary>Zkus si: kolik vah má jeden plně propojený neuron na černobílý obrázek 100 × 100?</summary><p>10 000, jednu na každý pixel (plus bias).</p></details>
 <details class="ask"><summary>Zkus si: kolik vah má jeden filtr 5 × 5 na barevném obrázku?</summary><p>5 · 5 · 3 = 75, plus 1 bias.</p></details>
 
-<h3 id="s22">2.2 Konvoluce spočítaná ručně</h3>
+<h3 id="s22">2.2 Konvoluce spočítaná ručně</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/convolutional-layer-one-output-value" target="_blank" rel="noopener">L8/16</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/convolution-worked-out" target="_blank" rel="noopener">L8/17</a></p>
 <p>Tady je příklad přímo z přednášky. Vstup 5 × 5, filtr 3 × 3 „svislá hrana“. Oranžový rámeček je první pozice okénka.</p>
 <div class="card"><svg id="man" class="fig" viewBox="0 0 420 210" style="max-width:660px" role="img" aria-label="Vstup 5 na 5, filtr 3 na 3 a výstup 3 na 3"></svg></div>
 <p>Vynásob políčko s políčkem a sečti. Protože filtr má vlevo +1, uprostřed 0 a vpravo −1, stačí <b>levý sloupec okénka minus pravý sloupec</b>:</p>
@@ -100,7 +100,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <details class="ask"><summary>Zkus si: kolik vyjde druhé políčko první řady?</summary><p>Levý sloupec (0 + 5 + 7) = 12, pravý (2 + 9 + 5) = 16, výsledek 12 − 16 = −4.</p></details>
 <details class="ask"><summary>Zkus si: proč je to vlastně neuron?</summary><p>Je to pořád „váhy krát vstupy, sečíst, přičíst bias“. Jen se vstupem je malé okénko a váhy se sdílejí mezi všemi pozicemi.</p></details>
 
-<h3 id="s23">2.3 Aktivační mapa: kde filtr něco našel</h3>
+<h3 id="s23">2.3 Aktivační mapa: kde filtr něco našel</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/convolutional-layer-the-activation-map" target="_blank" rel="noopener">L8/18</a></p>
 <p>Všechna skóre jednoho filtru, každé na svém místě, tvoří nový „obrázek“. Níž je vstup s tvarem L a mapa filtru „svislá hrana“. Vpravo je totéž L posunuté o 2 řádky dolů a 3 sloupce doprava.</p>
 <div class="card"><div class="fig2"><svg id="eq1" viewBox="0 0 300 300" role="img" aria-label="Vstup s tvarem L a jeho aktivační mapa"></svg><svg id="eq2" viewBox="0 0 300 300" role="img" aria-label="Posunutý vstup a posunutá mapa"></svg></div>
 <p class="small">Modrá = kladné skóre, oranžová = záporné. Pruhy leží podél svislé čáry. Vodorovná část L filtr skoro nezajímá.</p></div>
@@ -108,7 +108,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p><b>Aktivační mapa</b> = tabulka výstupů jednoho filtru přes celý obrázek. <b>Ekvivariance vůči posunutí</b> = posuneš vstup, stejně se posune i mapa. Díky sdíleným vahám se tvar stačí naučit jednou a síť ho najde kdekoliv.</p>
 <details class="ask"><summary>Zkus si: co by musela udělat plně propojená vrstva, aby poznala L na jiném místě?</summary><p>Učit se ho znovu, pro každé místo zvlášť, protože má pro každý pixel jiné váhy.</p></details>
 
-<h3 id="s24">2.4 Kanály: filtr jde přes celou hloubku</h3>
+<h3 id="s24">2.4 Kanály: filtr jde přes celou hloubku</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/convolutional-layer-the-filter" target="_blank" rel="noopener">L8/15</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/convolutional-layer-k-filters-one-3d-map" target="_blank" rel="noopener">L8/19</a></p>
 <p>Barevný vstup si představ jako tři tabulky na sobě. <b>Filtr má okénko 3 × 3, ale vždycky sahá přes všechny vrstvy vstupu</b>. U barevného obrázku je to 3 × 3 × 3 čísel. Sečte je všechna do jednoho čísla.</p>
 <div class="card"><svg id="slab" class="fig" viewBox="0 0 420 220" style="max-width:640px" role="img" aria-label="Vstup 32x32x3, filtry a výstupní mapa hloubky K"></svg></div>
 <p>Jeden filtr dá jednu plochou mapu. Když použiješ <b>K filtrů</b>, dostaneš K map. Naskládají se na sebe a vznikne nový kvádr s hloubkou K. Ten je vstupem další vrstvy, takže <b>filtry další vrstvy mají hloubku K</b>.</p>
@@ -117,7 +117,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <details class="ask"><summary>Zkus si: vstup je 16 × 16 × 16, filtr má okénko 3 × 3. Kolik vah má jeden filtr?</summary><p>3 · 3 · 16 = 144 vah a k tomu 1 bias.</p></details>
 <details class="ask"><summary>Zkus si: vstup 32 × 32 × 3, 16 filtrů. Jakou hloubku má výstup?</summary><p>16. Na hloubce vstupu nezáleží, rozhoduje počet filtrů.</p></details>
 
-<h3 id="s25">2.5 Stride a padding</h3>
+<h3 id="s25">2.5 Stride a padding</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/hyperparameters-of-a-convolutional-layer" target="_blank" rel="noopener">L8/20</a></p>
 <p>Tečka v obrázku označuje střed okénka. Kolik je teček, tak velký je výstup.</p>
 <div class="card"><svg id="sp" class="fig" viewBox="0 0 420 190" style="max-width:660px" role="img" aria-label="Okénko se stride 1, stride 2 a s paddingem 1"></svg></div>
 <ul><li><b>Stride S</b> = o kolik políček okénko skočí. Větší krok znamená menší mapu a méně počítání.</li>
@@ -126,28 +126,28 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p class="small">Pozor: nuly na okraji v obrázku ve skutečnosti nejsou. Síť je tam může vidět jako tmavou hranu.</p>
 <details class="ask"><summary>Zkus si: vstup 5 × 5, filtr 3 × 3, S = 2, P = 0. Jak velký bude výstup?</summary><p>2 × 2. Okénko se vejde jen na pozicích 0 a 2.</p></details>
 
-<h3 id="s26">2.6 Aktivace ReLU</h3>
+<h3 id="s26">2.6 Aktivace ReLU</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/activation-layer" target="_blank" rel="noopener">L8/24</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/relu-and-softmax" target="_blank" rel="noopener">L8/25</a></p>
 <p>Po konvoluci přijde jednoduchá úprava každého čísla zvlášť: <b>ReLU(z) = max(0, z)</b>. Záporné číslo změní na nulu, kladné nechá být. Rozměry se nemění a nic se neučí.</p>
 <div class="card"><svg id="relu" class="fig" viewBox="0 0 420 180" style="max-width:520px" role="img" aria-label="Graf funkce ReLU a ukázka na čtyřech číslech"></svg></div>
 <p>Proč ji tam dávat? Bez ní by dvě konvoluce za sebou dělaly totéž co jedna konvoluce. <b>Nelinearita</b> (něco jiného než jen „násob a sčítej“) dává hloubce smysl.</p>
 
-<h3 id="s27">2.7 Pooling: zmenši a nech jen to důležité</h3>
+<h3 id="s27">2.7 Pooling: zmenši a nech jen to důležité</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/pooling-layer" target="_blank" rel="noopener">L8/26</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/pooling-hyperparameters-and-output-size" target="_blank" rel="noopener">L8/27</a></p>
 <p>Mapu rozdělíš na čtverečky 2 × 2 a z každého pošleš dál jen jedno číslo. Čísla jsou z přednášky.</p>
 <div class="card"><svg id="pool" class="fig" viewBox="0 0 420 200" style="max-width:620px" role="img" aria-label="Max a průměrový pooling 4 na 4"></svg></div>
 <ul><li><b>Max pooling</b> pošle dál největší hodnotu: <i>byl ten rys někde tady?</i>, ne <i>přesně kde?</i> Používá se nejčastěji.</li>
 <li><b>Average pooling</b> pošle průměr.</li></ul>
 <p><b>Pooling</b> = zmenšení šířky a výšky podle pevného pravidla. <b>Nemá žádné parametry</b>, počítá se v každém kanálu zvlášť, takže <b>hloubka se nemění</b>. Šetří počítání v dalších vrstvách a hlavně parametry na konci sítě. Trochu taky pomůže, když se objekt o pixel posune.</p>
 <p class="small">Pomůcka: <i>z každého čtverečku jeden vítěz</i>.</p>
-<details><summary>Navíc: pooling, nebo konvoluce se stride 2?</summary><p>Obojí mapu zmenší na polovinu. Pooling zahodí tři ze čtyř čísel a nic se neučí. Konvoluce 3 × 3 se stride 2 spočítá vážený součet devíti čísel a váhy se <b>naučí</b>, ale stojí parametry. Moderní sítě často zmenšují takhle.</p></details>
+<details><summary>Navíc: pooling, nebo konvoluce se stride 2?</summary><p>Obojí mapu zmenší na polovinu. Pooling zahodí tři ze čtyř čísel a nic se neučí. Konvoluce 3 × 3 se stride 2 spočítá vážený součet devíti čísel a váhy se <b>naučí</b>, ale stojí parametry. Moderní sítě často zmenšují takhle.</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/pooling-or-a-strided-convolution" target="_blank" rel="noopener">L8/28</a></p></details>
 <details class="ask"><summary>Zkus si: kolik parametrů má max pooling?</summary><p>Žádný. Má jen dva hyperparametry, které nastavíš: velikost okénka a krok.</p></details>
 
-<h3 id="s28">2.8 Konec sítě: FC vrstvy a softmax</h3>
+<h3 id="s28">2.8 Konec sítě: FC vrstvy a softmax</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/fully-connected-layer" target="_blank" rel="noopener">L8/29</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/fully-connected-layer-parameters" target="_blank" rel="noopener">L8/30</a></p>
 <p>Na konci se poslední kvádr map „rozbalí“ do jednoho dlouhého seznamu čísel. Například 8 × 8 × 32 = 2 048 čísel. Informace o tom, kde co bylo, se tím ztratí. Na seznam navazují obyčejné plně propojené vrstvy, které z příznaků udělají rozhodnutí.</p>
 <p>Poslední vrstva používá <b>softmax</b>. Vezme „skóre“ tříd a udělá z nich pravděpodobnosti se součtem 1.</p>
 <div class="card"><svg id="soft" class="fig" viewBox="0 0 420 170" style="max-width:560px" role="img" aria-label="Softmax: skóre 2, 1, 0,1 dá pravděpodobnosti 0,66, 0,24, 0,10"></svg></div>
 <p class="small">V sítích se občas potkáš ještě s dvěma vrstvami, které nemění rozměry: <b>dropout</b> (při učení náhodně vypíná část čísel, aby se síť nespoléhala na jedno) a <b>batch normalization</b> (srovná čísla v každém kanálu, ať mají průměr 0 a rozptyl 1; dává se mezi konvoluci a ReLU). Dropout se nic neučí, batch normalization má dva parametry na kanál (γ a β). V CNN se průměr a rozptyl kanálu počítají přes celou skupinku obrázků <b>i přes všechna místa mapy</b>. Obě vrstvy patří do otázky B6.</p>
 
-<h3 id="s29">2.9 Typická architektura</h3>
+<h3 id="s29">2.9 Typická architektura</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/a-typical-convolutional-network" target="_blank" rel="noopener">L8/35</a></p>
 <p>Stavba se opakuje jako recept: <b>(konvoluce + ReLU) dvakrát až třikrát → pooling</b>, to celé několikrát, a na konci <b>1–3 FC vrstvy</b> se softmaxem. Tady je síť z přednášky na obrázky 32 × 32 × 3 s deseti třídami.</p>
 <div class="card"><svg id="arch" class="fig" viewBox="0 0 420 540" style="max-width:600px" role="img" aria-label="Vrstva po vrstvě: rozměry a počty parametrů sítě s celkem 148 442 parametry"></svg>
 <p class="small">Sloupec vpravo ukazuje počet parametrů. Velikost boxu vlevo odpovídá šířce a výšce mapy, sytost barvy hloubce.</p></div>
@@ -156,7 +156,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p class="small">Pomůcka: <i>pyramida: čím dál, tím menší plocha a tlustší kvádr</i>.</p>
 <details class="ask"><summary>Zkus si: proč dvě konvoluce 3 × 3 po sobě, místo jedné 5 × 5?</summary><p>Vidí stejný kus obrázku (5 × 5), mají méně vah (2 · 9 = 18 místo 25 na každou dvojici kanálů) a jednu nelinearitu navíc.</p></details>
 
-<h3 id="s210">2.10 Receptivní pole: jak daleko vidí jeden neuron</h3>
+<h3 id="s210">2.10 Receptivní pole: jak daleko vidí jeden neuron</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/receptive-field-what-the-layers-see" target="_blank" rel="noopener">L8/38</a></p>
 <p>Číslo v první mapě vzniklo z okénka 3 × 3. Číslo v druhé mapě vzniklo z okénka 3 × 3 <i>v první mapě</i>, takže nepřímo z větší plochy původního obrázku. S hloubkou se ta plocha zvětšuje.</p>
 <div class="card"><svg id="cone0" class="fig" viewBox="0 0 420 200" style="max-width:600px" role="img" aria-label="Dvě konvoluce 3 na 3 za sebou vidí 5 pixelů"></svg><p class="small">Pohled na jeden řádek obrázku z boku: dole pixely, nahoře dvě vrstvy. Horní neuron (oranžový) nepřímo vidí 5 pixelů.</p></div>
 <p><b>Receptivní pole</b> = kolik pixelů původního obrázku ovlivňuje jeden neuron. Mělké vrstvy vidí málo a poznávají hrany, hlubší vidí víc a poznávají rohy, textury a části objektů.</p>
@@ -165,7 +165,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <details class="ask"><summary>Zkus si: proč pooling tak pomáhá receptivnímu poli?</summary><p>Zdvojnásobí „krok“, takže každá další konvoluce přidá dvakrát víc pixelů.</p></details>
 
 <details><summary>Navíc: proč vůbec hluboké sítě (snímky 3–7)</summary>
-<p>Asi do roku 2006 se věřilo, že stačí nejvýš dvě skryté vrstvy. Klasická tabulka (Lippmann 1987, prahové neurony) říká, jaký tvar může mít oblast jedné třídy: <b>bez skryté vrstvy</b> jen polorovina (jedna rovná hranice), <b>s jednou</b> konvexní oblast (bez prohlubní), <b>se dvěma</b> skoro libovolná, omezená jen počtem neuronů.</p>
+<p>Asi do roku 2006 se věřilo, že stačí nejvýš dvě skryté vrstvy. Klasická tabulka (Lippmann 1987, prahové neurony) říká, jaký tvar může mít oblast jedné třídy: <b>bez skryté vrstvy</b> jen polorovina (jedna rovná hranice), <b>s jednou</b> konvexní oblast (bez prohlubní), <b>se dvěma</b> skoro libovolná, omezená jen počtem neuronů.</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/how-many-layers-were-once-thought-to-be-enough" target="_blank" rel="noopener">L8/4</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/what-one-hidden-layer-can-and-cannot-do" target="_blank" rel="noopener">L8/5</a></p>
 <p>Matematická věta (universal approximation) říká, že i <b>jedna</b> skrytá vrstva s dost neurony umí přiblížit jakoukoli spojitou funkci. Háček je ve slově „dost“: počet neuronů může růst exponenciálně. Věta taky neslibuje, že se takovou síť podaří natrénovat.</p>
 <p>Hluboká síť skládá složité rysy z jednoduchých (cihly → zeď → dům), takže jí často stačí méně. Cena: víc parametrů a „slábnoucí signál“. U sigmoidy je derivace nejvýš ¼, po deseti vrstvách zbude asi 4<sup>−10</sup> ≈ jedna milionta. Je to jen odhad, ne pevná mez: násobí se i vahami. Pomáhá ReLU, batch normalization, dobrá inicializace vah a méně parametrů (konvoluce).</p></details>
 
@@ -174,7 +174,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 
 <h2 id="s3">3 · Teď si to vyzkoušej</h2>
 
-<h3 id="d1">A · Posouvej filtr sám</h3>
+<h3 id="d1">A · Posouvej filtr sám</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/playground-slide-the-filter-yourself" target="_blank" rel="noopener">L8/22</a></p>
 <ol><li>Na začátku je přesně příklad z části 2.2. Mačkej <b>Další pozice</b> a sleduj rámeček a počítání pod obrázkem.</li>
 <li>Klikni na políčko vstupu (přičte 1). Změní se jen ta políčka výstupu, jejichž okénko ho zakrývá. To je <b>lokálnost</b>.</li>
 <li>Dej <b>P = 1</b>: výstup je 5 × 5. Pravý sloupec vyjde velký a kladný, protože nuly vedle něj vypadají jako tmavá hrana.</li>
@@ -187,7 +187,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
  <p class="say" id="dcalc" aria-live="polite"></p><p class="small" id="dsize"></p>
 </div>
 
-<h3 id="d2">B · Postav si síť a počítej parametry</h3>
+<h3 id="d2">B · Postav si síť a počítej parametry</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/sizes-and-parameters-layer-by-layer" target="_blank" rel="noopener">L8/36</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/playground-size-a-network-yourself" target="_blank" rel="noopener">L8/37</a></p>
 <p>Výchozí nastavení je síť z části 2.9. Všechny konvoluce jsou 3 × 3, S = 1, P = 1, pooling 2 × 2 se S = 2.</p>
 <ol><li>Vypni <b>pooling po bloku 2</b>: první FC vrstva zdraží z 131 136 na 524 352.</li>
 <li>Zapni ho zpět a nastav stranu obrázku W = <b>64</b>: parametry konvolucí se nezmění, narostla jen FC vrstva.</li>
@@ -202,7 +202,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
  <p class="say" id="nsay" aria-live="polite"></p>
 </div>
 
-<h3 id="d3">C · Jak daleko vidí neuron</h3>
+<h3 id="d3">C · Jak daleko vidí neuron</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/playground-how-far-does-one-neuron-see" target="_blank" rel="noopener">L8/39</a></p>
 <p>Řez jedním řádkem obrázku: dole vstup, každá řada nad ním je jedna vrstva. Oranžově je nejvyšší neuron a všechno, co ho ovlivňuje.</p>
 <ol><li>Předvolba „z přednášky“ dá pole 5 → 10 → 20.</li><li>Porovnej „dvě 3 × 3“ a „jedna 5 × 5“: obě vidí 5 pixelů.</li><li>Přidej pooling a pak konvoluci: pole poskočí o 4 místo o 2.</li></ol>
 <div class="card">
@@ -216,7 +216,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p>Vzorce jsou čtyři a všechny zapisují to, co už znáš z obrázků. U zkoušky je nemusíš umět nazpaměť, ale musíš umět říct, co v nich je.</p>
 <p class="small"><b>Pozor na písmena proti B4–B6:</b> v B4 byl K počet vrstev a k pořadí vrstvy. Od téhle přednášky je <b>K počet filtrů</b>, k číslo filtru a pořadí vrstvy značí <b>l</b>. b<sub>k</sub> je bias filtru, ne velikost mini-batche b z B5 a B6.</p>
 
-<h3 id="s41">4.1 Jedno výstupní číslo</h3>
+<h3 id="s41">4.1 Jedno výstupní číslo</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/convolutional-layer-one-output-value" target="_blank" rel="noopener">L8/16</a></p>
 <div class="card"><div class="eq" id="eq1b">
 <button data-k="z" style="--c:var(--ink)"><math><msub><mi>z</mi><mi>k</mi></msub><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo></math><small>výstup</small></button>=
 <button data-k="s" style="--c:var(--noise)"><math><munder><mo>∑</mo><mi>u</mi></munder><munder><mo>∑</mo><mi>v</mi></munder><munder><mo>∑</mo><mi>d</mi></munder></math><small>sečti</small></button>
@@ -226,7 +226,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p class="say" id="eq1say" aria-live="polite"></p></div>
 <p>Zkráceně totéž jako jeden neuron: <math><msub><mi>z</mi><mi>k</mi></msub><mo>=</mo><msubsup><mi mathvariant="bold">w</mi><mi>k</mi><mo>⊤</mo></msubsup><msub><mi mathvariant="bold">x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><msub><mi>b</mi><mi>k</mi></msub></math>. <b>x</b><sub>ij</sub> jsou čísla pod okénkem seřazená do jednoho sloupce a ⊤ znamená „vynásob po dvojicích a sečti“. Filtr má <b>jeden bias</b>, stejný pro všechny pozice, protože se váhy sdílejí.</p>
 
-<h3 id="s42">4.2 Jak velký bude výstup</h3>
+<h3 id="s42">4.2 Jak velký bude výstup</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/output-size-of-a-convolutional-layer" target="_blank" rel="noopener">L8/21</a></p>
 <p>Přečti si to jako větu: „kolikrát se okénko vejde, plus jedna za startovní pozici“.</p>
 <div class="card"><div class="eq" id="eq2b">
 <button data-k="o" style="--c:var(--ink)"><math><msub><mi>W</mi><mrow><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msub></math><small>nová šířka</small></button>= (
@@ -245,7 +245,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <tr><td>64×64×3</td><td>5, 2, 2, 8</td><td>(64 − 5 + 4)/2 + 1 = 32,5</td><td><b>nevychází</b></td></tr></table></div>
 <p>Poslední řádek: okénka vstup nepokryjí beze zbytku. PyTorch to <b>potichu zaokrouhlí dolů</b> (na 32) a zbytek zahodí. Proto si to hlídej ručně.</p>
 
-<h3 id="s43">4.3 Kolik je parametrů</h3>
+<h3 id="s43">4.3 Kolik je parametrů</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/convolutional-layer-number-of-parameters" target="_blank" rel="noopener">L8/23</a></p>
 <div class="formula"><math display="block"><munder><mrow><mi>F</mi><mo>·</mo><mi>F</mi><mo>·</mo><mi>D</mi><mo>·</mo><mi>K</mi></mrow><mtext>váhy</mtext></munder><mo>+</mo><munder><mi>K</mi><mtext>biasy</mtext></munder></math></div>
 <p>Váhy jednoho filtru jsou F · F · D, filtrů je K a každý má jeden bias. <b>W a H ve vzorci nejsou</b>: malý náhled i fotka 4K mají stejný počet parametrů (počítání ale roste).</p>
 <div class="scroll"><table><tr><th>Vstup</th><th>F, K</th><th>Výpočet</th><th class="num">Celkem</th></tr>
@@ -255,7 +255,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <tr><td>16×16×32</td><td>5, 32</td><td>5·5·32·32 + 32</td><td class="num"><b>25 632</b></td></tr></table></div>
 <p>U plně propojené vrstvy je to <b>W·H·D·K + K</b> (K je tady počet neuronů): 8·8·32·64 + 64 = <b>131 136</b> a 64·10 + 10 = <b>650</b>.</p>
 
-<h3 id="s44">4.4 ReLU, softmax a receptivní pole</h3>
+<h3 id="s44">4.4 ReLU, softmax a receptivní pole</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/relu-and-softmax" target="_blank" rel="noopener">L8/25</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/receptive-field-what-the-layers-see" target="_blank" rel="noopener">L8/38</a></p>
 <div class="formula"><math display="block"><mi>f</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mi>max</mi><mo>(</mo><mn>0</mn><mo>,</mo><mi>z</mi><mo>)</mo><mspace width="2em"/><mi>f</mi><mo>(</mo><msub><mi>z</mi><mi>c</mi></msub><mo>)</mo><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>c</mi></msub></msup><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></munderover><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></math></div>
 <p><b>Softmax:</b> z<sub>c</sub> je skóre třídy c (logit), C počet tříd. Nahoře „e na moje skóre“, dole součet totéž přes všechny třídy. Výsledky jsou kladné a dohromady dávají 1. Pro skóre 2; 1; 0,1 vyjde e² = 7,39, e¹ = 2,72, e<sup>0,1</sup> = 1,11, součet 11,21, tedy <b>0,66; 0,24; 0,10</b>. ReLU se počítá levně a pro kladná čísla se nesaturuje: sklon neklesá k nule jako u sigmoidy. Derivace je 0 nebo 1, proto gradient přežije mnoho vrstev.</p>
 <p><b>Receptivní pole</b> nemá v přednášce vzorec, jen pravidlo. Drž si dvě čísla: pole <i>r</i> a krok <i>j</i> (o kolik pixelů jsou od sebe sousední neurony; s polohou (i, j) nesouvisí). Začni r = 1, j = 1. Pro každou vrstvu: <b>r ← r + (F − 1) · j</b>, pak <b>j ← j · S</b>.</p>
@@ -280,7 +280,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <li><b>Rozměr nevychází celočíselně:</b> knihovna si nestěžuje, jen zahodí okraj. Spočítej to ručně.</li>
 <li><b>Síť nepozná velké objekty:</b> receptivní pole je malé. Pomůže hloubka, pooling nebo dilatace (B9).</li>
 <li><b>Naučené filtry v první vrstvě</b> vypadají jako detektory barevných hran v různých směrech, i když je nikdo nenavrhl: hrany jsou v obrázcích nejběžnější místní struktura.</li></ul>
-<h3>Jak to vypadá v PyTorch</h3>
+<h3>Jak to vypadá v PyTorch</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/the-same-layers-in-pytorch" target="_blank" rel="noopener">L8/33</a></p>
 <p>Nemusíš umět programovat. Stačí poznat, že každé písmeno z přednášky má v knihovně svůj argument.</p>
 <pre><code>nn.Conv2d(3, 16, kernel_size=3, padding=1)  # D=3, K=16, F=3, P=1  → 448 parametrů
 nn.ReLU()                                   # nic se neučí

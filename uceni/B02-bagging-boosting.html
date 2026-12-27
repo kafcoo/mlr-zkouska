@@ -34,10 +34,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .chips{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}.chips div{border:1px solid var(--line);border-radius:8px;text-align:center;padding:4px 0;background:var(--soft);font-size:14px}.chips div.out{background:var(--gold);color:#191919}.chips b{display:block;font-size:18px}
 .mem.two{grid-template-columns:1fr 1fr}
 @media(max-width:560px){.mem,.mem.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:16.5px}th,td{padding:7px 6px}.chips{grid-template-columns:repeat(5,1fr)}.wt{font-size:12.5px}.wt td,.wt th{padding:3px}}
-</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
 <p class="meta">MLR · oblast B (Chmelík) · přednáška 6, snímky 24–29 a 34–44</p>
 <h1>Bagging a boosting</h1>
-<p class="lead">Dva způsoby, jak z mnoha obyčejných modelů složit jeden dobrý. Buď je necháš pracovat nezávisle a zprůměruješ je, nebo je postavíš za sebe a každý další opravuje chyby předchozích.</p>
+<p class="lead">Dva způsoby, jak z mnoha obyčejných modelů složit jeden dobrý. Buď je necháš pracovat nezávisle a zprůměruješ je, nebo je postavíš za sebe a každý další opravuje chyby předchozích.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html" target="_blank" rel="noopener">L6 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L6/L6-cs-296fe48288.html" target="_blank" rel="noopener">L6 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L6/L6-talk-cs-c0fd1cae73.m4a" target="_blank" rel="noopener">L6 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: nejdřív <a href="B03-stromy-random-forest.html">B3 (stromy a les)</a>, hodí se i <a href="B01-bias-variance.html">B1 (bias a variance)</a>. Části 1–6 jsou bagging, 7–9 boosting, 10–11 je srovnání a vzorce, zbytek je trénink na zkoušku.</p>
 
 <h2 id="s0">0 · Co už potřebuješ vědět (ve čtyřech větách)</h2>
@@ -60,7 +60,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <tr><td>společný verdikt</td><td>silný klasifikátor H(x)</td></tr></table></div>
 <p class="small"><b>Kde příběh přestává platit:</b> porotci by se od sebe mohli lišit povahou. Modely v baggingu se liší <b>jen tím, na jaké hromádce se učily</b>, a ta hromádka pochází ze stejného koše. Proto si jsou hodně podobné.</p>
 
-<h2 id="s2">2 · Dvě rodiny skládání</h2>
+<h2 id="s2">2 · Dvě rodiny skládání</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/ensemble-methods" target="_blank" rel="noopener">L6/25</a></p>
 <div class="card"><svg id="p1" viewBox="0 0 480 300" role="img" aria-label="Bagging: modely vedle sebe nezávisle. Boosting: modely za sebou, každý dostane váhy od předchozího"></svg></div>
 <div class="scroll"><table><tr><th></th><th>Bagging</th><th>Boosting</th></tr>
 <tr><td><b>Jak se učí</b></td><td>nezávisle (paralelně)</td><td>za sebou, každý ví, co pokazili předchozí</td></tr>
@@ -70,7 +70,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <p><b>Slabý klasifikátor</b> = model jen o něco lepší než hod mincí. Pařez s jednou otázkou je typický.</p>
 <details class="ask"><summary>Zkus si: které z těch dvou jde počítat na více procesorech najednou?</summary><p>Bagging, protože stromy na sobě nezávisí. Boosting musí čekat: každý model potřebuje váhy od toho předchozího.</p></details>
 
-<h2 id="s3">3 · Bootstrap: z jednoho koše mnoho košů</h2>
+<h2 id="s3">3 · Bootstrap: z jednoho koše mnoho košů</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/bootstrap-aggregation-bagging" target="_blank" rel="noopener">L6/27</a></p>
 <p>Nezávislé porotce bys potřeboval učit na <b>různých datech</b>. Máš ale jen jeden koš melounů. <b>Bootstrap</b> vyrobí nové koše takhle: <b>n-krát vylosuj meloun a pokaždé ho vrať zpátky</b>. Výsledný koš má n melounů, některé vícekrát, jiné tam chybí.</p>
 <div class="card">
  <div class="ctl"><button id="boot">Vylosuj koš z 10 melounů</button></div>
@@ -79,7 +79,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 </div>
 <p>V přednášce (snímek 27) se to píše jako M vzorků, každý o n′ prvcích, losovaných rovnoměrně s vracením. Obvykle n′ = n. Zhruba 37 % melounů se do daného koše nedostane vůbec (proč, je v <a href="B03-stromy-random-forest.html#oob">B3</a>).</p>
 
-<h2 id="s4">4 · Bagging: nauč mnoho modelů a zprůměruj</h2>
+<h2 id="s4">4 · Bagging: nauč mnoho modelů a zprůměruj</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/bootstrap-aggregation-bagging" target="_blank" rel="noopener">L6/27</a></p>
 <p><b>Bagging</b> = <b>b</b>ootstrap <b>agg</b>regat<b>ing</b>:</p>
 <ol><li>Vylosuj M bootstrap vzorků.</li><li>Na každém nauč zvlášť jeden model (typicky hluboký strom).</li><li>Nový příklad dej všem. U čísla <b>zprůměruj</b> odpovědi, u tříd rozhodne <b>většina</b>.</li></ol>
 <div class="formula"><math display="block"><msub><mi>h</mi><mrow><mi>b</mi><mi>a</mi><mi>g</mi><mi>g</mi></mrow></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mi>M</mi></mfrac><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>h</mi><msub><mi>T</mi><mi>m</mi></msub></msub><mo>(</mo><mi>x</mi><mo>)</mo></math></div>
@@ -95,7 +95,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <details class="ask"><summary>Zkus si: pomůže bagging pařezů (stromů s jednou otázkou)?</summary><p>Skoro ne. Pařez je moc jednoduchý, jeho chyba je hlavně bias a ten průměrováním nezmizí.</p></details>
 <details class="ask"><summary>Zkus si: klesne testovací chyba u 50 stromů padesátkrát?</summary><p>Ne. Jednak se zmenšuje jen variance, ne bias a šum. A jednak variance neklesne ani padesátkrát, protože stromy nejsou nezávislé (část 6).</p></details>
 
-<h2 id="s5">5 · Vyzkoušej: jeden strom proti baggingu</h2>
+<h2 id="s5">5 · Vyzkoušej: jeden strom proti baggingu</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/playground-one-tree-vs.-bagging" target="_blank" rel="noopener">L6/29</a></p>
 <p>Tohle je přesně pokus ze snímku 29, počítaný přímo v prohlížeči. Skutečná závislost je červená křivka. Máme mnoho „trénovacích sad“ (každá 45 bodů), tedy jako mnoho různých světů, kde jsme data sbírali znovu. <b>Nahoře</b> je v každém světě jeden strom, <b>dole</b> průměr M stromů na bootstrap vzorcích.</p>
 <ol><li>M = <b>50</b>: nahoře se schody rozcházejí, dole drží u sebe.</li><li>M = <b>1</b>: dole je strom na jednom bootstrap vzorku. Je <b>horší</b> než nahoře, protože viděl jen asi 63 % různých bodů.</li><li>Hloubka <b>1</b>: variance sice klesne, ale chybu tvoří hlavně bias² (asi 0,044) a ten bagging nezmění. Hloubka <b>8</b>: jeden strom lítá víc, bagging jeho varianci zhruba půlí.</li></ol>
 <div class="card">
@@ -110,7 +110,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 </div>
 <p class="small">S 20 sadami, hloubkou 4 a M = 50 vychází variance 0,0087 proti 0,0048 (pokles asi 1,8krát) a bias² 0,0012 proti 0,0011. Se 100 sadami 0,0086 proti 0,0043 (2krát).</p>
 
-<h2 id="rho">6 · Proč variance neklesne M-krát: korelace ρ</h2>
+<h2 id="rho">6 · Proč variance neklesne M-krát: korelace ρ</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/bagging-step-by-step-does-the-variance-drop-as-1m" target="_blank" rel="noopener">L6/28</a></p>
 <p>Kdyby byli porotci <b>úplně nezávislí</b>, variance průměru by byla M-krát menší: Var = σ²/M (snímek 27). <b>σ²</b> („sigma na druhou“) je variance jednoho stromu (na snímcích σ₁²), <b>M</b> je počet stromů. Pozor, v B1 znamenalo σ² něco jiného: šum, tedy chybu teploměru.</p>
 <p>Jenže porotci se učili na koších <b>z téhož koše</b>. Když je v původním koši divný meloun, spletou se na něm všichni stejně. Tomu, jak moc se dva modely pletou stejným směrem, se říká <b>korelace</b> a značí se <b>ρ</b> („ró“): 0 = nezávisle, 1 = vždy totéž. Snímek 28:</p>
 <div class="formula"><math display="block"><mrow><mi mathvariant="normal">Var</mi><mo>[</mo><msub><mi>h</mi><mrow><mi>b</mi><mi>a</mi><mi>g</mi><mi>g</mi></mrow></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>]</mo><mo>=</mo><mi>ρ</mi><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow><mi>M</mi></mfrac><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mrow></math></div>
@@ -130,7 +130,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <p>Variance průměru M čísel je (1/M²) · (součet všech variancí a kovariancí). Variancí je M, každá σ². Dvojic (i ≠ j) je M(M−1) a kovariance každé je ρσ². Dohromady (Mσ² + M(M−1)ρσ²) / M² = ρσ² + (1−ρ)σ²/M. (Kovariance = variance „sdílená“ dvěma modely.)</p></details>
 <details class="ask"><summary>Zkus si: co vyjde pro ρ = 0 a pro ρ = 1?</summary><p>ρ = 0: σ²/M, tedy ideál nezávislých. ρ = 1: σ² bez ohledu na M. Průměrovat stejné modely nemá cenu.</p></details>
 
-<h2 id="s7">7 · Boosting: štafeta, která se učí z chyb</h2>
+<h2 id="s7">7 · Boosting: štafeta, která se učí z chyb</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/adaptive-boosting-adaboost-1" target="_blank" rel="noopener">L6/35</a></p>
 <p>Teď druhá cesta. Slabý porotce sám umí málo, třeba „meloun, který duní jen málo, je sladký“. <b>AdaBoost</b> (adaptivní boosting, snímky 34–44) z takových pravidel skládá silný celek:</p>
 <ol><li>Na začátku jsou všechny melouny stejně důležité.</li>
 <li>Vyber pravidlo, které udělá <b>nejmenší váženou chybu</b>.</li>
@@ -143,14 +143,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <tr><td><b>w<sub>i</sub></b> váha vzorku</td><td>každému melounu</td><td>jak moc teď záleží, abych ho netrefil špatně</td></tr>
 <tr><td><b>α<sub>m</sub></b> váha klasifikátoru</td><td>každému pravidlu</td><td>jak hlasitě hlasuje ve výsledku</td></tr></table></div>
 
-<h2 id="ada">8 · AdaBoost krok po kroku (příklad z přednášky)</h2>
+<h2 id="ada">8 · AdaBoost krok po kroku (příklad z přednášky)</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/adaboost-example-initialization" target="_blank" rel="noopener">L6/37</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/adaboost-example-the-first-weak-classifier" target="_blank" rel="noopener">L6/38</a></p>
 <p>Deset melounů: modré <b>+</b> jsou sladké (třída +1), oranžové <b>−</b> nesladké (třída −1). Velikost značky odpovídá váze. Mačkej „Další krok“ a kontroluj si čísla.</p>
 <div class="card">
  <svg id="ax" viewBox="0 0 480 360" role="img" aria-label="AdaBoost na deseti bodech"></svg>
  <div class="ctl"><button id="ap">Zpět</button><button id="an">Další krok</button><button id="ar">Od začátku</button><span class="small" id="ac"></span></div>
  <p class="say" id="as" aria-live="polite"></p>
 </div>
-<h3>Celá tabulka vah</h3>
+<h3>Celá tabulka vah</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/adaboost-example-the-second-weak-classifier" target="_blank" rel="noopener">L6/39</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/adaboost-example-the-third-weak-classifier" target="_blank" rel="noopener">L6/40</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/adaboost-example-the-strong-classifier" target="_blank" rel="noopener">L6/41</a></p>
 <p>Zlatá políčka = tímto pravidlem popletený meloun. Po každém kole je součet vah zase 1.</p>
 <div class="card"><div class="scroll"><table class="wt" id="wt"></table></div></div>
 
@@ -170,7 +170,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <details class="ask"><summary>Zkus si: jaký hlas dostane pravidlo s ε = 0,5? A s ε = 0,01?</summary><p>ε = 0,5: ln(1) = 0, tedy α = 0, pravidlo nemá slovo (je jako hod mincí). ε = 0,01: α = ½ · ln 99 ≈ 2,3, velmi silný hlas.</p></details>
 <details class="ask"><summary>Zkus si: co když má pravidlo chybu 0,8?</summary><p>α vyjde záporné. Hlasuje obráceně: co řekne ono, to se odečte. Pravidlo, které se skoro vždy plete, je vlastně užitečné, jen ho otočíš.</p></details>
 
-<h2 id="play">9 · Vyzkoušej: kola a špatný popisek</h2>
+<h2 id="play">9 · Vyzkoušej: kola a špatný popisek</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/playground-adaboost-round-by-round" target="_blank" rel="noopener">L6/42</a></p>
 <p>Stejných deset melounů. Teď můžeš přidávat kola sám a měnit data.</p>
 <ol><li>„Další kolo“ třikrát: dostaneš čísla z části 8. Čtvrté kolo vybere znovu první pravidlo (teď s ε = 0,18). To se smí.</li>
 <li><b>Pokus se šumem:</b> „Přidat špatně popsaný meloun“ vloží nesladký meloun <b>mezi tři sladké</b> nahoře (jako by se ten, kdo popisoval data, spletl). Po „10 kol“ je to <b>nejtěžší bod</b> (0,30 z celé váhy, na začátku měl 1/11) a pořád je zařazený špatně. Po dalších 10 kolech si kolem něj H vyřízne díru a chyba na datech je 0. <b>Naučil se šum.</b></li></ol>
@@ -181,11 +181,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <p class="say" id="gs" aria-live="polite"></p>
  <svg id="gw" viewBox="0 -8 480 168" role="img" aria-label="Váha nejtěžšího bodu po kolech"></svg>
 </div>
-<h3 id="noise">Proč je boosting na šum citlivý</h3>
+<h3 id="noise">Proč je boosting na šum citlivý</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/adaboost-on-noisy-labels" target="_blank" rel="noopener">L6/43</a></p>
 <p>Špatně popsaný meloun popletou <b>všechna rozumná pravidla</b> (vždyť leží mezi opačnou třídou). Po každém omylu se mu váha násobí číslem e<sup>α</sup> a po vydělení Z je větší než předtím. Čára v ukázce proto kolísá: když ho některé pravidlo trefí, váha klesne, po dalším omylu zase stoupne. Celkově ale zůstává vysoko a AdaBoost se věnuje hlavně jemu.</p>
 <p>V přednášce (snímek 43): dva shluky po 40 bodech, <b>3 otočené popisky</b>. Na začátku drží 3,75 % celkové váhy, po pár kolech kolem 40 % (po 40 kolech 37 %). Trénovací chyba klesne na 0, testovací zůstane asi 2 %. V tom příkladu tedy šum skoro neškodil, protože vyříznuté proužky jsou úzké. Poslední kola ale nic nepřinesla. S větším šumem nebo hlubšími modely by testovací chyba rostla.</p>
 
-<h2 id="s10">10 · Bagging proti boostingu</h2>
+<h2 id="s10">10 · Bagging proti boostingu</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/adaboost-conclusion" target="_blank" rel="noopener">L6/44</a></p>
 <div class="scroll"><table><tr><th></th><th>Bagging / random forest</th><th>AdaBoost</th></tr>
 <tr><td>snižuje hlavně</td><td>varianci</td><td>bias</td></tr>
 <tr><td>pořadí</td><td>paralelně</td><td>za sebou</td></tr>
@@ -209,10 +209,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <tr><td><span class="o">h</span>(x)</td><td>„há s pruhem“</td><td>průměr odpovědí přes všechny možné koše</td></tr>
 <tr><td>E[ … ]</td><td>„střední hodnota“</td><td>průměr toho, co je v závorce</td></tr>
 <tr><td>y<sub>i</sub> ∈ {−1, +1}</td><td>„třída“</td><td>+1 sladký, −1 nesladký</td></tr></table></div>
-<h3>Variance jednoho stromu (snímek 26)</h3>
+<h3>Variance jednoho stromu (snímek 26)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/bootstrap-aggregation-the-variance-of-a-single-tree" target="_blank" rel="noopener">L6/26</a></p>
 <div class="formula"><math display="block"><msub><mi mathvariant="normal">Var</mi><mi>T</mi></msub><mo>[</mo><msub><mi>h</mi><mi>T</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>]</mo><mo>=</mo><msub><mi>E</mi><mi>T</mi></msub><mo>[</mo><msup><mrow><mo>(</mo><msub><mi>h</mi><mi>T</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>−</mo><mover><mi>h</mi><mo>¯</mo></mover><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></math></div>
 <p>„Jak daleko je jeden strom od průměrného stromu, umocněné a zprůměrované přes různé trénovací sady.“ U stromu je to vysoké, protože se drží dat i se šumem. Když totéž zprůměruješ ještě přes všechna x (na snímku E<sub>x,T</sub>), vyjde velké číslo, a to je ten „high variance problem“. Pozor: je to <b>jen variance</b>, ne celá testovací chyba.</p>
-<h3 id="alg">Algoritmus AdaBoost (snímek 36)</h3>
+<h3 id="alg">Algoritmus AdaBoost (snímek 36)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/the-adaboost-algorithm" target="_blank" rel="noopener">L6/36</a></p>
 <p>Klikni na každý kus.</p>
 <div class="card">
  <div class="eq" id="eq">

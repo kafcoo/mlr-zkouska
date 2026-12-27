@@ -40,10 +40,10 @@ input[type=number]{font:inherit;width:70px;padding:5px 7px;border:1px solid var(
 select{font:inherit;font-size:15px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 @media(max-width:560px){td,th{padding:6px 5px}table{font-size:14.5px}.formula{font-size:16px}}
-</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
 <p class="meta">MLR · oblast B (Chmelík) · přednáška 9, snímky 20–24 a 32–46 (a receptivní pole z přednášky 8, snímky 38–39)</p>
 <h1>Dilatovaná konvoluce a up-sampling</h1>
-<p class="lead">Dvě otázky v jedné. Jak může síť vidět širší okolí, aniž by přidala váhy a zmenšila obrázek? A když ho přece jen zmenšila, jak ho zase zvětšit?</p>
+<p class="lead">Dvě otázky v jedné. Jak může síť vidět širší okolí, aniž by přidala váhy a zmenšila obrázek? A když ho přece jen zmenšila, jak ho zase zvětšit?</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html" target="_blank" rel="noopener">L9 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L9/L9-cs-cddc81ec23.html" target="_blank" rel="noopener">L9 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L9/L9-talk-cs-92358d852c.m4a" target="_blank" rel="noopener">L9 podcast česky ↓</a> <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html" target="_blank" rel="noopener">L8 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L8/L8-cs-ee6f736d6c.html" target="_blank" rel="noopener">L8 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L8/L8-talk-cs-4ddf0b9041.m4a" target="_blank" rel="noopener">L8 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak číst: části 1 a 2 popořadě, bez vzorců. V části 3 si všechno spočítáš klikáním, vzorce přijdou v části 4. Části 5–9 jsou trénink na zkoušku.</p>
 
 <div class="card terms"><p style="margin:0"><b>Než začneš: co bude potřeba z otázek B7 a B8</b></p>
@@ -71,28 +71,28 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 
 <h2 id="s2">2 · Pojmy po jednom</h2>
 
-<h3 id="s21">2.1 Problém: vidět daleko a neztratit detail</h3>
+<h3 id="s21">2.1 Problém: vidět daleko a neztratit detail</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/dilated-convolution-1" target="_blank" rel="noopener">L9/21</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/receptive-field-what-the-layers-see" target="_blank" rel="noopener">L8/38</a></p>
 <p>Aby neuron poznal velkou věc, potřebuje velké receptivní pole. Zvětšit ho jde poolingem, jenže ten <b>zmenší mapu</b> a přesná poloha se ztratí. U segmentace je to špatně. Dvě řešení: nezmenšovat (dilatace), nebo zmenšit a pak zase zvětšit (up-sampling).</p>
 
-<h3 id="s22">2.2 Dilatovaná konvoluce</h3>
+<h3 id="s22">2.2 Dilatovaná konvoluce</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/dilated-convolution-1" target="_blank" rel="noopener">L9/21</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/dilated-convolution-the-kernel-sliding" target="_blank" rel="noopener">L9/22</a></p>
 <p>Váhy filtru se rozestoupí. Při dilataci δ = 2 filtr čte každý druhý pixel, mezi váhami je mezera jeden pixel.</p>
 <div class="card"><svg id="dil" class="fig" viewBox="0 0 420 200" style="max-width:640px" role="img" aria-label="Filtr 3 na 3 s dilatací 1, 2 a 3"></svg></div>
 <p><b>Dilatovaná (à trous, „s dírami“) konvoluce</b> = konvoluce, kde jsou mezi váhami filtru mezery δ − 1. <b>Vah je pořád devět</b>, ale okénko je široké (F − 1) · δ + 1 pixelů. Obrázek se <b>neroztahuje</b>, roztahuje se filtr. S paddingem P = (F − 1) · δ / 2 zůstane výstup stejně velký jako vstup.</p>
 <p class="small">Pomůcka: <i>stejné hrábě, jen roztažené zuby</i>.</p>
 <details class="ask"><summary>Zkus si: jak široké okénko má filtr 3 × 3 při δ = 4?</summary><p>(3 − 1) · 4 + 1 = 9 pixelů. Vah je pořád devět.</p></details>
 
-<h3 id="s23">2.3 Receptivní pole roste mnohem rychleji</h3>
+<h3 id="s23">2.3 Receptivní pole roste mnohem rychleji</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/dilated-convolution-the-receptive-field" target="_blank" rel="noopener">L9/23</a></p>
 <p>Tři konvoluce 3 × 3 za sebou. Obyčejné vidí 3 → 5 → 7 pixelů. S dilatací 1, 2, 4 vidí <b>3 → 7 → 15</b>, a to se stejnými 27 vahami. Jediný filtr, který vidí 15 × 15, by potřeboval 225 vah.</p>
 <div class="card"><svg id="rfd" class="fig" viewBox="0 0 420 210" style="max-width:640px" role="img" aria-label="Receptivní pole 7 na 7 obyčejně a 15 na 15 s dilatacemi 1, 2, 4"></svg></div>
 <p><b>Když se dilatace zdvojnásobuje, pole roste exponenciálně; u obyčejných konvolucí jen po dvou pixelech.</b></p>
 <details class="ask"><summary>Zkus si: kolik by bylo pole po čtvrté vrstvě s δ = 8?</summary><p>15 + 2 · 8 = 31 pixelů.</p></details>
 
-<h3 id="s24">2.4 Pozor na díry (gridding)</h3>
+<h3 id="s24">2.4 Pozor na díry (gridding)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/playground-choose-the-dilations" target="_blank" rel="noopener">L9/24</a></p>
 <p>Když se všude použije stejná dilatace (třeba 2, 2, 2), některé pixely se do výsledku <b>nikdy nedostanou</b>. Pole je 13 × 13, ale výstup vidí jen 49 ze 169 pixelů, v pravidelné mřížce.</p>
 <div class="card"><svg id="grd" class="fig" viewBox="0 0 420 220" style="max-width:640px" role="img" aria-label="Dilatace 2,2,2 nechá díry, dilatace 1,2,3 ne"></svg></div>
 <p><b>Gridding artefakt</b> = díry v tom, co výstup vidí. Lék: dilatace střídat. Se společným dělitelem (2, 2, 2 nebo 2, 4, 2) díry zůstanou vždy, osvědčené trojice bez děr jsou 1, 2, 3 nebo 1, 2, 5. Nemít společný dělitel ale samo nestačí: třeba 1, 5, 5 díry má (zkus v ukázce B).</p>
 
-<h3 id="s25">2.5 Zvětšování: čtyři způsoby</h3>
+<h3 id="s25">2.5 Zvětšování: čtyři způsoby</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/up-sampling-layers" target="_blank" rel="noopener">L9/32</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/up-sampling-the-same-map-three-ways" target="_blank" rel="noopener">L9/33</a></p>
 <p>Segmentační nebo generativní síť potřebuje dostat mapu zpátky na plnou velikost. Stejný vstup 2 × 2, čtyři různé výsledky 4 × 4:</p>
 <div class="card"><svg id="four" class="fig" viewBox="0 0 420 420" style="max-width:600px" role="img" aria-label="Nearest, bilinear, unpooling a transponovaná konvoluce ze vstupu 2 na 2"></svg></div>
 <div class="scroll"><table><tr><th>Metoda</th><th>Co potřebuje</th><th>Učí se?</th></tr>
@@ -103,13 +103,13 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p><b>Interpolace</b> = nová čísla se dopočítají ze sousedů podle pevného pravidla. Nearest zkopíruje nejbližší. Bilinear udělá mezi sousedy přímku v obou směrech: mezi 2 a 5 leží 3 a 4.</p>
 <p class="small">Bilinear tady má „rohy na rohy“ (align_corners=True), proto vycházejí celá čísla. Výchozí nastavení PyTorch zarovnává středy pixelů a čísla vyjdou jinak, princip je stejný.</p>
 
-<h3 id="s26">2.6 Unpooling</h3>
+<h3 id="s26">2.6 Unpooling</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/unpooling-layer-max" target="_blank" rel="noopener">L9/34</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/unpooling-a-worked-example" target="_blank" rel="noopener">L9/35</a></p>
 <p>Max pooling si při zmenšování <b>zapíše, kde v čtverečku leželo maximum</b> (tomu zápisu se říká <b>switches</b>). Unpooling pak vrátí číslo přesně na to místo a zbytek vyplní nulami.</p>
 <div class="card"><svg id="unp" class="fig" viewBox="0 0 420 220" style="max-width:660px" role="img" aria-label="Max pooling 4 na 4, switches a unpooling"></svg></div>
 <p><b>Unpooling není opak poolingu.</b> Z 16 čísel pooling 12 zahodil a ta se nevrátí. Proto je výstup řídký a za unpoolingem obvykle následuje konvoluce, která díry zaplní. Stojí to paměť na switches. Po average poolingu unpooling nejde, použije se interpolace.</p>
 <details class="ask"><summary>Zkus si: kolik čísel z mapy 4 × 4 přežije max pooling 2 × 2?</summary><p>4 ze 16.</p></details>
 
-<h3 id="s27">2.7 Transponovaná konvoluce krok po kroku</h3>
+<h3 id="s27">2.7 Transponovaná konvoluce krok po kroku</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/transposed-convolution-up-sampling" target="_blank" rel="noopener">L9/42</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/transposed-convolution-what-the-product-does" target="_blank" rel="noopener">L9/44</a></p>
 <p>Obyčejná konvoluce <b>sbírá</b>: devět vstupů → jeden výstup. Transponovaná <b>rozdává</b>: jeden vstup → devět výstupů. Každé vstupní číslo vynásobí celý filtr a tu kopii <b>přičte</b> do výstupu. Při stride 2 se každá další kopie posune o dvě políčka.</p>
 <p>Nejdřív v jednom řádku. Vstup [3, 5], filtr [1, 2, 1], stride 2:</p>
 <div class="card"><svg id="t1d" class="fig" viewBox="0 0 420 190" style="max-width:620px" role="img" aria-label="Transponovaná konvoluce v jednom rozměru"></svg></div>
@@ -120,13 +120,13 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p class="small">Pomůcka: <i>konvoluce sbírá, transponovaná rozhazuje</i>. Říká se jí taky „dekonvoluce“, ale to je špatný název: nic zpátky nerozplete.</p>
 <details class="ask"><summary>Zkus si: vstup [1, 2], filtr [1, 1], stride 2. Co vyjde?</summary><p>[1, 1, 2, 2]. Kopie se nepřekrývají, takže to vypadá jako nearest.</p></details>
 
-<h3 id="s28">2.8 Proč se tomu říká transponovaná: maticový součin</h3>
+<h3 id="s28">2.8 Proč se tomu říká transponovaná: maticový součin</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/convolution-as-a-matrix-product" target="_blank" rel="noopener">L9/36</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/convolution-matrix-c-stride-1-and-stride-2" target="_blank" rel="noopener">L9/38</a></p>
 <p>Konvoluce je jen násobení a sčítání, takže se dá zapsat jako <b>jedna velká tabulka C krát vstup</b>. Každý řádek C je jedna pozice filtru. Na našem řádkovém příkladu (vstup délky 5, filtr [1, 2, 1], stride 2, výstup délky 2):</p>
 <div class="card"><svg id="mat" class="fig" viewBox="0 0 420 300" style="max-width:640px" role="img" aria-label="Matice C dva krát pět a transponovaná pět krát dva"></svg></div>
 <p>Konvoluce: C (2 × 5) z pěti čísel udělá dvě. Když tabulku <b>překlopíš</b> (řádky na sloupce), dostaneš Cᵀ (5 × 2), která z dvou čísel udělá pět. A vyjde přesně [a, 2a, a + b, 2b, b].</p>
 <p><b>Transponovaná konvoluce = násobení maticí Cᵀ.</b> Transpozice není inverze: vrátí se <b>tvar, ne hodnoty</b>. Se stride &gt; 1 má C méně řádků než sloupců, takže žádná inverze ani neexistuje, informace se ztratila (rozmíchané vajíčko nerozmícháš zpátky).</p>
 
-<h3 id="s29">2.9 Šachovnicový artefakt</h3>
+<h3 id="s29">2.9 Šachovnicový artefakt</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/transposed-convolution-the-checkerboard-on-a-face" target="_blank" rel="noopener">L9/45</a></p>
 <p>Spočítej, kolik kopií filtru dopadlo na které políčko výstupu. U filtru 3 × 3 a stride 2 to není všude stejné: <b>1, 2 nebo 4</b>. Políčka se 4 kopiemi jsou pak asi 4× jasnější než ta s 1. Vzniká pravidelná mřížka.</p>
 <div class="card"><svg id="chk" class="fig" viewBox="0 0 420 210" style="max-width:640px" role="img" aria-label="Počty kopií 1, 2, 4 pro filtr 3x3 a stride 2 a rovnoměrné pro 4x4"></svg></div>
 <p><b>Příčina:</b> strana filtru (3) není dělitelná stridem (2), takže se kopie překrývají nestejně. Léky: filtr dělitelný stridem (4 × 4, stride 2), nebo jistější <b>bilinear zvětšení a za ním obyčejná konvoluce</b>. Naučené váhy to trochu vyrovnají, ale zřídka úplně.</p>
@@ -137,7 +137,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 
 <h2 id="s3">3 · Teď si to vyzkoušej</h2>
 
-<h3 id="d1">A · Posouvej roztažený filtr</h3>
+<h3 id="d1">A · Posouvej roztažený filtr</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/dilated-convolution-the-kernel-sliding" target="_blank" rel="noopener">L9/22</a></p>
 <p>Obrázek 7 × 7 z přednášky, všech devět vah je 1, takže výstup je prostě součet devíti čtených pixelů.</p>
 <ol><li>Klikni na políčko výstupu a zkontroluj si součet.</li><li>Přepni δ z 1 na 2 a 3. Okénko roste (3, 5, 7), vah je pořád 9 a výstup zůstává 7 × 7.</li><li>Pravý dolní roh při δ = 2 dává 11, jako na snímku.</li></ol>
 <div class="card">
@@ -146,7 +146,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
  <p class="say" id="adsay" aria-live="polite"></p>
 </div>
 
-<h3 id="d2">B · Vyber si dilatace a hledej díry</h3>
+<h3 id="d2">B · Vyber si dilatace a hledej díry</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/playground-choose-the-dilations" target="_blank" rel="noopener">L9/24</a></p>
 <p>Tři konvoluce 3 × 3 za sebou. Mapa ukazuje, které pixely vstupu se dostanou do prostředního výstupu. Tmavší = víc cest, oranžová = díra.</p>
 <ol><li>1, 2, 4: pole 15 × 15 bez děr.</li><li>2, 2, 2: pole 13 × 13, ale vidí jen 49 pixelů.</li><li>Najdi jinou trojici bez děr, třeba 1, 2, 5.</li></ol>
 <div class="card">
@@ -156,7 +156,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
  <p class="say" id="holesay" aria-live="polite"></p>
 </div>
 
-<h3 id="d3">C · Zvětši si to sám čtyřmi způsoby</h3>
+<h3 id="d3">C · Zvětši si to sám čtyřmi způsoby</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/up-sampling-the-same-map-three-ways" target="_blank" rel="noopener">L9/33</a></p>
 <p>Klikni na číslo ve vstupu (přičte 1). V unpoolingu klikni na libovolné políčko: maximum svého čtverečku se přestěhuje tam, jako by ho tam pooling našel.</p>
 <div class="card">
  <div class="ctl"><button id="ureset">Obnovit</button><label><input type="checkbox" id="uminus"> klik odečítá</label></div>
@@ -164,7 +164,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
  <p class="say" id="upsay" aria-live="polite">Transponovaná konvoluce tady používá filtr 2 × 2 (1; 0,5; 0,5; 0,25) se stridem 2, takže se kopie nepřekrývají.</p>
 </div>
 
-<h3 id="d4">D · Razítkuj krok po kroku</h3>
+<h3 id="d4">D · Razítkuj krok po kroku</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/transposed-convolution-what-the-product-does" target="_blank" rel="noopener">L9/44</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/playground-where-does-the-checkerboard-come-from" target="_blank" rel="noopener">L9/46</a></p>
 <p>Mačkej „Další razítko“: vstupní číslo vynásobí filtr a přičte ho do výstupu. Pod výstupem je, kolik kopií kam dopadlo (tmavší = víc).</p>
 <ol><li>Filtr 3 × 3, stride 2: počty 1, 2, 4.</li><li>Přepni na 4 × 4: uvnitř všude 4, jen okraje jsou slabší.</li><li>Filtr 2 × 2, stride 2: nepřekrývá se nic.</li><li>Stride 1: skoro všechno se překrývá, ale pravidelně, a výstup neroste tolik.</li></ol>
 <div class="card">
@@ -174,7 +174,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
  <p class="say" id="stsay" aria-live="polite"></p>
 </div>
 
-<h3 id="d5">E · Matice C a její transpozice</h3>
+<h3 id="d5">E · Matice C a její transpozice</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/convolution-matrix-a-worked-example" target="_blank" rel="noopener">L9/39</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/convolution-matrix-built-row-by-row" target="_blank" rel="noopener">L9/40</a></p>
 <p>Vstup 4 × 4, filtr 3 × 3 s vahami 1 až 9 (aby bylo vidět, kde která je), bez paddingu, stride 1. Výstup konvoluce je 2 × 2, matice C má 4 řádky a 16 sloupců.</p>
 <ol><li>Klikni na řádek matice C: uvidíš, které okénko vstupu ten řádek čte.</li><li>Stejný řádek je ve vedlejší transpozici sloupec: je to <b>razítko</b>, které dané číslo otiskne.</li></ol>
 <div class="card">
@@ -184,7 +184,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 
 <h2 id="s4">4 · Vzorce po kouscích</h2>
 
-<h3 id="s41">4.1 Dilatovaná konvoluce</h3>
+<h3 id="s41">4.1 Dilatovaná konvoluce</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/dilated-convolution-1" target="_blank" rel="noopener">L9/21</a></p>
 <p>Klikni na kus (jeden kanál, stejné značení jako u B7):</p>
 <div class="card"><div class="eq" id="eqd">
 <button data-k="z" style="--c:var(--ink)"><math><mi>z</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo></math><small>výstup</small></button>=
@@ -195,7 +195,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p>Jediný rozdíl proti obyčejné konvoluci je <b>δ před u a v</b>. Násobí se <b>posun uvnitř filtru</b>, ne poloha (i, j) v obrázku. Kdyby se násobila poloha, výstup by se jen podvzorkoval.</p>
 <p>Šířka okénka: (F − 1) · δ + 1. Padding pro stejnou velikost: P = (F − 1) · δ / 2. Parametry: F·F·D·K + K, <b>δ žádné nepřidá</b>. Pole po řetězci vrstev se stridem 1: 1 + (F − 1) · (δ₁ + δ₂ + …), pro 1, 2, 4 tedy 1 + 2 · 7 = 15.</p>
 
-<h3 id="s42">4.2 Konvoluce jako matice</h3>
+<h3 id="s42">4.2 Konvoluce jako matice</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/convolution-as-a-matrix-product" target="_blank" rel="noopener">L9/36</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/transposed-convolution-up-sampling" target="_blank" rel="noopener">L9/42</a></p>
 <div class="formula"><math display="block"><mtext>konvoluce:</mtext><mspace width=".5em"/><mi>vec</mi><mo>(</mo><mi>Z</mi><mo>)</mo><mo>=</mo><mi>C</mi><mspace width=".3em"/><mi>vec</mi><mo>(</mo><mi>X</mi><mo>)</mo></math></div>
 <div class="formula"><math display="block"><mtext>transponovaná:</mtext><mspace width=".5em"/><mi>vec</mi><mo>(</mo><mi>Y</mi><mo>)</mo><mo>=</mo><msup><mi>C</mi><mo>⊤</mo></msup><mspace width=".3em"/><mi>vec</mi><mo>(</mo><mi>Z</mi><mo>)</mo></math></div>
 <div class="scroll"><table><tr><th>Značka</th><th>Znamená</th></tr>
@@ -208,7 +208,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p class="small">Písmena se opakují: C je tady konvoluční matice, v B7 u softmaxu počet tříd. δ je dilatace, v B4 to byl Diracův impuls.</p>
 <p class="small">Matice je jen vysvětlení, nikdo ji tak nepočítá (pro 256 × 256 by měla 4 miliardy políček). V přednášce se při odvození okénko kotví levým horním rohem, ne středem. Padding ve snímcích: N × N se doplní na M × M, M = N + (F − 1).</p>
 
-<h3 id="s43">4.3 Jak velký bude výstup transponované konvoluce</h3>
+<h3 id="s43">4.3 Jak velký bude výstup transponované konvoluce</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/playground-where-does-the-checkerboard-come-from" target="_blank" rel="noopener">L9/46</a></p>
 <div class="formula"><math display="block"><mtext>výstup</mtext><mo>=</mo><mo>(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>·</mo><mi>S</mi><mo>+</mo><mi>F</mi><mspace width="1em"/><mtext>(bez paddingu)</mtext></math></div>
 <p>(N − 1) posunů po S políčkách plus šířka posledního razítka. Padding transponované konvoluce naopak okraje <b>ubírá</b> (−2P). Pro N = 3, F = 3, S = 2: 2 · 2 + 3 = 7.</p>
 
@@ -228,7 +228,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <ul><li><b>Ve vygenerovaném obrázku je jemná mřížka:</b> transponovaná konvoluce s nestejným překryvem. Zkus bilinear + konvoluci.</li>
 <li><b>Segmentace vynechává detaily v pravidelném vzoru:</b> podívej se na dilatace, možná mají společný dělitel nebo rostou moc rychle.</li>
 <li><b>Potřebuješ větší pole bez ztráty rozlišení:</b> dilatace. Daň je, že se počítá na velké mapě, takže je to drahé na paměť a čas.</li></ul>
-<h3>Jak to vypadá v PyTorch</h3>
+<h3>Jak to vypadá v PyTorch</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/the-same-blocks-in-pytorch" target="_blank" rel="noopener">L9/53</a></p>
 <pre><code>nn.Conv2d(64, 64, 3, padding=2, dilation=2)      # δ = 2: 36 928 parametrů, W×H zůstane
 pool = nn.MaxPool2d(2, return_indices=True)
 z, idx = pool(x)                                 # idx = switches

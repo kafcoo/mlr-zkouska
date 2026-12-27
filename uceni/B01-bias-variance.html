@@ -29,10 +29,10 @@ ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:560px){.mem{grid-template-columns:1fr}}
 @media(max-width:560px){.nums{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:16px}#p1 text,#p2 text,#p3 text,#p4 text,#fit text,#u text,#walk text{font-size:22px}}
-</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
 <p class="meta">MLR · oblast B (Chmelík) · přednáška 6, snímky 4–10 a 26–28</p>
 <h1>Bias–variance tradeoff</h1>
-<p class="lead">Proč se model, který vypadá dobře, na nových datech splete? Jsou jen tři důvody. Celé téma je o tom umět je pojmenovat, poznat a vědět, co s nimi.</p>
+<p class="lead">Proč se model, který vypadá dobře, na nových datech splete? Jsou jen tři důvody. Celé téma je o tom umět je pojmenovat, poznat a vědět, co s nimi.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html" target="_blank" rel="noopener">L6 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L6/L6-cs-296fe48288.html" target="_blank" rel="noopener">L6 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L6/L6-talk-cs-c0fd1cae73.m4a" target="_blank" rel="noopener">L6 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 popořadě, v klidu, bez vzorců. Vzorec přijde až v části 4, kdy už budeš vědět, co znamená. Části 5–8 jsou trénink na zkoušku.</p>
 
 <h2>1 · Příběh: spolužáci měří teplotu</h2>
@@ -50,21 +50,21 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <p><b>Nejdůležitější myšlenka:</b> každý spolužák měřil v jiné chvíle, takže má jiné body, a proto i <b>jinou křivku</b>. Výsledný model závisí na tom, jaká data zrovna náhodou dostal.</p>
 
 <h2>2 · Tři důvody, proč se křivka splete</h2>
-<h3>Důvod 1: Skupina s pravítkem → bias</h3>
+<h3>Důvod 1: Skupina s pravítkem → bias</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/bias-and-variance-visually" target="_blank" rel="noopener">L6/7</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/regime-2-high-bias" target="_blank" rel="noopener">L6/10</a></p>
 <p>První skupina smí kreslit jen <b>rovnou čáru</b>. Teplota ale během dne stoupá i klesá, takže rovná čára ji vystihnout nemůže, ať se snaží sebevíc.</p>
 <div class="card"><svg id="p2" viewBox="0 0 800 366" role="img" aria-label="Rovné čáry mnoha spolužáků, všechny míjejí pravdu podobně"></svg>
 <div class="key"><span><i style="border-color:var(--truth)"></i>pravda</span><span><i style="border-color:var(--var)"></i>čáry 10 spolužáků</span><span><i style="border-color:var(--bias);border-top-style:dashed"></i>průměrná čára celé skupiny</span></div></div>
 <p>Všimni si dvou věcí. Čáry jsou si <b>podobné</b>, spolužáci se skoro shodnou. A všechny jsou <b>špatně stejným způsobem</b>: odpoledne ukazují málo, večer moc. Nepomůže ani udělat z nich průměr, protože i oranžový průměr je vedle.</p>
 <p><b>Bias</b> (česky vychýlení, systematická chyba) = <b>i průměr celé skupiny míjí pravdu.</b> Model je moc jednoduchý. Říká se tomu taky <b>underfitting</b>, podučení.</p>
 
-<h3>Důvod 2: Skupina, co chce trefit každý bod → variance</h3>
+<h3>Důvod 2: Skupina, co chce trefit každý bod → variance</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/bias-and-variance-visually" target="_blank" rel="noopener">L6/7</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/regime-1-high-variance" target="_blank" rel="noopener">L6/9</a></p>
 <p>Druhá skupina smí kreslit hodně klikatě a snaží se projít co nejblíž <b>každému</b> svému bodu. Jenže levný teploměr občas ukáže o dva stupně jinak a oni poctivě obkreslí i tuhle chybu.</p>
 <div class="card"><svg id="p3" viewBox="0 0 800 366" role="img" aria-label="Klikaté křivky mnoha spolužáků, každá jiná, jejich průměr je blízko pravdy"></svg>
 <div class="key"><span><i style="border-color:var(--truth)"></i>pravda</span><span><i style="border-color:var(--var)"></i>křivky 10 spolužáků</span><span><i style="border-color:var(--bias);border-top-style:dashed"></i>průměrná křivka celé skupiny</span></div></div>
 <p>Teď je to obráceně. <b>Průměr skupiny je skoro správně</b>, takže bias je malý. Ale jednotlivé křivky <b>lítají každá jinam</b>. Ty ve skutečnosti máš jen jednu z nich a nevíš, jestli zrovna tu dobrou.</p>
 <p><b>Variance</b> (rozptyl) = <b>jak moc se křivky spolužáků liší mezi sebou.</b> Model je moc složitý a naučil se nazpaměť i náhodné chyby měření. Říká se tomu taky <b>overfitting</b>, přeučení.</p>
 
-<h3>Důvod 3: Levný teploměr → šum</h3>
+<h3>Důvod 3: Levný teploměr → šum</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/variance-bias-and-noise" target="_blank" rel="noopener">L6/6</a></p>
 <p>I kdyby někdo znal skutečnou křivku úplně přesně, nové měření stejně netrefí, protože teploměr pokaždé ukáže trochu jinak. Na jeho křivce už není co zlepšit.</p>
 <div class="card"><svg id="p4" viewBox="0 0 800 366" role="img" aria-label="Měření odskakují od skutečné křivky, svislé čárky ukazují šum"></svg>
 <div class="key"><span><i style="border-color:var(--truth)"></i>pravda</span><span>● měření</span><span><i style="border-color:var(--noise)"></i>o kolik se teploměr spletl</span></div></div>
@@ -72,7 +72,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
 <h3>Zapamatuj si tohle</h3>
 <div class="mem"><div style="--c:var(--bias)"><b>Bias = pravítko</b><span>Všichni se shodnou, ale všichni jsou vedle. Moc jednoduché.</span></div><div style="--c:var(--var)"><b>Variance = obkreslování</b><span>Každý má něco jiného. Moc složité.</span></div><div style="--c:var(--noise)"><b>Šum = teploměr</b><span>Chyba v datech. Nejde s ní nic dělat.</span></div></div>
-<h3>A proč „tradeoff“</h3>
+<h3>A proč „tradeoff“</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/bias-and-variance-visually" target="_blank" rel="noopener">L6/7</a></p>
 <p>Tradeoff je „něco za něco“. Když povolíš klikatější křivky, bias klesne (umí zachytit tvar), ale variance vzroste (obkreslují i chyby). Když je zjednodušíš, je to naopak. Hledá se <b>střed</b>, kde je součet obou nejmenší.</p>
 <details class="ask"><summary>Zkus si: všichni nakreslili skoro stejnou křivku, ale v poledne ukazují o 4 °C míň, než je pravda. Co to je?</summary><p>Bias. Shodnou se (malá variance), ale systematicky jsou vedle.</p></details>
 <details class="ask"><summary>Zkus si: každému vyšlo něco úplně jiného, ale průměr třídy sedí. Co to je?</summary><p>Variance. V průměru dobře, ale na jednu konkrétní křivku se nedá spolehnout.</p></details>
@@ -89,7 +89,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <p class="say" id="fitsay" aria-live="polite"></p>
 </div>
 
-<h3>Totéž změřené</h3>
+<h3>Totéž změřené</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/bias-and-variance-visually" target="_blank" rel="noopener">L6/7</a></p>
 <p>Na obrázku nahoře jsi to viděl okem. Tady je to spočítané. Vodorovně je složitost křivky, svisle velikost chyby. <b>Oranžová</b> (bias) s rostoucí složitostí padá, <b>modrá</b> (variance) roste, <b>zelená</b> (šum) se nemění. <b>Černá</b> je jejich součet a má tvar písmene U. Nejlepší model je tam, kde je černá nejníž.</p>
 <div class="card">
  <div class="ctl"><label>Měření na spolužáka n <input type="range" id="n" min="12" max="60" step="4" value="16"><b id="nv">16</b></label><label>Chyba teploměru σ <input type="range" id="sig" min="0.5" max="3" step="0.25" value="1.75"><b id="sigv">1,75</b> °C</label></div>
@@ -102,7 +102,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
 <h2>4 · Vzorec po kouscích</h2>
 <p>Vzorec neříká nic nového. Je to přesně tenhle příběh, jen zapsaný značkami. Postavíme ho ve čtyřech krocích.</p>
-<h3>Krok 1: značky jsou jen zkratky</h3>
+<h3>Krok 1: značky jsou jen zkratky</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/biasvariance-tradeoff-and-expected-test-error" target="_blank" rel="noopener">L6/4</a></p>
 <div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>V příběhu</th></tr>
 <tr><td>T</td><td>„té“</td><td>měření jednoho konkrétního spolužáka</td></tr>
 <tr><td>h<sub>T</sub>(x)</td><td>„há té v bodě x“</td><td>co jeho křivka říká pro hodinu x</td></tr>
@@ -112,14 +112,14 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <p><b>Pruh nad písmenem znamená průměr.</b> Proto <span class="o">h</span> je průměrná křivka. A ȳ je taky průměr: kdybys ve stejnou hodinu měřil tisíckrát, chyby teploměru by se vyrušily a vyšla by skutečná teplota.</p>
 <p>Přesněji: ȳ je nejlepší možná předpověď, jakou jde pro dané x udělat.</p>
 <details><summary>Navíc: totéž zapsané jako na snímku 4 (umět přečíst)</summary>
-<p>Integrál ∫ tu znamená jen <b>průměr přes všechny možnosti</b>: každou hodnotu vynásobím tím, jak je pravděpodobná, a sečtu.</p>
+<p>Integrál ∫ tu znamená jen <b>průměr přes všechny možnosti</b>: každou hodnotu vynásobím tím, jak je pravděpodobná, a sečtu.</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/biasvariance-tradeoff-and-expected-test-error" target="_blank" rel="noopener">L6/4</a></p>
 <ul><li><b>T ~ P<sup>n</sup></b>: trénovací sada je n nezávislých měření (x, y) z téhož neznámého rozdělení P. „i.i.d.“ = nezávislá a stejně rozdělená.</li>
 <li><b>h<sub>T</sub> = 𝒜(T)</b>: trénovací algoritmus 𝒜 (způsob kreslení) udělá z dat T křivku h<sub>T</sub>.</li>
 <li><b>ȳ(x) = E[Y | x] = ∫ y · P(y | x) dy</b>: průměr všech y, která se můžou objevit při daném x.</li>
 <li><b><span class="o">h</span> = E<sub>T</sub>[h<sub>T</sub>] = ∫ h<sub>T</sub> · P(T) dT</b>: průměr křivek přes všechny možné trénovací sady.</li>
 <li><b>E[(h<sub>T</sub>(x) − y)²] = ∬ (h<sub>T</sub>(x) − y)² · P(x, y) dy dx</b>: testovací chyba <b>jedné</b> křivky, průměr přes nová měření. Snímek 5 přidá třetí integrál přes T, tedy ještě průměr přes spolužáky. Teprve tahle chyba se rozkládá na tři členy.</li></ul></details>
 
-<h3>Krok 2: cesta od křivky k měření</h3>
+<h3>Krok 2: cesta od křivky k měření</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/expected-test-error-adding-and-subtracting-the-average-model" target="_blank" rel="noopener">L6/5</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/variance-bias-and-noise" target="_blank" rel="noopener">L6/6</a></p>
 <p>Je 16:00. Spolužák Petr podle své křivky tvrdí 21 °C. Teploměr ukázal 17,5 °C. Petr se spletl o 3,5 °C. Kde se ta chyba vzala?</p>
 <div class="card"><svg id="walk" viewBox="0 0 800 250" role="img" aria-label="Číselná osa: měření 17,5, pravda 18, průměr skupiny 20, Petr 21"></svg></div>
 <ul><li><b>21 → 20:</b> Petr má o 1 °C víc než průměr skupiny. To je jeho osobní odchylka. Z ní vzniká <b>variance</b>.</li>
@@ -132,7 +132,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <p><b>E[ … ]</b> znamená <b>průměr z toho, co je v závorce</b> (z anglického <i>expected value</i>, střední hodnota). Tady průměr přes všechny spolužáky, všechny hodiny a všechna měření.</p>
 <p>Takže zápis E[(h<sub>T</sub> − y)²] přečteš jako: „vezmi rozdíl mezi křivkou a měřením, umocni ho a zprůměruj přes všechny“.</p>
 
-<h3>Krok 4: celý vzorec</h3>
+<h3>Krok 4: celý vzorec</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/variance-bias-and-noise" target="_blank" rel="noopener">L6/6</a></p>
 <p>Klikni na každý kus. Nejdřív si zkus říct, co znamená, a pak si to přečti.</p>
 <div class="card">
  <div class="eq" id="eq">
@@ -155,7 +155,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <p>Kontrola přímo: vezmu všech 8 dvojic (4 spolužáci × 2 měření), u každé spočítám (křivka − měření)² a zprůměruju. Vyjde 38 / 8 = <b>4,75</b>. Totéž.</p>
 <p>Co z toho plyne: skoro celou chybu dělá bias. Průměrovat víc spolužáků nemá cenu, musí začít kreslit jinou křivku.</p>
 <details><summary>Navíc: proč se ty tři kusy dají prostě sečíst (odvození)</summary>
-<p>Při prvním čtení klidně přeskoč.</p>
+<p>Při prvním čtení klidně přeskoč.</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/expected-test-error-adding-and-subtracting-the-average-model" target="_blank" rel="noopener">L6/5</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/variance-bias-and-noise" target="_blank" rel="noopener">L6/6</a></p>
 <p>Je to trik „něco přičtu a hned to zase odečtu“. Do rozdílu h<sub>T</sub> − y vložím průměr skupiny:</p>
 <p>h<sub>T</sub> − y = (h<sub>T</sub> − <span class="o">h</span>) + (<span class="o">h</span> − y)</p>
 <p>Umocním podle vzorečku ze střední školy (a + b)² = a² + 2ab + b². Vznikne prostřední člen 2ab, který ve výsledku není. Kam zmizel?</p>
@@ -163,7 +163,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <p>Pak udělám totéž ještě jednou, jen vložím ȳ. Chyby teploměru se v průměru taky vyruší, takže prostřední člen zase zmizí.</p>
 <p>Pozor: sčítá se to jen <b>v průměru</b>. Pro samotného Petra je 3,5² = 12,25, ale 1² + 2² + 0,5² = 5,25.</p></details>
 
-<h2>5 · Jak to poznáš v praxi</h2>
+<h2>5 · Jak to poznáš v praxi</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/regime-1-high-variance" target="_blank" rel="noopener">L6/9</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/regime-2-high-bias" target="_blank" rel="noopener">L6/10</a></p>
 <p>V praxi máš jen <b>jednu</b> křivku, takže rozptyl spolužáků nevidíš a skutečnou teplotu neznáš. Bias ani varianci proto přímo nezměříš. Poznáš je ale podle dvou čísel, která máš vždycky:</p>
 <ul><li><b>trénovací chyba:</b> jak moc se křivka splete na bodech, podle kterých vznikla,</li><li><b>testovací chyba:</b> jak moc se splete na nových bodech.</li></ul>
 <p>K tomu si řekneš, jaká chyba je pro tebe ještě přijatelná. V přednášce se značí <b>ε</b> (epsilon). Neplyne z dat, určuje ji to, k čemu model potřebuješ.</p>
@@ -175,7 +175,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <tr><td><b>Pomůže</b></td><td>víc dat, jednodušší model, bagging</td><td>složitější model, lepší příznaky, boosting</td></tr>
 <tr><td><b>Nepomůže</b></td><td>složitější model</td><td>víc dat (křivky už se potkaly, jen na špatném místě)</td></tr></table></div>
 <p class="small"><b>Bagging</b> = natrénuju mnoho modelů na různých výběrech dat a zprůměruju je. <b>Boosting</b> = skládám slabé modely za sebe, každý další se soustředí na to, co ty předchozí pokazily. Podrobně bude v otázce B2, sem stačí tyhle dvě věty.</p>
-<h3>Co se stane, když přidávám data (learning curves)</h3>
+<h3>Co se stane, když přidávám data (learning curves)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/learning-curves-two-regimes" target="_blank" rel="noopener">L6/8</a></p>
 <p>Vezmi pravítko a <b>dva</b> body. Rovná čára projde přesně oběma, takže trénovací chyba je 0. Nové body ale nejspíš mine o hodně. Teď mu dej <b>sto</b> bodů. Všechny už netrefí, takže <b>trénovací chyba vzroste</b>. Čára ale lépe vystihuje celek, takže <b>testovací chyba klesne</b>. Obě se k sobě blíží.</p>
 <p>Když se potkají <b>pod</b> ε, je hotovo. Když se potkají <b>nad</b> ε, další data už nepomůžou a je potřeba jiný model. Nakreslené je to v části 6, obrázek C.</p>
 <h3>Zkus poznat, co je špatně</h3>

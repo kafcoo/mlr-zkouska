@@ -30,10 +30,10 @@ ol.oral{padding-left:22px}ol.oral li{margin:10px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0;margin:0}
 pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}code{font-size:.94em}
 @media(max-width:560px){.mem,.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}table{font-size:14.5px}th,td{padding:7px 6px}.card{padding:12px}}
-</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
 <p class="meta">MLR · oblast A (Vičar) · přednáška 1, snímky 27–48 · přednáška 4, snímky 6 a 48</p>
 <h1>Optimalizace ve strojovém učení</h1>
-<p class="lead">Skoro každé „učení“ je hledání čísel, pro která je nějaká chyba co nejmenší. Jak se takové minimum hledá, co hledání omezuje a kdy se dá výsledku věřit?</p>
+<p class="lead">Skoro každé „učení“ je hledání čísel, pro která je nějaká chyba co nejmenší. Jak se takové minimum hledá, co hledání omezuje a kdy se dá výsledku věřit?</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html" target="_blank" rel="noopener">L1 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L1/L1-cs-140bd0123a.html" target="_blank" rel="noopener">L1 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L1/L1-talk-cs-09fb83cd2e.m4a" target="_blank" rel="noopener">L1 podcast česky ↓</a> <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html" target="_blank" rel="noopener">L4 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L4/L4-cs-73a8b60f5d.html" target="_blank" rel="noopener">L4 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L4/L4-talk-cs-b0fd746e80.m4a" target="_blank" rel="noopener">L4 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–2 v klidu, bez vzorců. Část 3 je nejdůležitější (gradient descent). Pak omezení, konvexita a přehled algoritmů. Od části 8 trénink na zkoušku.</p>
 <p class="toc"><a href="#s1">1 Příběh</a> · <a href="#s2">2 Zápis úlohy</a> · <a href="#s3">3 Gradient descent</a> · <a href="#s4">4 Krok učení</a> · <a href="#s5">5 Omezení</a> · <a href="#s6">6 Konvexita</a> · <a href="#s7">7 Algoritmy</a> · <a href="#s8">8 Poznej to</a> · <a href="#s9">9 Kresby</a> · <a href="#s10">10 Ústní odpověď</a> · <a href="#s11">11 Otázky</a></p>
 
@@ -55,7 +55,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p><b>Optimalizace</b> = měním vstupy, aby byl výstup co nejlepší. Jinak řečeno: minimalizuju cenu, nebo maximalizuju zisk. Je to všude: nejrychlejší cesta, nejvýnosnější portfolio, nejúspornější rychlost auta.</p>
 <p class="small"><b>Kde příběh přestává platit:</b> krajina má dva rozměry (kam na sever, kam na východ). Síť má miliony rozměrů, ale pravidlo „udělej krok dolů po svahu“ je stejné.</p>
 
-<h2 id="s2">2 · Zápis úlohy: proměnné, cíl, omezení</h2>
+<h2 id="s2">2 · Zápis úlohy: proměnné, cíl, omezení</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/definition-of-optimization" target="_blank" rel="noopener">L1/38</a></p>
 <p>Každá optimalizační úloha má <b>tři části</b>. Když je umíš pojmenovat, máš úlohu zapsanou.</p>
 <div class="mem"><div style="--c:var(--var)"><b>Proměnné x</b><span>Co smím měnit. Rychlost, kohoutky, váhy.</span></div><div style="--c:var(--bias)"><b>Cíl f(x)</b><span>Jedno číslo, které tlačím dolů.</span></div><div style="--c:var(--noise)"><b>Omezení g, h</b><span>Co nesmím porušit. Vymezují povolenou množinu X.</span></div></div>
 <div class="f"><math display="block"><mtable columnalign="left"><mtr><mtd><mtext>minimalizuj</mtext></mtd><mtd><mi>f</mi><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo></mtd></mtr><mtr><mtd><mtext>za podmínek</mtext></mtd><mtd><msub><mi>g</mi><mi>i</mi></msub><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>≤</mo><mn>0</mn></mtd></mtr><mtr><mtd></mtd><mtd><msub><mi>h</mi><mi>j</mi></msub><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>=</mo><mn>0</mn></mtd></mtr></mtable></math></div>
@@ -71,7 +71,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <details class="ask"><summary>Zkus si: f(x) = (x − 3)² + 2. Co je minimum a co minimizer?</summary><p>Minimum je 2 (hodnota), minimizer je x = 3 (místo).</p></details>
 <details class="ask"><summary>Zkus si: jak z „maximalizuj zisk“ udělám minimalizaci?</summary><p>Minimalizuju −zisk. Vyjde stejné místo, hodnota s opačným znaménkem.</p></details>
 
-<h2 id="s3">3 · Gradient descent: jdi dolů po svahu</h2>
+<h2 id="s3">3 · Gradient descent: jdi dolů po svahu</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/gradient-descent" target="_blank" rel="noopener">L1/34</a></p>
 <p><b>Gradient</b> ∇f je vektor parciálních derivací (viz A1): pro každou proměnnou říká, jak rychle funkce roste, když tu proměnnou zvětším. Dohromady míří <b>nejstrměji do kopce</b>. Chci dolů, takže jdu <b>proti němu</b>.</p>
 <div class="def"><b>Gradient descent (sestup po gradientu):</b> začni někde a opakuj: spočítej gradient, udělej krok proti němu.</div>
 <div class="f"><math><msup><mi mathvariant="bold">x</mi><mrow><mo>(</mo><mi>t</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>=</mo><msup><mi mathvariant="bold">x</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></msup><mo>−</mo><mi>η</mi><mspace width=".2em"/><mo>∇</mo><mi>f</mi><mo>(</mo><msup><mi mathvariant="bold">x</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow></msup><mo>)</mo></math></div>
@@ -83,14 +83,14 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <tr><td>x<sup>(t+1)</sup></td><td>„nové x“</td><td>kam se dostanu</td></tr></table></div>
 <p>Pozor: délka kroku není jen η. Je to <b>η krát gradient</b>. Na strmém svahu je krok velký, u dna, kde je skoro rovina, se sám zkracuje.</p>
 
-<h3>Příklad ze Slides: nejúspornější rychlost</h3>
+<h3>Příklad ze Slides: nejúspornější rychlost</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/speed-vs.-fuel-13-probing-an-unknown-curve" target="_blank" rel="noopener">L1/32</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/speed-vs.-fuel-23-the-closed-form" target="_blank" rel="noopener">L1/33</a></p>
 <p>Spotřeba auta podle rychlosti v: pomalu se hodně spaluje „na prázdno“, rychle brzdí vzduch. Zjednodušený model:</p>
 <div class="f"><math><mi>Fuel</mi><mo>(</mo><mi>v</mi><mo>)</mo><mo>=</mo><mfrac><mi>A</mi><mi>v</mi></mfrac><mo>+</mo><mi>B</mi><mi>v</mi><mo>+</mo><mi>C</mi><mo>,</mo><mspace width="1em"/><mi>A</mi><mo>=</mo><mn>400</mn><mo>,</mo><mspace width=".4em"/><mi>B</mi><mo>=</mo><mn>0,05</mn><mo>,</mo><mspace width=".4em"/><mi>C</mi><mo>=</mo><mn>1,5</mn></math></div>
 <p>Vyučující ho řeší třemi způsoby:</p>
 <ol><li><b>Zkoušení naslepo:</b> změříš spotřebu při nějaké rychlosti, pak při jiné, hádáš dál.</li>
 <li><b>Uzavřené řešení</b> (closed form, rovnou vzorec): derivaci polož rovnou nule. −A/v² + B = 0, takže v⋆ = √(A/B) = √8000 ≈ <b>89,4 km/h</b>. Druhá derivace 2A/v³ &gt; 0, takže je to opravdu minimum, a jediné. Spotřeba v něm 2√(AB) + C ≈ <b>10,4 l/100 km</b>.</li>
 <li><b>Gradient descent:</b> vzorec pro v⋆ nepotřebuješ, stačí umět spočítat derivaci Fuel′(v) = −A/v² + B v místě, kde jsi.</li></ol>
-<h3>Krok ručně: start 30 km/h, η = 200</h3>
+<h3>Krok ručně: start 30 km/h, η = 200</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/speed-vs.-fuel-33-gradient-descent-step-by-step" target="_blank" rel="noopener">L1/35</a></p>
 <div class="scroll"><table><tr><th class="num">t</th><th class="num">v</th><th>derivace Fuel′(v)</th><th>nové v = v − η · derivace</th></tr>
 <tr><td class="num">0</td><td class="num">30,0</td><td>−400/900 + 0,05 = <b>−0,394</b></td><td>30 − 200·(−0,394) = <b>108,9</b></td></tr>
 <tr><td class="num">1</td><td class="num">108,9</td><td>−400/108,9² + 0,05 = <b>+0,016</b></td><td>108,9 − 200·0,016 = <b>105,6</b></td></tr>
@@ -111,7 +111,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <details class="ask"><summary>Zkus si: derivace v bodě je kladná. Kterým směrem udělá gradient descent krok?</summary><p>Doleva (k menším hodnotám), protože od x odečítám kladné číslo.</p></details>
 <details class="ask"><summary>Zkus si: f(w) = (w − 3)², w = 0, η = 0,1. Jeden krok?</summary><p>f′(w) = 2(w − 3) = −6. Nové w = 0 − 0,1·(−6) = 0,6. Posun směrem k 3.</p></details>
 
-<h2 id="s4">4 · Krok učení rozhoduje o všem</h2>
+<h2 id="s4">4 · Krok učení rozhoduje o všem</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/gradient-descent-the-step-size-decides-everything" target="_blank" rel="noopener">L1/36</a></p>
 <p>Zkus údolí, které je v jednom směru <b>mírné</b> a v druhém <b>strmé</b>: f(x) = ½(x₁² + 5x₂²). Gradient je (x₁, 5x₂), takže jeden krok udělá:</p>
 <div class="f"><math><msub><mi>x</mi><mi>i</mi></msub><mo>←</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>η</mi><msub><mi>q</mi><mi>i</mi></msub><mo>)</mo><mspace width=".2em"/><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><mspace width="1em"/><msub><mi>q</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width=".3em"/><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><mn>5</mn></math></div>
 <p>Vzdálenost od dna se v každém směru <b>násobí číslem</b> (1 − ηq). Aby klesala, musí být jeho velikost menší než 1. Pro nejstrmější směr L = max q<sub>i</sub> (největší <b>zakřivení</b>) z toho vyjde:</p>
@@ -122,18 +122,18 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <div class="ctl"><label>jemně η <input type="range" id="eta2" min="0.01" max="0.5" step="0.01" value="0.2"><b id="eta2v">0,20</b></label></div>
 <p class="say" id="bsay" aria-live="polite"></p>
 <p class="small">Elipsy jsou vrstevnice (místa se stejnou výškou). Vyzkoušej 4 tlačítka: pomalé plížení, rychlá cesta, cik-cak, rozbití.</p></div>
-<h3>Kdy přestat</h3>
+<h3>Kdy přestat</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/gradient-descent-the-step-size-decides-everything" target="_blank" rel="noopener">L1/36</a></p>
 <ul><li>gradient je skoro nulový, ‖∇f‖ &lt; ε (ε = malé číslo, které si zvolíš),</li><li>f nebo x se už skoro nemění,</li><li>došel maximální počet kroků,</li><li>při trénování modelu: přestala klesat chyba na validačních datech (data odložená na průběžnou kontrolu, A4).</li></ul>
 <p class="def"><b>Malý gradient znamená jen „stacionární bod“</b> (rovina), ne minimum. Může to být i <b>sedlový bod</b> (v jednom směru dno, v druhém vrchol, jako koňské sedlo) nebo dlouhá plošina. Jen v konvexní úloze je to jistě globální minimum.</p>
 
 <h2 id="s5">5 · Omezení: co nesmíš</h2>
-<h3>Aktivní omezení</h3>
+<h3>Aktivní omezení</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/feasible-set-and-active-constraints" target="_blank" rel="noopener">L1/39</a></p>
 <div class="card"><svg id="cons" viewBox="0 0 520 360" role="img" aria-label="Vrstevnice, trojúhelníková povolená množina a minimum mimo ni" style="max-width:520px"></svg></div>
 <p>Šedý křížek je minimum bez omezení. Leží <b>mimo</b> povolený trojúhelník, takže není odpovědí. Nejlepší povolený bod (červený) leží <b>na hraně</b>.</p>
 <div class="def"><b>Aktivní omezení</b> je takové, které v optimu platí s <b>rovností</b>: právě to tě zastavilo. Tady x₁ + x₂ ≤ 6 je aktivní, x₁ ≥ 0 a x₂ ≥ 0 aktivní nejsou.</div>
 <p>Auto z části 3 s omezením 50 až 130 km/h: optimum 89,4 leží uvnitř, omezení je <b>neaktivní</b>. S limitem 80 km/h by nejlepší bylo přesně 80 a omezení by bylo aktivní.</p>
 
-<h3>Příklad ze Slides: kohoutky</h3>
+<h3>Příklad ze Slides: kohoutky</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/mixing-hot-and-cold-water-a-mathematical-model" target="_blank" rel="noopener">L1/37</a></p>
 <p>Mícháš vodu: horká (60 °C) teče H litrů za minutu, studená (10 °C) C litrů. Chceš 38,5 °C a průtok 12 l/min. Dva cíle musím spojit do <b>jednoho čísla</b>:</p>
 <div class="f"><math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>60</mn><mi>H</mi><mo>+</mo><mn>10</mn><mi>C</mi></mrow><mrow><mi>H</mi><mo>+</mo><mi>C</mi></mrow></mfrac><mo>,</mo><mspace width=".6em"/><mi>F</mi><mo>=</mo><mi>H</mi><mo>+</mo><mi>C</mi><mo>,</mo><mspace width=".6em"/><mi>J</mi><mo>=</mo><msup><mrow><mo>(</mo><mi>T</mi><mo>−</mo><mn>38,5</mn><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mi>F</mi><mo>−</mo><mn>12</mn><mo>)</mo></mrow><mn>2</mn></msup></math></div>
 <p>Povoleno: 0 ≤ H ≤ 5 (bojler víc nedá), C ≥ 0. Táhni posuvníky a hledej nejmenší J. Pak zkus bojler odemknout.</p>
@@ -143,7 +143,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p class="say" id="tsay" aria-live="polite"></p></div>
 <p>Bez omezení: H = 6,84, C = 5,16 a J = 0. S bojlerem do 5 l/min: nejlepší je H = 5, C = 4,08, tedy 37,5 °C, 9,1 l/min a J = 9,5. Omezení H ≤ 5 je <b>aktivní</b> a J = 9,5 je jeho cena.</p>
 
-<h3>Tvrdé omezení × měkká preference</h3>
+<h3>Tvrdé omezení × měkká preference</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/hard-constraint-or-soft-preference" target="_blank" rel="noopener">L1/41</a></p>
 <div class="scroll"><table><tr><th></th><th>Omezení</th><th>Člen v cíli (penalizace)</th></tr>
 <tr><td><b>Zápis</b></td><td>g(x) ≤ 0</td><td>f(x) = chyba + λ · pokuta</td></tr>
 <tr><td><b>Říká</b></td><td>„tohle se nesmí porušit“</td><td>„čím méně, tím lépe“</td></tr>
@@ -151,9 +151,9 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p>Oboje je naše rozhodnutí a výsledek se liší. V ridge regresi (A8) se „rozpočet“ na velikost vah ‖w‖² ≤ t mění na pokutu λ‖w‖².</p>
 <p class="def">Řešič optimalizuje <b>to, co jsme napsali, ne to, co jsme mysleli</b>. Minimalizuj jen trénovací chybu a model se data naučí nazpaměť. Maximalizuj jen senzitivitu (podíl odhalených nemocných, A3) a „nemocní“ budou všichni.</p>
 <details><summary>Navíc: Gin & Tonic, optimalizace bez vzorce (black box)</summary>
-<p>Proměnné: ml ginu, toniku a citronu. Omezení: součet = objem sklenice (rovnost), všechno ≥ 0. Cíl: minimalizovat −chuť. Funkci chuť nemáš jako vzorec, zjistíš ji jen <b>ochutnáním</b>, a derivaci nemáš vůbec. Takové úlohy jsou <b>black-box</b>. Patří sem i ladění hyperparametrů (A5): jedno „ochutnání“ = jedno celé trénování.</p></details>
+<p>Proměnné: ml ginu, toniku a citronu. Omezení: součet = objem sklenice (rovnost), všechno ≥ 0. Cíl: minimalizovat −chuť. Funkci chuť nemáš jako vzorec, zjistíš ji jen <b>ochutnáním</b>, a derivaci nemáš vůbec. Takové úlohy jsou <b>black-box</b>. Patří sem i ladění hyperparametrů (A5): jedno „ochutnání“ = jedno celé trénování.</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/constrained-optimization-a-gin-tonic" target="_blank" rel="noopener">L1/40</a></p></details>
 
-<h2 id="s6">6 · Konvexita: kdy se nemusíš bát</h2>
+<h2 id="s6">6 · Konvexita: kdy se nemusíš bát</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/convexity-functions-and-sets" target="_blank" rel="noopener">L1/42</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/local-vs.-global-minimum-and-what-convexity-buys" target="_blank" rel="noopener">L1/43</a></p>
 <div class="two"><div class="card"><svg id="cvf" viewBox="0 0 300 230" role="img" aria-label="Konvexní funkce: tětiva nad grafem"></svg><p class="small"><b>Konvexní funkce:</b> spoj dva body grafu úsečkou (tětivou). Graf je vždy <b>pod ní nebo na ní</b>. Tvar mísy.</p></div>
 <div class="card"><svg id="cvn" viewBox="0 0 300 230" role="img" aria-label="Nekonvexní funkce: tětiva protne graf"></svg><p class="small"><b>Nekonvexní:</b> někde graf vyleze nad tětivu. Může mít víc údolí.</p></div></div>
 <div class="f"><math><mi>f</mi><mo>(</mo><mi>λ</mi><msub><mi mathvariant="bold">x</mi><mn>1</mn></msub><mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo>)</mo><msub><mi mathvariant="bold">x</mi><mn>2</mn></msub><mo>)</mo><mo>≤</mo><mi>λ</mi><mi>f</mi><mo>(</mo><msub><mi mathvariant="bold">x</mi><mn>1</mn></msub><mo>)</mo><mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo>)</mo><mi>f</mi><mo>(</mo><msub><mi mathvariant="bold">x</mi><mn>2</mn></msub><mo>)</mo></math></div>
@@ -170,7 +170,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p class="say" id="lsay" aria-live="polite"></p></div>
 <p><b>Co konvexita nezaručí:</b> že minimum vůbec existuje (e<sup>x</sup> se směrem doleva blíží nule, ale nikdy jí nedosáhne), že je jediné, ani že model odpovídá skutečnosti. Konvexita říká, že úloha se dá vyřešit, ne že je to správná úloha. Proti lokálním minimům se v nekonvexních úlohách zkouší <b>víc startů</b>, ale bez záruky.</p>
 
-<h2 id="s7">7 · Jak se optimalizují jednotlivé algoritmy</h2>
+<h2 id="s7">7 · Jak se optimalizují jednotlivé algoritmy</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/optimization-approaches" target="_blank" rel="noopener">L1/44</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/optimization-approaches-examples" target="_blank" rel="noopener">L1/45</a></p>
 <p>Otázka se ptá i „how different ML algorithms are optimized“. Nejdřív poznej, <b>do které přihrádky</b> úloha patří, pak plyne metoda.</p>
 <div class="card"><svg id="map" viewBox="0 0 520 320" role="img" aria-label="Vnořené třídy úloh od nejlehčích po nejtěžší"></svg></div>
 <div class="scroll"><table><tr><th>Způsob</th><th>Co to je</th><th>Algoritmy z předmětu</th></tr>
@@ -182,7 +182,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <tr><td><b>Nekonvexní, heuristiky</b></td><td>bez záruk</td><td>hluboké sítě, k-means (střídavé kroky, A1), ladění hyperparametrů (black box)</td></tr>
 <tr><td><b>Diskrétní</b></td><td>nedá se derivovat, obvykle NP-těžké</td><td>výběr příznaků (A6)</td></tr></table></div>
 <p class="small">NP-těžké = počet možností roste tak rychle, že přesné řešení je u větších úloh v praxi nedosažitelné.</p>
-<h3>Jeden model, různé chyby (přednáška 4)</h3>
+<h3>Jeden model, různé chyby (přednáška 4)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/loss-choices-for-linear-models" target="_blank" rel="noopener">L4/6</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/summary-one-model-many-losses" target="_blank" rel="noopener">L4/48</a></p>
 <p>Lineární modely spočítají skóre z = <b>w</b><sup>⊤</sup><b>x</b> + b a liší se jen tím, <b>jak trestají chybu</b>. Regrese trestá podle rozdílu y − z (MSE = čtverec, MAE = absolutní hodnota). Klasifikace podle <b>marginu</b> yz, kde y je −1 nebo +1 (yz &gt; 0 znamená správně).</p>
 <div class="card"><svg id="loss" viewBox="0 0 520 300" role="img" aria-label="Ztrátové funkce klasifikace podle marginu"></svg>
 <div class="key"><span><i style="border-color:var(--ink2)"></i>0–1 (počet chyb)</span><span><i style="border-color:var(--var)"></i>logistická (log-loss)</span><span><i style="border-color:var(--bias)"></i>hinge (SVM)</span><span><i style="border-color:var(--noise)"></i>perceptron</span></div></div>
@@ -197,7 +197,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <tr><td>SVM</td><td>C · max(0, 1 − yz) + ½‖w‖² (C ≈ 1/λ: váha chyb)</td><td>kvadratické programování</td></tr></table></div>
 <p class="small">Pravidlo k zapamatování: <b>čtverec a L2 (nebo nic) → vzorec. Absolutní hodnota, hinge, max nebo sigmoida → potřebuješ optimalizátor.</b> Jednotlivé metody jsou v A8–A11.</p>
 
-<h3>Trénování = optimalizace</h3>
+<h3>Trénování = optimalizace</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/training-a-model-is-optimization" target="_blank" rel="noopener">L1/46</a></p>
 <div class="card"><svg id="loop" viewBox="0 0 520 210" role="img" aria-label="Smyčka trénování: data, model, loss, úprava vah"></svg></div>
 <ul><li><b>Proměnné jsou váhy w</b>, ne data. Data jsou pevná čísla zadání. Přímka má 2 proměnné, malá síť 10⁶, velký jazykový model 10¹¹.</li>
 <li><b>Cíl</b> = loss zprůměrovaný přes trénovací data.</li>

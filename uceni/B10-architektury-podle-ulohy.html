@@ -38,10 +38,10 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 .hat{position:relative;display:inline-block}.hat::before{content:"^";position:absolute;left:0;right:0;top:-.42em;text-align:center;line-height:1.6;font-weight:400}
 @media(max-width:560px){.fig{padding:12px 6px}.fig>:not(svg){margin-left:6px;margin-right:6px}main{padding-left:12px;padding-right:12px}}
 @media(max-width:560px){table{font-size:14px}th,td{padding:6px 7px}}
-</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
 <p class="meta">MLR · oblast B (Chmelík) · přednáška 10, snímky 3–33 a 53–55 (okrajově 34–51)</p>
 <h1>Architektury podle úlohy</h1>
-<p class="lead">Jedna síť se umí dívat na obrázek. Co z ní vyleze, záleží na tom, na co se zeptáš. Celé téma je o tom, jak se podle otázky mění konec sítě, chyba, kterou učíme, a způsob, jak výsledek měříme.</p>
+<p class="lead">Jedna síť se umí dívat na obrázek. Co z ní vyleze, záleží na tom, na co se zeptáš. Celé téma je o tom, jak se podle otázky mění konec sítě, chyba, kterou učíme, a způsob, jak výsledek měříme.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html" target="_blank" rel="noopener">L10 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L10/L10-cs-7db6449e03.html" target="_blank" rel="noopener">L10 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L10/L10-talk-cs-19c67060e0.m4a" target="_blank" rel="noopener">L10 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 popořadě, v klidu. Vzorce a počítání rukou jsou v části 4. Části 5–8 jsou trénink na zkoušku.</p>
 
 <h2>1 · Příběh: jedna fotka, pět otázek</h2>
@@ -58,19 +58,19 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p class="small">Kde příběh přestává platit: ty ses dívat naučil jednou provždy. Páteř sítě se učí z příkladů a pro novou úlohu se obvykle ještě doladí.</p>
 
 <h2>2 · Úlohy jedna po druhé</h2>
-<h3>Páteř: obrázek se zmenšuje a „ztlušťuje“</h3>
+<h3>Páteř: obrázek se zmenšuje a „ztlušťuje“</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/one-backbone-two-heads" target="_blank" rel="noopener">L10/4</a></p>
 <p>Obrázek je pro počítač tabulka čísel. Páteř je <b>konvoluční síť (CNN)</b>: malá okénka jezdí po obrázku a hledají vzory, nejdřív hrany, pak uši a tlapky. Mezi nimi je <b>pooling</b>, který obrázek zmenší na polovinu. (Podrobně otázka B7.)</p>
 <div class="card fig"><svg id="p2" viewBox="0 0 460 210" role="img" aria-label="Páteř zmenšuje obrázek z 224 na 7 a za ní je hlava pro klasifikaci nebo regresi"></svg></div>
 <p>Co na obrázku vidíš: vlevo je velká a tenká fotka 224 × 224. Po pěti zmenšeních zbude malá, ale tlustá mapa 7 × 7 × 512. Ta už neříká „tady je světlý bod“, ale „tady je něco jako ucho“.</p>
 <p><b>Encoder</b> = část sítě, která obrázek stlačí do malé mapy s významem. V přednášce je to VGG-16, ale dá se vyměnit za ResNet nebo jiný.</p>
 
-<h3>Klasifikace a regrese: malá hlava na konci</h3>
+<h3>Klasifikace a regrese: malá hlava na konci</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/one-backbone-two-heads" target="_blank" rel="noopener">L10/4</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/regression-output-layer-and-loss" target="_blank" rel="noopener">L10/5</a></p>
 <p>Malá mapa se rozvine do řady čísel a za ní je <b>plně propojená vrstva</b> (FC, každý vstup je spojený s každým výstupem). Vyjde pár čísel. Podle otázky s nimi naložíš dvěma způsoby:</p>
 <ul><li><b>Klasifikace:</b> jedno číslo pro každou třídu. <b>Softmax</b> z nich udělá pravděpodobnosti, které dají dohromady 1. Třeba pes 81 %, králík 12 %, kočka 7 %. Když může platit víc tříd najednou nebo je otázka jen ano/ne, použije se místo něj <b>sigmoid</b>, pro každý výstup zvlášť.</li>
 <li><b>Regrese:</b> číslo se nechá, jak je, <b>bez aktivace</b>. Váha 23,4 kg se nesmí ořezat do rozsahu 0 až 1.</li></ul>
 <p><b>Klasifikace vybírá ze seznamu, regrese odhaduje množství.</b> Páteř je doslova stejná, liší se jen aktivace na konci a loss (chyba, kterou se síť učí zmenšovat).</p>
 
-<h3>Image-to-image: hlava zmizí, přibude cesta zpátky</h3>
+<h3>Image-to-image: hlava zmizí, přibude cesta zpátky</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/image-regression" target="_blank" rel="noopener">L10/10</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/sizes-through-an-encoderdecoder" target="_blank" rel="noopener">L10/11</a></p>
 <p>Když má vyjít zase obrázek, nestačí pár čísel. Za encoder se přidá <b>decoder</b>, který malou mapu postupně zvětší zpátky.</p>
 <div class="card fig"><svg id="p3" viewBox="0 0 460 190" role="img" aria-label="Encoder zmenšuje, decoder zvětšuje, uprostřed je úzké hrdlo"></svg></div>
 <p>Uprostřed je nejužší místo, <b>bottleneck</b> (hrdlo láhve). Tahle stavba se jmenuje <b>encoder–decoder</b>. Zvětšuje se <b>transponovanou konvolucí</b> nebo prostým zvětšením a konvolucí (otázka B9).</p>
@@ -78,7 +78,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p>Háček je v datech. Potřebuješ <b>páry</b>: zrnitou fotku a tutéž fotku čistou. Když je nemáš, vezmeš čistou a šum přidáš sám. Metoda <b>CycleGAN</b> se obejde bez párů: učí se cestu kůň → zebra → kůň a hlídá, aby se po cestě tam a zpátky vrátil původní obrázek.</p>
 <p>Chytrý trik: neučit síť čistý obrázek, ale jen <b>to, co se má odečíst</b> (šum). Skoro všude je to nula, takže je to lehčí. Když síť neumí nic a vrátí nulu, aspoň obrázek nezkazí.</p>
 
-<h3>Segmentace: omalovánka</h3>
+<h3>Segmentace: omalovánka</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/image-segmentation" target="_blank" rel="noopener">L10/16</a></p>
 <p>Segmentace je image-to-image, kde výstup není barva, ale <b>třída každého pixelu</b>: pes, kočka, pozadí.</p>
 <p>Představ si, že na fotku položíš tolik průhledných fólií, kolik je tříd. Na fólii „pes“ je v každém bodě napsáno, jak moc si síť myslí, že tam je pes. V každém bodě pak vyhraje fólie s nejvyšším číslem.</p>
 <p><b>Výstup segmentace má rozměr W × H × C</b> (šířka × výška × počet tříd). <b>Softmax běží přes fólie v každém pixelu zvlášť</b>, ne přes plochu obrázku.</p>
@@ -88,7 +88,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p>Zelené šipky jsou <b>dlouhé přeskoky</b> (skip connections). Přenesou podrobnou mapu z cesty dolů rovnou na stejně velké patro cesty nahoru a <b>přiloží ji vedle</b> (concatenation), nesčítají se.</p>
 <p><b>Hrdlo říká decoderu CO, přeskoky mu říkají KDE.</b> U-Net je z roku 2015, vznikl pro lékařské snímky a pořád je to výchozí volba.</p>
 
-<h3>Detekce: rámečky</h3>
+<h3>Detekce: rámečky</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/object-detection-1" target="_blank" rel="noopener">L10/27</a></p>
 <p>Někdy nepotřebuješ přesný obrys, stačí rámeček a jméno. Je tu ale nový problém: <b>předem nevíš, kolik zvířat na fotce je.</b> Může to být nula i dvacet. Síť má přitom pevný počet výstupů.</p>
 <p>Řeší se to tak, že síť navrhne <b>spoustu</b> rámečků a slabé a dvojité se vyhodí. Jsou dvě cesty:</p>
 <ul><li><b>Dva kroky (Faster R-CNN).</b> Nejdřív projdu fotku a řeknu „tady něco je“. Pak se na každé to místo podívám zblízka: „je to pes a rámeček posunu kousek doleva“.</li>
@@ -103,7 +103,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <details class="ask"><summary>Zkus si: co se u segmentace pokazí, když U-Netu vezmeš přeskoky?</summary><p>Bude vědět, co na obrázku je, ale okraje budou rozmazané. Přesná poloha se v hrdle ztratila.</p></details>
 
 <h2>3 · Teď si to vyzkoušej</h2>
-<h3>Ukázka A: jak dobrá je omalovánka</h3>
+<h3>Ukázka A: jak dobrá je omalovánka</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/playground-move-the-prediction-watch-the-scores" target="_blank" rel="noopener">L10/19</a></p>
 <p>Modrý kruh je skutečný objekt (třeba nádor). Ty posouváš a zvětšuješ to, co vybarvila síť. Každý pixel patří do jedné skupiny:</p>
 <ul><li><b>TP</b> (true positive): vybarveno správně,</li><li><b>FP</b> (false positive): vybarveno navíc,</li><li><b>FN</b> (false negative): zapomenuto.</li></ul>
 <ol><li>Dej velikost <b>0,75</b>. Síť vybarvila málo, zbyl prstenec zapomenutých pixelů.</li><li>Dej velikost <b>1,25</b>. Teď je naopak vybarveno moc. Porovnej Dice v obou případech.</li><li>Přepni na „hlídám zapomenuté“ a zkus obojí znovu. Tversky teď trestá zapomenutí víc než přidání.</li><li>Zmenši kruh na 0,5 a podívej se na „správných pixelů“. Číslo je pořád vysoké, i když je objekt vybarvený jen ze čtvrtiny.</li></ol>
@@ -114,14 +114,14 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <div class="nums"><div style="--c:var(--var)"><b id="nd"></b><span>Dice</span></div><div style="--c:var(--bias)"><b id="ni"></b><span>IoU</span></div><div style="--c:var(--focus)"><b id="ntv"></b><span>Tversky</span></div><div style="--c:var(--ink)"><b id="na"></b><span>správných pixelů</span></div></div>
 <p class="say" id="segsay" aria-live="polite"></p></div>
 
-<h3>Ukázka B: jak se vyhazují dvojité rámečky</h3>
+<h3>Ukázka B: jak se vyhazují dvojité rámečky</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/box-iou-and-nms-by-hand" target="_blank" rel="noopener">L10/28</a></p>
 <p>Detektor našel dva psy vedle sebe, ale nakreslil čtyři rámečky. U každého je skóre, tedy jak si je jistý. <b>NMS</b> (non-maximum suppression, potlačení slabších) dvojité vyhodí.</p>
 <ol><li>Nech práh <b>0,5</b> a klikej „Další krok“. Sleduj, s kým se vítěz porovnává.</li><li>Dej práh <b>0,3</b> a začni znovu. Správný rámeček druhého psa (0,70) zmizí, protože má s prvním IoU 0,33, a zůstane ten horší (0,60). Moc přísné.</li><li>Dej <b>0,7</b>. Nevyhodí se nic. Moc mírné.</li></ol>
 <div class="card fig"><div class="ctl"><button id="nmsn">Další krok</button><button id="nmsr">Od začátku</button><label>Práh IoU <input type="range" id="thr" min="0.1" max="0.9" step="0.05" value="0.5"><b id="thrv"></b></label></div>
 <svg id="nms" viewBox="0 0 460 300" role="img" aria-label="Čtyři překrývající se rámečky a postup NMS"></svg><p class="say" id="nmssay" aria-live="polite"></p></div>
 
 <h2>4 · Vzorce po kouscích</h2>
-<h3>Loss pro klasifikaci: softmax a cross-entropy</h3>
+<h3>Loss pro klasifikaci: softmax a cross-entropy</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/softmax-and-cross-entropy-on-real-numbers" target="_blank" rel="noopener">L10/7</a></p>
 <p>Síť dá tři syrová čísla (logity): králík 1,2, pes 3,1, kočka 0,7. Softmax každé z nich umocní (e na to číslo, tím bude kladné) a vydělí součtem:</p>
 <div class="scroll"><table><tr><th></th><th class="num">logit z</th><th class="num">e<sup>z</sup></th><th class="num">pravděpodobnost</th></tr><tr><td>králík</td><td class="num">1,2</td><td class="num">3,32</td><td class="num">3,32 / 27,53 = <b>0,121</b></td></tr><tr><td>pes</td><td class="num">3,1</td><td class="num">22,20</td><td class="num">22,20 / 27,53 = <b>0,806</b></td></tr><tr><td>kočka</td><td class="num">0,7</td><td class="num">2,01</td><td class="num">2,01 / 27,53 = <b>0,073</b></td></tr></table></div>
 <p>Na fotce byl ale králík. Síť mu dala jen 0,121, a zaplatí za to:</p>
@@ -133,13 +133,13 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <tr><td>Σ<sub>c</sub></td><td>„součet přes třídy“</td><td>díky nulám zbude jen správná třída</td></tr></table></div>
 <p>Stříška nad písmenem znamená <b>odhad sítě</b>. Bez vah: −log 0,121 = <b>2,12</b>. Když jsou králíci vzácní, dám jim váhu ω = 5 a chyba naroste na <b>10,58</b>. Síť si na ně začne dávat pozor. Tomu se říká <b>vážená cross-entropy</b>.</p>
 
-<h3>Loss pro regresi: L1 a L2</h3>
+<h3>Loss pro regresi: L1 a L2</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/regression-output-layer-and-loss" target="_blank" rel="noopener">L10/5</a></p>
 <div class="card f"><p>L1: ℒ = Σ<sub>j</sub> |ŷ<sub>j</sub> − y<sub>j</sub>| &nbsp;&nbsp;&nbsp; L2: ℒ = Σ<sub>j</sub> (ŷ<sub>j</sub> − y<sub>j</sub>)²</p></div>
 <p>Čti: „rozdíl odhadu a pravdy, sečtený přes všechny výstupy j“. Příklad: síť odhaduje polohu psa jako podíl šířky a výšky fotky. Odhad (0,5; 0,8), pravda (0,4; 0,5). L1 = 0,1 + 0,3 = <b>0,4</b>. L2 = 0,01 + 0,09 = <b>0,1</b>. L2 velké chyby trestá víc, proto je citlivější na odlehlé hodnoty.</p>
 <p>Všimni si, že poloha je <b>podíl</b> (0 až 1), ne počet pixelů. Díky tomu nezáleží na velikosti fotky.</p>
 <p>U image-to-image je to totéž, jen se sčítá přes všechny pixely.</p>
 
-<h3>Segmentace: Dice, IoU a Tversky rukou</h3>
+<h3>Segmentace: Dice, IoU a Tversky rukou</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/segmentation-losses" target="_blank" rel="noopener">L10/17</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/dice-iou-and-tversky-too-small-versus-too-large" target="_blank" rel="noopener">L10/18</a></p>
 <p>Fotka má jen 6 × 5 = 30 pixelů. Pes je na 7 z nich, síť jich vybarvila 9.</p>
 <div class="card fig"><svg id="p6" viewBox="0 0 460 200" role="img" aria-label="Mřížka 6 krát 5 se 6 TP, 3 FP a 1 FN"></svg></div>
 <p>Spočítej na obrázku: <b>TP = 6, FP = 3, FN = 1</b>.</p>
@@ -150,31 +150,31 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p>Všechny tři jsou <b>čím víc, tím líp</b>. Síť ale zmenšuje, takže loss je <b>1 − index</b>.</p>
 <p><b>Proč nestačí cross-entropy v každém pixelu?</b> Když pes zabírá 1 % fotky, dává jen 1 % sčítanců v chybě a pozadí ho přehluší. Síť, která řekne „všude pozadí“, má 99 % pixelů správně. Pomůžou váhy ω<sub>c</sub>, Dice, a v praxi nejčastěji <b>součet cross-entropy + Dice</b>.</p>
 
-<h3>U-Net: proč z 572 vyjde 388</h3>
+<h3>U-Net: proč z 572 vyjde 388</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/u-net-2015" target="_blank" rel="noopener">L10/20</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/u-net-the-shapes-come-out-of-the-arithmetic" target="_blank" rel="noopener">L10/21</a></p>
 <p>Původní U-Net nepřidává okraje (konvoluce <b>valid</b>, bez paddingu). Stačí tři pravidla:</p>
 <ul><li>konvoluce 3 × 3 ubere <b>2</b> pixely (na každé straně jeden), na patře jsou dvě, tedy −4,</li><li>pooling <b>vydělí dvěma</b>,</li><li>up-konvoluce 2 × 2 <b>vynásobí dvěma</b>: (N − 1)·2 + 2 = 2N.</li></ul>
-<details><summary>Obecně: velikost po konvoluci a po transponované konvoluci</summary><p>Konvoluce: (H − F + 2P) / S + 1. Transponovaná konvoluce (bez paddingu): (H − 1) · S + F.</p><p>H je velikost vstupu, F velikost filtru, S krok (stride), P přidaný okraj (padding). Kontrola na U-Netu: konvoluce 3 × 3 bez okraje dá (572 − 3 + 0) / 1 + 1 = 570. S okrajem P = 1 zůstane 572. Up-konvoluce 2 × 2 s krokem 2 dá z 28 číslo 27 · 2 + 2 = 56. Decoder vrátí původní velikost, když ke každému zmenšení na polovinu patří jedno zdvojnásobení.</p></details>
+<details><summary>Obecně: velikost po konvoluci a po transponované konvoluci</summary><p>Konvoluce: (H − F + 2P) / S + 1. Transponovaná konvoluce (bez paddingu): (H − 1) · S + F.</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L8.html#/output-size-of-a-convolutional-layer" target="_blank" rel="noopener">L8/21</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/u-net-the-shapes-come-out-of-the-arithmetic" target="_blank" rel="noopener">L10/21</a></p><p>H je velikost vstupu, F velikost filtru, S krok (stride), P přidaný okraj (padding). Kontrola na U-Netu: konvoluce 3 × 3 bez okraje dá (572 − 3 + 0) / 1 + 1 = 570. S okrajem P = 1 zůstane 572. Up-konvoluce 2 × 2 s krokem 2 dá z 28 číslo 27 · 2 + 2 = 56. Decoder vrátí původní velikost, když ke každému zmenšení na polovinu patří jedno zdvojnásobení.</p></details>
 <div class="card"><div class="ctl"><label>Vstup <input type="number" id="un" value="572" min="100" max="1024"></label><button id="uv" class="on">bez okrajů (2015)</button><button id="up">s paddingem</button></div>
 <div class="scroll"><table class="mx" id="ut"></table></div><p class="say" id="usay" aria-live="polite"></p></div>
 <p>Zkus <b>500 s paddingem</b>: 125 se nedá rozpůlit, patra na sebe nesednou a přilepení spadne. Proto se vstup volí jako násobek 16 (čtyři poolingy, 2⁴).</p>
 <p>Protože výstup 388 je menší než vstup, velký snímek se zpracuje po překrývajících se dlaždicích (<b>overlap-tile</b>). Dnešní U-Nety většinou používají padding a velikost se nemění.</p>
 
-<h3>Detekce: IoU dvou rámečků</h3>
+<h3>Detekce: IoU dvou rámečků</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/box-iou-and-nms-by-hand" target="_blank" rel="noopener">L10/28</a></p>
 <div class="card fig"><svg id="p7" viewBox="0 0 460 240" role="img" aria-label="Rámeček A 6 krát 4 a B 6 krát 5 s průnikem 4 krát 3"></svg></div>
 <p>Rámeček A má roh (2, 2) a (8, 6), tedy plochu 6 × 4 = 24. B má (4, 3) a (10, 8), plocha 6 × 5 = 30. Průnik: vodorovně od 4 do 8, svisle od 3 do 6, tedy 4 × 3 = 12.</p>
 <div class="card f"><p>IoU = <span class="fr"><span>průnik</span><span>sjednocení</span></span> = <span class="fr"><span>12</span><span>24 + 30 − 12</span></span> = <span class="fr"><span>12</span><span>42</span></span> = <b>0,29</b></p></div>
 <p>Průnik musím od součtu odečíst, protože jsem ho započítal dvakrát. IoU má v detekci dvě práce: <b>při učení</b> určuje, který návrh patří ke kterému objektu (kladný příklad nad 0,7), <b>při hodnocení</b> rozhoduje, jestli je nález správně (aspoň 0,5).</p>
-<h3>NMS krok po kroku</h3>
+<h3>NMS krok po kroku</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/box-iou-and-nms-by-hand" target="_blank" rel="noopener">L10/28</a></p>
 <p>Čísla jsou z ukázky B, práh 0,5:</p>
 <ol><li>Seřaď podle skóre: 0,90 · 0,80 · 0,70 · 0,60.</li><li>Nejlepší (0,90) nech. Porovnej ho s ostatními: s 0,80 má IoU 0,68, to je nad prahem, <b>ven</b>. S 0,70 má 0,33 a s 0,60 má 0,16, zůstávají.</li><li>Další nejlepší je 0,70, nech ho. S 0,60 má IoU 0,52, <b>ven</b>.</li><li>Zbyly dva rámečky, dva psi.</li></ol>
 
-<h3>Kolik čísel dává YOLO</h3>
+<h3>Kolik čísel dává YOLO</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/one-stage-yolo" target="_blank" rel="noopener">L10/33</a></p>
 <div class="card f"><p>S × S × (5B + C) = 7 × 7 × (5·2 + 20) = 7 × 7 × 30 = 1 470</p></div>
 <p>S je počet políček na stranu mřížky (7), B počet rámečků na políčko (2), C počet tříd (20). Pětka je pět čísel na rámeček: střed x a y, šířka w, výška h a jistota (pravděpodobnost, že tam objekt je, krát IoU se skutečným rámečkem). Celkem 7 · 7 · 2 = 98 rámečků, proto je potřeba NMS. Slabina: dva objekty se středem ve stejném políčku si konkurují.</p>
-<h3>Kolik návrhů zkouší Faster R-CNN</h3>
+<h3>Kolik návrhů zkouší Faster R-CNN</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/how-many-proposals-is-a-set-of-proposals" target="_blank" rel="noopener">L10/32</a></p>
 <p>Na každé místo malé mapy položí 9 vzorových rámečků, <b>kotev</b> (anchors): 3 velikosti × 3 poměry stran. Síť k nim odhaduje jen posun a změnu velikosti. Fotka 600 × 800 zmenšená 16krát dá mapu 38 × 50, tedy 38 · 50 · 9 = <b>17 100</b> kotev. Po NMS zbude asi 2 000 návrhů.</p>
 
-<h2>5 · Jak se rozhodneš v praxi</h2>
+<h2>5 · Jak se rozhodneš v praxi</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/summary-one-encoder-many-heads" target="_blank" rel="noopener">L10/53</a></p>
 <p>Tuhle tabulku uměj vyprávět. Je to celá otázka na jednom místě. Jdi po řádku: co chci → jaký je konec sítě → jakou chybu učím → čím měřím.</p>
 <div class="scroll"><table><tr><th>Úloha</th><th>Výstup</th><th>Poslední vrstva</th><th>Loss</th><th>Metrika<br><span style="font-weight:400">(sloupec navíc)</span></th></tr>
 <tr><td><b>klasifikace</b></td><td>C pravděpodobností</td><td>FC + softmax</td><td>(vážená) cross-entropy</td><td>accuracy, F1, AUC <b>+</b></td></tr>
@@ -184,11 +184,11 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <tr><td><b>detekce</b></td><td>rámečky, třídy, skóre</td><td>hlava pro rámeček + hlava pro třídu</td><td>cross-entropy + regrese rámečku</td><td>mAP</td></tr></table></div>
 <div class="ask"><p><b>+ = navíc, není v přednášce</b> jako metrika téhle úlohy. Souhrnná tabulka přednášky 10 sloupec s metrikou vůbec nemá. Dice, IoU a mAP přednáška vysvětluje jinde, accuracy má jen v grafu srovnání encoderů a MAE s MSE jen v poznámce k lossu.</p><ul><li><b>Accuracy, F1, AUC, MAE, MSE</b> znáš z otázky A3. MAE a MSE jsou L1 a L2 zprůměrované přes vzorky.</li><li><b>PSNR</b> (peak signal-to-noise ratio) je MSE přepočítaná na decibely, vyšší je lepší. <b>SSIM</b> (structural similarity) porovnává jas, kontrast a strukturu v malých okénkách, 1 znamená totožné obrázky. Oboje potřebuje čistý referenční obrázek. Ke zkoušce stačí vědět, že existují.</li></ul></div>
 <p class="small">Vstup je u všech pěti obrázek. <b>mAP</b> (mean average precision): měním práh skóre a sleduju, kolik nálezů je správných (precision) a kolik objektů jsem našel (recall). Plocha pod touhle křivkou, zprůměrovaná přes třídy, je mAP. Správný nález = IoU se skutečným rámečkem aspoň 0,5 (sada COCO průměruje přes prahy 0,5 až 0,95).</p>
-<h3>Uvnitř Faster R-CNN</h3>
+<h3>Uvnitř Faster R-CNN</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/faster-r-cnn" target="_blank" rel="noopener">L10/30</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/roi-pooling-any-proposal-the-same-7-7" target="_blank" rel="noopener">L10/31</a></p>
 <ol><li>Páteř spočítá mapu příznaků <b>jednou</b> pro celou fotku.</li><li><b>RPN</b> (region proposal network) z ní navrhne rámečky a každému dá <b>objectness</b>: jak moc tam vůbec něco je. Ještě neříká co.</li><li><b>RoI pooling</b> z každého návrhu, ať je jakkoli velký, udělá mřížku 7 × 7: rozdělí ho na 7 × 7 dílků a z každého vezme maximum. FC vrstva totiž potřebuje pevný počet vstupů.</li><li>Hlava řekne třídu a rámeček doladí.</li></ol>
 <p>Proč „Faster“: původní <b>R-CNN</b> pouštěla síť zvlášť na každý návrh (47 s na fotku). <b>Fast R-CNN</b> počítá mapu jednou. <b>Faster R-CNN</b> navíc bere z téže mapy i návrhy (0,2 s). <b>YOLO</b> návrhy úplně vynechá a běží v reálném čase. Dříve byly dvoukrokové detektory přesnější, dnes je jednokrokové dohnaly.</p>
 <p class="small">Další jména ze Slides: <b>SSD</b> je taky jednokrokový. <b>RetinaNet</b> (2017) přinesl <b>focal loss</b>: snadné pozadí v chybě skoro nepočítá, takže nepřehluší vzácné objekty. Právě tím jednokrokové detektory dohnaly přesnost. Novější YOLO (od v8) odhaduje rámeček přímo, bez kotev. <b>DETR</b> je transformer, který vrátí rovnou sadu rámečků, bez kotev i bez NMS.</p>
-<h3>Když máš málo dat</h3>
+<h3>Když máš málo dat</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/transfer-learning-why-it-works-at-all" target="_blank" rel="noopener">L10/35</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/freeze-approach" target="_blank" rel="noopener">L10/37</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/data-augmentation" target="_blank" rel="noopener">L10/39</a></p>
 <ul><li><b>Transfer learning:</b> vezmu páteř naučenou na milionech běžných fotek, vyměním hlavu a doladím. Funguje to, protože hrany vypadají všude stejně. Čím méně mám dat, tím víc vrstev <b>zmrazím</b> (jejich váhy se nemění).</li>
 <li><b>Augmentace:</b> obrázky otáčím, zesvětluju, ořezávám. Smím jen to, co by mohlo vzniknout doopravdy a nezmění správnou odpověď. Zrcadlit rentgen hrudníku nesmím, srdce by bylo vpravo. U segmentace musím stejně otočit i masku.</li>
 <li><b>nnU-Net:</b> U-Net, který si nastavení (velikost výřezu, počet pater, předzpracování) odvodí z dat. Ukazuje, že často nerozhoduje architektura, ale správné nastavení.</li>

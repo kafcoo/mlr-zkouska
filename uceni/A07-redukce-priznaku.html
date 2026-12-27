@@ -40,10 +40,10 @@ ul li,ol li{margin:4px 0}
 .cand{display:grid;gap:6px;margin:8px 0}.cand div{display:flex;justify-content:space-between;gap:10px;background:var(--soft);border:2px solid transparent;border-radius:8px;padding:6px 12px;font-variant-numeric:tabular-nums}.cand div.win{border-color:var(--noise)}
 .big4{grid-template-columns:repeat(3,1fr)}
 @media(max-width:560px){.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}svg text{font-size:17px}th,td{padding:7px 6px}table{font-size:14.5px}.formula{font-size:17px}.formula math{font-size:1em}pre{white-space:pre-wrap}}
-</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
 <p class="meta">MLR · oblast A (Vičar) · přednáška 3, snímky 23–48, 53, 59–72 a 75–76</p>
 <h1>Redukce příznaků: PCA, LDA, t-SNE, UMAP</h1>
-<p class="lead">Máš u každého vzorku desítky čísel a chceš jich mít jen pár, nejlíp dvě, abys je mohl nakreslit. Nevybíráš sloupce, <b>vyrábíš nové</b>.</p>
+<p class="lead">Máš u každého vzorku desítky čísel a chceš jich mít jen pár, nejlíp dvě, abys je mohl nakreslit. Nevybíráš sloupce, <b>vyrábíš nové</b>.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html" target="_blank" rel="noopener">L3 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L3/L3-cs-8aec941b9d.html" target="_blank" rel="noopener">L3 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L3/L3-talk-cs-381e48b5cb.m4a" target="_blank" rel="noopener">L3 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: nejdůležitější je PCA (části 2.2–2.6, ukázky 3.1 a 3.2, příklad 4.4). Tu nauč jako první. LDA je druhá, t-SNE a UMAP stačí na úrovni principu. Části 2.11 a 4.7–4.9 jsou na doptávání. Kresby a zkouška jsou v částech 6–8.</p>
 
 <h2>1 · Příběh: jak vyfotit rybu</h2>
@@ -64,20 +64,20 @@ ul li,ol li{margin:4px 0}
 <p><b>Kde příběh přestává platit:</b> data nemají tři rozměry, ale klidně stovky, a „osy“ nejsou délka ani výška, nýbrž směsi původních příznaků.</p>
 
 <h2>2 · Pojmy po jednom</h2>
-<h3>2.1 Výběr × redukce, lineární × nelineární</h3>
+<h3>2.1 Výběr × redukce, lineární × nelineární</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/feature-reduction-general-view" target="_blank" rel="noopener">L3/24</a></p>
 <p><b>Výběr</b> (otázka A6) nechá některé původní sloupce. <b>Redukce</b> vyrobí z <i>d</i> původních příznaků <i>k</i> nových, kde <i>k</i> je mnohem menší. Nový příznak je „směs“ starých.</p>
 <p>U <b>lineární</b> redukce je ta směs jen <b>vážený součet</b>: každý starý příznak vynásobím váhou a sečtu. Příklad ze Slides: nový = 0,7·x<sub>1</sub> − 0,2·x<sub>2</sub> + 0,5·x<sub>3</sub>. Žádné mocniny ani součiny. Patří sem PCA a LDA (Slides jmenují i ICA, která hledá navzájem nezávislé složky). <b>Nelineární</b> (t-SNE, UMAP, kernel PCA, autoenkodéry) umí ohnout i zakřivené tvary, ale už se nedá říct, jakou váhu má který sloupec.</p>
 
-<h3>2.2 Průmět: stín bodu na přímce</h3>
+<h3>2.2 Průmět: stín bodu na přímce</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/inner-product-dot-product-and-projection" target="_blank" rel="noopener">L3/26</a></p>
 <div class="card"><svg id="proj" viewBox="0 0 480 320" role="img" aria-label="Bod spuštěný kolmo na přímku, vzdálenost od počátku je nová souřadnice"></svg></div>
 <p>Zvol si přímku procházející středem. Z bodu spusť na ni <b>kolmici</b>. Kam dopadne, tam je jeho „stín“. <b>Číslo z</b> říká, jak daleko od středu stín leží (se znaménkem). To číslo je nový příznak. Vzdálenost bodu od stínu je to, co jsi ztratil.</p>
 <p>Směr přímky zapisujeme jako šipku <b>w</b> délky 1 (<i>jednotkový vektor</i>). Kdyby šipka byla delší, „nové příznaky“ by šly libovolně nafouknout.</p>
 
-<h3>2.3 Rozptyl</h3>
+<h3>2.3 Rozptyl</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/projection-and-projection-error" target="_blank" rel="noopener">L3/31</a></p>
 <p><b>Rozptyl</b> (variance) = jak moc jsou čísla roztažená kolem svého průměru: průměr ze čtverců vzdáleností od průměru. Stíny natěsnané u sebe mají malý rozptyl, rozházené velký. Velký rozptyl stínů = <b>stíny od sebe body dobře rozlišují</b>.</p>
 <div class="card"><svg id="varpic" viewBox="0 0 480 130" role="img" aria-label="Malý a velký rozptyl bodů na přímce"></svg></div>
 
-<h3>2.4 PCA ve čtyřech krocích</h3>
+<h3>2.4 PCA ve čtyřech krocích</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/principal-component-analysis-pca-introduction" target="_blank" rel="noopener">L3/30</a></p>
 <p><b>PCA</b> (principal component analysis, analýza hlavních komponent) hledá směry, ve kterých jsou data nejvíc roztažená. Vezmi studenty: výška a váha. Ty dva sloupce se dost opakují (vyšší bývají těžší), takže je v nich méně informace, než se zdá.</p>
 <div class="card"><div class="two"><div><p><b>1.</b> Data: šikmý mrak.</p><svg id="s1" viewBox="0 0 360 300" role="img" aria-label="Šikmý mrak bodů"></svg></div><div><p><b>2.</b> Odečti průměr: mrak se posune do středu.</p><svg id="s2" viewBox="0 0 360 300" role="img" aria-label="Vycentrovaný mrak"></svg></div><div><p><b>3.</b> Najdi směr s největším roztažením stínů: <b>PC1</b>.</p><svg id="s3" viewBox="0 0 360 300" role="img" aria-label="První hlavní komponenta se stíny"></svg></div><div><p><b>4.</b> Kolmo na něj je <b>PC2</b>. Když ji zahodíš, zbydou jen stíny na PC1.</p><svg id="s4" viewBox="0 0 360 300" role="img" aria-label="Druhá komponenta a rekonstruované body na přímce"></svg></div></div></div>
 <p><b>PC1</b> (první hlavní komponenta) = směr s největším rozptylem. <b>PC2</b> = směr kolmý na PC1 s druhým největším rozptylem, a tak dál. <b>Skóre</b> = čísla <i>z</i>, tedy souřadnice vzorků v nových osách.</p>
@@ -85,7 +85,7 @@ ul li,ol li{margin:4px 0}
 <details class="ask"><summary>Zkus si: jak se liší PC1 od přímky, kterou bys proložil při regresi (předpověď váhy z výšky)?</summary><p>Regrese měří chyby svisle (jen ve váze), protože váhu předpovídá. PCA měří kolmo k přímce, protože oba sloupce bere rovnocenně a žádný nepředpovídá.</p></details>
 <p class="small"><i>Nekorelované</i> = když roste jedna nová souřadnice, o druhé to nic lineárně neříká.</p>
 
-<h3>2.5 Kolik komponent: scree plot a biplot</h3>
+<h3>2.5 Kolik komponent: scree plot a biplot</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/scree-plot-and-biplot" target="_blank" rel="noopener">L3/38</a></p>
 <p>Každá komponenta nese nějaký kus celkového rozptylu (<b>explained variance ratio</b>). <b>Scree plot</b> je sloupcový graf těchto kusů. Komponenty si necháváš, dokud sloupce něco přidávají (hledá se „loket“, kde se graf zlomí). <b>Biplot</b> je graf bodů v PC1 × PC2 se šipkami původních příznaků.</p>
 <div class="card"><div class="two"><svg id="scree" viewBox="0 0 360 280" role="img" aria-label="Scree plot dat Iris: 73, 23, 4 a půl procenta"></svg><svg viewBox="0 0 360 280" role="img" aria-label="Schéma biplotu Iris: šipky příznaků">
 <path d="M20 150H345M180 20V260" stroke="var(--line)"/><text x="340" y="170" text-anchor="end" class="t2">PC1</text><text x="190" y="34" class="t2">PC2</text>
@@ -97,19 +97,19 @@ ul li,ol li{margin:4px 0}
 <h3>2.6 Měřítko a standardizace</h3>
 <p>PCA honí rozptyl. Když jeden sloupec zapíšeš v milimetrech místo v metrech, jeho čísla jsou tisíckrát větší, rozptyl milionkrát a PC1 se přilepí k němu. Když jednotky nemají rozhodovat, sloupce nejdřív <b>standardizuj</b> (odečti průměr, vyděl směrodatnou odchylkou). Když rozdíly v měřítku něco znamenají, neruš je. Vyzkoušíš to v části 3.1.</p>
 
-<h3>2.7 K čemu se PCA používá</h3>
+<h3>2.7 K čemu se PCA používá</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/using-pca-in-supervised-ml" target="_blank" rel="noopener">L3/37</a></p>
 <ul><li><b>Prozkoumat data:</b> nakreslit 2D nebo 3D, najít trendy a podivné vzorky. Žádný model není potřeba.</li>
 <li><b>Zhustit a odšumět:</b> zahodit směry, kde je hlavně šum.</li>
 <li><b>Připravit vstupy pro model:</b> nejdřív rozděl data, škálování a PCA nauč <b>jen na trénovací části</b>, ostatní tím jen převeď a počet komponent <i>k</i> vyber křížovou validací (jinak únik dat, otázka A5).</li></ul>
 <p>Pozor: směr s velkým rozptylem <b>nemusí být ten, který rozlišuje třídy</b>. Proto existuje LDA.</p>
 
-<h3>2.8 LDA: použij štítky</h3>
+<h3>2.8 LDA: použij štítky</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/pca-vs.-lda" target="_blank" rel="noopener">L3/40</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/linear-discriminant-analysis-lda-idea" target="_blank" rel="noopener">L3/42</a></p>
 <p><b>Štítek</b> (label) = správná odpověď u vzorku, třeba druh ryby. Dva druhy se můžou lišit jen tloušťkou, tedy zrovna tím, co PCA zahodí.</p>
 <div class="card"><svg id="lpic" viewBox="0 0 480 240" role="img" aria-label="Dvě třídy protáhlé šikmo: PCA je smíchá, LDA oddělí"></svg></div>
 <p>Zleva: dva šikmé proužky. PCA vezme směr podél proužků (tam je rozptyl největší) a po promítnutí se třídy <b>úplně smíchají</b>. LDA se podívá na štítky a vybere směr napříč, kde se třídy <b>rozejdou</b>, přestože je tam rozptyl malý.</p>
 <p><b>LDA</b> (linear discriminant analysis) = lineární projekce <b>s učitelem</b>, která chce, aby po promítnutí byly <b>průměry tříd daleko od sebe</b> a <b>každá třída byla sama sevřená</b>. Směrů dostaneš nejvýš <i>počet tříd − 1</i> (a nejvýš <i>d</i>). Pro dvě třídy je to jedno číslo, a s prahem (hranicí na té ose) je z LDA přímo klasifikátor. Kam práh dát, je v A10.</p>
 
-<h3>2.9 t-SNE: kdo sedí vedle koho</h3>
+<h3>2.9 t-SNE: kdo sedí vedle koho</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/t-sne-keep-neighbours-close" target="_blank" rel="noopener">L3/44</a></p>
 <p>Když jsou data zamotaná (jako srolovaný koberec), žádný stín nepomůže. <b>t-SNE</b> si místo toho vypíše, kdo je komu blízko, a pak rozmístí tečky na papír tak, aby <b>sousedé zůstali sousedy</b>.</p>
 <div class="card"><svg id="tpic" viewBox="0 0 480 200" role="img" aria-label="Tři kroky t-SNE: sousedé v původním prostoru, náhodné tečky na mapě, přitahování a odpuzování"></svg></div>
 <ol><li>V původním prostoru dá blízkým dvojicím vysokou „podobnost“, dalekým skoro nulu.</li>
@@ -117,7 +117,7 @@ ul li,ol li{margin:4px 0}
 <li>Postupně tečkami hýbe: kdo si má být blízko a není, <b>přitahuje se</b>; kdo je blízko a nemá, <b>odpuzuje se</b>.</li></ol>
 <p>Nastavení: <b>perplexity</b> = přibližně s kolika sousedy každý bod počítá (často 5–50), malá zdůrazní detail, velká širší okolí. <b>learning_rate</b> = velikost kroku. <b>init</b> a <b>random_state</b> = počáteční rozmístění. Standardní t-SNE v knihovně scikit-learn <b>neumí umístit nový bod</b> (nemá transform); jiné implementace (openTSNE) to umí.</p>
 
-<h3>2.10 UMAP: nejdřív graf sousedů</h3>
+<h3>2.10 UMAP: nejdřív graf sousedů</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/umap-build-a-neighbour-graph-then-lay-it-out" target="_blank" rel="noopener">L3/45</a></p>
 <div class="card"><svg id="upic" viewBox="0 0 480 190" role="img" aria-label="UMAP: body, graf sousedů, rozložený graf na mapě"></svg></div>
 <p><b>UMAP</b> spojí každý bod s jeho nejbližšími sousedy hranami s váhami (blízký soused = silná hrana) a pak hledá rozmístění v málo rozměrech, které silné hrany zachová. Nastavení: <b>n_neighbors</b> (jak velké okolí), <b>min_dist</b> (jak těsně se tečky smějí namačkat), <b>metric</b> (jak měřit vzdálenost), <b>n_components</b> (kolik rozměrů, nemusí být 2). Na rozdíl od t-SNE ve scikit-learn má <b>transform</b>: nové vzorky umístí, takže se dá použít před klasifikátorem.</p>
 <h4>Co z mapy číst nejde</h4>
@@ -130,7 +130,7 @@ ul li,ol li{margin:4px 0}
 <tr><td><b>Nové body</b></td><td>ano</td><td>ano</td><td>ne (scikit-learn)</td><td>ano</td></tr>
 <tr><td><b>K čemu</b></td><td>zhuštění, pohled na data, před modelem</td><td>oddělení tříd, klasifikátor</td><td>obrázek</td><td>obrázek i vstup modelu</td></tr></table></div>
 
-<h3>2.11 Ostatní metody (stačí jedna věta)</h3>
+<h3>2.11 Ostatní metody (stačí jedna věta)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/other-reduction-methods" target="_blank" rel="noopener">L3/48</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/kernel-pca-pca-in-a-nonlinear-feature-space" target="_blank" rel="noopener">L3/53</a></p>
 <p><b>Kernel</b> = funkce, která ze dvou vzorků spočítá, jak moc jsou si „podobné“ v nějakém bohatším prostoru, aniž by ten prostor musela stavět (podrobně v A9).</p>
 <div class="card"><svg id="rings" viewBox="0 0 480 200" role="img" aria-label="Dva soustředné kruhy: ve dvou rozměrech je přímka neoddělí, po přidání třetího příznaku ano"></svg></div>
 <ul><li><b>Kernel PCA:</b> PCA v tom bohatším prostoru, takže v původním umí zakřivené tvary. Umí i nové vzorky.</li>
@@ -140,7 +140,7 @@ ul li,ol li{margin:4px 0}
 <li><b>Autoencoder:</b> neuronová síť, která vstup stlačí do úzkého hrdla a pak ho z něj zkouší zrekonstruovat.</li></ul>
 
 <h2>3 · Teď si to vyzkoušej</h2>
-<h3>3.1 Otáčej přímkou a najdi PC1</h3>
+<h3>3.1 Otáčej přímkou a najdi PC1</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/rotating-the-direction-variance-vs.-error" target="_blank" rel="noopener">L3/32</a></p>
 <ol><li>Posuvníkem „úhel“ otáčej přímkou. Křížky jsou stíny, čárkované úsečky to, co se ztrácí.</li><li>Sleduj graf: <b>modrá</b> (rozptyl stínů) je nejvýš právě tam, kde je <b>oranžová</b> (chyba) nejníž. Jejich součet (šedá) se nemění.</li><li>Klikni „Najdi nejlepší“. To je PC1.</li><li>Zapni „x v jiných jednotkách“ a potom „standardizovat“ a sleduj, kam PC1 uteče.</li></ol>
 <div class="card"><div class="ctl"><label>úhel <input type="range" id="ang" min="0" max="179" value="100"><b id="angv"></b></label><button id="best">Najdi nejlepší</button><label><input type="checkbox" id="units"> x v jiných jednotkách</label><label><input type="checkbox" id="std"> standardizovat</label></div>
 <div class="two"><svg id="pl" viewBox="0 0 360 360" role="img" aria-label="Body, přímka, stíny a chyby"></svg><svg id="pc" viewBox="0 0 360 360" role="img" aria-label="Rozptyl stínů a chyba podle úhlu"></svg></div>
@@ -154,7 +154,7 @@ ul li,ol li{margin:4px 0}
 <svg id="eig" viewBox="0 0 360 340" role="img" aria-label="Šipka v a šipka S krát v"></svg><p class="say" id="esay" aria-live="polite"></p></div>
 <p>Proč nás to zajímá: <b>vlastní vektory kovarianční matice jsou přesně směry PC1, PC2 …</b> a vlastní čísla jsou rozptyly podél nich. Není potřeba nic otáčet, stačí je spočítat.</p>
 
-<h3>3.3 PCA × LDA</h3>
+<h3>3.3 PCA × LDA</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/pca-vs.-lda" target="_blank" rel="noopener">L3/40</a></p>
 <p>Dvě třídy, každá je protáhlý proužek. PCA se dívá jen na body, LDA i na barvy.</p>
 <ol><li>Nech posun <b>napříč</b> (90°): PCA třídy smíchá, LDA oddělí.</li><li>Posuň třídy <b>podél</b> proužků (0°): teď se PCA a LDA shodnou.</li><li>Změň roztažení na 1 (kulaté mraky) a sleduj, jak se směry mění.</li></ol>
 <div class="card"><div class="ctl"><label>posun tříd vůči proužkům <input type="range" id="lang" min="0" max="90" value="90"><b id="langv"></b></label><label>roztažení <input type="range" id="lel" min="1" max="6" step="0.5" value="4"><b id="lelv"></b></label></div>
@@ -162,7 +162,7 @@ ul li,ol li{margin:4px 0}
 <div class="two"><svg id="stripP" viewBox="0 0 360 120" role="img" aria-label="Průmět na PCA směr"></svg><svg id="stripL" viewBox="0 0 360 120" role="img" aria-label="Průmět na LDA směr"></svg></div>
 <p class="say" id="lsay" aria-live="polite"></p></div>
 
-<h3>3.4 Co t-SNE zkreslí</h3>
+<h3>3.4 Co t-SNE zkreslí</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/t-sne-the-same-data-four-perplexities" target="_blank" rel="noopener">L3/47</a></p>
 <p>Vlevo jsou skutečná 2D data: <b>modrý</b> shluk je malý, <b>oranžový</b> široký a <b>zelený</b> hodně daleko. Vpravo je z nich opravdu spočítané t-SNE (90 bodů).</p>
 <ol><li>Při perplexity 15 porovnej velikosti a vzdálenosti vlevo a vpravo.</li><li>Zkus 5 a 30: obrázek se změní, data ne.</li></ol>
 <div class="card"><div class="ctl" id="tp"><span class="small">perplexity:</span><button data-p="5">5</button><button data-p="15" class="on">15</button><button data-p="30">30</button><button id="tseed">Jiný start</button></div>
@@ -170,7 +170,7 @@ ul li,ol li{margin:4px 0}
 <p class="say" id="tsay" aria-live="polite"></p></div>
 
 <h2>4 · Vzorec po kouscích</h2>
-<h3>4.1 Promítnutí</h3>
+<h3>4.1 Promítnutí</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/projection-and-projection-error" target="_blank" rel="noopener">L3/31</a></p>
 <div class="formula"><math display="block"><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><msup><mi>𝐰</mi><mi>⊤</mi></msup><msub><mi>𝐱</mi><mi>i</mi></msub></math>
 <math display="block"><msub><mover><mi>𝐱</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><msub><mi>z</mi><mi>i</mi></msub><mi>𝐰</mi></math>
 <math display="block"><msub><mi>𝐞</mi><mi>i</mi></msub><mo>=</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>𝐱</mi><mo>^</mo></mover><mi>i</mi></msub></math></div>
@@ -184,14 +184,14 @@ ul li,ol li{margin:4px 0}
 <p><b>Příklad:</b> <b>x</b> = (2, 1), <b>w</b> = (0,707; 0,707), tedy (1, 1)/√2. z = 2·0,707 + 1·0,707 = <b>2,12</b>. Stín x̂ = 2,12 · w = (1,5; 1,5). Chyba e = (0,5; −0,5).</p>
 <p>Skalární součin se dá číst i geometricky: <b>x</b>·<b>w</b> = ‖x‖ ‖w‖ cos θ, kde ‖·‖ je délka a θ úhel mezi nimi. Pro ‖w‖ = 1 je to přesně délka stínu.</p>
 
-<h3>4.2 Pythagoras: proč „největší rozptyl“ = „nejmenší chyba“</h3>
+<h3>4.2 Pythagoras: proč „největší rozptyl“ = „nejmenší chyba“</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/from-projection-error-to-variance-maximization" target="_blank" rel="noopener">L3/33</a></p>
 <div class="card"><svg id="pyt" viewBox="0 0 480 220" role="img" aria-label="Pravoúhlý trojúhelník: délka bodu, stín a chyba"></svg></div>
 <div class="formula"><math display="block"><msup><mrow><mo>‖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>=</mo><msubsup><mi>z</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mrow><mo>‖</mo><msub><mi>𝐞</mi><mi>i</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup></math></div>
 <p>Délka bodu od středu je daná, na přímce nezávisí. Co stín získá, to chyba ztratí. V příkladu: 5 = 4,5 + 0,5. Po zprůměrování přes všechny vzorky:</p>
 <div class="formula"><math display="block"><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>‖</mo><msub><mi>𝐞</mi><mi>i</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>=</mo><munder><mrow><mi>trace</mi><mo>(</mo><mi>S</mi><mo>)</mo></mrow><mtext>celkem, pevné</mtext></munder><mo>−</mo><munder><mrow><msup><mi>𝐰</mi><mi>⊤</mi></msup><mi>S</mi><mi>𝐰</mi></mrow><mtext>rozptyl stínů</mtext></munder></math></div>
 <p><b>trace</b> (stopa) = součet čísel na úhlopříčce matice. Je to celkový rozptyl všech příznaků dohromady.</p>
 
-<h3>4.3 Kovarianční matice a optimalizace</h3>
+<h3>4.3 Kovarianční matice a optimalizace</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/pca-as-an-optimization-problem" target="_blank" rel="noopener">L3/34</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/pca-solution-via-eigen-decomposition" target="_blank" rel="noopener">L3/35</a></p>
 <div class="formula"><math display="block"><mi>S</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><msup><mi>X</mi><mi>⊤</mi></msup><mi>X</mi></math>
 <math display="block"><munder><mi>max</mi><mi>𝐰</mi></munder><msup><mi>𝐰</mi><mi>⊤</mi></msup><mi>S</mi><mi>𝐰</mi><mspace width="1em"/><mtext>za podmínky</mtext><mspace width=".5em"/><mo>‖</mo><mi>𝐰</mi><mo>‖</mo><mo>=</mo><mn>1</mn></math></div>
 <p><i>X</i> je tabulka vycentrovaných dat (<i>n</i> řádků = vzorky, <i>d</i> sloupců = příznaky); <i>X</i><sup>⊤</sup> je tatáž tabulka překlopená. <i>S</i> (<b>kovarianční matice</b>) má na úhlopříčce rozptyl každého příznaku a mimo ni <b>kovariance</b>: jak moc se dva příznaky mění společně. <b>w</b><sup>⊤</sup>S<b>w</b> je rozptyl stínů ve směru w. Dělí se <i>n</i>; s <i>n</i> − 1 (jako knihovny) vyjdou stejné směry i podíly.</p>
@@ -204,7 +204,7 @@ ul li,ol li{margin:4px 0}
 <math display="block"><msub><mo>∇</mo><mi>𝐰</mi></msub><mi>ℒ</mi><mo>=</mo><mn>2</mn><mi>S</mi><mi>𝐰</mi><mo>−</mo><mn>2</mn><mi>λ</mi><mi>𝐰</mi><mo>=</mo><mn>0</mn><mspace width="1em"/><mo>⟹</mo><mspace width="1em"/><mi>S</mi><mi>𝐰</mi><mo>=</mo><mi>λ</mi><mi>𝐰</mi></math></div>
 <p>∇ („nabla“) je derivace podle všech složek w; v nejlepším místě musí být nulová. Vyjde rovnice pro <b>vlastní vektor</b>. A rozptyl v tom směru je <b>w</b><sup>⊤</sup>S<b>w</b> = λ<b>w</b><sup>⊤</sup><b>w</b> = <b>λ</b>. Chci největší rozptyl, takže beru <b>vlastní vektor s největším vlastním číslem</b>. Pro <i>k</i> komponent beru <i>k</i> největších. V praxi se počítá přes vlastní rozklad nebo SVD (singulární rozklad).</p>
 
-<h3>4.4 Ruční příklad: čtyři body (snímek 36)</h3>
+<h3>4.4 Ruční příklad: čtyři body (snímek 36)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/pca-by-hand-four-points" target="_blank" rel="noopener">L3/36</a></p>
 <p>Body (2, 1), (−2, −1), (1, 2), (−1, −2). Průměry sloupců jsou 0, takže už jsou vycentrované.</p>
 <div class="card"><svg id="hand" viewBox="0 0 360 340" role="img" aria-label="Čtyři body, osy PC1 a PC2 a průměty na PC1"></svg></div>
 <p><b>Krok 1: matice S.</b></p>
@@ -221,12 +221,12 @@ ul li,ol li{margin:4px 0}
 <p>Body (2, 1) a (1, 2) mají na PC1 stejné číslo. Rozliší je až PC2.</p>
 <p><b>Krok 5: kontrola.</b> Rozptyl na PC1 je (4 · 4,5)/4 = <b>4,5 = λ<sub>1</sub></b>. Celkový rozptyl je 2,5 + 2,5 = 5 = 4,5 + 0,5. Zachováno <b>4,5 / 5 = 90 %</b>. Zahozením PC2 tedy ztratím desetinu.</p>
 
-<h3>4.5 Obecný zápis lineární redukce</h3>
+<h3>4.5 Obecný zápis lineární redukce</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/why-linearity-is-useful" target="_blank" rel="noopener">L3/28</a></p>
 <div class="formula"><math display="block"><mi>𝐳</mi><mo>=</mo><msup><mi>W</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>,</mo><mspace width="1em"/><mi>W</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>d</mi><mo>×</mo><mi>k</mi></mrow></msup></math>
 <math display="block"><mi>Z</mi><mo>=</mo><mi>X</mi><mi>W</mi></math></div>
 <p><i>W</i> má <i>d</i> řádků a <i>k</i> sloupců; sloupec = váhy jednoho nového příznaku. <b>z</b> má <i>k</i> čísel. Pro celou tabulku naráz je <i>Z</i> = <i>XW</i>. Slovo <b>lineární</b> znamená, že platí f(a<b>x</b><sub>1</sub> + b<b>x</b><sub>2</sub>) = a f(<b>x</b><sub>1</sub>) + b f(<b>x</b><sub>2</sub>) (sčítání a násobení číslem projde skrz), a to splňují jen vážené součty.</p>
 
-<h3>4.6 LDA: Fisherovo kritérium</h3>
+<h3>4.6 LDA: Fisherovo kritérium</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/linear-discriminant-analysis-lda-idea" target="_blank" rel="noopener">L3/42</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/lda-fisher-binary-case-in-one-slide" target="_blank" rel="noopener">L3/60</a></p>
 <div class="formula"><math display="block"><mi>J</mi><mo>(</mo><mi>𝐰</mi><mo>)</mo><mo>=</mo><mfrac><msup><mrow><mo>(</mo><msup><mi>𝐰</mi><mi>⊤</mi></msup><mo>(</mo><msub><mi>𝝁</mi><mn>1</mn></msub><mo>−</mo><msub><mi>𝝁</mi><mn>2</mn></msub><mo>)</mo><mo>)</mo></mrow><mn>2</mn></msup><mrow><msup><mi>𝐰</mi><mi>⊤</mi></msup><msub><mi>S</mi><mi>W</mi></msub><mi>𝐰</mi></mrow></mfrac></math>
 <math display="block"><msub><mi>S</mi><mi>W</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>c</mi></munder><munder><mo>∑</mo><mrow><mi>i</mi><mo>:</mo><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>c</mi></mrow></munder><mo>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝝁</mi><mi>c</mi></msub><mo>)</mo><msup><mrow><mo>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝝁</mi><mi>c</mi></msub><mo>)</mo></mrow><mi>⊤</mi></msup></math></div>
 <p>μ<sub>c</sub> je průměr třídy <i>c</i>. <b>Čitatel:</b> jak daleko jsou od sebe průměry po promítnutí (chci velké). <b>Jmenovatel:</b> jak jsou třídy po promítnutí rozházené kolem svých průměrů (chci malé). <i>S</i><sub>W</sub> je „rozptyl uvnitř tříd“ (součet, nedělený počtem). Na délce w nezáleží, jen na směru.</p>
@@ -236,7 +236,7 @@ ul li,ol li{margin:4px 0}
 <p><b>Příklad na číslech.</b> Třída A: (1,2), (3,4), (2,2), (2,4). Třída B: totéž posunuté o 2 doprava. Průměry (2,3) a (4,3), S<sub>W</sub> = [4 4; 4 8]. Rovnice 4a + 4b = −2 a 4a + 8b = 0 dávají w = (−1; 0,5), směr (2, −1). Průměty 2x<sub>1</sub> − x<sub>2</sub>: A = 0, 2, 2, 0; B = 4, 6, 6, 4. <b>Úplně oddělené</b>, hranice 3. PC1 stejných osmi bodů míří pod úhlem asi 32° a třídy se na ní překrývají. J pro LDA je 2, pro PC1 jen 0,33.</p>
 <p><b>Víc tříd:</b> S<sub>B</sub><b>w</b> = λS<sub>W</sub><b>w</b>, kde S<sub>B</sub> = Σ<sub>c</sub> n<sub>c</sub>(μ<sub>c</sub> − μ)(μ<sub>c</sub> − μ)<sup>⊤</sup> je rozptyl <b>mezi</b> třídami (μ = celkový průměr, n<sub>c</sub> = počet ve třídě). Zase se berou vlastní vektory s největším λ.</p>
 
-<h3>4.7 t-SNE (doptávací)</h3>
+<h3>4.7 t-SNE (doptávací)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/tsne-similarities-and-optimization" target="_blank" rel="noopener">L3/62</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/t-sne-match-probabilities-in-the-map" target="_blank" rel="noopener">L3/63</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/t-sne-what-actually-moves-the-points" target="_blank" rel="noopener">L3/64</a></p>
 <div class="formula"><math display="block"><msub><mi>p</mi><mrow><mi>j</mi><mo>|</mo><mi>i</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>exp</mi><mo>(</mo><mo>−</mo><msup><mrow><mo>‖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>/</mo><mn>2</mn><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>)</mo></mrow><mrow><munder><mo>∑</mo><mrow><mi>ℓ</mi><mo>≠</mo><mi>i</mi></mrow></munder><mi>exp</mi><mo>(</mo><mo>−</mo><msup><mrow><mo>‖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐱</mi><mi>ℓ</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>/</mo><mn>2</mn><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>)</mo></mrow></mfrac></math>
 <math display="block"><mi>Perp</mi><mo>(</mo><msub><mi>P</mi><mi>i</mi></msub><mo>)</mo><mo>=</mo><msup><mn>2</mn><mrow><mi>H</mi><mo>(</mo><msub><mi>P</mi><mi>i</mi></msub><mo>)</mo></mrow></msup></math>
 <math display="block"><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mrow><mi>j</mi><mo>|</mo><mi>i</mi></mrow></msub><mo>+</mo><msub><mi>p</mi><mrow><mi>i</mi><mo>|</mo><mi>j</mi></mrow></msub></mrow><mrow><mn>2</mn><mi>n</mi></mrow></mfrac></math></div>
@@ -248,7 +248,7 @@ ul li,ol li{margin:4px 0}
 <math display="block"><msub><mi>𝐳</mi><mi>i</mi></msub><mo>←</mo><msub><mi>𝐳</mi><mi>i</mi></msub><mo>−</mo><mi>η</mi><msub><mo>∇</mo><msub><mi>𝐳</mi><mi>i</mi></msub></msub><mi>ℒ</mi></math></div>
 <p>Krok gradientu: posuň bod proti gradientu o kousek η („éta“, learning rate). Kde je p &gt; q, dvojice se přitahuje, kde p &lt; q, odpuzuje. Úloha není konvexní (má víc „dolíků“), proto záleží na startu a nastavení.</p>
 
-<h3>4.8 UMAP (doptávací)</h3>
+<h3>4.8 UMAP (doptávací)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/umap-from-local-graphs-to-a-map" target="_blank" rel="noopener">L3/65</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/umap-fit-a-low-dimensional-graph" target="_blank" rel="noopener">L3/66</a></p>
 <div class="formula"><math display="block"><msub><mi>a</mi><mrow><mi>j</mi><mo>|</mo><mi>i</mi></mrow></msub><mo>=</mo><mi>exp</mi><mrow><mo>(</mo><mo>−</mo><mfrac><mrow><mi>max</mi><mo>(</mo><mn>0</mn><mo>,</mo><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>ρ</mi><mi>i</mi></msub><mo>)</mo></mrow><msub><mi>σ</mi><mi>i</mi></msub></mfrac><mo>)</mo></mrow></math>
 <math display="block"><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>a</mi><mrow><mi>j</mi><mo>|</mo><mi>i</mi></mrow></msub><mo>+</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>|</mo><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mi>j</mi><mo>|</mo><mi>i</mi></mrow></msub><msub><mi>a</mi><mrow><mi>i</mi><mo>|</mo><mi>j</mi></mrow></msub></math></div>
 <p>a = síla hrany od i k j (0 až 1). <i>d<sub>ij</sub></i> je vzdálenost k sousedovi, ρ<sub>i</sub> („ró“) posun, díky kterému mají nejbližší spojení plnou sílu, σ<sub>i</sub> místní měřítko; kdo není mezi sousedy, má 0. <b>v</b> spojí obě strany („aspoň jeden z nich to tak vidí“): 0,8 + 0,5 − 0,8·0,5 = <b>0,9</b>. Na rozdíl od p<sub>ij</sub> u t-SNE se tyto váhy nesčítají do 1.</p>
@@ -257,7 +257,7 @@ ul li,ol li{margin:4px 0}
 <p><i>q</i> = síla spojení na mapě; <i>a</i>, <i>b</i> se určí z nastavení min_dist a spread. Ztráta (cross-entropy, křížová entropie) má dvě poloviny: silná hrana <b>přitahuje</b> (chce velké q), slabá nebo chybějící <b>odpuzuje</b>, aby se všechno nesesypalo. Prakticky se hrany a „nehrany“ jen vzorkují, takže skutečná ztráta se od tohoto vzorce trochu liší.</p>
 <p><b>Nový bod</b> (transform): najde sousedy mezi trénovacími, postaví ho na vážený průměr jejich poloh a doladí, trénovací mapa se nehýbe.</p>
 
-<h3>4.9 Kernel a duální PCA (doptávací)</h3>
+<h3>4.9 Kernel a duální PCA (doptávací)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/pca-primal-vs.-dual" target="_blank" rel="noopener">L3/75</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/kernel-pca" target="_blank" rel="noopener">L3/76</a></p>
 <p><b>Primární</b> PCA rozkládá matici S o rozměru <i>d × d</i>. <b>Duální</b> rozkládá matici <i>n × n</i> ze skalárních součinů vzorků; vyplatí se, když je příznaků víc než vzorků (10 000 příznaků, 100 vzorků → 100 × 100).</p>
 <div class="formula"><math display="block"><msup><mi>S</mi><mo>′</mo></msup><mo>=</mo><mi>X</mi><msup><mi>X</mi><mi>⊤</mi></msup></math>
 <math display="block"><msup><mi>S</mi><mo>′</mo></msup><msub><mi>𝜶</mi><mi>k</mi></msub><mo>=</mo><mi>n</mi><msub><mi>λ</mi><mi>k</mi></msub><msub><mi>𝜶</mi><mi>k</mi></msub></math>
@@ -272,7 +272,7 @@ ul li,ol li{margin:4px 0}
 <math display="block"><mo>−</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>K</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><mo>+</mo><mfrac><mn>1</mn><msup><mi>n</mi><mn>2</mn></msup></mfrac><munder><mo>∑</mo><mrow><mi>j</mi><mo>,</mo><mi>ℓ</mi></mrow></munder><msub><mi>K</mi><mrow><mi>j</mi><mi>ℓ</mi></mrow></msub></math></div>
 <p>Čte se to: podobnost nového se vzorkem i, minus jeho průměrná podobnost s tréninkem, minus průměr sloupce i, plus celkový průměr. Projekce: t<sub>k</sub> = Σ<sub>i</sub> α<sub>ik</sub> k̃(x, x<sub>i</sub>) / √(nλ<sub>k</sub>).</p>
 
-<h3>4.10 Ostatní metody (vzorce)</h3>
+<h3>4.10 Ostatní metody (vzorce)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/isomap-follow-distances-along-the-surface" target="_blank" rel="noopener">L3/69</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/nmf-build-samples-from-nonnegative-parts" target="_blank" rel="noopener">L3/70</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/factor-analysis-shared-factors-and-separate-noise" target="_blank" rel="noopener">L3/71</a></p>
 <ul><li><b>Isomap:</b> ‖<b>z</b><sub>i</sub> − <b>z</b><sub>j</sub>‖ ≈ d<sub>graph</sub>(i, j): vzdálenosti na mapě se snaží odpovídat nejkratším cestám grafem sousedů (přibližně, ne přesně).</li>
 <li><b>NMF:</b> X ≈ ZH, hledá se min ‖X − ZH‖²<sub>F</sub> pro Z, H ≥ 0. H = <i>k</i> vzorových dílků, Z = kolik kterého je ve vzorku, ‖·‖<sub>F</sub> = součet čtverců všech chyb.</li>
 <li><b>Factor analysis:</b> <b>x</b> = <b>μ</b> + W<b>z</b> + <b>ε</b>: průměr + vliv několika skrytých faktorů + vlastní šum každého sloupce.</li>

@@ -40,10 +40,10 @@ input[type=number]{font:inherit;width:70px;padding:5px 7px;border:1px solid var(
 select{font:inherit;font-size:15px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 @media(max-width:560px){td,th{padding:6px 5px}table{font-size:14.5px}.formula{font-size:16px}}
-</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
 <p class="meta">MLR · oblast B (Chmelík) · přednáška 9, snímky 3–19, 25–31, 47 (attention 48–53 jen krátce)</p>
 <h1>Skip connections, bottleneck a autoencoder</h1>
-<p class="lead">Čtyři „stavební kostky“ pro konvoluční sítě: zkratka, která přeskočí vrstvy, levná konvoluce 1 × 1, zúžení (hrdlo láhve) a síť, která se učí zmenšit a zase obnovit obrázek.</p>
+<p class="lead">Čtyři „stavební kostky“ pro konvoluční sítě: zkratka, která přeskočí vrstvy, levná konvoluce 1 × 1, zúžení (hrdlo láhve) a síť, která se učí zmenšit a zase obnovit obrázek.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html" target="_blank" rel="noopener">L9 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L9/L9-cs-cddc81ec23.html" target="_blank" rel="noopener">L9 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L9/L9-talk-cs-92358d852c.m4a" target="_blank" rel="noopener">L9 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak číst: části 1 a 2 popořadě, bez vzorců. V části 3 si kostky vyzkoušíš, vzorce přijdou v části 4. Části 5–9 jsou trénink na zkoušku.</p>
 
 <div class="card terms"><p style="margin:0"><b>Než začneš: co bude potřeba z otázky B7</b></p>
@@ -75,7 +75,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 
 <h2 id="s2">2 · Pojmy po jednom</h2>
 
-<h3 id="s21">2.1 Hlubší síť nemusí být lepší</h3>
+<h3 id="s21">2.1 Hlubší síť nemusí být lepší</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/deeper-is-not-automatically-better" target="_blank" rel="noopener">L9/10</a></p>
 <p>Víc vrstev by mělo pomoct: hlubší síť přece může v prvních vrstvách dělat totéž co mělká a ostatní nechat „nic nedělat“. V praxi to ale tak nefunguje. Tady jsou tři sítě z přednášky na stejných datech (dva do sebe zapadající půlměsíce).</p>
 <div class="card"><svg id="deg" class="fig" viewBox="0 0 420 170" style="max-width:600px" role="img" aria-label="Trénovací chyba tří sítí: 3 vrstvy 0,049; 30 obyčejných vrstev 0,40; 30 reziduálních vrstev 0,018"></svg>
 <p class="small">Trénovací chyba (loss) po 500 průchodech dat, menší je lepší. Přesnost 97,5 %, 86 % a 99,25 %.</p></div>
@@ -83,14 +83,14 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p class="small">Pomůcka: <i>hlubší ≠ lepší, dokud má síť všechno „překreslovat“</i>.</p>
 <details class="ask"><summary>Zkus si: jak poznáš, že hluboká síť není jen přeučená?</summary><p>Má horší chybu i na trénovacích datech. Přeučená síť by je měla naopak zvládat výborně.</p></details>
 
-<h3 id="s22">2.2 Skip connection: zkratka</h3>
+<h3 id="s22">2.2 Skip connection: zkratka</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/skip-connections-1" target="_blank" rel="noopener">L9/4</a></p>
 <p>Výstup jedné vrstvy pošleš nejen do další, ale i <b>rovnou dál, přes několik vrstev</b>.</p>
 <div class="card"><svg id="skip" class="fig" viewBox="0 0 420 190" style="max-width:640px" role="img" aria-label="Krátká a dlouhá zkratka mezi aktivačními mapami A1 až A4"></svg></div>
 <p><b>Skip connection</b> (přeskakující spojení) = spojení, které data pošle kolem vrstev. <b>Krátká</b> přeskočí jeden blok, <b>dlouhá</b> jde přes velkou část sítě. K čemu:</p>
 <ul><li><b>Tok informací:</b> detailní mapy z prvních vrstev se dostanou i hluboko.</li><li><b>Tok gradientu:</b> zpětná zpráva má kratší cestu, takže tolik neslábne.</li></ul>
 <p class="small">Pomůcka: <i>objížďka kolem zácpy</i>. Zbývá otázka, jak dvě cesty na konci spojit. Jsou dva způsoby.</p>
 
-<h3 id="s23">2.3 Sčítání proti konkatenaci</h3>
+<h3 id="s23">2.3 Sčítání proti konkatenaci</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/joining-data-concatenation" target="_blank" rel="noopener">L9/6</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/joining-data-addition" target="_blank" rel="noopener">L9/7</a></p>
 <div class="card"><svg id="join" class="fig" viewBox="0 0 420 250" style="max-width:660px" role="img" aria-label="Sčítání dvou map 32 kanálů dá 32, konkatenace 32 a 16 dá 48"></svg></div>
 <div class="scroll"><table><tr><th></th><th>Sčítání (addition)</th><th>Konkatenace (concatenation)</th></tr>
 <tr><td><b>Co dělá</b></td><td>sečte políčko s políčkem</td><td>naskládá mapy za sebe do hloubky</td></tr>
@@ -104,23 +104,23 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p class="small">Pomůcka: <i>sčítání = dokreslím, konkatenace = sešiju</i>.</p>
 <details class="ask"><summary>Zkus si: mapy 64×64×32 a 64×64×16. Můžeš je sečíst? A spojit konkatenací?</summary><p>Sečíst ne, hloubky se liší. Konkatenací ano, vyjde 64×64×48.</p></details>
 
-<h3 id="s24">2.4 Reziduální blok</h3>
+<h3 id="s24">2.4 Reziduální blok</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/residual-block-1" target="_blank" rel="noopener">L9/9</a></p>
 <p>Tohle je skip connection se sčítáním kolem dvou konvolucí. Je to nejslavnější kostka, z ní je <b>ResNet</b> (residual network).</p>
 <div class="card"><svg id="res" class="fig" viewBox="0 0 420 320" style="max-width:520px" role="img" aria-label="Reziduální blok: x jde do dvou konvolucí a zároveň kolem, výstup je F(x) plus x"></svg></div>
 <p>Konvoluce se neučí celý výsledek H(x), ale jen <b>rozdíl proti vstupu</b>: F(x) = H(x) − x. Blok pak vrátí F(x) + x. Když je nejlepší „nedělat nic“, stačí stáhnout váhy k nule, a to gradientní sestup umí.</p>
 <p><b>Reziduální blok</b> = větev s konvolucemi + zkratka (identita) + sečtení. Zkratka nemá žádné parametry, učí se jen větev.</p>
 <p class="small">Pomůcka: <i>blok se učí jen opravu</i>.</p>
 <details><summary>Navíc: varianty bloku (snímek 11)</summary>
-<p>Liší se v tom, kde je ReLU a batch normalization (BN, srovnání čísel v kanálu). Původní ResNet (varianta a) má ReLU <b>až po sečtení</b>, takže zkratka není úplně čistá. Nejlépe vyšla varianta (e) „full pre-activation“: BN a ReLU před konvolucemi a zkratka zůstane nedotčená (chyba 6,37 % proti 6,61 % u ResNet-110 na CIFAR-10). Varianta, kde větev končí ReLU, je horší, protože může přidávat jen nezáporné opravy. Když se hloubky liší, dá se na zkratku konvoluce 1 × 1.</p></details>
+<p>Liší se v tom, kde je ReLU a batch normalization (BN, srovnání čísel v kanálu). Původní ResNet (varianta a) má ReLU <b>až po sečtení</b>, takže zkratka není úplně čistá. Nejlépe vyšla varianta (e) „full pre-activation“: BN a ReLU před konvolucemi a zkratka zůstane nedotčená (chyba 6,37 % proti 6,61 % u ResNet-110 na CIFAR-10). Varianta, kde větev končí ReLU, je horší, protože může přidávat jen nezáporné opravy. Když se hloubky liší, dá se na zkratku konvoluce 1 × 1.</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/residual-block-variations" target="_blank" rel="noopener">L9/11</a></p></details>
 <details class="ask"><summary>Zkus si: co blok vrátí, když jsou všechny váhy ve větvi nula?</summary><p>Přesně x. Blok se chová jako identita.</p></details>
 
-<h3 id="s25">2.5 Proč zkratka pomáhá gradientu</h3>
+<h3 id="s25">2.5 Proč zkratka pomáhá gradientu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/why-skip-connections-help" target="_blank" rel="noopener">L9/5</a></p>
 <p>Gradient se cestou zpátky v každé vrstvě něčím <b>vynásobí</b>. Když je to číslo menší než 1, po mnoha vrstvách zbude skoro nic. Zkratka k tomu číslu přičte 1.</p>
 <div class="card"><svg id="chain" class="fig" viewBox="0 0 420 170" style="max-width:600px" role="img" aria-label="Deset vrstev: 0,1 na desátou proti 1,1 na desátou"></svg></div>
 <p>Jedna vrstva mění gradient například 0,1×. Po deseti vrstvách je to 0,1<sup>10</sup> = 0,0000000001. Se zkratkou je to (1 + 0,1) = 1,1× a po deseti vrstvách 1,1<sup>10</sup> ≈ 2,6. Gradient <b>nezmizí</b>.</p>
 <p class="small">V přednášce na 30 vrstvách s tanh: u obyčejné sítě je gradient u první vrstvy 3,3× menší než u poslední, u reziduální naopak 35,5× větší. Proto se vrstvy v praxi kombinují s normalizací.</p>
 
-<h3 id="s26">2.6 Konvoluce 1 × 1</h3>
+<h3 id="s26">2.6 Konvoluce 1 × 1</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/convolution-layer" target="_blank" rel="noopener">L9/13</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/convolution-pixel-by-pixel" target="_blank" rel="noopener">L9/14</a></p>
 <p>Okénko o velikosti jediného pixelu vypadá k ničemu. Ale pozor, <b>sahá přes celou hloubku</b>. Na každém pixelu vezme všechna jeho čísla (jedno z každého listu) a namíchá z nich nová čísla podle naučených vah.</p>
 <div class="card"><svg id="one" class="fig" viewBox="0 0 420 250" style="max-width:620px" role="img" aria-label="Na jednom pixelu se 8 čísel převede maticí 5 krát 8 na 5 čísel"></svg></div>
 <p><b>Konvoluce 1 × 1</b> (pointwise) = míchá příznaky v hloubce, ne v prostoru. Šířka a výška se nemění, hloubka bude tolik, kolik je filtrů. Sousední pixely nevidí, hranu tedy nenajde. Cena na obrázku: 8 · 5 = 40 vah, konvoluce 3 × 3 by jich měla 9 · 8 · 5 = 360, tedy 9× víc.</p>
@@ -128,7 +128,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p class="small">Pomůcka: <i>míchačka listů pixel po pixelu</i>.</p>
 <details class="ask"><summary>Zkus si: konvoluce 1 × 1 mění W × H × 16 na W × H × 4. Kolik má vah a biasů?</summary><p>1 · 1 · 16 · 4 = 64 vah a 4 biasy.</p></details>
 
-<h3 id="s27">2.7 Bottleneck: zúžit, zpracovat, rozšířit</h3>
+<h3 id="s27">2.7 Bottleneck: zúžit, zpracovat, rozšířit</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/bottleneck-reduction-of-the-feature-dimension" target="_blank" rel="noopener">L9/16</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/bottleneck-layer" target="_blank" rel="noopener">L9/17</a></p>
 <p>Konvoluce 3 × 3 na hluboké mapě je drahá, protože váhy rostou s <b>hloubkou vstupu krát počtem filtrů</b>. Trik: nejdřív hloubku zúžit konvolucí 1 × 1, pak teprve 3 × 3, a nakonec 1 × 1 hloubku vrátit.</p>
 <div class="card"><svg id="bn" class="fig" viewBox="0 0 420 340" style="max-width:620px" role="img" aria-label="Bottleneck 512 na 64 na 64 na 512 se 102 400 váhami proti přímé konvoluci se 2 359 296 váhami"></svg></div>
 <p><b>Bottleneck</b> (hrdlo láhve) = úzké místo, kterým musí všechno projít. Tady: <b>23× méně vah i počítání</b> při stejných rozměrech vstupu i výstupu. Používá ho ResNet-50 a hlubší (spolu se zkratkou kolem). ResNet-18 a 34 ho nemají.</p>
@@ -136,7 +136,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p class="small">Pomůcka: <i>vakuový pytel na peřinu: stlač, přenes, nafoukni</i>.</p>
 <details class="ask"><summary>Zkus si: proč vlastně bottleneck ušetří, když samotné 1 × 1 vrstvy také něco stojí?</summary><p>Ušetří se v drahé 3 × 3: pracuje s 64 kanály místo 512, takže místo 2,36 milionu vah má 36 864. Obě 1 × 1 dohromady jen 65 536.</p></details>
 
-<h3 id="s28">2.8 Tři druhy zúžení a autoencoder</h3>
+<h3 id="s28">2.8 Tři druhy zúžení a autoencoder</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/bottleneck-autoencoders" target="_blank" rel="noopener">L9/26</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/bottleneck-reduction-of-the-spatial-dimension" target="_blank" rel="noopener">L9/31</a></p>
 <p>Zúžit se dá <b>hloubka</b> (právě teď), <b>prostor</b> (zmenšit šířku a výšku poolingem nebo stride: 256 × 256 × 8 → 32 × 32 × 8 je 64× méně čísel), nebo <b>počet čísel v plně propojené síti</b>. To poslední je autoencoder.</p>
 <div class="card"><svg id="ae" class="fig" viewBox="0 0 420 240" style="max-width:600px" role="img" aria-label="Autoencoder: 6 vstupů, hrdlo se 3 neurony, 6 výstupů"></svg></div>
 <p><b>Autoencoder</b> = síť, která má na výstupu co nejpřesněji zopakovat vstup, ale musí ho protlačit úzkým hrdlem. Část před hrdlem je <b>encoder</b> (kóduje), za ním <b>decoder</b> (obnovuje). <b>Učí se bez popisků</b>: správnou odpovědí je sám vstup (učení bez učitele).</p>
@@ -144,7 +144,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p class="small">Pomůcka: <i>malý kufr nutí zabalit jen to důležité</i>.</p>
 <details class="ask"><summary>Zkus si: k čemu by byl autoencoder s hrdlem stejně širokým jako vstup?</summary><p>K ničemu, mohl by jen kopírovat.</p></details>
 
-<h3 id="s29">2.9 Autoencoder a PCA</h3>
+<h3 id="s29">2.9 Autoencoder a PCA</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/bottleneck-feature-reduction-by-pca" target="_blank" rel="noopener">L9/27</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/bottleneck-feature-reduction-by-a-neural-net" target="_blank" rel="noopener">L9/28</a></p>
 <p><b>PCA</b> (analýza hlavních komponent, otázka A7) je klasický způsob, jak zmenšit počet čísel: najde směry, ve kterých se data nejvíc liší, a promítne na ně. PCA je <b>nejlepší lineární</b> komprese na daný počet čísel (podle čtvercové chyby na datech, na kterých se spočítala).</p>
 <p>Autoencoder s <b>lineárními</b> vrstvami a čtvercovou chybou se naučí nanejvýš to samé co PCA. Aby mohl PCA porazit, potřebuje nelinearitu. V přednášce má proto autoencoder lineární encoder a <b>nelineární decoder</b> (3 → 64 → 4096 čísel). Ale pozor na data: na obličejích (300 trénovacích fotek) vyšlo takhle (MSE, menší je lepší):</p>
 <div class="scroll"><table><tr><th>Model</th><th class="num">trénovací</th><th class="num">noví lidé</th></tr>
@@ -156,14 +156,14 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p>Velký autoencoder trénovací fotky překonává PCA, ale na nových lidech je horší i než prostý průměrný obličej: <b>naučil se je nazpaměť</b>. Hrdlo samo <b>nechrání před přeučením</b>. Po omezení (menší síť, weight decay, early stopping) je mnohem lepší, ale ani tak PCA-3 neporazil.</p>
 <p><b>Jak úzké má hrdlo být?</b> Je to kompromis mezi přesností a kompresí: s každou další komponentou PCA chyba klesá, ale čím dál méně. Správná šířka záleží na tom, k čemu kompresi potřebuješ.</p>
 
-<h3 id="s210">2.10 U-Net: zúžit, rozšířit a přidat zkratky</h3>
+<h3 id="s210">2.10 U-Net: zúžit, rozšířit a přidat zkratky</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/long-skips-concatenation-u-net" target="_blank" rel="noopener">L9/47</a></p>
 <p>Segmentace chce ke každému pixelu vstupu říct, co to je. Síť proto mapu nejdřív zmenší (encoder) a pak zase zvětší (decoder). Jenže při zmenšování se ztratí přesná poloha hran.</p>
 <div class="card"><svg id="unet" class="fig" viewBox="0 0 420 260" style="max-width:640px" role="img" aria-label="U-Net: encoder, decoder a dlouhé zkratky s konkatenací"></svg></div>
 <p><b>U-Net</b> = encoder–decoder s <b>dlouhými zkratkami</b>: každá mapa encoderu se <b>konkatenuje</b> k mapě decoderu stejné velikosti. Spodek říká <b>co</b> na obrázku je, zkratky říkají <b>kde</b>. Zkratky hrdlo obcházejí, takže tady nejde o kompresi.</p>
 <p class="small">Pomůcka: <i>spodek ví co, zkratky vědí kde</i>. Jak se zvětšuje zpátky, je v otázce B9.</p>
 
 <details id="att"><summary>Navíc: attention moduly (snímky 48–53, v otázkách výslovně nejsou)</summary>
-<p><b>Attention</b> = naučená mapa vah od 0 do 1, kterou se vynásobí aktivace. Říká, na co se soustředit, a počítá se z obsahu vstupu. <b>Kanálová</b> attention (squeeze-and-excitation) spočítá z každého kanálu jedno číslo (průměr), malou sítí z nich udělá váhy, např. 0,82; 0,18; 0,50, a kanály jimi vynásobí. <b>Prostorová</b> udělá totéž pro místa na obrázku. <b>CBAM</b> dělá nejdřív kanálovou a pak prostorovou. Je to levné. Drahá je self-attention z transformerů (otázka B11).</p></details>
+<p><b>Attention</b> = naučená mapa vah od 0 do 1, kterou se vynásobí aktivace. Říká, na co se soustředit, a počítá se z obsahu vstupu. <b>Kanálová</b> attention (squeeze-and-excitation) spočítá z každého kanálu jedno číslo (průměr), malou sítí z nich udělá váhy, např. 0,82; 0,18; 0,50, a kanály jimi vynásobí. <b>Prostorová</b> udělá totéž pro místa na obrázku. <b>CBAM</b> dělá nejdřív kanálovou a pak prostorovou. Je to levné. Drahá je self-attention z transformerů (otázka B11).</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/attention-module-1" target="_blank" rel="noopener">L9/49</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/channel-attention-squeeze-and-excitation" target="_blank" rel="noopener">L9/50</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/spatial-attention-and-cbam" target="_blank" rel="noopener">L9/52</a></p></details>
 
 <h3>Zapamatuj si tohle</h3>
 <div class="mem"><div style="--c:var(--var)"><b>Zkratka</b><span>Sčítání (ResNet) nebo konkatenace (U-Net).</span></div><div style="--c:var(--bias)"><b>Průsvitka</b><span>Reziduální blok: F(x) + x, učí se jen oprava.</span></div><div style="--c:var(--noise)"><b>Hrdlo</b><span>1 × 1 zúží, 3 × 3 pracuje, 1 × 1 rozšíří.</span></div></div>
@@ -188,7 +188,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
  <p class="say" id="jsay" aria-live="polite"></p>
 </div>
 
-<h3 id="d3">C · Konvoluce 1 × 1 pixel po pixelu</h3>
+<h3 id="d3">C · Konvoluce 1 × 1 pixel po pixelu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/convolution-pixel-by-pixel" target="_blank" rel="noopener">L9/14</a></p>
 <p>Mapa 3 × 3 se čtyřmi kanály, dva filtry 1 × 1. <b>Klikni na pixel</b> v kterémkoli kanálu a sleduj, jak vzniknou dvě výstupní čísla. Klik na váhu k ní přičte 1.</p>
 <div class="card">
  <div class="ctl"><button id="wreset">Obnovit váhy</button><label><input type="checkbox" id="wminus"> klik odečítá</label></div>
@@ -196,7 +196,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
  <p class="say" id="pxsay" aria-live="polite"></p>
 </div>
 
-<h3 id="d4">D · Kolik bottleneck ušetří</h3>
+<h3 id="d4">D · Kolik bottleneck ušetří</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/playground-what-does-the-bottleneck-save" target="_blank" rel="noopener">L9/19</a></p>
 <p>Výchozí hodnoty jsou z přednášky (512 → 64 na mapě 300 × 300). Stiskni „ResNet-50“: úspora klesne na 8,47×. Stiskni „D′ = D“: bez zúžení je bottleneck <b>dražší</b> než přímá konvoluce. Posuň velikost mapy: počítání roste, poměr se nemění.</p>
 <div class="card">
  <div class="ctl"><label>hloubka D <select id="bd"><option>128</option><option>256</option><option selected>512</option><option>1024</option></select></label><label>hrdlo D′ <select id="bdp"><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option><option>512</option><option>1024</option></select></label><label>mapa W = H <select id="bw"><option>28</option><option>56</option><option selected>300</option></select></label></div>
@@ -216,7 +216,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 
 <h2 id="s4">4 · Vzorce po kouscích</h2>
 
-<h3 id="s41">4.1 Reziduální blok</h3>
+<h3 id="s41">4.1 Reziduální blok</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/residual-block-1" target="_blank" rel="noopener">L9/9</a></p>
 <div class="formula"><math display="block"><mi>ℱ</mi><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>=</mo><mi>ℋ</mi><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>−</mo><mi mathvariant="bold">x</mi><mspace width="2em"/><mtext>výstup</mtext><mo>=</mo><mi>ℱ</mi><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>+</mo><mi mathvariant="bold">x</mi></math></div>
 <div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>V příběhu</th></tr>
 <tr><td><b>x</b></td><td>vstup bloku</td><td>kresba, jak přišla</td></tr>
@@ -224,7 +224,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <tr><td>ℱ(<b>x</b>)</td><td>co se učí větev s konvolucemi</td><td>to, co je na průsvitce</td></tr></table></div>
 <p>Pozor na písmena: ℱ (psací F) je funkce větve, ne velikost okénka F z B7, a ℋ není výška mapy H. Jinde na stránce je píšeme obyčejně jako F(x) a H(x).</p>
 
-<h3 id="s42">4.2 Proč gradient nezmizí</h3>
+<h3 id="s42">4.2 Proč gradient nezmizí</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/why-skip-connections-help" target="_blank" rel="noopener">L9/5</a></p>
 <p>Jedna reziduální vrstva: <math><msub><mi mathvariant="bold">h</mi><mi>l</mi></msub><mo>=</mo><msub><mi mathvariant="bold">h</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>f</mi><mo>(</mo><msub><mi>W</mi><mi>l</mi></msub><msub><mi mathvariant="bold">h</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi mathvariant="bold">b</mi><mi>l</mi></msub><mo>)</mo></math>. <b>h</b><sub>l</sub> je výstup vrstvy l (v B4 to bylo h<sub>k</sub>), f aktivační funkce a <b>z</b><sub>l</sub> = W<sub>l</sub><b>h</b><sub>l−1</sub> + <b>b</b><sub>l</sub> to, co do ní vstupuje. Kolikrát se při zpětném průchodu změní gradient (klikni na kusy):</p>
 <div class="card"><div class="eq" id="eqj">
 <button data-k="j" style="--c:var(--ink)"><math><mfrac><mrow><mo>∂</mo><msub><mi mathvariant="bold">h</mi><mi>l</mi></msub></mrow><mrow><mo>∂</mo><msub><mi mathvariant="bold">h</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></mfrac></math><small>změna</small></button>=
@@ -234,7 +234,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p class="say" id="eqjsay" aria-live="polite"></p></div>
 <p>Gradient celé sítě je <b>součin</b> takových činitelů přes všechny vrstvy. S <b>I</b> (jedničkou) v každém z nich součin neklesá k nule jen proto, že jsou váhy malé. S čísly: y = tanh(w·x) má v x = 0 derivaci w = 0,1; y = x + tanh(w·x) má 1 + w = 1,1. Deset vrstev: 0,1<sup>10</sup> = 10<sup>−10</sup> proti 1,1<sup>10</sup> ≈ 2,6.</p>
 
-<h3 id="s43">4.3 Konvoluce 1 × 1 a bottleneck</h3>
+<h3 id="s43">4.3 Konvoluce 1 × 1 a bottleneck</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/convolution-layer" target="_blank" rel="noopener">L9/13</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/bottleneck-layer-what-it-saves" target="_blank" rel="noopener">L9/18</a></p>
 <p>Na každém pixelu: <math><mi mathvariant="bold">z</mi><mo>=</mo><mi>W</mi><mi mathvariant="bold">x</mi><mo>+</mo><mi mathvariant="bold">b</mi></math>, kde <b>x</b> má D čísel (jedno z každého kanálu), W je tabulka K × D a <b>z</b> má K čísel. Parametrů je <b>K · D + K</b>.</p>
 <p>Ruční výpočet ze Slides, hloubka 512, hrdlo 64 (bez biasů):</p>
 <div class="scroll"><table><tr><th>Vrstva</th><th>Váhy</th><th class="num">MAC na mapě 300×300</th></tr>
@@ -246,7 +246,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p>2 359 296 / 102 400 ≈ <b>23×</b>. <b>MAC</b> (multiply–accumulate) = jedno vynásobení a přičtení, spočítá se jako váhy krát počet pixelů výstupu.</p>
 <details><summary>Navíc: obecný poměr</summary><p>Přímá: 9D². Bottleneck: D·D′ + 9D′² + D′·D = 2DD′ + 9D′². S r = D / D′ je úspora 9r² / (2r + 9). Pro r = 8 vyjde 576 / 25 = 23,04, pro r = 4 vyjde 144 / 17 ≈ 8,47, pro r = 1 je 9 / 11, tedy zdražení.</p></details>
 
-<h3 id="s44">4.4 Autoencoder</h3>
+<h3 id="s44">4.4 Autoencoder</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/bottleneck-autoencoders" target="_blank" rel="noopener">L9/26</a></p>
 <div class="formula"><math display="block"><mover><mi mathvariant="bold">w</mi><mo>^</mo></mover><mo>=</mo><mi>arg</mi><munder><mi>min</mi><mi mathvariant="bold">w</mi></munder><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msubsup><mrow><mo>‖</mo><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi mathvariant="bold">x</mi><mo>^</mo></mover><mi>i</mi></msub><mo>(</mo><mi mathvariant="bold">w</mi><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math></div>
 <p>Čti: „najdi váhy w (<b>arg min</b> = ta hodnota w, pro kterou je to nejmenší), při nichž je součet čtverců rozdílů mezi vstupem <b>x</b><sub>i</sub> a jeho rekonstrukcí x̂<sub>i</sub> co nejmenší, přes všech n příkladů“. ‖…‖² = sečti druhé mocniny všech rozdílů. Popisky y tam nejsou. Hledá se <b>přes váhy</b>, ne přes data.</p>
 
@@ -267,7 +267,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <li><b>Autoencoder vypadá skvěle na trénovacích datech:</b> zkontroluj chybu na nových. Hrdlo před přeučením nechrání.</li>
 <li><b>U-Net dochází paměť:</b> konkatenace zvětšuje hloubku.</li>
 <li><b>Síť s hlubokými mapami je pomalá:</b> vlož bottleneck.</li></ul>
-<h3>Jak to vypadá v PyTorch</h3>
+<h3>Jak to vypadá v PyTorch</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/the-same-blocks-in-pytorch" target="_blank" rel="noopener">L9/53</a></p>
 <pre><code>f = nn.Sequential(nn.Conv2d(64, 64, 3, padding=1), nn.BatchNorm2d(64), nn.ReLU(),
                   nn.Conv2d(64, 64, 3, padding=1), nn.BatchNorm2d(64))
 y = torch.relu(f(x) + x)          # reziduální blok: + x je zkratka

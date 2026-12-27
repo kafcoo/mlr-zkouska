@@ -30,10 +30,10 @@ ol.oral{padding-left:22px}ol.oral li{margin:10px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0;margin:0}
 pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}code{font-size:.94em}
 @media(max-width:560px){.mem,.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}table{font-size:14.5px}th,td{padding:7px 6px}.card{padding:12px}}
-</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
 <p class="meta">MLR · oblast A (Vičar) · přednáška 2, snímky 12–28</p>
 <h1>Metriky, ROC/AUC a nevyvážené třídy</h1>
-<p class="lead">Jak poznat, jestli je model dobrý? Jedno číslo nikdy neřekne všechno. A když je jedna třída vzácná, dokáže i úplně k ničemu vypadat skvěle.</p>
+<p class="lead">Jak poznat, jestli je model dobrý? Jedno číslo nikdy neřekne všechno. A když je jedna třída vzácná, dokáže i úplně k ničemu vypadat skvěle.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html" target="_blank" rel="noopener">L2 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L2/L2-cs-f6b1efff77.html" target="_blank" rel="noopener">L2 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L2/L2-talk-cs-c0c03211e2.m4a" target="_blank" rel="noopener">L2 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 popořadě. Matice záměn z části 2 je základ všeho ostatního, nepřeskakuj ji. Od části 9 trénink na zkoušku.</p>
 <p class="toc"><a href="#s1">1 Příběh</a> · <a href="#s2">2 Matice záměn</a> · <a href="#s3">3 Práh</a> · <a href="#s4">4 ROC a AUC</a> · <a href="#s5">5 Regrese</a> · <a href="#s6">6 Víc tříd</a> · <a href="#s7">7 Nevyváženost</a> · <a href="#s8">8 Loss × metrika</a> · <a href="#s9">9 Kresby</a> · <a href="#s10">10 Ústní odpověď</a> · <a href="#s11">11 Otázky</a></p>
 
@@ -50,7 +50,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <tr><td>číslo, kterým hlásič hodnotíme</td><td><b>metrika</b></td></tr></table></div>
 <p class="small"><b>„Pozitivní“ neznamená dobrý.</b> Pozitivní je to, co hledáme (požár, nemoc, spam).</p>
 
-<h2 id="s2">2 · Matice záměn a metriky</h2>
+<h2 id="s2">2 · Matice záměn a metriky</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/confusion-matrix-binary-based-metrics" target="_blank" rel="noopener">L2/15</a></p>
 <p>Zapiš si <b>10 situací</b>: v 5 opravdu hořelo, v 5 ne. Hlásič dopadl takhle. Tabulce se říká <b>matice záměn</b> (confusion matrix): <b>řádky = skutečnost, sloupce = co řekl model</b>.</p>
 <div class="card"><svg id="cm" viewBox="0 0 520 290" role="img" aria-label="Matice záměn s hodnotami TP 4, FN 1, FP 2, TN 3"></svg></div>
 <div class="scroll"><table><tr><th>Zkratka</th><th>Čti</th><th>U hlásiče</th><th class="num">Počet</th></tr>
@@ -60,7 +60,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <tr><td><b>TN</b> true negative</td><td>správně negativní</td><td>nehořelo a mlčel</td><td class="num">3</td></tr></table></div>
 <p class="small">Jak číst zkratku: druhé písmeno = co řekl model (P/N), první = jestli měl pravdu (T/F).</p>
 
-<h3>Všechny metriky na tomhle jednom příkladu</h3>
+<h3>Všechny metriky na tomhle jednom příkladu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/basic-evaluation-metrics" target="_blank" rel="noopener">L2/14</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/confusion-matrix-binary-based-metrics" target="_blank" rel="noopener">L2/15</a></p>
 <p>Každá metrika je zlomek z téže tabulky a liší se tím, <b>na co se ptá</b>. Klikni na název a uvidíš, která políčka se použijí (v obrázku nahoře).</p>
 <div class="ctl" id="mb"></div>
 <p class="say" id="msay" aria-live="polite"></p>
@@ -74,17 +74,17 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <tr><td><b>NPV</b></td><td>Když mlčí, jak často opravdu nehoří?</td><td>TN / (TN + FN)</td><td class="num">3/4 = 0,75</td></tr>
 <tr><td><b>F1</b> = Dice</td><td>Jedno číslo za precision a recall dohromady</td><td>2·TP / (2·TP + FP + FN)</td><td class="num">8/11 = <b>0,73</b></td></tr></table></div>
 
-<h3>F1 po kouscích</h3>
+<h3>F1 po kouscích</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/confusion-matrix-binary-based-metrics" target="_blank" rel="noopener">L2/15</a></p>
 <div class="f"><math><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mo>·</mo><mfrac><mrow><mtext>precision</mtext><mo>·</mo><mtext>recall</mtext></mrow><mrow><mtext>precision</mtext><mo>+</mo><mtext>recall</mtext></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>T</mi><mi>P</mi></mrow><mrow><mn>2</mn><mi>T</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>P</mi><mo>+</mo><mi>F</mi><mi>N</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mo>|</mo><mi>X</mi><mo>∩</mo><mi>Y</mi><mo>|</mo></mrow><mrow><mo>|</mo><mi>X</mi><mo>|</mo><mo>+</mo><mo>|</mo><mi>Y</mi><mo>|</mo></mrow></mfrac></math></div>
 <p>F1 je <b>harmonický průměr</b> precision a recall: je nízký, jakmile je nízké aspoň jedno z nich. Poslední tvar je Dice pro obrázky: X a Y jsou dvě oblasti (skutečná maska a maska od modelu) a ∩ je jejich překryv. V F1 <b>vůbec nevystupuje TN</b>.</p>
 <p class="def"><b>Sama žádná nestačí.</b> Hlásič, který píská <b>pořád</b>, má senzitivitu 1 (nic nepřehlédne). V našem příkladu by měl precision 5/10 a F1 = 10/15 = 0,67. A když by hořelo jen v 5 % případů, jeho F1 spadne zhruba na 0,10.</p>
 <details class="ask"><summary>Zkus si: co víc vadí u screeningu rakoviny, FP, nebo FN? Kterou metriku tedy hlídáš?</summary><p>FN (přehlédnutý nemocný). Hlídám senzitivitu (recall).</p></details>
 <details class="ask"><summary>Zkus si: spam filtr občas hodí důležitý mail do spamu. Kterou metriku to kazí?</summary><p>Pozitivní je spam, důležitý mail ve spamu je FP, takže klesá precision (a specificita).</p></details>
 
-<h2 id="s3">3 · Práh: jak citlivý hlásič chceš</h2>
+<h2 id="s3">3 · Práh: jak citlivý hlásič chceš</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/roc-intuition" target="_blank" rel="noopener">L2/16</a></p>
 <p>Model obvykle nevydá rovnou „ano/ne“, ale <b>skóre</b>. Třídu z něj udělá až <b>práh</b> t: skóre nad t = pozitivní. Posunutím prahu dostaneš z <b>jednoho modelu</b> jiné chyby.</p>
 <p class="small">Kde se skóre bere: logistická regrese a neuronová síť = výstup sigmoidy nebo softmaxu (číslo 0 až 1) · random forest = podíl stromů pro třídu · k-NN = podíl sousedů · SVM = vzdálenost od hranice se znaménkem (na které straně bod leží) · naive Bayes = posteriorní pravděpodobnost.</p>
-<h3>Zkus si to</h3>
+<h3>Zkus si to</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/roc-sweeping-the-threshold" target="_blank" rel="noopener">L2/17</a></p>
 <ol><li>Táhni práh t doprava a doleva. Sleduj, jak se mění TP, FP, FN, TN a jak se bod hýbe po křivce vpravo (tu rozebereme v části 4).</li>
 <li>Nech prevalenci <b>5 %</b> a klikni na tři tlačítka. Všimni si, že „nejvyšší accuracy“ najde jen čtvrtinu požárů.</li>
 <li>Posuň prevalenci na <b>50 %</b> a pak na <b>1 %</b>. Senzitivita a specificita se nehnou, ale precision ano.</li></ol>
@@ -96,7 +96,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p class="say" id="tsay" aria-live="polite"></p>
 <p class="small">1000 situací, skóre „klid“ má tvar kopce se středem 0, skóre „požár“ se středem 1,8 (stejný model jako ve Slides, snímky 16–19). Počty jsou zaokrouhlené.</p></div>
 
-<h3>Kde práh nastavit</h3>
+<h3>Kde práh nastavit</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/choosing-the-operating-point" target="_blank" rel="noopener">L2/19</a></p>
 <p><b>Práh 0,5 je zvyk, ne pravidlo.</b> Je to rozhodnutí o tom, <b>co která chyba stojí</b>, a vybírá se na <b>validačních datech</b> (odložených na rozhodování), nikdy na testovacích.</p>
 <div class="scroll"><table><tr><th>Způsob</th><th>Co dělá</th><th>Ve Slides (prevalence 5 %)</th></tr>
 <tr><td><b>Nejvyšší accuracy</b></td><td>FP i FN stojí stejně</td><td>t = 2,54, accuracy 0,956, ale najde jen 23 % pozitivních</td></tr>
@@ -104,18 +104,18 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <tr><td><b>Požadovaná senzitivita</b></td><td>„smím přehlédnout nejvýš 5 %“</td><td>t = 0,16, zaplatím FPR = 0,44</td></tr></table></div>
 <p>Když znáš ceny chyb a skóre je opravdová pravděpodobnost, práh je t = c<sub>FP</sub> / (c<sub>FP</sub> + c<sub>FN</sub>). Je-li přehlédnutí 9× dražší než planý poplach, t = 1 / (1 + 9) = 0,1.</p>
 
-<h2 id="s4">4 · ROC křivka a AUC</h2>
+<h2 id="s4">4 · ROC křivka a AUC</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/roc-sweeping-the-threshold" target="_blank" rel="noopener">L2/17</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/constructing-the-roc-curve-and-auc" target="_blank" rel="noopener">L2/18</a></p>
 <div class="def"><b>ROC křivka</b> ukazuje <b>všechny prahy najednou</b>: pro každý práh jeden bod (vodorovně FPR = plané poplachy, svisle TPR = zachycené požáry). Body se spojí.</div>
 <ul><li>Práh nahoře (nic nehlásí) = bod (0, 0). Práh dole (hlásí vše) = bod (1, 1).</li>
 <li><b>Dokonalý</b> model projde bodem (0, 1) vlevo nahoře. <b>Náhodný</b> leží na úhlopříčce.</li>
 <li>Celá křivka je <b>jeden model</b>. Práh jen vybírá bod na ní. Proto se jí modely porovnávají.</li></ul>
-<h3>Sestroj ji ručně</h3>
+<h3>Sestroj ji ručně</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/constructing-the-roc-curve-and-auc" target="_blank" rel="noopener">L2/18</a></p>
 <p>Postup: spočítej skóre všech vzorků → seřaď → každé skóre zkus jako práh → spočítej TPR a FPR → zakresli a spoj. Osm vzorků, 4 požáry (●) a 4 klidné (○), seřazené od nejvyššího skóre:</p>
 <div class="card"><svg id="hroc" viewBox="0 0 520 330" role="img" aria-label="Osm vzorků seřazených podle skóre a schodovitá ROC křivka"></svg>
 <div class="ctl"><button id="hn">Sniž práh o jeden vzorek</button><button id="hr">Znovu</button></div><p class="say" id="hsay" aria-live="polite"></p></div>
 <p>Pravidlo pro kreslení: <b>každý pozitivní = krok nahoru, každý negativní = krok doprava.</b></p>
 
-<h3>AUC: plocha pod křivkou</h3>
+<h3>AUC: plocha pod křivkou</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/constructing-the-roc-curve-and-auc" target="_blank" rel="noopener">L2/18</a></p>
 <div class="f"><math><mi>AUC</mi><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>TPR</mi><mo>(</mo><mi>FPR</mi><mo>)</mo><mspace width=".3em"/><mi>d</mi><mo>(</mo><mi>FPR</mi><mo>)</mo><mo>=</mo><mi>Pr</mi><mo>(</mo><mi>s</mi><mo>(</mo><msup><mi mathvariant="bold">x</mi><mo>+</mo></msup><mo>)</mo><mo>&gt;</mo><mi>s</mi><mo>(</mo><msup><mi mathvariant="bold">x</mi><mo>−</mo></msup><mo>)</mo><mo>)</mo></math></div>
 <p>Integrál je jen „plocha pod křivkou“. Druhá půlka je to hlavní a umět ji říct: <b>AUC = pravděpodobnost, že náhodně vybraný pozitivní dostane vyšší skóre než náhodně vybraný negativní.</b> (s = skóre, x⁺ pozitivní vzorek, x⁻ negativní.)</p>
 <p><b>Ověření na osmi vzorcích:</b> všech dvojic (požár, klid) je 4 × 4 = 16. Skóre požárů 0,9 · 0,8 · 0,6 · 0,4, klidných 0,7 · 0,5 · 0,3 · 0,1. Požár vyhraje ve 4 + 4 + 3 + 2 = 13 dvojicích, takže AUC = 13/16 = <b>0,81</b>. Stejně vyjde plocha pod schody.</p>
@@ -123,7 +123,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <div class="card"><p class="small">Losuj dvojice z hlásiče z části 3 a sleduj, k čemu se blíží podíl výher:</p>
 <div class="ctl"><button id="d1">Vylosuj dvojici</button><button id="d100">100 dvojic</button><button id="d0">Smazat</button></div><p class="say" id="asay" aria-live="polite"></p></div>
 
-<h3>Kalibrace: je skóre opravdu pravděpodobnost?</h3>
+<h3>Kalibrace: je skóre opravdu pravděpodobnost?</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/calibration-is-the-score-a-probability" target="_blank" rel="noopener">L2/20</a></p>
 <p><b>Kalibrovaný</b> model: ze všech situací, kterým dal 0,8, je jich opravdu asi 80 % pozitivních. AUC tohle <b>nevidí</b>: jde mu jen o pořadí. Když všechny pravděpodobnosti „přiostřím“ směrem k 0 a 1, pořadí i AUC zůstanou, ale čísla přestanou platit.</p>
 <div class="card"><svg id="cal" viewBox="0 0 520 340" role="img" aria-label="Reliability diagram: kalibrovaný model leží na úhlopříčce, přesebevědomý ne"></svg>
 <div class="key"><span><i style="border-color:var(--noise)"></i>kalibrovaný</span><span><i style="border-color:var(--bias)"></i>přesebevědomý</span></div></div>
@@ -131,7 +131,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <div class="f"><math><mi>Brier</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><msub><mover><mi>p</mi><mo>^</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></math></div>
 <p>Je to MSE mezi pravděpodobností p̂ a štítkem 0/1, menší je lepší. Příklad: p̂ = 0,9 · 0,8 · 0,3 a y = 1 · 0 · 0 dá (0,01 + 0,64 + 0,09)/3 = 0,25. Ve Slides: kalibrovaný 0,133, přesebevědomý 0,153. Náprava: přídavná kalibrace na validačních datech (Platt scaling nebo isotonická regrese). Neuronové sítě a boostované stromy bývají přesebevědomé.</p>
 
-<h2 id="s5">5 · Metriky pro regresi</h2>
+<h2 id="s5">5 · Metriky pro regresi</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/basic-evaluation-metrics" target="_blank" rel="noopener">L2/14</a></p>
 <p>Když model předpovídá <b>číslo</b> (teplotu v místnosti), chyba u jednoho vzorku je e<sub>i</sub> = ŷ<sub>i</sub> − y<sub>i</sub>.</p>
 <div class="f"><math><mi>MSE</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>e</mi><mi>i</mi><mn>2</mn></msubsup><mo>,</mo><mspace width=".8em"/><mi>MAE</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo>|</mo><msub><mi>e</mi><mi>i</mi></msub><mo>|</mo><mo>,</mo><mspace width=".8em"/><mi>RMSE</mi><mo>=</mo><msqrt><mi>MSE</mi></msqrt></math></div>
 <div class="card"><svg id="pen" viewBox="0 0 520 260" role="img" aria-label="Trest za chybu: lineární pro MAE, kvadratický pro MSE"></svg></div>
@@ -140,15 +140,15 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <li><b>RMSE</b> má stejné jednotky jako y (°C), dá se přímo přečíst.</li></ul>
 <p class="small">Zápis normami z A1: MAE = ‖e‖₁/n, MSE = ‖e‖₂²/n, RMSE = ‖e‖₂/√n, obecně ‖e‖<sub>p</sub><sup>p</sup>/n. Číslo p nastavuje, jak drahá je velká chyba.</p>
 <p><b>Ručně (Slides):</b> y = [3; −0,5; 2; 7; 4,2], ŷ = [2,5; 0; 2,1; 7,8; 3,5], chyby e = [−0,5; 0,5; 0,1; 0,8; −0,7].<br>MSE = 1,64/5 = <b>0,328</b> · MAE = 2,6/5 = <b>0,52</b> · RMSE = <b>0,573</b>.</p>
-<h3>R²: o kolik jsem lepší než hádat průměr</h3>
+<h3>R²: o kolik jsem lepší než hádat průměr</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/r²-coefficient-of-determination" target="_blank" rel="noopener">L2/21</a></p>
 <div class="f"><math><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mi>SSE</mi><mi>SST</mi></mfrac></math></div>
 <p>Nahoře chyba mého modelu (SSE), dole chyba hloupého modelu, který vždycky řekne průměr ȳ (SST). <b>1</b> = dokonalé, <b>0</b> = stejně dobré jako průměr, <b>záporné</b> = horší než průměr (na testovacích datech se to stává). V příkladu nahoře: ȳ = 3,14, SST = 30,59, takže R² = 1 − 1,64/30,59 ≈ <b>0,95</b>.</p>
 <div class="card"><svg id="r2" viewBox="0 0 520 220" role="img" aria-label="Stejná přímka na málo a hodně zašuměných datech s různým R na druhou"></svg></div>
 
-<h2 id="s6">6 · Víc tříd: multiclass × multilabel</h2>
+<h2 id="s6">6 · Víc tříd: multiclass × multilabel</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/multiclass-vs.-multilabel" target="_blank" rel="noopener">L2/22</a></p>
 <div class="two"><div class="card"><p><b>Multiclass:</b> z K tříd platí <b>právě jedna</b>. Hlásič řekne: požár, <i>nebo</i> toast, <i>nebo</i> pára. Zápis one-hot y = [0, 1, 0]. Síť končí <b>softmaxem</b> (pravděpodobnosti se sčítají do 1).</p><p class="small">Typ nádoru na MRI, stupeň retinopatie.</p></div>
 <div class="card"><p><b>Multilabel:</b> platit může <b>žádný, jeden i víc</b> štítků. Hlásič s více čidly: kouř <i>a</i> CO <i>a</i> vysoká teplota. Zápis multi-hot y = [1, 0, 1]. Síť má <b>K nezávislých sigmoid</b>.</p><p class="small">Štítky obrázku (kočka, venku, noc), souběžné nemoci pacienta.</p></div></div>
-<h3>Jak z metrik po třídách udělat jedno číslo</h3>
+<h3>Jak z metrik po třídách udělat jedno číslo</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/basic-metrics-multiclass-vs.-multilabel" target="_blank" rel="noopener">L2/23</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/macro-vs-weighted-vs-micro" target="_blank" rel="noopener">L2/24</a></p>
 <p>Každou třídu postupně beru jako „pozitivní“ a ostatní jako „negativní“, spočítám TP, FP, FN, a pak je nějak sloučím.</p>
 <div class="mem"><div style="--c:var(--bias)"><b>Macro</b><span>Metrika pro každou třídu zvlášť, pak obyčejný průměr. Malá třída váží stejně jako velká.</span></div><div style="--c:var(--var)"><b>Weighted</b><span>Jako macro, ale průměr vážený počtem vzorků třídy (support).</span></div><div style="--c:var(--noise)"><b>Micro</b><span>Nejdřív sečtu TP, FP, FN všech tříd, pak jeden výpočet. Rozhodují velké třídy.</span></div></div>
 <p>Příklad ze Slides: 10 obrázků, třídy letadlo, loď, auto. Klikni do políčka matice a sleduj, co udělají tři průměry. Loď má jediný vzorek, a přesto v macro váží třetinu.</p>
@@ -157,14 +157,14 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <div class="scroll"><table id="mct"></table></div>
 <div class="nums" style="grid-template-columns:repeat(4,1fr)"><div style="--c:var(--bias)"><b id="ma"></b><span>macro F1</span></div><div style="--c:var(--var)"><b id="we"></b><span>weighted F1</span></div><div style="--c:var(--noise)"><b id="mi"></b><span>micro F1</span></div><div style="--c:var(--ink)"><b id="ac"></b><span>accuracy</span></div></div></div>
 <p class="def">U multiclass s jedním štítkem je <b>micro F1 = accuracy</b>. Vždycky řekni, které průměrování hlásíš, jinak číslo F1 nic neznamená.</p>
-<h3>Navíc pro multilabel</h3>
+<h3>Navíc pro multilabel</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/basic-metrics-multiclass-vs.-multilabel" target="_blank" rel="noopener">L2/23</a></p>
 <div class="scroll"><table><tr><th>vzorek</th><th>pravda [kouř, teplo, CO]</th><th>model</th><th>celý řádek dobře?</th></tr>
 <tr><td>1</td><td>[1, 0, 1]</td><td>[1, 0, 1]</td><td>ano</td></tr><tr><td>2</td><td>[0, 1, 0]</td><td>[0, 1, <b>1</b>]</td><td>ne</td></tr><tr><td>3</td><td>[1, 1, 0]</td><td>[1, <b>0</b>, 0]</td><td>ne</td></tr><tr><td>4</td><td>[0, 0, 0]</td><td>[0, 0, 0]</td><td>ano</td></tr></table></div>
 <ul><li><b>Subset accuracy</b> (exact match): podíl vzorků, kde sedí <b>všechny</b> štítky: 2/4 = 0,5. Velmi přísná.</li>
 <li><b>Hamming loss:</b> podíl špatných políček: 2/12 = 0,17. Menší je lepší. Mírná, a když jsou štítky vzácné, klame jako accuracy.</li>
 <li><b>Micro F1</b> (TP 4, FP 1, FN 1) = 8/10 = 0,80. <b>Macro F1</b> (kouř 1, teplo 0,67, CO 0,67) = 0,78.</li></ul>
 
-<h2 id="s7">7 · Nevyvážené třídy</h2>
+<h2 id="s7">7 · Nevyvážené třídy</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/unbalanced-datasets-class-imbalance" target="_blank" rel="noopener">L2/26</a></p>
 <p>Požáry jsou vzácné. Máš 1000 situací a jen <b>50</b> z nich je požár (prevalence 5 %).</p>
 <div class="card"><svg id="par" viewBox="0 0 520 250" role="img" aria-label="Dvě matice záměn: model, který nikdy nehlásí, a skutečný klasifikátor"></svg></div>
 <p class="def"><b>Accuracy paradox:</b> hlásič, který <b>nikdy nepískne</b>, má accuracy 0,95, a přitom nezachytí nic. Skutečný hlásič má jen 0,84, ale najde 78 % požárů. Accuracy vybere ten špatný, <b>macro F1</b> (0,49 × 0,62) ten správný.</p>
@@ -172,7 +172,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <h3>Při vyhodnocení</h3>
 <ul><li>Hlas <b>macro nebo weighted F1</b>, precision a recall vzácné třídy, ne jen accuracy.</li>
 <li>Ukaž <b>normalizovanou matici záměn</b> (v procentech řádku) a vždy napiš <b>prevalenci</b>.</li></ul>
-<h3>Při trénování</h3>
+<h3>Při trénování</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/handling-imbalance-oversampling-vs.-undersampling" target="_blank" rel="noopener">L2/27</a></p>
 <ul><li><b>Váhy tříd</b> (class weights, cost-sensitive loss): chyba na vzácné třídě se v lossu počítá víckrát. Levné a nemění velikost dat.</li>
 <li><b>Resampling:</b> upravíš poměr tříd v <b>trénovacích</b> datech.</li></ul>
 <div class="card"><svg id="res" viewBox="0 0 520 400" role="img" aria-label="Původní data, náhodný oversampling, SMOTE a undersampling"></svg>
@@ -185,7 +185,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p class="def"><b>Vzorkování jen na trénovacích datech</b>, uvnitř každého foldu cross-validace (A4). Validační a testovací data musí zůstat v původním poměru, jinak měříš svět, který neexistuje. Při dělení se třídy navíc <b>stratifikují</b> (stejný poměr ve všech částech).</p>
 <details class="ask"><summary>Zkus si: kolega udělal SMOTE na všech datech a pak rozdělil na trénink a test. Co je špatně?</summary><p>Umělé body z testu (nebo jejich sousedé) se dostaly do tréninku. Je to únik informace (data leakage) a výsledek je nadhodnocený.</p></details>
 
-<h2 id="s8">8 · Loss × metrika</h2>
+<h2 id="s8">8 · Loss × metrika</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/we-need-a-measure-of-performance" target="_blank" rel="noopener">L2/12</a></p>
 <div class="scroll"><table><tr><th></th><th>Loss (trénování)</th><th>Metrika (hodnocení)</th></tr>
 <tr><td><b>Kdo ji používá</b></td><td>optimalizátor, v každém kroku</td><td>ty, na validačních a testovacích datech</td></tr>
 <tr><td><b>Musí být</b></td><td>derivovatelná, po vzorcích</td><td>to, na čem v úloze záleží</td></tr>

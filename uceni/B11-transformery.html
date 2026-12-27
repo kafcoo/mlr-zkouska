@@ -38,10 +38,10 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 .hat{position:relative;display:inline-block}.hat::before{content:"^";position:absolute;left:0;right:0;top:-.42em;text-align:center;line-height:1.6;font-weight:400}
 @media(max-width:560px){.fig{padding:12px 6px}.fig>:not(svg){margin-left:6px;margin-right:6px}main{padding-left:12px;padding-right:12px}}
 @media(max-width:560px){table{font-size:14px}th,td{padding:6px 7px}}
-</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
 <p class="meta">MLR · oblast B (Chmelík) · přednáška 11, snímky 10–46 a 49–51</p>
 <h1>Transformery, self-attention a vision transformer</h1>
-<p class="lead">Slovo „koruna“ znamená pokaždé něco jiného. Jak to má síť poznat? Podívá se na ostatní slova ve větě. Celý transformer je postavený kolem téhle jediné myšlenky.</p>
+<p class="lead">Slovo „koruna“ znamená pokaždé něco jiného. Jak to má síť poznat? Podívá se na ostatní slova ve větě. Celý transformer je postavený kolem téhle jediné myšlenky.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html" target="_blank" rel="noopener">L11 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L11/L11-cs-6d05181fbe.html" target="_blank" rel="noopener">L11 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L11/L11-talk-cs-5cda034476.m4a" target="_blank" rel="noopener">L11 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 popořadě, v klidu. Jediný velký vzorec je v části 4, a to až po ručním výpočtu. Části 5–8 jsou trénink na zkoušku. Navazuje stránka B12 se stejným příkladem.</p>
 
 <h2>1 · Příběh: porada u kulatého stolu</h2>
@@ -59,17 +59,17 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p>Jmenuje se to <b>self-attention</b>: attention je pozornost a self (samo na sebe) proto, že věta poslouchá sama sebe.</p>
 
 <h2>2 · Pojmy jeden po druhém</h2>
-<h3>Slovo jako místo na mapě</h3>
+<h3>Slovo jako místo na mapě</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/why-one-hot-is-not-enough" target="_blank" rel="noopener">L11/6</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/embedding-the-definition" target="_blank" rel="noopener">L11/7</a></p>
 <p>Síť umí jen čísla. Každé slovo proto dostane <b>embedding</b>, tedy pár čísel, a s nimi místo na mapě. Slova s podobným významem leží blízko sebe. (Jak mapa vznikne, je v otázce B12.)</p>
 <div class="card fig"><svg id="p2" viewBox="0 0 460 330" role="img" aria-label="Mapa slov se třemi shluky a slovem koruna mezi nimi"></svg></div>
 <p>Vidíš tři čtvrti: klenoty, peníze a rostliny. A <b>koruna</b> stojí mezi nimi, trochu blíž k penězům. Má totiž <b>jen jedno místo pro všechny tři významy</b>. Je to kompromis a pro každou konkrétní větu je špatně.</p>
 <p>Attention tenhle bod posune: ve větě o stromu k rostlinám, ve větě o bance k penězům.</p>
 
-<h3>Podobnost dvou slov: skalární součin</h3>
+<h3>Podobnost dvou slov: skalární součin</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/step-1-similarity-as-a-dot-product" target="_blank" rel="noopener">L11/13</a></p>
 <p>Kdo je pro koho důležitý? Změří se to <b>skalárním součinem</b> (dot product): vynásobím první čísla, vynásobím druhá čísla a sečtu. Třeba (1, 1) a (2, 0) dá 1·2 + 1·0 = 2.</p>
 <p><b>Velký skalární součin = vektory míří stejným směrem. Kolem nuly = nemají nic společného. Záporný = míří proti sobě.</b></p>
 
-<h3>Tři role: otázka, cedulka, obsah</h3>
+<h3>Tři role: otázka, cedulka, obsah</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/three-projections-of-one-embedding" target="_blank" rel="noopener">L11/20</a></p>
 <p>Na poradě každý dělá tři věci najednou:</p>
 <div class="card fig"><svg id="p3" viewBox="0 0 460 200" role="img" aria-label="Z jednoho vektoru x vzniknou tři: query, key a value"></svg></div>
 <ul><li><b>Query</b> (dotaz, q) = <b>co hledám.</b> Koruna: „Mluví se tu o přírodě, nebo o penězích?“</li>
@@ -79,12 +79,12 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p>Přednáška to přirovnává ke knihovně: lístek s přáním je query, štítek na šuplíku key, kniha uvnitř value. Rozdíl je, že attention <b>neotevře jeden šuplík, ale vezme si trochu z každého</b>.</p>
 <p>Proč nestačí jeden vektor pro všechno? Protože „co hledám“ a „co nabízím“ jsou jiné otázky. Koruna potřebuje Strom hodně, Strom korunu skoro vůbec. Navíc by si slovo často bylo nejpodobnější samo a poslouchalo by hlavně sebe.</p>
 
-<h3>Víc hlav: víc porad najednou</h3>
+<h3>Víc hlav: víc porad najednou</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/multi-head-attention" target="_blank" rel="noopener">L11/26</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/what-different-heads-look-at" target="_blank" rel="noopener">L11/27</a></p>
 <p>„Královská koruna klesla na ceně.“ O čem je věta? O klenotu <b>i</b> o penězích. Jedna porada zvládne jen jedno téma, proto se jich vede víc naráz. Každá má vlastní dotazy a cedulky.</p>
 <div class="card fig"><svg id="p4" viewBox="0 0 460 170" role="img" aria-label="Dvě hlavy: první dává váhu slovu ceně, druhá slovu královská"></svg></div>
 <p><b>Multi-head attention = několik attention vedle sebe, každá se dívá jinak.</b> Výsledky se přilepí k sobě a smíchají jednou maticí. V přednášce se jedna hlava dívá na osu peněz a dá slovu „cena“ váhu 0,77, druhá na osu klenotů a dá slovu „královská“ 0,51.</p>
 
-<h3>Čísla židlí: poziční kódování</h3>
+<h3>Čísla židlí: poziční kódování</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/positional-encoding-why-it-is-needed" target="_blank" rel="noopener">L11/31</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/positional-encoding-sinusoids" target="_blank" rel="noopener">L11/32</a></p>
 <p>U kulatého stolu není vidět, kdo mluvil první. Pro attention jsou „auto minulo dítě“ a „dítě minulo auto“ stejná hromádka slov, protože součet na pořadí nezávisí.</p>
 <p>Proto každý dostane <b>číslo židle</b>: k vektoru slova se přičte vektor, který kóduje jeho pozici.</p>
 <div class="card fig"><svg id="p5" viewBox="0 0 460 210" role="img" aria-label="Vlny různých délek; každá pozice má jinou kombinaci hodnot"></svg></div>
@@ -97,7 +97,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <details class="ask"><summary>Zkus si: proč nejsou query a key totéž?</summary><p>Protože „co hledám“ a „co nabízím“ se liší. Bez toho by moje pozornost k tobě byla vždy stejná jako tvoje ke mně.</p></details>
 <details class="ask"><summary>Zkus si: přeházíš slova ve větě a poziční kódování vynecháš. Co se změní na výstupu?</summary><p>Jen pořadí výstupů. Každé slovo dostane přesně tentýž nový vektor jako předtím.</p></details>
 
-<h2>3 · Teď si to vyzkoušej</h2>
+<h2>3 · Teď si to vyzkoušej</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/playground-attention-on-your-own-sentence" target="_blank" rel="noopener">L11/18</a></p>
 <p>Mapa je z přednášky, slova jsou přeložená. Červená je koruna. Čáry ukazují, koho poslouchá: čím tlustší, tím víc. Kosočtverec je její nové místo.</p>
 <ol><li>Zvol větu <b>rostliny</b> a nech projekce <b>vypnuté</b> (query, key i value jsou tentýž vektor). Koruna dá 0,80 sama sobě a skoro se nepohne. Je pořád blíž penězům.</li><li><b>Zapni</b> naučené projekce W<sup>Q</sup> a W<sup>K</sup>. Teď poslouchá sousedy a skočí mezi rostliny.</li><li>Zkus <b>peníze</b> a <b>klenoty</b>. Stejné slovo, jiné místo.</li><li>Dej <b>Zamíchat pořadí</b>. Řádky v tabulce se přeházejí, ale výsledek se nezmění. Proto je potřeba poziční kódování.</li></ol>
 <div class="card fig"><div class="ctl" id="pre"><button data-s="0 1 5 2">klenoty</button><button data-s="9 8 5 10">peníze</button><button data-s="11 12 5 13">rostliny</button><button id="mix">Zamíchat pořadí</button></div>
@@ -107,14 +107,14 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <div class="scroll"><table class="mx" id="am"></table></div><p class="small">Řádek = kdo poslouchá, sloupec = koho. Každý řádek dá dohromady 1. V rámečku je koruna.</p><p class="say" id="asay" aria-live="polite"></p></div>
 
 <h2>4 · Vzorec po kouscích</h2>
-<h3>Nejdřív rukou: dva tokeny, bez projekcí</h3>
+<h3>Nejdřív rukou: dva tokeny, bez projekcí</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/self-attention-in-three-steps" target="_blank" rel="noopener">L11/12</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/step-3-the-weighted-sum" target="_blank" rel="noopener">L11/15</a></p>
 <p>Zmenšíme mapu na dvě čísla: první říká „příroda“, druhé „peníze“. Koruna je napůl: <b>(1, 1)</b>. Strom je <b>(2, 0)</b>, banka <b>(0, 2)</b>. Věta: „koruna stromu“.</p>
 <ol><li><b>Podobnost.</b> Koruna s korunou: 1·1 + 1·1 = 2. Koruna se stromem: 1·2 + 1·0 = 2.</li>
 <li><b>Zmenšit a softmax.</b> Obojí vydělím √2, vyjde 1,41 a 1,41. Jsou stejná, takže váhy jsou <b>0,5 a 0,5</b>.</li>
 <li><b>Vážený průměr.</b> 0,5·(1, 1) + 0,5·(2, 0) = <b>(1,5; 0,5)</b>.</li></ol>
 <p>Koruna se posunula k přírodě. Kdyby vedle seděla banka, vyjde stejným postupem (0,5; 1,5). <b>Stejné slovo, dva různé vektory.</b></p>
 
-<h3>Značky</h3>
+<h3>Značky</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/the-shapes" target="_blank" rel="noopener">L11/21</a></p>
 <div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>Na poradě</th></tr>
 <tr><td>n</td><td>„en“</td><td>kolik lidí sedí u stolu (tokenů ve větě)</td></tr>
 <tr><td>X</td><td>„velké iks“</td><td>tabulka, řádek na člověka: jeho embedding</td></tr>
@@ -125,7 +125,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <tr><td>A</td><td>„velké á“</td><td>tabulka n × n: kdo koho jak moc poslouchá</td></tr></table></div>
 <p>Násobení maticí tu znamená jediné: z vektoru udělám jiný vektor tak, že jeho čísla smíchám podle naučeného předpisu. Je to plně propojená vrstva bez aktivace.</p>
 
-<h3>Tři tokeny s query, key a value</h3>
+<h3>Tři tokeny s query, key a value</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/one-embedding-is-not-enough" target="_blank" rel="noopener">L11/16</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/the-solution-a-linear-transformation" target="_blank" rel="noopener">L11/17</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/the-worked-example" target="_blank" rel="noopener">L11/23</a></p>
 <p>Věta <b>„Koruna stromu roste“</b>. Roste má (1, 0). Hodnoty necháme stejné jako embeddingy, V = X. Naučené matice ať jsou:</p>
 <div class="card f"><p>W<sup>Q</sup>: q = (2 · peníze, 0) &nbsp;&nbsp;&nbsp; W<sup>K</sup>: k = (příroda − peníze, peníze)</p></div>
 <div class="scroll"><table><tr><th>Token</th><th>x (příroda, peníze)</th><th>q: co hledám</th><th>k: co nabízím</th></tr>
@@ -140,31 +140,31 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p>Koruna je teď skoro čistá příroda. Bez projekcí by vyšlo jen (1,40; 0,40), protože by 40 % pozornosti nechala sama sobě.</p>
 <p>Všimni si nesouměrnosti: koruna dává stromu skóre 4, strom koruně 0. (Strom má v našem příkladu nulový dotaz, takže poslouchá všechny stejně. Tahle hlava řeší jen dvojznačná slova.)</p>
 
-<h3>Celý vzorec</h3>
+<h3>Celý vzorec</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/scaled-dot-product-attention" target="_blank" rel="noopener">L11/22</a></p>
 <p>Klikni na každý kus. Nejdřív si zkus říct, co znamená.</p>
 <div class="card"><p class="f" style="padding:0">Attention(Q, K, V) =</p><div class="eq" id="eq"><button data-k="s" style="--c:var(--var)">QK<sup>⊤</sup><small>podobnosti</small></button>÷<button data-k="d" style="--c:var(--noise)">√d<sub>k</sub><small>zmenšení</small></button>→<button data-k="m" style="--c:var(--bias)">softmax<small>váhy A</small></button>·<button data-k="v" style="--c:var(--focus)">V<small>obsahy</small></button></div><p class="say" id="eqsay" aria-live="polite"></p>
 <p class="f" style="padding:0">Vcelku: softmax( <span class="fr"><span>QK<sup>⊤</sup></span><span>√d<sub>k</sub></span></span> ) V = A V</p></div>
 <p><b>Jednou větou:</b> porovnej každou otázku s každou cedulkou, udělej z toho váhy a podle nich zprůměruj obsahy.</p>
 <p>Pro jeden token totéž zapíšeš <b>z<sub>i</sub> = Σ<sub>j</sub> A<sub>ij</sub> v<sub>j</sub></b>. Čti: „nový vektor tokenu i je součet obsahů všech tokenů j, každý krát váha, jakou mu i dává“. Přesně to byl krok 5 nahoře.</p>
 
-<h3>Proč se dělí √d<sub>k</sub></h3>
+<h3>Proč se dělí √d<sub>k</sub></h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/step-2-scaling-and-softmax" target="_blank" rel="noopener">L11/14</a></p>
 <p>Skalární součin je součet d<sub>k</sub> sčítanců. Čím delší vektory, tím větší čísla vyjdou. Přesně: když mají složky průměr 0 a rozptyl 1, má skóre rozptyl d<sub>k</sub>, tedy běžnou velikost √d<sub>k</sub>. Proto se dělí právě odmocninou.</p>
 <p>A proč to vadí? Softmax velké rozdíly přežene: jeden dostane skoro 1, ostatní nulu. Přestane se míchat a <b>gradient zmizí</b> (síť nepozná, jak se zlepšit). Vyzkoušej si to na příkladu z přednášky:</p>
 <div class="card"><div class="ctl"><label>Skóre 1 <input type="number" id="s0" value="112"></label><label>Skóre 2 <input type="number" id="s1" value="96"></label><label>Skóre 3 <input type="number" id="s2" value=""></label><label><span>d<sub>k</sub></span> <input type="number" id="dk" value="64" min="1"></label></div>
 <div class="ctl"><button id="sc" class="on">Dělit √d<sub>k</sub></button><button id="mk">Maska: dotaz je na pozici 2</button><button id="ex1">Příklad ze Slides</button><button id="ex2">Příklad s maskou</button></div><div class="scroll"><table class="mx" id="rt"></table></div><p class="say" id="rsay" aria-live="polite"></p></div>
 <ol><li>Skóre 112 a 96 vydělená osmi dají 14 a 12, váhy <b>0,88 a 0,12</b>.</li><li>Vypni dělení. Váhy skočí na 1 a 0.</li><li>Klikni na „Příklad s maskou“. Třetí skóre je nejvyšší, ale maska ho nahradí −∞ a váha je přesně 0.</li></ol>
 
-<h3>Více hlav</h3>
+<h3>Více hlav</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/multi-head-attention" target="_blank" rel="noopener">L11/26</a></p>
 <div class="card f"><p>MultiHead = Concat(head<sub>1</sub>, …, head<sub>h</sub>) W<sup>O</sup></p><p>head<sub>i</sub> = Attention(QW<sub>i</sub><sup>Q</sup>, KW<sub>i</sub><sup>K</sup>, VW<sub>i</sub><sup>V</sup>)</p></div>
 <p>Concat = přilepit vedle sebe. W<sup>O</sup> = matice, která názory hlav smíchá. Základní model má vektory délky d<sub>model</sub> = 512 a h = 8 hlav po 64. Protože 8 · 64 = 512, <b>stojí osm hlav stejně vah jako jedna široká</b>. Víc je jen tabulek n × n, osm místo jedné.</p>
 
-<h3>Poziční kódování</h3>
+<h3>Poziční kódování</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/positional-encoding-sinusoids" target="_blank" rel="noopener">L11/32</a></p>
 <div class="card f"><p>PE<sub>(pos, 2i)</sub> = sin(pos / 10000<sup>2i/d</sup>)</p><p>PE<sub>(pos, 2i+1)</sub> = cos(pos / 10000<sup>2i/d</sup>)</p></div>
 <p>pos je číslo židle, i vybírá ručičku hodin (d je d<sub>model</sub>). Sudá místa vektoru mají sinus, lichá kosinus. Malé i = rychlá vlna, velké i = pomalá. Dvě pěkné vlastnosti: vektor má pořád <b>stejnou délku</b> √(d/2), takže slovo nepřehluší, a podobnost dvou pozic závisí <b>jen na jejich vzdálenosti</b>.</p>
 <p class="small">Není to jediná možnost. BERT a ViT mají poziční vektory naučené. Dnešní velké jazykové modely používají většinou RoPE: místo přičítání otočí q a k o úhel podle pozice.</p>
 
 <h2>5 · Celý transformer a kde se používá</h2>
-<h3>Blok encoderu</h3>
+<h3>Blok encoderu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/the-encoder-block" target="_blank" rel="noopener">L11/34</a></p>
 <p>Po poradě si každý sám v klidu promyslí, co slyšel. To je celý blok, jen se opakuje:</p>
 <div class="card fig"><svg id="p6" viewBox="0 0 460 390" role="img" aria-label="Blok encoderu a blok decoderu vedle sebe"></svg></div>
 <ul><li><b>Multi-head attention:</b> míchá informace <b>mezi</b> tokeny. To je porada.</li>
@@ -172,24 +172,24 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <li><b>Add &amp; Norm:</b> <b>Add</b> přičte původní vstup (residual jako v ResNetu, otázka B8): poznámky si doplním, nepřepíšu. <b>Norm</b> je layer normalization: čísla každého tokenu srovná na průměr 0 a rozptyl 1 (a pak je naučeně posune a roztáhne).</li></ul>
 <div class="card f"><p>LayerNorm(x + Sublayer(x))</p></div>
 <p>Sublayer je „to, co je v krabici“, tedy attention nebo FFN. Základní model skládá N = 6 bloků na sebe.</p>
-<details><summary>Kolik má základní model vah (počítání ze Slides)</summary><p>Attention má čtyři matice 512 × 512 (W<sup>Q</sup>, W<sup>K</sup>, W<sup>V</sup>, W<sup>O</sup>): 4 · 512² = <b>1,05 milionu</b>. FFN rozšíří vektor z 512 na 2 048 a zpátky: 2 · 512 · 2 048 = <b>2,10 milionu</b>. V bloku encoderu jsou tedy ve FFN dvě třetiny vah. Blok decoderu má attention dvakrát, takže tam je to půl na půl.</p><p>6 + 6 bloků dá 44 milionů, tabulka embeddingů 37 000 · 512 = 18,9 milionu, celkem asi <b>63 milionů</b>.</p></details>
-<h3>Blok decoderu</h3>
+<details><summary>Kolik má základní model vah (počítání ze Slides)</summary><p>Attention má čtyři matice 512 × 512 (W<sup>Q</sup>, W<sup>K</sup>, W<sup>V</sup>, W<sup>O</sup>): 4 · 512² = <b>1,05 milionu</b>. FFN rozšíří vektor z 512 na 2 048 a zpátky: 2 · 512 · 2 048 = <b>2,10 milionu</b>. V bloku encoderu jsou tedy ve FFN dvě třetiny vah. Blok decoderu má attention dvakrát, takže tam je to půl na půl.</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/counting-the-parameters" target="_blank" rel="noopener">L11/35</a></p><p>6 + 6 bloků dá 44 milionů, tabulka embeddingů 37 000 · 512 = 18,9 milionu, celkem asi <b>63 milionů</b>.</p></details>
+<h3>Blok decoderu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/the-decoder" target="_blank" rel="noopener">L11/36</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/generation-step-by-step" target="_blank" rel="noopener">L11/37</a></p>
 <p>Decoder <b>píše</b> výstup, token po tokenu. Má proti encoderu dvě věci navíc:</p>
 <ul><li><b>Maskovaná attention.</b> Při učení má před sebou celou správnou větu. Kdyby koukal dopředu, opisoval by. Skóre budoucích slov se proto nastaví na −∞ <b>před</b> softmaxem: (2; 1; −∞) → (0,73; 0,27; 0).</li>
 <li><b>Cross-attention.</b> Dotazy klade decoder, klíče a hodnoty dodává encoder. Překladatel se ptá do vedlejší místnosti, kde znají původní větu.</li></ul>
 <p>Na konci je lineární vrstva a softmax přes celý slovník: pravděpodobnost každého možného dalšího tokenu. Zápis: ŷ = softmax(<b>r</b>W + <b>b</b>), kde <b>r</b> je výstup posledního bloku. Tříd je tolik, kolik má slovník tokenů, a učí se to cross-entropy.</p>
 <p><b>Učení jde paralelně, psaní ne.</b> Při učení správné předchozí tokeny známe, takže se všechny pozice předpovídají naráz (teacher forcing). Při psaní musí token nejdřív vzniknout, než ho můžu přečíst: jeden průchod sítí na jeden token.</p>
-<h3>Co kdy použít</h3>
+<h3>Co kdy použít</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/encoder-only-decoder-only-both" target="_blank" rel="noopener">L11/39</a></p>
 <div class="scroll"><table><tr><th>Nechám si</th><th>Attention</th><th>Na co</th><th>Příklady</th></tr>
 <tr><td><b>jen encoder</b></td><td>každý vidí každého</td><td>porozumět: třídit věty, obrázky</td><td>BERT, ViT</td></tr>
 <tr><td><b>jen decoder</b></td><td>maskovaná, bez cross-attention</td><td>psát text</td><td>GPT-3, Llama, DeepSeek</td></tr>
 <tr><td><b>obojí</b></td><td>všechny tři</td><td>z věty jiná věta: překlad</td><td>původní transformer, T5</td></tr></table></div>
-<h3>Cena: každý s každým</h3>
+<h3>Cena: každý s každým</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/the-price-of-attention" target="_blank" rel="noopener">L11/28</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/properties-what-it-costs" target="_blank" rel="noopener">L11/45</a></p>
 <p>Přijde-li na poradu dvakrát víc lidí, je dvojic <b>čtyřikrát</b> víc. Tabulka A má n × n políček.</p>
 <div class="card"><label>Délka textu n = <input type="range" id="nn" min="6" max="14" step="1" value="9"><b id="nnv"></b></label><p class="say" id="nsay" aria-live="polite"></p></div>
 <p>Míchání tokenů stojí n²·d operací, u rekurentní sítě n·d². Proto má každý jazykový model <b>omezené kontextové okno</b>. Dnešní knihovny (FlashAttention) tabulku neukládají celou, takže paměť ušetří, ale násobení je pořád n².</p>
 <p><b>Co za to dostanu:</b> každé slovo vidí na každé přímo, takže se informace neztrácí po cestě jako v <b>rekurentní síti</b> (RNN, ta čte slovo po slově a nese si paměť). A nic nečeká na předchozí krok, takže učení běží <b>paralelně</b>.</p>
-<h3>Vision transformer (ViT)</h3>
+<h3>Vision transformer (ViT)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/an-image-as-a-sequence-of-patches" target="_blank" rel="noopener">L11/41</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/real-patches-and-why-a-vit-needs-more-data" target="_blank" rel="noopener">L11/42</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/the-vit-encoder-block" target="_blank" rel="noopener">L11/43</a></p>
 <p>Když je věta řada slov, je obrázek řada <b>čtverečků</b>.</p>
 <div class="card fig"><svg id="p7" viewBox="0 0 460 250" role="img" aria-label="Obrázek rozřezaný na čtverečky, z nich tokeny, encoder a výstup z class tokenu"></svg></div>
 <ol><li>Obrázek 224 × 224 rozřežu na čtverečky (<b>patches</b>) 16 × 16. Je jich 14 × 14 = <b>196</b>.</li>

@@ -30,10 +30,10 @@ ol.oral{padding-left:22px}ol.oral li{margin:10px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0;margin:0}
 pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}code{font-size:.94em}
 @media(max-width:560px){.mem,.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}table{font-size:14.5px}th,td{padding:7px 6px}.card{padding:12px}}
-</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
+</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav style="margin-bottom:14px;font-size:15px"><a href="../index.html" style="color:inherit">← Všechny otázky</a></nav>
 <p class="meta">MLR · oblast A (Vičar) · přednáška 1, snímky 10–26 a 49–75</p>
 <h1>Základy ML, vzdálenosti, k-NN, k-means</h1>
-<p class="lead">Co to znamená, že se počítač něco „naučí“? Jak změřit, že jsou si dvě věci podobné? A jak z té podobnosti udělat první dva algoritmy?</p>
+<p class="lead">Co to znamená, že se počítač něco „naučí“? Jak změřit, že jsou si dvě věci podobné? A jak z té podobnosti udělat první dva algoritmy?</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html" target="_blank" rel="noopener">L1 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L1/L1-cs-140bd0123a.html" target="_blank" rel="noopener">L1 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L1/L1-talk-cs-09fb83cd2e.m4a" target="_blank" rel="noopener">L1 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: je to tvoje první téma, takže nic nepředpokládá. Části 1–3 popořadě. Část 4 (matematika) je slovníček, ke kterému se budeš vracet. Části 5–6 jsou dva algoritmy. Od části 7 trénink na zkoušku.</p>
 <p class="toc"><a href="#s1">1 Příběh</a> · <a href="#s2">2 Čtyři druhy učení</a> · <a href="#s3">3 Vzdálenosti</a> · <a href="#s4">4 Algebra a derivace</a> · <a href="#s5">5 k-NN</a> · <a href="#s6">6 k-means</a> · <a href="#s7">7 Poznej to</a> · <a href="#s8">8 Kresby</a> · <a href="#s9">9 Ústní odpověď</a> · <a href="#s10">10 Otázky</a></p>
 
@@ -55,33 +55,33 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <tr><td>jiné kusy, které na lístcích nebyly</td><td><b>testovací data</b></td><td></td></tr></table></div>
 <p>Cílem <b>není</b> umět lístky zpaměti. Cílem je správně tipovat <b>nové</b> kusy. Tomu se říká <b>generalizace</b> (zobecnění).</p>
 
-<h3>Klasické programování × strojové učení</h3>
+<h3>Klasické programování × strojové učení</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/classical-programming-vs.-machine-learning" target="_blank" rel="noopener">L1/11</a></p>
 <div class="card"><svg id="p2" viewBox="0 0 520 250" role="img" aria-label="Klasický program: pravidla a data dávají odpovědi. Strojové učení: data a odpovědi dávají pravidla."></svg></div>
 <div class="def"><b>Klasické programování:</b> člověk napíše pravidla, počítač je použije na data a vydá odpovědi (daně, řazení, filtr signálu).<br><b>Strojové učení:</b> člověk dá data a správné odpovědi, počítač najde pravidla = model (spam filtr, rozpoznání obrázku, LLM).</div>
 <p>Je to <b>prohozený vstup a výstup</b>. Používá se tam, kde pravidla neumíme napsat: zkus popsat programem, jak vypadá kočka na fotce.</p>
 
-<h3>AI, ML, DL: tři kruhy v sobě</h3>
+<h3>AI, ML, DL: tři kruhy v sobě</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/artificial-intelligence-vs.-machine-learning" target="_blank" rel="noopener">L1/12</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/machine-learning-vs.-deep-learning" target="_blank" rel="noopener">L1/13</a></p>
 <div class="card"><svg id="p3" viewBox="0 0 520 280" role="img" aria-label="Umělá inteligence obsahuje strojové učení, to obsahuje hluboké učení, datová věda se překrývá"></svg></div>
 <ul>
 <li><b>AI (umělá inteligence)</b> je zastřešující pojem: cokoli, co plní úkoly, na které je u člověka potřeba inteligence. Patří sem i ručně psaná pravidla (expertní systémy), které se nic neučí.</li>
 <li><b>ML (strojové učení)</b> je jeden způsob, jak AI dělat: učit se vzory z dat.</li>
 <li><b>DL (deep learning, hluboké učení)</b> je ML s <b>neuronovými sítěmi o mnoha vrstvách</b>. Hlavní rozdíl: v klasickém ML vybírá příznaky (šířku, výšku) <b>člověk</b>, síť si je najde <b>sama</b> z celé fotky. Platí za to potřebou velkého množství dat a výkonu.</li></ul>
 <details><summary>Navíc: narrow AI, AGI a Turingův test (jedna věta ke každému)</summary>
-<p><b>Narrow (weak) AI</b> = jeden systém na jeden úkol (spam filtr, klasifikátor). Všechno v tomhle předmětu je narrow AI. <b>AGI</b> (obecná umělá inteligence) = zatím hypotetický systém, který by zvládl libovolný intelektuální úkol jako člověk. <b>Turingův test</b> (1950): když hodnotitel z odpovědí nepozná stroj od člověka, stroj se chová inteligentně. Test měří chování, ne porozumění.</p></details>
+<p><b>Narrow (weak) AI</b> = jeden systém na jeden úkol (spam filtr, klasifikátor). Všechno v tomhle předmětu je narrow AI. <b>AGI</b> (obecná umělá inteligence) = zatím hypotetický systém, který by zvládl libovolný intelektuální úkol jako člověk. <b>Turingův test</b> (1950): když hodnotitel z odpovědí nepozná stroj od člověka, stroj se chová inteligentně. Test měří chování, ne porozumění.</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/the-turing-test-narrow-ai-and-agi" target="_blank" rel="noopener">L1/15</a></p></details>
 <details class="ask"><summary>Zkus si: co je v třídírně x, co y a co model?</summary><p>x jsou šířka a výška, y je „jablko“ nebo „hruška“, model je to, co ti z x udělá odhad y.</p></details>
 <details class="ask"><summary>Zkus si: je každá AI strojové učení?</summary><p>Ne. Ručně napsaná pravidla jsou AI bez učení. ML je jen jedna cesta k AI a DL je jen část ML.</p></details>
 
-<h2 id="s2">2 · Čtyři druhy učení</h2>
+<h2 id="s2">2 · Čtyři druhy učení</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/branches-of-machine-learning-1" target="_blank" rel="noopener">L1/17</a></p>
 <p>Druhy se neliší algoritmem, ale tím, <b>jakou informaci dostaneš</b>: správné odpovědi, nic, odměnu, nebo odpovědi vyrobené ze samotných dat.</p>
 
-<h3>A · Supervised learning (učení s učitelem) → mistr píše na lístky odpověď</h3>
+<h3>A · Supervised learning (učení s učitelem) → mistr píše na lístky odpověď</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/supervised-learning" target="_blank" rel="noopener">L1/18</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/regression" target="_blank" rel="noopener">L1/19</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/classification" target="_blank" rel="noopener">L1/20</a></p>
 <p>Dostaneš vstupy <b>x</b> <b>i</b> správné odpovědi y. Hledáš funkci f, která z x udělá y, a to i pro nová data. Podle toho, čím je y, se dělí na dvě úlohy:</p>
 <div class="two">
 <div class="card"><svg id="reg" viewBox="0 0 300 250" role="img" aria-label="Regrese: přímka proložená body, odhaduje se číslo"></svg><p class="small"><b>Regrese:</b> y je <b>spojité číslo</b>. „Podle šířky odhadni, kolik plod váží.“ Hledá se čára (nebo plocha) co nejblíž bodům. Jiný příklad: cena domu, hladina cholesterolu.</p></div>
 <div class="card"><svg id="cls" viewBox="0 0 300 250" role="img" aria-label="Klasifikace: hranice oddělující dvě třídy bodů"></svg><p class="small"><b>Klasifikace:</b> y je <b>jedna z několika tříd</b>. „Jablko, nebo hruška?“ Hledá se hranice, která třídy oddělí. Jiný příklad: kočka × pes, zdravý × nemocný.</p></div></div>
 <p class="def"><b>Regrese předpovídá číslo, klasifikace předpovídá třídu.</b> To je celý rozdíl. Klasifikátor si uvnitř často spočítá spojité skóre (třeba pravděpodobnost) a třídu z něj udělá až <b>práh</b> (hranice, nad kterou řekne „ano“).</p>
 
-<h3>B · Unsupervised learning (bez učitele) → bedna bez lístků</h3>
+<h3>B · Unsupervised learning (bez učitele) → bedna bez lístků</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/unsupervised-learning" target="_blank" rel="noopener">L1/21</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/unsupervised-learning-clustering" target="_blank" rel="noopener">L1/22</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/unsupervised-learning-dimensionality-reduction" target="_blank" rel="noopener">L1/23</a></p>
 <p>Přijde bedna neznámého ovoce. Žádné lístky, jen naměřená x. Ty v ní přesto můžeš <b>hledat strukturu</b>. Tři typické úlohy:</p>
 <div class="card"><svg id="clu" viewBox="0 0 520 220" role="img" aria-label="Vlevo body bez barvy, vpravo tytéž body rozdělené do tří skupin"></svg></div>
 <ul>
@@ -90,13 +90,13 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <li><b>Generativní modely</b>: naučit se, jak data vypadají (jejich rozdělení), a vyrábět <b>nové</b> podobné vzorky.</li></ul>
 <p>Pozor na háček: bez štítků <b>nejde objektivně ověřit</b>, jestli je výsledek správně.</p>
 
-<h3>C · Reinforcement learning (posilované učení) → mzda podle výsledku</h3>
+<h3>C · Reinforcement learning (posilované učení) → mzda podle výsledku</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/reinforcement-learning" target="_blank" rel="noopener">L1/25</a></p>
 <p>Žádné lístky se správnou odpovědí. Jen po práci přijde pochvala nebo pokuta a ty si sám musíš odvodit, co jsi udělal dobře.</p>
 <div class="card"><svg id="rl" viewBox="0 0 520 190" role="img" aria-label="Smyčka: agent posílá prostředí akci, prostředí vrací stav a odměnu"></svg></div>
 <div class="def"><b>Agent</b> pozoruje <b>stav</b> prostředí, provede <b>akci</b> a dostane <b>odměnu</b>. Cílem je <b>strategie</b> (policy, pravidlo „v tomhle stavu udělej tohle“), která maximalizuje <b>součet odměn</b>.</div>
 <p>Příklady: robot v bludišti, AlphaGo, hry Atari. Těžké je, že odměna přijde pozdě (v šachu až na konci partie) a je potřeba ji rozdělit mezi všechny tahy. <b>V tomhle předmětu se neprobírá</b>, objeví se jen jménem jako RLHF (ladění chatbotů podle hodnocení od lidí).</p>
 
-<h3>D · Self-supervised learning → odpověď si vyrobíš z dat sám</h3>
+<h3>D · Self-supervised learning → odpověď si vyrobíš z dat sám</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/self-supervised-learning" target="_blank" rel="noopener">L1/26</a></p>
 <p>Vezmeš fotku ovoce, kus zakryješ a zkoušíš ho uhodnout. Správnou odpověď máš: je to ten zakrytý kus. Nikdo nemusel nic psát na lístky.</p>
 <div class="card"><svg id="ss" viewBox="0 0 520 230" role="img" aria-label="Zakryté slovo ve větě a kontrastivní učení: podobné k sobě, různé od sebe"></svg></div>
 <div class="def"><b>Self-supervised:</b> ze samotných dat se vyrobí <b>pseudo-štítky</b> a model řeší cvičnou úlohu (<b>pretext task</b>). Cílem není ta cvičná úloha, ale to, že se model naučí dobrou <b>reprezentaci</b> (popis dat čísly), na kterou pak stačí málo lístků.</div>
@@ -110,7 +110,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 
 <h2 id="s3">3 · Vzdálenosti a normy: co znamená „podobný“</h2>
 <p>Nový kus na pásu posoudíš podle toho, kterým lístkům je <b>nejpodobnější</b>. Podobný znamená, že v obrázku leží <b>blízko</b>. Jenže „blízko“ se dá měřit několika způsoby.</p>
-<h3>Vektor a norma</h3>
+<h3>Vektor a norma</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/distances-and-vector-norms" target="_blank" rel="noopener">L1/51</a></p>
 <p><b>Vektor</b> je seznam čísel, třeba <b>x</b> = (3, 4). Dá se nakreslit jako šipka. <b>Norma</b> ‖<b>x</b>‖ je <b>délka</b> té šipky. <b>Vzdálenost</b> dvou bodů <b>a</b> a <b>b</b> je délka jejich rozdílu: <b>x</b> = <b>a</b> − <b>b</b>. Norma a vzdálenost jsou tedy jeden pojem, ne dva.</p>
 <p>Představ si město se čtvercovou sítí ulic. Z rohu A na roh B se můžeš „měřit“ takhle:</p>
 <div class="card"><svg id="dd" viewBox="0 0 520 390" role="img" aria-label="Dva body a různé cesty mezi nimi podle zvolené vzdálenosti" style="touch-action:none"></svg>
@@ -138,17 +138,17 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <h2 id="s4">4 · Lineární algebra a derivace: jen to, co potřebuješ</h2>
 <p>Otázka jmenuje i „basic linear algebra and derivatives“. Stačí umět každý pojem říct jednou větou a ukázat na malém příkladu.</p>
 
-<h3>Tabulka dat je matice</h3>
+<h3>Tabulka dat je matice</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/notation-used-in-the-course" target="_blank" rel="noopener">L1/50</a></p>
 <p>Když zapíšeš všechny lístky pod sebe, vznikne tabulka čísel = <b>matice</b> <b>X</b>. Řádek je jeden vzorek, sloupec jeden příznak. <b>X</b> ∈ ℝ<sup>n×d</sup> čti „n řádků (vzorků) a d sloupců (příznaků)“. Značení: <i>x</i> číslo (skalár), <b>x</b> vektor (sloupec), <b>X</b> matice. <b>x</b><sup>⊤</sup> je <b>transpozice</b>: sloupec položený na řádek.</p>
 
-<h3>Skalární součin: jak moc míří dvě šipky stejným směrem</h3>
+<h3>Skalární součin: jak moc míří dvě šipky stejným směrem</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/dot-product-projection-and-cosine" target="_blank" rel="noopener">L1/52</a></p>
 <div class="f"><math><msup><mi mathvariant="bold">a</mi><mo>⊤</mo></msup><mi mathvariant="bold">b</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub><mo>=</mo><mo>‖</mo><mi mathvariant="bold">a</mi><mo>‖</mo><mspace width=".2em"/><mo>‖</mo><mi mathvariant="bold">b</mi><mo>‖</mo><mspace width=".2em"/><mi>cos</mi><mi>θ</mi></math></div>
 <p>Vynásob složky po dvojicích a sečti. Vyjde <b>jedno číslo</b>. θ („théta“) je úhel mezi šipkami.</p>
 <div class="card"><svg id="dot" viewBox="0 0 520 300" role="img" aria-label="Vektory a a b, průmět vektoru a na směr b"></svg></div>
 <p><b>Příklad:</b> <b>a</b> = (3, 1), <b>b</b> = (2, 4). <b>a</b><sup>⊤</sup><b>b</b> = 3·2 + 1·4 = <b>10</b>. Délky √10 a √20, takže cos θ = 10 / √200 = 0,707, θ = 45°. „Stín“ <b>a</b> na směr <b>b</b> (<b>průmět</b>) má délku 10 / √20 = 2,24.</p>
 <ul><li>cos θ = 1 stejný směr, 0 kolmé, −1 opačný.</li><li>Lineární model <b>w</b><sup>⊤</sup><b>x</b> + b, PCA i attention v transformerech jsou skalární součiny.</li></ul>
 
-<h3>Násobení matic a tvary</h3>
+<h3>Násobení matic a tvary</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/matrix-product-and-shapes" target="_blank" rel="noopener">L1/53</a></p>
 <p>V součinu <b>AB</b> je prvek v řádku i a sloupci j = <b>i-tý řádek A krát j-tý sloupec B</b>. Vnitřní rozměry musí sedět: <b>(n × d)(d × k) = (n × k)</b>.</p>
 <div class="f"><math><mrow><mo>(</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable><mo>)</mo></mrow><mrow><mo>(</mo><mtable><mtr><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>−1</mn></mtd></mtr></mtable><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mn>1·1 + 2·(−1)</mn></mtd></mtr><mtr><mtd><mn>3·1 + 4·(−1)</mn></mtd></mtr></mtable><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mn>−1</mn></mtd></mtr><mtr><mtd><mn>−1</mn></mtd></mtr></mtable><mo>)</mo></mrow></math></div>
 <ul>
@@ -158,11 +158,11 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <div class="f"><math><msup><mrow><mo>(</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><mfrac><mn>1</mn><mrow><mi>a</mi><mi>d</mi><mo>−</mo><mi>b</mi><mi>c</mi></mrow></mfrac><mrow><mo>(</mo><mtable><mtr><mtd><mi>d</mi></mtd><mtd><mrow><mo>−</mo><mi>b</mi></mrow></mtd></mtr><mtr><mtd><mrow><mo>−</mo><mi>c</mi></mrow></mtd><mtd><mi>a</mi></mtd></mtr></mtable><mo>)</mo></mrow></math></div>
 <p class="small">V kódu se inverze nepočítá, soustava <b>Ax</b> = <b>b</b> se řeší přímo (<code>np.linalg.solve</code>): je to rychlejší a přesnější.</p>
 
-<h3>Lineární × afinní funkce</h3>
+<h3>Lineární × afinní funkce</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/linear-and-affine-functions" target="_blank" rel="noopener">L1/54</a></p>
 <p><b>Lineární:</b> f(x₁ + x₂) = f(x₁) + f(x₂) a f(a·x) = a·f(x). Vždy se dá zapsat jako <b>Wx</b>, takže f(0) = 0. <b>Afinní:</b> <b>Wx</b> + <b>b</b>, tedy lineární plus posun.</p>
 <p><b>Příklad:</b> f(x) = 2x + 1. f(1 + 1) = 5, ale f(1) + f(1) = 6. Takže <b>není lineární, je afinní</b>. „Lineární model“ v ML je skoro vždy afinní, jen se mu tak neříká. A složení afinních funkcí je zase afinní, proto neuronová síť potřebuje mezi vrstvami nelinearitu.</p>
 
-<h3>Vlastní vektory a vlastní čísla</h3>
+<h3>Vlastní vektory a vlastní čísla</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/eigenvectors-and-eigenvalues" target="_blank" rel="noopener">L1/55</a></p>
 <div class="f"><math><mi mathvariant="bold">A</mi><mi mathvariant="bold">v</mi><mo>=</mo><mi>λ</mi><mi mathvariant="bold">v</mi><mo>,</mo><mspace width=".8em"/><mi mathvariant="bold">v</mi><mo>≠</mo><mn>0</mn></math></div>
 <p>Matice obecně šipku otočí i natáhne. <b>Vlastní vektor</b> <b>v</b> je šipka, kterou <b>neotočí</b>, jen natáhne λ-krát (λ, „lambda“, je <b>vlastní číslo</b>; záporné ji převrátí).</p>
 <div class="card"><svg id="eig" viewBox="0 0 520 280" role="img" aria-label="Matice změní kruh na elipsu, vlastní vektory se neotočí"></svg></div>
@@ -171,7 +171,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <li><b>Symetrická</b> matice (stejná po překlopení přes diagonálu) má reálná λ a vlastní vektory se dají zvolit navzájem kolmé.</li>
 <li><b>Pozitivně semidefinitní</b> = symetrická a <b>x</b><sup>⊤</sup><b>Ax</b> ≥ 0 pro každé <b>x</b>, což je totéž jako všechna λ ≥ 0. Takové jsou kovarianční a kernelové matice. PCA (A7) bere vlastní vektory kovarianční matice.</li></ul>
 
-<h3>Derivace a gradient</h3>
+<h3>Derivace a gradient</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/derivatives-the-gradient-and-the-chain-rule" target="_blank" rel="noopener">L1/56</a></p>
 <p><b>Derivace</b> f′(x) je <b>sklon</b> křivky v bodě x: o kolik se změní f, když x o kousek zvětším. Kladná = jde to nahoru, záporná = dolů, nula = vodorovně (třeba dno).</p>
 <div class="scroll"><table><tr><th>Funkce</th><th>Derivace</th></tr>
 <tr><td>x<sup>k</sup></td><td>k·x<sup>k−1</sup></td></tr><tr><td>e<sup>x</sup></td><td>e<sup>x</sup></td></tr><tr><td>ln x</td><td>1/x</td></tr><tr><td>f(x)·g(x)</td><td>f′g + fg′</td></tr><tr><td>f(g(x)) (složená funkce)</td><td>f′(g(x))·g′(x) = <b>řetězové pravidlo</b></td></tr></table></div>
@@ -185,7 +185,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <div class="card"><svg id="chain" viewBox="0 0 520 190" role="img" aria-label="Výpočetní graf: dopředný a zpětný průchod"></svg></div>
 <p>∂L/∂w = 2r · 1 · x = (−2)·1·2 = <b>−4</b>. Záporná derivace říká: <b>zvětši w</b>. Opravdu, při w = 1,5 je chyba nula. Tohle je celý princip backpropagation (B4, B5).</p>
 
-<h3>Derivace s vektory, které se budou hodit</h3>
+<h3>Derivace s vektory, které se budou hodit</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/vector-derivatives-you-will-need" target="_blank" rel="noopener">L1/57</a></p>
 <div class="scroll"><table><tr><th>Funkce</th><th>Gradient</th><th>Obyčejná obdoba</th></tr>
 <tr><td><b>a</b><sup>⊤</sup><b>w</b></td><td><b>a</b></td><td>(a·w)′ = a</td></tr>
 <tr><td>‖<b>w</b>‖² = <b>w</b><sup>⊤</sup><b>w</b></td><td>2<b>w</b></td><td>(w²)′ = 2w</td></tr>
@@ -194,7 +194,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p>Kontrola tvarů: gradient má vždy <b>stejný tvar jako to, podle čeho derivuju</b> (tady <b>w</b>). Poslední řádek, položený rovný nule, dá metodu nejmenších čtverců (A8).</p>
 <p class="small">Appendix 1 přednášky má i pravděpodobnost (snímky 58–64). Znění téhle otázky ji nejmenuje; Bayesovo pravidlo se ti bude hodit u metrik v A3.</p>
 
-<h2 id="s5">5 · k-NN: zeptej se nejbližších sousedů</h2>
+<h2 id="s5">5 · k-NN: zeptej se nejbližších sousedů</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/nearest-neighbor-1-nn" target="_blank" rel="noopener">L1/67</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/k-nearest-neighbors-k-nn" target="_blank" rel="noopener">L1/68</a></p>
 <p>Nový kus na pásu. Najdeš v krabici <b>k lístků, které jsou mu nejblíž</b>, a necháš je hlasovat. To je celý algoritmus <b>k-nejbližších sousedů</b> (k-Nearest Neighbors).</p>
 <div class="card"><svg id="knn13" viewBox="0 0 520 230" role="img" aria-label="Stejný nový bod posouzený jedním a třemi sousedy"></svg></div>
 <div class="def"><b>1-NN:</b> okopíruj štítek nejbližšího trénovacího bodu: ŷ(<b>x</b><sub>∗</sub>) = y<sub>(1)</sub>. (<b>x</b><sub>∗</sub> je nový bod, y<sub>(1)</sub> štítek prvního nejbližšího.)<br><b>k-NN:</b> vezmi k nejbližších. <b>Klasifikace:</b> vyhraje většina. <b>Regrese:</b> zprůměruj jejich hodnoty.</div>
@@ -204,14 +204,14 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <li><b>Citlivé</b> na šum, na odlehlé body a na <b>škálování</b> příznaků.</li>
 <li><b>k je hyperparametr</b>: nastavuješ ho ty, algoritmus se ho neučí.</li></ul>
 
-<h3>Ručně, přesně jako ve Slides</h3>
+<h3>Ručně, přesně jako ve Slides</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/by-hand-a-k-nn-vote-and-one-k-means-step" target="_blank" rel="noopener">L1/72</a></p>
 <p>Šest trénovacích bodů, nový bod (2, 3), k = 3. Stačí L2 ke každému, seřadit a spočítat hlasy.</p>
 <div class="two"><div class="card"><svg id="hand" viewBox="0 0 300 300" role="img" aria-label="Šest bodů dvou tříd a nový bod"></svg></div>
 <div class="scroll"><table><tr><th>bod</th><th>třída</th><th class="num">vzdálenost k (2, 3)</th></tr>
 <tr><td>(1,5; 1,8)</td><td>A</td><td class="num"><b>1,30</b></td></tr><tr><td>(1; 2)</td><td>A</td><td class="num"><b>1,41</b></td></tr><tr><td>(1; 0,6)</td><td>A</td><td class="num"><b>2,60</b></td></tr><tr><td>(5; 8)</td><td>B</td><td class="num">5,83</td></tr><tr><td>(8; 8)</td><td>B</td><td class="num">7,81</td></tr><tr><td>(9; 11)</td><td>B</td><td class="num">10,63</td></tr></table></div></div>
 <p>Jeden výpočet nahlas: z (2, 3) do (1,5; 1,8) jsou rozdíly 0,5 a 1,2, takže √(0,25 + 1,44) = 1,30. Tři nejbližší jsou A, A, A → <b>třída A</b>. Pro k = 5 je to 3 : 2, pořád A.</p>
 
-<h3>Zkus si to: co dělá k</h3>
+<h3>Zkus si to: co dělá k</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/k-nn-playground" target="_blank" rel="noopener">L1/69</a></p>
 <p>Do třídírny přibyly i <b>asijské hrušky (nashi)</b>, které jsou kulaté. Hrušky teď leží na dvou místech (vlevo nahoře a vpravo dole) a jablka mezi nimi, takže jednou rovnou čarou je oddělit nejde.</p>
 <ol><li>Nech <b>k = 1</b>. Hranice je zubatá a kolem osamělých bodů jsou ostrůvky. Chyba na trénovacích datech je 0 %.</li>
 <li>Posuň na <b>k = 9</b>: hranice je hladká a chyba na nových kusech klesne. Pak na <b>39</b>: hlasuje už většina krabice, skupinka kulatých hrušek se ztratí a chyba vyskočí.</li>
@@ -224,7 +224,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p class="def"><b>k řídí složitost modelu.</b> Malé k: rozhoduje jediný bod, hranice obkresluje i náhodné chyby (velká <b>variance</b>, přeučení). Velké k: hlas se zprůměruje přes velké okolí, hranice je hladká, ale přehlédne detaily (velký <b>bias</b>, podučení). V krajním případě k = počet všech bodů vyjde vždy nejčastější třída. Víc v B1.</p>
 <details class="ask"><summary>Zkus si: proč je chyba 1-NN na trénovacích datech nulová, a proč to nic neznamená?</summary><p>Nejbližší soused trénovacího bodu je on sám. Na nových datech takový soused není, takže skutečná chyba může být velká.</p></details>
 
-<h2 id="s6">6 · k-means: rozděl bednu na hromádky</h2>
+<h2 id="s6">6 · k-means: rozděl bednu na hromádky</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/k-means-clustering" target="_blank" rel="noopener">L1/70</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/k-means-clustering-the-algorithm-step-by-step" target="_blank" rel="noopener">L1/71</a></p>
 <p>Teď přišla <b>bedna bez lístků</b> a mistr chce: „Udělej z toho 3 hromádky podobných kusů.“ Ty neznáš správné odpovědi, takže tohle je <b>shlukování</b>, unsupervised.</p>
 <p><b>k-means</b> (k průměrů) každou hromádku popíše jejím <b>středem</b> (<b>centroid</b> = průměr bodů v ní). Postup (Lloydův algoritmus):</p>
 <ol><li><b>Start:</b> zvol k středů, třeba k náhodných kusů.</li><li><b>Přiřaď</b> každý bod k nejbližšímu středu.</li><li><b>Posuň</b> každý střed do průměru jeho bodů.</li><li>Opakuj 2 a 3, dokud se něco mění.</li></ol>
@@ -241,14 +241,14 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <li>Skončí ale jen v <b>lokálním minimu</b> (nejlepší v okolí, ne nutně nejlepší vůbec). <b>Záleží na startu</b>, proto se spouští vícekrát a bere se nejmenší J.</li>
 <li><b>k musíš zadat předem.</b> Algoritmus ho sám nenajde.</li></ul>
 
-<h3>Jeden krok ručně, stejná data jako u k-NN</h3>
+<h3>Jeden krok ručně, stejná data jako u k-NN</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/by-hand-a-k-nn-vote-and-one-k-means-step" target="_blank" rel="noopener">L1/72</a></p>
 <p>Teď štítky zapomeň. k = 2, počáteční středy μ₁ = (1; 2) a μ₂ = (5; 8).</p>
 <div class="scroll"><table><tr><th>bod</th><th class="num">k μ₁</th><th class="num">k μ₂</th><th>hromádka</th></tr>
 <tr><td>(1; 2)</td><td class="num">0,00</td><td class="num">7,21</td><td>1</td></tr><tr><td>(1,5; 1,8)</td><td class="num">0,54</td><td class="num">7,12</td><td>1</td></tr><tr><td>(1; 0,6)</td><td class="num">1,40</td><td class="num">8,41</td><td>1</td></tr><tr><td>(5; 8)</td><td class="num">7,21</td><td class="num">0,00</td><td>2</td></tr><tr><td>(8; 8)</td><td class="num">9,22</td><td class="num">3,00</td><td>2</td></tr><tr><td>(9; 11)</td><td class="num">12,04</td><td class="num">5,00</td><td>2</td></tr></table></div>
 <p>J po přiřazení: 0 + 0,29 + 1,96 + 0 + 9 + 25 = <b>36,25</b>. Nové středy jsou průměry: μ₁ = ((1 + 1,5 + 1)/3; (2 + 1,8 + 0,6)/3) = <b>(1,17; 1,47)</b>, μ₂ = ((5 + 8 + 9)/3; (8 + 8 + 11)/3) = <b>(7,33; 9,00)</b>. J klesne na <b>15,98</b>. Další přiřazení už nic nezmění → <b>hotovo</b>.</p>
 
 <details id="upgma"><summary>Navíc: UPGMA, druhé shlukování (umět postup na papíře)</summary>
-<p>Vyučující k tomu píše „exactly this may come up in the exam“, i když v seznamu témat UPGMA výslovně není. <b>UPGMA</b> (Unweighted Pair Group Method with Arithmetic Mean) je <b>hierarchické</b> shlukování: nezadáváš k, postupně spojuješ, až zbude jedna skupina, a výsledkem je strom (<b>dendrogram</b>).</p>
+<p>Vyučující k tomu píše „exactly this may come up in the exam“, i když v seznamu témat UPGMA výslovně není. <b>UPGMA</b> (Unweighted Pair Group Method with Arithmetic Mean) je <b>hierarchické</b> shlukování: nezadáváš k, postupně spojuješ, až zbude jedna skupina, a výsledkem je strom (<b>dendrogram</b>).</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/upgma" target="_blank" rel="noopener">L1/73</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/upgma-practical-construction" target="_blank" rel="noopener">L1/74</a></p>
 <ol><li>Každý vzorek je sám svým shlukem. Spočítej tabulku vzdáleností.</li><li>Spoj dva nejbližší shluky (nejmenší číslo v tabulce).</li><li>Přepočítej vzdálenosti nového shluku ke zbylým jako <b>průměr</b>.</li><li>Opakuj, dokud nezbude jeden.</li></ol>
 <div class="f"><math><mi>d</mi><mo>(</mo><msub><mi>C</mi><mrow><mi>i</mi><mo>∪</mo><mi>j</mi></mrow></msub><mo>,</mo><msub><mi>C</mi><mi>k</mi></msub><mo>)</mo><mo>=</mo><mfrac><mrow><mo>|</mo><msub><mi>C</mi><mi>i</mi></msub><mo>|</mo><mspace width=".2em"/><mi>d</mi><mo>(</mo><msub><mi>C</mi><mi>i</mi></msub><mo>,</mo><msub><mi>C</mi><mi>k</mi></msub><mo>)</mo><mo>+</mo><mo>|</mo><msub><mi>C</mi><mi>j</mi></msub><mo>|</mo><mspace width=".2em"/><mi>d</mi><mo>(</mo><msub><mi>C</mi><mi>j</mi></msub><mo>,</mo><msub><mi>C</mi><mi>k</mi></msub><mo>)</mo></mrow><mrow><mo>|</mo><msub><mi>C</mi><mi>i</mi></msub><mo>|</mo><mo>+</mo><mo>|</mo><msub><mi>C</mi><mi>j</mi></msub><mo>|</mo></mrow></mfrac></math></div>
 <p>|C| je počet vzorků ve shluku. Je to vážený průměr, takže vyjde průměr všech dvojic vzorek–vzorek.</p>
