@@ -2,7 +2,7 @@
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A2 · Optimalizace ve strojovém učení</title>
 <style>
-:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#d95a14;--noise:#008f74;--truth:#191919;--focus:#6a4ce2}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:break-word}
 main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
@@ -30,14 +30,15 @@ ol.oral{padding-left:22px}ol.oral li{margin:10px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0;margin:0}
 pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.5}code{font-size:.94em}
 @media(max-width:560px){.mem,.two{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr}body{font-size:16px}table{font-size:14.5px}th,td{padding:7px 6px}.card{padding:12px}}
-</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style><style data-nav>.nv{font-size:15px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px;margin-bottom:14px;color:var(--ink2)}.nv a{color:inherit;padding:4px 0}.nd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:52px}.nd a{color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:60px}.nd a:hover{background:var(--soft)}.nd small{display:block;color:var(--ink2);font-size:13.5px}.nd .r{text-align:right;grid-column:2}@media print{.nv,.nd{display:none}}</style></head><body><main><nav class="nv" aria-label="Navigace"><a href="../index.html">← Všechny otázky</a><span>Předem se hodí: <a href="A01-zaklady-vzdalenosti-knn-kmeans.html" title="Základy ML, vzdálenosti, k-NN, k-means">A1</a></span></nav>
+</style><style data-nav>.nv{font-size:15px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px;margin-bottom:14px;color:var(--ink2)}.nv a{color:inherit;padding:4px 0}.nd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:52px}.nd a{color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:60px}.nd a:hover{background:var(--soft)}.nd small{display:block;color:var(--ink2);font-size:13.5px}.nd .r{text-align:right;grid-column:2}@media print{.nv,.nd{display:none}}</style><style data-tab>@media(pointer:coarse){summary{padding-top:6px;padding-bottom:6px}input[type=checkbox],input[type=radio]{width:22px;height:22px}select{min-height:38px;font-size:16px}}
+@media print{:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#000;--ink2:#444;--line:#bbb;--soft:#f3f3f3;--var:#1f5fae;--bias:#c8611a;--noise:#007560;--truth:#000;--focus:#4a33b0}.card,svg,table,.mem>div,details{break-inside:avoid}h2,h3{break-after:avoid}.nv,.nd{display:none!important}}</style><style data-slo>.slo{font-size:14.5px;color:var(--ink2);margin:2px 0 10px}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}.slo a:hover{background:var(--soft)}@media print{.slo{display:none}}</style></head><body><main><nav class="nv" aria-label="Navigace"><a href="../index.html">← Všechny otázky</a><span>Předem se hodí: <a href="A01-zaklady-vzdalenosti-knn-kmeans.html" title="Základy ML, vzdálenosti, k-NN, k-means">A1</a></span></nav>
 <p class="meta">MLR · oblast A (Vičar) · přednáška 1, snímky 27–48 · přednáška 4, snímky 6 a 48</p>
 <h1>Optimalizace ve strojovém učení</h1>
 <p class="lead">Skoro každé „učení“ je hledání čísel, pro která je nějaká chyba co nejmenší. Jak se takové minimum hledá, co hledání omezuje a kdy se dá výsledku věřit?</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html" target="_blank" rel="noopener">L1 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L1/L1-cs-140bd0123a.html" target="_blank" rel="noopener">L1 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L1/L1-talk-cs-09fb83cd2e.m4a" target="_blank" rel="noopener">L1 podcast česky ↓</a> <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html" target="_blank" rel="noopener">L4 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L4/L4-cs-73a8b60f5d.html" target="_blank" rel="noopener">L4 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L4/L4-talk-cs-b0fd746e80.m4a" target="_blank" rel="noopener">L4 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–2 v klidu, bez vzorců. Část 3 je nejdůležitější (gradient descent). Pak omezení, konvexita a přehled algoritmů. Od části 8 trénink na zkoušku.</p>
 <p class="toc"><a href="#s1">1 Příběh</a> · <a href="#s2">2 Zápis úlohy</a> · <a href="#s3">3 Gradient descent</a> · <a href="#s4">4 Krok učení</a> · <a href="#s5">5 Omezení</a> · <a href="#s6">6 Konvexita</a> · <a href="#s7">7 Algoritmy</a> · <a href="#s8">8 Poznej to</a> · <a href="#s9">9 Kresby</a> · <a href="#s10">10 Ústní odpověď</a> · <a href="#s11">11 Otázky</a></p>
 
-<h2 id="s1">1 · Příběh: v mlze dolů do údolí</h2>
+<h2 id="s1">1 · Příběh: v mlze dolů do údolí</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/optimization-intuition" target="_blank" rel="noopener">L1/29</a></p>
 <p>Stojíš někde v kopcích, je hustá mlha a chceš se dostat <b>co nejníž</b>. Nevidíš krajinu, jen kousek kolem sebe. Mapu nemáš.</p>
 <p>Co uděláš? Ohmatáš nohou, <b>kam se svah svažuje</b>, uděláš krok tím směrem, zase ohmatáš a tak dál. Když je kolem rovina, zastavíš se.</p>
 <div class="card"><svg id="p1" viewBox="0 0 520 300" role="img" aria-label="Krajina s mělkým údolím, kopcem, hlubokým údolím a plotem, za kterým je ještě hlubší údolí"></svg></div>
@@ -129,7 +130,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <h2 id="s5">5 · Omezení: co nesmíš</h2>
 <h3>Aktivní omezení</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/feasible-set-and-active-constraints" target="_blank" rel="noopener">L1/39</a></p>
 <div class="card"><svg id="cons" viewBox="0 0 520 360" role="img" aria-label="Vrstevnice, trojúhelníková povolená množina a minimum mimo ni" style="max-width:520px"></svg></div>
-<p>Šedý křížek je minimum bez omezení. Leží <b>mimo</b> povolený trojúhelník, takže není odpovědí. Nejlepší povolený bod (červený) leží <b>na hraně</b>.</p>
+<p>Šedý křížek je minimum bez omezení. Leží <b>mimo</b> povolený trojúhelník, takže není odpovědí. Nejlepší povolený bod (oranžový) leží <b>na hraně</b>.</p>
 <div class="def"><b>Aktivní omezení</b> je takové, které v optimu platí s <b>rovností</b>: právě to tě zastavilo. Tady x₁ + x₂ ≤ 6 je aktivní, x₁ ≥ 0 a x₂ ≥ 0 aktivní nejsou.</div>
 <p>Auto z části 3 s omezením 50 až 130 km/h: optimum 89,4 leží uvnitř, omezení je <b>neaktivní</b>. S limitem 80 km/h by nejlepší bylo přesně 80 a omezení by bylo aktivní.</p>
 
@@ -142,6 +143,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <div class="nums" style="grid-template-columns:repeat(3,1fr)"><div style="--c:var(--bias)"><b id="tT"></b><span>teplota T (cíl 38,5 °C)</span></div><div style="--c:var(--var)"><b id="tF"></b><span>průtok F (cíl 12 l/min)</span></div><div style="--c:var(--ink)"><b id="tJ"></b><span>cena J (chci co nejmenší)</span></div></div>
 <p class="say" id="tsay" aria-live="polite"></p></div>
 <p>Bez omezení: H = 6,84, C = 5,16 a J = 0. S bojlerem do 5 l/min: nejlepší je H = 5, C = 4,08, tedy 37,5 °C, 9,1 l/min a J = 9,5. Omezení H ≤ 5 je <b>aktivní</b> a J = 9,5 je jeho cena.</p>
+<p>Na snímku jsou k tomu tři mapy, vodorovně teplá voda H, svisle studená C. <b>Teplota:</b> čáry jsou paprsky z rohu, protože záleží jen na poměru H : C. <b>Průtok:</b> čáry jsou rovnoběžné šikmé přímky, protože záleží na součtu. <b>Cena J:</b> volné optimum (6,84; 5,16) leží ve vyšrafované zakázané části, povolené optimum na její hraně H = 5.</p>
 
 <h3>Tvrdé omezení × měkká preference</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/hard-constraint-or-soft-preference" target="_blank" rel="noopener">L1/41</a></p>
 <div class="scroll"><table><tr><th></th><th>Omezení</th><th>Člen v cíli (penalizace)</th></tr>
@@ -362,14 +364,14 @@ quiz([['Ridge regrese: najít váhy.','f','Čtvercová chyba s L2 pokutou má uz
 ['Logistická regrese.','g','Nemá uzavřené řešení, ale je hladká a konvexní: gradient najde globální minimum.'],
 ['PCA: najít hlavní směry v datech.','f','Spočítají se vlastní vektory kovarianční matice, bez iterací nad úlohou.']]);
 /* --- kresby --- */
-(()=>{const f=x=>4.2-1.4*bump(x,2,1.1)-2.9*bump(x,6.3,1.3)+.05*(x-5)**2,X=v=>40+v*46,Y=v=>320-v*55,ax=L(30,330,500,330)+L(30,330,30,30);
+(()=>{const f=x=>4.2-1.4*bump(x,2,1.1)-2.9*bump(x,6.3,1.3)-4.3*bump(x,9.4,.6)+.05*(x-5)**2,X=v=>40+v*46,Y=v=>320-v*55,ax=L(30,330,500,330)+L(30,330,30,30);
  const dot=(x,c,r=8)=>C_(X(x),Y(f(x)),r,c);
  const g=x=>(x-5)**2/4+1,GY=v=>320-v*40,tri=`M80 300H440L80 40Z`;
  drawing([
- [[ax+P_(curve(f,0,10,X,Y),'--ink',3)+T(505,352,'x','end')+T(27,44,'f(x)','end'),'Osy a křivka se dvěma údolími: vodorovně proměnná, svisle účelová funkce.'],
+ [[ax+P_(curve(f,0,10,X,Y),'--ink',3)+T(505,352,'x','end')+T(27,44,'f(x)','end'),'Osy a křivka se třemi údolími, vpravo je nejhlubší: vodorovně proměnná, svisle účelová funkce.'],
   [dot(1.96,'--var')+T(X(1.96),Y(f(1.96))+34,'lokální min'),'Mělké údolí: lokální minimum, nejlépe jen v okolí.'],
-  [dot(6.25,'--noise')+T(X(6.25),Y(f(6.25))+34,'globální min'),'Hluboké údolí: globální minimum.'],
-  [L(X(8.2),40,X(8.2),330,'--bias','style="stroke-width:4"')+T(X(8.2)+8,220,'omezení','start'),'Čára, za kterou se nesmí: omezení. Povolená je jen levá část.']],
+  [dot(6.25,'--noise')+T(X(6.25),Y(f(6.25))+34,'globální min'),'Hlubší údolí: globální minimum, tedy nejlepší z povolené části (viz další tah).'],
+  [L(X(8.2),40,X(8.2),330,'--bias','style="stroke-width:4"')+T(X(8.2)+8,56,'omezení','start'),'Čára, za kterou se nesmí: omezení. Povolená je jen levá část, i když je vpravo ještě hlubší údolí.']],
  [[ax+P_(curve(g,.6,9.4,X,GY),'--ink',3),'Jedna mísa. Chci na dno.'],
   [C_(X(1.6),GY(g(1.6)),8,'--var')+T(X(1.6)+14,GY(g(1.6))-10,'start x⁽⁰⁾','start'),'Vyberu startovní bod.'],
   [L(X(.8),GY(g(1.6)+1.36),X(2.8),GY(g(1.6)-2.04),'--bias','style="stroke-width:3.5"')+T(X(2.1),GY(g(1.6))-42,'sklon ∇f','start'),'Nakreslím sklon (derivaci). Tady je záporný, křivka klesá doprava.'],
