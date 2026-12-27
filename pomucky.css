@@ -1,6 +1,6 @@
 /* Společný vzhled pomocných stránek (zkouška, opakování, taháky…). Učební stránky v uceni/ mají styl v sobě. */
-:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef}}
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#191919;--ink2:#5c6066;--line:#d9dde2;--soft:#eef1f4;--var:#257de0;--bias:#f47230;--noise:#00b894;--truth:#191919;--focus:#6a4ce2;--gold:#f2c14e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--card:#191919;--ink:#efefef;--ink2:#a5a8ac;--line:#34373b;--soft:#24272a;--var:#338ced;--bias:#e76624;--noise:#00a888;--truth:#efefef;--focus:#9887ef;--gold:#c99a2e}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:860px;margin:0 auto;padding:28px 16px 80px}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:4px 0 12px}h2{font-size:24px;line-height:1.25;margin:52px 0 10px}h3{font-size:18px;margin:22px 0 6px}
@@ -26,7 +26,7 @@ ol.oral{padding-left:22px}ol.oral li{margin:10px 0}ol.oral b{display:inline}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:560px){.mem{grid-template-columns:1fr}}
 nav.zpet{margin-bottom:14px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px}nav.zpet a{color:inherit}p a,li a,td a{color:var(--var)}
-svg .b{font-weight:600}svg .cf{fill:var(--var)}svg .cb{fill:var(--bias)}svg .cg{fill:var(--noise)}svg .cp{fill:var(--focus)}
+svg .b{font-weight:600}svg .inv{fill:var(--card)}svg .cf{fill:var(--var)}svg .cb{fill:var(--bias)}svg .cg{fill:var(--noise)}svg .cp{fill:var(--focus)}
 .hat{position:relative;display:inline-block}.hat::before{content:"^";position:absolute;left:0;right:0;top:-.42em;text-align:center;line-height:1.6;font-weight:400}
 .id{font-weight:700;border-left:5px solid var(--c);padding-left:9px}.A{--c:var(--var)}.B{--c:var(--bias)}
 .slo{font-size:14.5px;color:var(--ink2)}.slo a{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;margin:2px 4px 2px 0;background:var(--card)}

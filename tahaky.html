@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taháky na jednu stranu · MLR</title>
+<link rel="stylesheet" href="pomucky.css">
+<style>
+:root{--gold:#c99a2e}@media(prefers-color-scheme:dark){:root{--gold:#f2c14e}}
+a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.vyber{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.vyber button{min-width:52px;min-height:44px;padding:4px 8px;font-weight:600;border-bottom:4px solid var(--c)}
+.vyber button[aria-current]{background:var(--ink);color:var(--card);border-color:var(--ink) var(--ink) var(--c)}
+button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+
+.list{font-size:15.5px;line-height:1.45;scroll-margin-top:8px}
+.list p{margin:0;max-width:none}
+.list h2{margin:0 0 8px;font-size:22px}
+.list h3{margin:0 0 3px;font-size:13.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+.list ul,.list ol{margin:0;padding-left:20px}.list li{margin:1px 0}
+.list section{margin-top:11px}
+.veta{font-size:17.5px;font-weight:600;background:var(--soft);border-left:5px solid var(--c);padding:6px 10px}
+.pribeh{margin-top:7px!important}
+.dve{display:flex;flex-wrap:wrap;gap:0 18px;align-items:flex-start}
+.dve figure{margin:11px auto 0;max-width:100%}
+.dve figure svg{max-width:100%;height:auto;margin:0 auto}
+figcaption{font-size:13.5px;color:var(--ink2);text-align:center;margin-top:2px}
+.dve>section{flex:1 1 210px}
+.f15 svg text{font-size:15px}.f15 svg .s{font-size:13px}
+.v{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:5px;break-inside:avoid}
+.v .m{overflow-x:auto;overflow-y:hidden;font-size:17px;padding:2px 0}
+.v .m .f{margin:0}
+.v math{math-style:normal} /* zlomky v řádku nezmenšovat */
+.v>p{color:var(--ink2);font-size:14.5px}
+.dve2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.past{border-left:4px solid var(--bias);padding-left:9px}
+.q{font-weight:600;margin-top:3px!important}
+.cela{margin-top:12px!important;font-size:14.5px}.cela a{display:inline-block;padding:10px 0;color:var(--var)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.3;margin:0 4px}
+.fr>span{padding:1px 5px}.fr>span:first-child{border-bottom:1.5px solid currentColor}
+.fr .hat{margin-top:.22em}
+.til{position:relative;display:inline-block}.til::before{content:"˜";position:absolute;left:0;right:0;top:-.22em;line-height:1;text-align:center;font-style:normal;font-weight:400}
+.v .small{display:block;font-size:14px;line-height:1.4}
+.bw{color:var(--bias);font-weight:600}.fw{color:var(--var);font-weight:600}
+.mer .list{display:block!important}
+@media(max-width:620px){.dve2{grid-template-columns:1fr}}
+
+@page{size:A4 portrait;margin:9mm}
+@media print{
+ /* tmavší barvy s různým jasem, aby šly rozlišit i černobíle; platí i v tmavém režimu */
+ :root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#000;--ink2:#333;--line:#999;--soft:#eee;--var:#174a94;--bias:#c8611a;--noise:#007560;--truth:#000;--focus:#3b2a9e;--gold:#96761a}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff}
+ main{max-width:none;margin:0;padding:0}
+ .list{font-size:10pt;line-height:1.35;border:0;border-radius:0;margin:0;padding:0;background:#fff;break-inside:avoid;break-after:page}
+ .list:last-child{break-after:auto}
+ .list h2{font-size:15pt;margin-bottom:5px}
+ .list h3{font-size:9.5pt}
+ .list section{margin-top:8px}
+ .veta{font-size:11pt;padding:4px 9px}
+ .pribeh{margin-top:5px!important}
+ .dve figure{margin-top:8px}
+ figcaption{font-size:9.5pt}
+ .v{padding:4px 9px;margin-top:4px}
+ .v .m{overflow:visible;font-size:11.5pt}
+ .v>p,.v .small{font-size:9.5pt}
+ .dve2{grid-template-columns:1fr 1fr}
+ .cela{display:none}
+ body.tisk-vse .list{display:block!important}
+ body.tisk-jeden .list:not(.akt){display:none!important}
+ body.tisk-jeden .list.akt{break-after:auto}
+}
+</style></head><body><main>
+<nav class="zpet"><a href="index.html">← Všechny otázky</a></nav>
+<header class="noprint">
+<h1>Taháky na jednu stranu</h1>
+<p>Vyber otázku, projdi tahák shora dolů a zkus ji říct nahlas; listuje se i šipkami ← → na klávesnici.</p>
+<nav class="vyber" id="vyber" aria-label="Výběr otázky"></nav>
+<div class="ctl">
+<button id="prev">← Předchozí</button><button id="next">Další →</button><button id="all" aria-pressed="false">Zobrazit všechny</button>
+<button id="p1">Tisk tohoto</button><button id="p25">Tisk všech 25</button>
+</div>
+</header>
+<div id="listy"></div>
+</main>
+<script src="data/stranky.js"></script>
+<script src="data/tahaky.js"></script>
+<script>
+const $=s=>document.querySelector(s),listy=$('#listy'),vyber=$('#vyber');
+const S=STRANKY.filter(s=>TAHAKY[s.id]);
+const PISMO15=/^(A8|A9|A10|A11|B10|B11|B12|B13)$/; // tyto stránky mají v kresbách větší písmo
+const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+
+listy.innerHTML=S.map(s=>{const t=TAHAKY[s.id],k=s.kresby[t.kresba],o=s.id[0];
+return `<article class="list card ${o} ${PISMO15.test(s.id)?'f15':''}" aria-labelledby="h-${s.id}">
+<h2 id="h-${s.id}"><span class="id ${o}">${s.id}</span> ${s.nazev}</h2>
+<p class="veta">${t.veta}</p>
+<p class="pribeh"><b>Příběh:</b> ${t.pribeh}</p>
+<div class="dve">
+<figure><svg viewBox="${k.viewBox}" role="img" aria-label="Kresba: ${k.nazev.replace(/^\w · /,'')}">${k.tahy.map(x=>'<g>'+x[0]+'</g>').join('')}</svg><figcaption>Kresba na papír: ${k.nazev.replace(/^\w · /,'')}</figcaption></figure>
+<section><h3>Musí zaznít</h3><ul>${li(t.pojmy.map(([a,b])=>`<b>${a}</b>: ${b}`))}</ul></section>
+</div>
+<section><h3>${t.vzorce.length>1?'Vzorce':'Vzorec'}</h3>${t.vzorce.map(([m,v])=>`<div class="v"><div class="m">${m}</div><p>${v}</p></div>`).join('')}</section>
+<div class="dve2">
+<section><h3>Kostra odpovědi</h3><ol>${li(t.kostra)}</ol></section>
+<section><div class="past"><h3>Nejčastější past</h3><p>${t.past}</p></div>
+<h3 style="margin-top:9px">Na co se nejspíš doptají</h3>${t.dotazy.map(([q,a])=>`<p class="q">${q}</p><p>${a}</p>`).join('')}</section>
+</div>
+<p class="cela"><a href="uceni/${s.soubor}.html">Celá stránka k ${s.id} →</a></p>
+</article>`}).join('');
+const L=[...listy.children];
+
+// Kresbu ořízni na obsah a zvětši tak, aby nejmenší písmo mělo aspoň 9,5 pt (12,7 px).
+listy.classList.add('mer');
+for(const svg of listy.querySelectorAll('figure svg')){
+ const r=svg.getBBox(),p=6,w=r.width+2*p,h=r.height+2*p;
+ const min=Math.min(...[...svg.querySelectorAll('text')].map(x=>parseFloat(getComputedStyle(x).fontSize)));
+ svg.setAttribute('viewBox',`${r.x-p} ${r.y-p} ${w} ${h}`);
+ svg.style.width=Math.ceil(w*Math.max(12.7/min,Math.min(1,420/w,340/h)))+'px';
+}
+listy.classList.remove('mer');
+
+vyber.innerHTML=S.map((s,i)=>`<button class="${s.id[0]}" data-i="${i}" aria-label="${s.id}: ${s.nazev}" title="${s.nazev}">${s.id}</button>`).join('');
+let akt=0,vse=false;
+function ukaz(i,posun){
+ akt=(i+S.length)%S.length;
+ L.forEach((a,j)=>{a.classList.toggle('akt',j===akt);a.hidden=!vse&&j!==akt});
+ [...vyber.children].forEach((b,j)=>j===akt?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+ try{history.replaceState(null,'','#'+S[akt].id)}catch(e){}
+ if(vse&&posun)L[akt].scrollIntoView();
+}
+const zHashe=()=>S.findIndex(s=>s.id===location.hash.slice(1).toUpperCase());
+vyber.onclick=e=>{const b=e.target.closest('button');if(b)ukaz(+b.dataset.i,true)};
+$('#prev').onclick=()=>ukaz(akt-1,true);
+$('#next').onclick=()=>ukaz(akt+1,true);
+$('#all').onclick=e=>{vse=!vse;e.target.setAttribute('aria-pressed',vse);e.target.textContent=vse?'Zobrazit jen jeden':'Zobrazit všechny';ukaz(akt)};
+addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('.m'))return;
+ if(e.key==='ArrowLeft'){ukaz(akt-1,true);e.preventDefault()}
+ if(e.key==='ArrowRight'){ukaz(akt+1,true);e.preventDefault()}
+});
+addEventListener('hashchange',()=>{const i=zHashe();if(i>=0)ukaz(i,true)});
+const cisto=()=>document.body.classList.remove('tisk-jeden','tisk-vse');
+const tisk=c=>{cisto();document.body.classList.add(c);print()};
+$('#p1').onclick=()=>tisk('tisk-jeden');
+$('#p25').onclick=()=>tisk('tisk-vse');
+addEventListener('afterprint',cisto);
+ukaz(Math.max(0,zHashe()),false);
+</script></body></html>
