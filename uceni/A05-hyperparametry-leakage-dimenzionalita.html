@@ -204,7 +204,7 @@ ul li,ol li{margin:4px 0}
 <h2>5 · Jak to poznáš v praxi</h2>
 <div class="scroll"><table><tr><th>Co vidíš</th><th>Co to nejspíš je</th><th>Co udělat</th></tr>
 <tr><td>podezřele skvělý výsledek, který v reálu nevydrží</td><td>únik dat</td><td>zkontroluj pořadí: rozdělit, pak teprve počítat; pacienty po skupinách</td></tr>
-<tr><td>po stovkách pokusů je validace výrazně lepší než test</td><td>přizpůsobil ses validační sadě</td><td>test nech být do konce, případně vnější křížová validace</td></tr>
+<tr><td>po stovkách pokusů je validace výrazně lepší než test</td><td>přizpůsobil ses validační sadě</td><td>test nech být do konce, případně vnější (nested) křížová validace: další dělení kolem celého ladění, jehož zkušební díl ladění nikdy neuvidí</td></tr>
 <tr><td>trénovací chyba skoro nula, testovací velká, sloupců víc než vzorků</td><td>prokletí dimenzionality, přeučení</td><td>ubrat příznaky (A6, A7), přidat data, regularizace</td></tr>
 <tr><td>nejlepší hodnota hyperparametru je na okraji rozsahu</td><td>rozsah byl moc úzký</td><td>rozšířit a zkusit znovu</td></tr></table></div>
 <p class="small">V knihovně scikit-learn se úniku brání objektem <code>Pipeline</code>: předzpracování a model slepíš do jednoho celku a křížová validace pak v každém dílu všechno spočítá jen z trénovací části. Psát to umět nemusíš, stačí vědět proč.</p>
@@ -271,7 +271,7 @@ const hill=x=>Math.exp(-(((x-.68)/.17)**2));
 function search(id,title,pts){let h=T(180,18,title,'middle','font-weight="600"')+R(50,28,280,160,'','--line');
  const X=u=>50+u*280,Y=v=>28+160-v*160;
  pts.forEach(([u,v])=>{h+=L(X(u),Y(v),X(u),240,'--line',1.5,'stroke-dasharray="3 3"')+C(X(u),Y(v),7,'--var')+L(X(u),238,X(u),250,'--ink2',2.5)});
- h+=P(Array.from({length:81},(_,i)=>[X(i/80),290-hill(i/80)*48]),'--bias',3)+L(50,290,330,290,'--ink2',1.5)+T2(40,120,'méně důležitý','middle','transform="rotate(-90 40 120)"')+T2(190,210,'důležitý →','middle');
+ h+=P(Array.from({length:81},(_,i)=>[X(i/80),290-hill(i/80)*48]),'--bias',3)+L(50,290,330,290,'--ink2',1.5)+T2(40,120,'méně důležitý','middle','transform="rotate(-90 40 120)"')+T2(190,210,'důležitý →','middle','style="paint-order:stroke;stroke:var(--card);stroke-width:6px"');
  $(id).innerHTML=h}
 search('gs','Grid: 3 různé hodnoty',[.17,.5,.83].flatMap(u=>[.2,.5,.8].map(v=>[u,v])));
 search('rs','Random: 9 různých hodnot',[[.06,.55],[.17,.2],[.27,.85],[.38,.4],[.47,.7],[.57,.12],[.69,.62],[.8,.9],[.93,.33]]);
@@ -323,7 +323,7 @@ function drawP(){const d=patients(pseed),res=nn(d,group),X=x=>240+x*92,Y=y=>165-
  res.links.forEach(([a,b])=>h+=L(X(a.x),Y(a.y),X(b.x),Y(b.y),'--ink2',1.2));
  d.pts.forEach(q=>{const c=q.c?'--bias':'--var';h+=res.te.has(q)?`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="5.5" fill="var(--card)" stroke="var(${c})" stroke-width="2.5"/>`:C(X(q.x),Y(q.y),5.5,c)});
  const placed=[];for(let p=0;p<10;p++){const q=d.pts.filter(z=>z.p==p),x=X(q.reduce((s,z)=>s+z.x,0)/6);let y=Y(q.reduce((s,z)=>s+z.y,0)/6)-13;const hit=()=>placed.some(([u,v])=>Math.abs(u-x)<24&&Math.abs(v-y)<18);for(let i=0;hit()&&i<8;i++)y+=y>40?-18:36;placed.push([x,y]);h+=T(x,Math.max(22,y),p+1)}
- $('pts').innerHTML=h;$('psay').textContent=`Tady: úspěšnost na testu ${cz(res.acc,0)} %. Průměr z 200 takových pokusů: ${cz(avgP[group],0)} %. `+(group?'Testovací pacienty model nikdy neviděl, takže jen hádá. To je poctivý obraz: z těchhle dat se nemoc poznat nedá.':'Vypadá to skvěle, ale model jen pozná člověka, jehož jiné signály má v tréninku.');
+ $('pts').innerHTML=h;$('psay').textContent=`Tady: úspěšnost na testu ${cz(res.acc,0)} %. Průměr z 200 takových pokusů: ${cz(avgP[group],0)} %. `+(group?'Testovací pacienty model nikdy neviděl, takže jen hádá. V testu jsou jen tři lidé, proto jeden pokus skáče i mezi 0 a 100 %; dívej se na průměr. To je poctivý obraz: z těchhle dat se nemoc poznat nedá.':'Vypadá to skvěle, ale model jen pozná člověka, jehož jiné signály má v tréninku.');
  document.querySelectorAll('#pm button[data-g]').forEach(b=>b.classList.toggle('on',+b.dataset.g==group))}
 $('pm').onclick=e=>{if(e.target.dataset.g!=null)group=+e.target.dataset.g;else if(e.target.id=='pnew')pseed++;drawP()};drawP();
 /* --- policka --- */

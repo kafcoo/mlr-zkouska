@@ -313,7 +313,7 @@ T(150,36,'commit: funguje')+T(216,166,'pokus 1 zahozen','end')+T(348,166,'pokus 
 $('sy').innerHTML=R(8,30,214,212,'','--var')+R(258,30,214,212,'','--noise')+T(115,20,'vidí agent','middle','font-weight="600"')+T(365,20,'vidíš jen ty','middle','font-weight="600"')+
 bx(20,44,190,52,'--ink2',['vymyšlená data'])+A(115,100,115,128,'--ink2')+bx(20,132,190,52,'--var',['kód a testy'])+
 bx(270,44,190,52,'--ink2',['skutečná data'])+A(365,100,365,128,'--ink2')+bx(270,132,190,52,'--noise',['spustíš kód'])+A(212,158,266,158,'--focus')+T(240,148,'kód')+
-L(365,188,365,218,'--bias',2.5)+L(365,218,115,218,'--bias',2.5)+A(115,218,115,188,'--bias')+T(240,204,'jen souhrny');
+L(365,188,365,218,'--bias',2.5)+L(365,218,115,218,'--bias',2.5)+A(115,218,115,188,'--bias')+T(240,204,'jen souhrny','middle','style="paint-order:stroke;stroke:var(--card);stroke-width:6px"');
 /* vrstvy */
 $('ne').innerHTML=R(8,8,464,214,'','--noise')+T(240,32,'izolace: kam vůbec dosáhne','middle','font-weight="600"')+R(52,48,376,160,'','--var')+T(240,74,'oprávnění: co smí provést')+R(100,92,280,100,'','--ink2')+T(240,132,'instrukce: o co ho prosím')+T(240,160,'(může ignorovat)','middle','class="t2"');
 /* 3.1 maly jazykovy model */
@@ -344,7 +344,7 @@ function memd(){const p=+$('mp').value,b=+$('mb').value,gb=p*b/8,have=[['grafika
  let h=T(150,30,'model potřebuje','end','font-weight="700"')+`<rect x="162" y="14" width="${W(gb)}" height="24" fill="var(--bias)"/>`+T(170+W(gb),32,cz(gb,gb%1?1:0)+' GB','start');
  have.forEach(([n,v],i)=>{const y=70+i*50;h+=T(150,y+18,n,'end')+`<rect x="162" y="${y}" width="${W(v)}" height="24" fill="var(--line)"/>`+(W(v)>170?T(154+W(v),y+18,v+' GB','end'):T(170+W(v),y+18,v+' GB','start'))});
  h+=L(162+W(gb),10,162+W(gb),150,'--bias',1.5,'stroke-dasharray="4 4"')+T(240,178,`${p} mld. × ${b} bitů ÷ 8`);$('mem').innerHTML=h;
- $('msay').textContent=gb<=32?'Vejde se i do 32 GB karty (pokud zbude místo na kontext). Odpovídat bude rychle.':gb<=512?'Do 32 GB karty se nevejde. Do velké unified memory ano, ale pomaleji; jinak je potřeba víc karet.':'Nevejde se ani do 512 GB.'}
+ $('msay').textContent=gb===32?'Samotné váhy zaplní 32 GB kartu do posledního bajtu. Na kontext a systém nezbude nic, takže prakticky se nevejde.':gb<32?'Vejde se i do 32 GB karty (pokud zbude místo na kontext). Odpovídat bude rychle.':gb<=512?'Do 32 GB karty se nevejde. Do velké unified memory ano, ale pomaleji; jinak je potřeba víc karet.':'Nevejde se ani do 512 GB.'}
 $('mp').onchange=$('mb').onchange=memd;memd();
 /* kresby */
 initDraw([
@@ -352,7 +352,7 @@ initDraw([
 [bx(160,20,160,56,'--var',['model']),'Model: předpovídá text. Sám nic nespustí.'],
 [bx(140,128,200,56,'--focus',['harness'])+A(200,128,200,80,'--ink2')+A(280,80,280,124,'--ink2'),'Harness: posílá požadavek modelu a přijímá, co chce udělat.'],
 [bx(160,236,160,56,'--noise',['nástroje'])+A(200,186,200,232,'--ink2')+A(280,232,280,188,'--ink2'),'Nástroje: soubor, příkaz, prohlížeč. Výsledek se vrací.'],
-[`<path d="M344 156C440 150 440 48 324 48" fill="none" stroke="var(--bias)" stroke-width="2.5"/>`+A(340,48,322,48,'--bias')+T(392,112,'dokola','start'),'Smyčka běží, dokud není hotovo, nedojde limit nebo se neptá.'],
+[`<path d="M344 156C440 150 440 48 324 48" fill="none" stroke="var(--bias)" stroke-width="2.5"/>`+A(340,48,322,48,'--bias')+T(420,112,'dokola','start'),'Smyčka běží, dokud není hotovo, nedojde limit nebo se neptá.'],
 [T(62,160,'ty: cíl','middle','font-weight="700"')+A(96,156,134,156,'--ink'),'Ty dáváš cíl a kontroluješ.']]],
 ['B · účet',[
 [L(60,280,450,280)+L(60,280,60,40)+T(255,312,'kroky')+T(68,32,'tokeny na vstupu','start'),'Osy: kroky a velikost vstupu.'],

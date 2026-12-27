@@ -94,6 +94,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <div class="card"><svg id="join" class="fig" viewBox="0 0 420 250" style="max-width:660px" role="img" aria-label="Sčítání dvou map 32 kanálů dá 32, konkatenace 32 a 16 dá 48"></svg></div>
 <div class="scroll"><table><tr><th></th><th>Sčítání (addition)</th><th>Konkatenace (concatenation)</th></tr>
 <tr><td><b>Co dělá</b></td><td>sečte políčko s políčkem</td><td>naskládá mapy za sebe do hloubky</td></tr>
+<tr><td><b>Zápis</b> (i &lt; l)</td><td>A*<sub>l</sub> = A<sub>i</sub> + A<sub>l</sub>, např. A*<sub>4</sub> = A<sub>1</sub> + A<sub>4</sub></td><td>A*<sub>l</sub> = [A<sub>i</sub>, A<sub>l</sub>], např. A*<sub>4</sub> = [A<sub>1</sub>, A<sub>4</sub>]</td></tr>
 <tr><td><b>Co musí sedět</b></td><td>W, H i <b>hloubka</b></td><td>jen W a H</td></tr>
 <tr><td><b>Výstupní hloubka</b></td><td>stejná jako vstup</td><td>součet hloubek</td></tr>
 <tr><td><b>Výhoda</b></td><td>žádná paměť navíc, bloky jdou řetězit</td><td>nic se neztratí, síť si sama vybere, co použije</td></tr>
@@ -122,7 +123,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <h3 id="s26">2.6 Konvoluce 1 × 1</h3>
 <p>Okénko o velikosti jediného pixelu vypadá k ničemu. Ale pozor, <b>sahá přes celou hloubku</b>. Na každém pixelu vezme všechna jeho čísla (jedno z každého listu) a namíchá z nich nová čísla podle naučených vah.</p>
 <div class="card"><svg id="one" class="fig" viewBox="0 0 420 250" style="max-width:620px" role="img" aria-label="Na jednom pixelu se 8 čísel převede maticí 5 krát 8 na 5 čísel"></svg></div>
-<p><b>Konvoluce 1 × 1</b> (pointwise) = míchá příznaky v hloubce, ne v prostoru. Šířka a výška se nemění, hloubka bude tolik, kolik je filtrů. Sousední pixely nevidí, hranu tedy nenajde.</p>
+<p><b>Konvoluce 1 × 1</b> (pointwise) = míchá příznaky v hloubce, ne v prostoru. Šířka a výška se nemění, hloubka bude tolik, kolik je filtrů. Sousední pixely nevidí, hranu tedy nenajde. Cena na obrázku: 8 · 5 = 40 vah, konvoluce 3 × 3 by jich měla 9 · 8 · 5 = 360, tedy 9× víc.</p>
 <p>K čemu: nové kombinace příznaků, <b>zmenšení nebo zvětšení hloubky</b>, zrychlení, součást MobileNet (depthwise separable konvoluce: nejdřív 3 × 3 zvlášť v každém kanálu, pak 1 × 1 je smíchá). A plně propojená vrstva nad mapou 1 × 1 × D je přesně totéž jako konvoluce 1 × 1.</p>
 <p class="small">Pomůcka: <i>míchačka listů pixel po pixelu</i>.</p>
 <details class="ask"><summary>Zkus si: konvoluce 1 × 1 mění W × H × 16 na W × H × 4. Kolik má vah a biasů?</summary><p>1 · 1 · 16 · 4 = 64 vah a 4 biasy.</p></details>
@@ -145,7 +146,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 
 <h3 id="s29">2.9 Autoencoder a PCA</h3>
 <p><b>PCA</b> (analýza hlavních komponent, otázka A7) je klasický způsob, jak zmenšit počet čísel: najde směry, ve kterých se data nejvíc liší, a promítne na ně. PCA je <b>nejlepší lineární</b> komprese na daný počet čísel (podle čtvercové chyby na datech, na kterých se spočítala).</p>
-<p>Autoencoder s <b>lineárními</b> vrstvami a čtvercovou chybou se naučí nanejvýš to samé co PCA. Aby mohl PCA porazit, potřebuje nelinearitu. Ale pozor na data: v přednášce s obličeji (300 trénovacích fotek) vyšlo takhle (MSE, menší je lepší):</p>
+<p>Autoencoder s <b>lineárními</b> vrstvami a čtvercovou chybou se naučí nanejvýš to samé co PCA. Aby mohl PCA porazit, potřebuje nelinearitu. V přednášce má proto autoencoder lineární encoder a <b>nelineární decoder</b> (3 → 64 → 4096 čísel). Ale pozor na data: na obličejích (300 trénovacích fotek) vyšlo takhle (MSE, menší je lepší):</p>
 <div class="scroll"><table><tr><th>Model</th><th class="num">trénovací</th><th class="num">noví lidé</th></tr>
 <tr><td>průměrný obličej</td><td class="num">0,0179</td><td class="num">0,0245</td></tr>
 <tr><td>PCA se 3 čísly</td><td class="num">0,0100</td><td class="num">0,0129</td></tr>
@@ -153,6 +154,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <tr><td>velký autoencoder (3 čísla)</td><td class="num">0,0051</td><td class="num">0,0313</td></tr>
 <tr><td>malý regularizovaný autoencoder (3 čísla)</td><td class="num">0,0104</td><td class="num">0,0140</td></tr></table></div>
 <p>Velký autoencoder trénovací fotky překonává PCA, ale na nových lidech je horší i než prostý průměrný obličej: <b>naučil se je nazpaměť</b>. Hrdlo samo <b>nechrání před přeučením</b>. Po omezení (menší síť, weight decay, early stopping) je mnohem lepší, ale ani tak PCA-3 neporazil.</p>
+<p><b>Jak úzké má hrdlo být?</b> Je to kompromis mezi přesností a kompresí: s každou další komponentou PCA chyba klesá, ale čím dál méně. Správná šířka záleží na tom, k čemu kompresi potřebuješ.</p>
 
 <h3 id="s210">2.10 U-Net: zúžit, rozšířit a přidat zkratky</h3>
 <p>Segmentace chce ke každému pixelu vstupu říct, co to je. Síť proto mapu nejdřív zmenší (encoder) a pak zase zvětší (decoder). Jenže při zmenšování se ztratí přesná poloha hran.</p>
@@ -187,7 +189,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 </div>
 
 <h3 id="d3">C · Konvoluce 1 × 1 pixel po pixelu</h3>
-<p>Mapa 3 × 3 se čtyřmi kanály, dva filtry 1 × 1. <b>Klikni na pixel</b> v kterémkoli kanálu a sleduj, jak vzniknou dvě výstupní čísla. Klik na váhu ji přičte o 1.</p>
+<p>Mapa 3 × 3 se čtyřmi kanály, dva filtry 1 × 1. <b>Klikni na pixel</b> v kterémkoli kanálu a sleduj, jak vzniknou dvě výstupní čísla. Klik na váhu k ní přičte 1.</p>
 <div class="card">
  <div class="ctl"><button id="wreset">Obnovit váhy</button><label><input type="checkbox" id="wminus"> klik odečítá</label></div>
  <svg id="px" class="fig" viewBox="0 0 440 330" style="max-width:700px" role="img" aria-label="Interaktivní konvoluce 1 na 1"></svg>
@@ -220,10 +222,10 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <tr><td><b>x</b></td><td>vstup bloku</td><td>kresba, jak přišla</td></tr>
 <tr><td>ℋ(<b>x</b>)</td><td>co by měl blok celkem udělat</td><td>výsledný obrázek</td></tr>
 <tr><td>ℱ(<b>x</b>)</td><td>co se učí větev s konvolucemi</td><td>to, co je na průsvitce</td></tr></table></div>
-<p>Vodorovná pomlčka: ℱ (psací F) je funkce větve, není to velikost okénka F z B7.</p>
+<p>Pozor na písmena: ℱ (psací F) je funkce větve, ne velikost okénka F z B7, a ℋ není výška mapy H. Jinde na stránce je píšeme obyčejně jako F(x) a H(x).</p>
 
 <h3 id="s42">4.2 Proč gradient nezmizí</h3>
-<p>Jedna reziduální vrstva: <math><msub><mi mathvariant="bold">h</mi><mi>l</mi></msub><mo>=</mo><msub><mi mathvariant="bold">h</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>f</mi><mo>(</mo><msub><mi>W</mi><mi>l</mi></msub><msub><mi mathvariant="bold">h</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi mathvariant="bold">b</mi><mi>l</mi></msub><mo>)</mo></math>. Kolikrát se při zpětném průchodu změní gradient (klikni na kusy):</p>
+<p>Jedna reziduální vrstva: <math><msub><mi mathvariant="bold">h</mi><mi>l</mi></msub><mo>=</mo><msub><mi mathvariant="bold">h</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>f</mi><mo>(</mo><msub><mi>W</mi><mi>l</mi></msub><msub><mi mathvariant="bold">h</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi mathvariant="bold">b</mi><mi>l</mi></msub><mo>)</mo></math>. <b>h</b><sub>l</sub> je výstup vrstvy l (v B4 to bylo h<sub>k</sub>), f aktivační funkce a <b>z</b><sub>l</sub> = W<sub>l</sub><b>h</b><sub>l−1</sub> + <b>b</b><sub>l</sub> to, co do ní vstupuje. Kolikrát se při zpětném průchodu změní gradient (klikni na kusy):</p>
 <div class="card"><div class="eq" id="eqj">
 <button data-k="j" style="--c:var(--ink)"><math><mfrac><mrow><mo>∂</mo><msub><mi mathvariant="bold">h</mi><mi>l</mi></msub></mrow><mrow><mo>∂</mo><msub><mi mathvariant="bold">h</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></mfrac></math><small>změna</small></button>=
 <button data-k="i" style="--c:var(--bias)"><math><mi>I</mi></math><small>zkratka</small></button>+
@@ -343,7 +345,7 @@ const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>
   return P(d([[20,48],[20,90],[70,90],[70,48]],1),'var(--ink)',2)+P(d([[14,50],[45,18],[76,50]]),'var(--ink)',2)+P(d([[38,90],[38,68],[52,68],[52,90]]),'var(--ink)',2)};
  let h=T(4,16,'1 · pokaždé překreslit všechno','start','font-weight="600"')+T(4,160,'2 · jen přidat na průsvitku','start','font-weight="600"');
  [0,7,15,26].forEach((j,i)=>{const x=4+i*106;h+=R(x,26,92,108,'none')+house(x,30,j);if(i<3)h+=AR(x+93,80,x+105,80,'var(--var)',2)});
- const add=[(x,y)=>'',(x,y)=>`<circle cx="${x+76}" cy="${y+20}" r="9" fill="none" stroke="var(--bias)" stroke-width="3"/>`,(x,y)=>P(`M${x+58} ${y+32}V${y+18}H${x+67}V${y+41}`,'var(--bias)',3),(x,y)=>P(`M${x+8} ${y+90}V${y+70}`,'var(--bias)',3)+`<circle cx="${x+8}" cy="${y+65}" r="7" fill="none" stroke="var(--bias)" stroke-width="3"/>`];
+ const add=[(x,y)=>'',(x,y)=>`<circle cx="${x+79}" cy="${y+8}" r="8" fill="none" stroke="var(--bias)" stroke-width="3"/>`,(x,y)=>P(`M${x+58} ${y+32}V${y+18}H${x+67}V${y+41}`,'var(--bias)',3),(x,y)=>P(`M${x+8} ${y+90}V${y+70}`,'var(--bias)',3)+`<circle cx="${x+8}" cy="${y+65}" r="7" fill="none" stroke="var(--bias)" stroke-width="3"/>`];
  for(let i=0;i<4;i++){const x=4+i*106,y=174;h+=R(x,170,92,108,'none')+house(x,y,0);for(let k=0;k<=i;k++)h+=add[k](x,y);if(i<3)h+=AR(x+93,224,x+105,224,'var(--bias)',2)}
  $('p1').innerHTML=h})();
 /* --- degradace --- */
@@ -381,7 +383,7 @@ $('res').innerHTML=resParts().join('');
 /* --- autoencoder --- */
 const aeNodes=(x,n,c,r=11)=>Array.from({length:n},(_,i)=>`<circle cx="${x}" cy="${120+(i-(n-1)/2)*34}" r="${r}" fill="var(--card)" stroke="${c}" stroke-width="2.5"/>`).join('');
 (()=>{let h='';for(let i=0;i<6;i++)for(let j=0;j<3;j++){h+=L(70,35+i*34,210,86+j*34,'var(--line)',1.2)+L(210,86+j*34,350,35+i*34,'var(--line)',1.2)}
- h+=aeNodes(70,6,'var(--var)')+aeNodes(210,3,'var(--bias)')+aeNodes(350,6,'var(--var)')+T(70,16,'vstup x')+T(210,56,'hrdlo')+T(350,16,'výstup x̂')+T(132,232,'encoder')+T(288,232,'decoder');$('ae').innerHTML=h})();
+ h+=aeNodes(70,6,'var(--var)')+aeNodes(210,3,'var(--bias)')+aeNodes(350,6,'var(--var)')+T(70,16,'vstup x')+T(210,56,'hrdlo')+T(350,16,'výstup x<tspan dx="-7.5" dy="-1">ˆ</tspan><tspan dy="1"></tspan>')+T(132,232,'encoder')+T(288,232,'decoder');$('ae').innerHTML=h})();
 /* --- U-Net --- */
 const unetParts=()=>{const E=[[20,30,14,90],[64,80,22,66],[112,130,32,46]],D=[[276,130,32,46],[334,80,22,66],[386,30,14,90]];
  const bx=([x,y,w,h],c)=>box(x,y,w,h,c,'',.45);
@@ -454,7 +456,7 @@ const rp=resParts(0),up=unetParts(),bx=(x,y,w,t,c)=>box(x-w/2,y,w,34,c,t,.3);
 stepper([
  [[rp[0],'Vstup x a první konvoluce.'],[rp[1],'ReLU a druhá konvoluce. Tahle větev počítá F(x).'],[rp[2],'Teď zkratka: x obejde obě vrstvy a nic se s ním nestane.'],[rp[3],'Sečtu. Výstup je F(x) + x. Řekni: učí se jen rozdíl F(x) = H(x) − x, identita znamená nulové váhy.']],
  [[bx(150,270,220,'vstup, hloubka 512','var(--bias)'),'Široký kvádr: 512 kanálů.'],[AR(150,270,150,234)+bx(150,200,110,'1×1, 64','var(--noise)'),'Konvoluce 1 × 1 zúží na 64. Váhy 512 · 64 = 32 768.'],[AR(150,200,150,164)+bx(150,130,110,'3×3, 64','var(--noise)'),'Drahá 3 × 3 teď pracuje jen se 64 kanály: 36 864 vah.'],[AR(150,130,150,94)+bx(150,60,220,'1×1, 512','var(--noise)'),'Druhá 1 × 1 rozšíří zpět na 512: 32 768 vah.'],[T(280,152,'102 400 vah','start','font-weight="600"')+T(280,174,'místo','start')+T(280,196,'2 359 296','start','font-weight="600"'),'Dohromady 102 400 místo 2 359 296, asi 23× méně. Stejný tvar vstupu i výstupu.']],
- [[`<path d="M30 40L150 120V200L30 280Z" fill="var(--var)" fill-opacity=".2" stroke="var(--ink2)"/>`+T(80,166,'encoder'),'Encoder: z mnoha čísel udělá málo.'],[box(160,135,60,50,'var(--bias)','kód',.45),'Hrdlo: pár čísel, kterými musí všechno projít.'],[`<path d="M230 120L350 40V280L230 200Z" fill="var(--noise)" fill-opacity=".2" stroke="var(--ink2)"/>`+T(300,166,'decoder'),'Decoder: z kódu obnoví vstup.'],[T(16,30,'x','start','font-weight="600"')+T(372,166,'x̂ ≈ x','start','font-weight="600"')+T(190,312,'chyba = ‖x − x̂‖²'),'Cíl je, aby se výstup rovnal vstupu. Popisky nejsou potřeba.'],[T(190,110,'lineárně = PCA','middle','class="t2"'),'Řekni: s lineárními vrstvami se naučí nanejvýš to co PCA. Před přeučením hrdlo nechrání.']],
+ [[`<path d="M30 40L150 120V200L30 280Z" fill="var(--var)" fill-opacity=".2" stroke="var(--ink2)"/>`+T(80,166,'encoder'),'Encoder: z mnoha čísel udělá málo.'],[box(160,135,60,50,'var(--bias)','kód',.45),'Hrdlo: pár čísel, kterými musí všechno projít.'],[`<path d="M230 120L350 40V280L230 200Z" fill="var(--noise)" fill-opacity=".2" stroke="var(--ink2)"/>`+T(300,166,'decoder'),'Decoder: z kódu obnoví vstup.'],[T(16,30,'x','start','font-weight="600"')+T(372,166,'x<tspan dx="-7.5" dy="-1">ˆ</tspan><tspan dy="1"> ≈ x</tspan>','start','font-weight="600"')+T(190,312,'chyba = ‖x − x<tspan dx="-7.5" dy="-1">ˆ</tspan><tspan dy="1">‖²</tspan>'),'Cíl je, aby se výstup rovnal vstupu. Popisky nejsou potřeba.'],[T(190,30,'lineární: nejvýš jako PCA','middle','class="t2"'),'Řekni: s lineárními vrstvami se naučí nanejvýš to co PCA. Před přeučením hrdlo nechrání.']],
  [[up[0],'Encoder: mapa se zmenšuje, hloubka roste.'],[up[1],'Na spodku je nejmenší mapa. Ví, co na obrázku je.'],[up[2],'Decoder mapu zase zvětšuje (jak, to je otázka B9).'],[up[3],'Dlouhé zkratky: mapy encoderu se konkatenují k mapám decoderu stejné velikosti. Ty vědí, kde to je.']]]);
 /* --- otázky --- */
 cards([['Jaké jsou dva způsoby spojení aktivačních map? Co musí platit o tvarech?','Sčítání: stejné W, H i hloubka, výstup má stejný tvar. Konkatenace: stejné W a H, hloubky se sečtou.','část 2.3','s23'],

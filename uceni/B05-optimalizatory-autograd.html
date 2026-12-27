@@ -69,7 +69,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <p><b>Autograd</b> (automatic differentiation) = <b>program si při dopředném průchodu zapíše graf výpočtu a při zpětném na něj použije řetízkové pravidlo.</b> <b>Řetízkové pravidlo</b>: když se něco děje přes několik kroků za sebou, vlivy se násobí.</p>
 <p>Tady je Sportovec z B4, který rozhoduje sám: x = (1, 2), w = (0,5, 0,25), správně je y = 1. Klikej a sleduj, jak se <span class="fw">hodnoty</span> počítají doprava a <span class="bw">gradienty</span> doleva.</p>
 <div class="card"><svg id="ag" viewBox="0 0 520 260" role="img" aria-label="Graf výpočtu jednoho neuronu s hodnotami a gradienty"></svg><p class="say" id="ags" aria-live="polite"></p><div class="ctl"><button id="ab">Zpět</button><button id="an">Další krok</button><button id="ar">Od začátku</button><span class="small" id="ac"></span></div></div>
-<p>Všimni si: <b>jeden průchod zpátky dal gradienty všech vah najednou.</b> Kdyby jich byl milion, cena se nezmění víc než několikanásobně proti jednomu dopřednému průchodu. Cena za to: mezivýsledky je třeba držet v paměti.</p>
+<p>Všimni si: <b>jeden průchod zpátky dal gradienty všech vah najednou.</b> Kdyby jich byl milion, pořád to bude stát jen několikanásobek jednoho dopředného průchodu. Cena za to: mezivýsledky je třeba držet v paměti.</p>
 <div class="scroll"><table><tr><th></th><th>Numericky</th><th>Analyticky</th><th>Autograd</th></tr>
 <tr><td><b>Potřebuje</b></td><td>jen umět spočítat ztrátu, klidně „černou skříňku“</td><td>vzorec a jeho derivaci</td><td>program z operací, které zná</td></tr>
 <tr><td><b>Přesnost</b></td><td>přibližná, závisí na ε</td><td>přesná*</td><td>přesná*</td></tr>
@@ -81,7 +81,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 
 <h3>Kolik lidí se zeptat na sklon: GD, SGD, mini-batch</h3>
 <p>Ztráta je průměr přes všechny trénovací příklady. Představ si, že každý příklad je jeden člen velké výpravy a každý odhaduje sklon trochu jinak.</p>
-<ul><li><b>GD</b> (gradient descent): zeptám se <b>všech</b> a pak udělám jeden krok. Přesné, ale strašně pomalé.</li>
+<ul><li><b>GD</b> (gradient descent): zeptám se <b>všech</b> a pak udělám jeden krok. Přesné, ale strašně pomalé. A když přibudou nová data, nejde se doučit průběžně (online).</li>
 <li><b>SGD</b> (stochastic, náhodný): zeptám se <b>jednoho</b> a hned jdu. Rychlé, ale cesta se klikatí.</li>
 <li><b>Mini-batch</b>: zeptám se <b>malé skupinky</b> (b desítky až tisíce, typicky 32 až 256). Skoro stejně rychlé, mnohem klidnější. <b>Používá se skoro vždy.</b></li></ul>
 <p><b>Epocha</b> = jednou projdu všechna data. Z 1000 příkladů udělá GD za epochu 1 krok, SGD 1000 kroků a mini-batch po 100 příkladech 10 kroků.</p>
@@ -169,6 +169,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <p>Klikni na každý kus. Nejdřív si zkus říct, co znamená.</p>
 <div class="card"><div class="eq" id="eq"><button data-k="m" style="--c:var(--var)">m = β<sub>1</sub>m + (1 − β<sub>1</sub>) g<small>směr</small></button><button data-k="v" style="--c:var(--noise)">v = β<sub>2</sub>v + (1 − β<sub>2</sub>) g²<small>velikost</small></button><button data-k="h" style="--c:var(--focus)"><span class="hat">m</span> = <span class="fr"><span>m</span><span>1 − β<sub>1</sub><sup>t+1</sup></span></span>, <span class="hat">v</span> = <span class="fr"><span>v</span><span>1 − β<sub>2</sub><sup>t+1</sup></span></span><small>oprava rozjezdu</small></button><button data-k="k" style="--c:var(--bias)">θ = θ − <span class="fr"><span>η</span><span>√<span class="hat">v</span> + ϵ</span></span> ⊙ <span class="hat">m</span><small>krok</small></button></div><p class="say" id="eqsay" aria-live="polite"></p></div>
 <p class="small">Výchozí hodnoty: β<sub>1</sub> = 0,9, β<sub>2</sub> = 0,999, ϵ = 10<sup>−8</sup>, obvyklé η = 10<sup>−3</sup>. V praxi se ladí jen η.</p>
+<p><b>Příbuzní, které Slides jen zmiňují:</b> <b>AdaDelta</b> nemá η, místo něj bere obvyklou velikost svých minulých kroků. <b>AdaMax</b> místo průměru čtverců sleduje klouzavé maximum velikosti gradientu. <b>NAdam</b> je Adam s Nesterovým pohledem dopředu.</p>
 <p><b>Bias correction na číslech.</b> První krok, gradient g, oba průměry začínají na 0:</p>
 <div class="scroll"><table><tr><th></th><th>Bez opravy</th><th>S opravou</th></tr>
 <tr><td>směr</td><td>m = 0,1 g</td><td><span class="hat">m</span> = 0,1 g / (1 − 0,9) = g</td></tr>
@@ -219,7 +220,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <li><b>GD nemusí skončit v globálním minimu.</b> To platí jen pro konvexní ztrátu (jediná mísa) a rozumné η. Jinak skončí tam, kde je sklon nula, obvykle v lokálním minimu.</li>
 <li><b>SGD není v sedle uvězněné navždy.</b> Slides (snímek 28) ukazují 110 kroků, ve kterých skoro stojí. Podle poznámek po 200 krocích už odejde.</li>
 <li><b>Adaptivní metody taky stojí, když je gradient přesně nula.</b> Pomáhají jen u velmi malého, ne nulového.</li>
-<li><b>Žádná metoda není nejlepší vždy.</b> Na Bealově funkci selže AdaDelta. S větším krokem zase vyletí momentum.</li>
+<li><b>Žádná metoda není nejlepší vždy.</b> Na Bealově funkci selže AdaDelta: krok odvozuje z minulých kroků a ty jsou tu nepatrné. S větším krokem zase vyletí momentum.</li>
 <li><b>Dvě různá epsilon.</b> ε v numerickém gradientu je posun (10<sup>−5</sup>). ϵ v Adamu jen brání dělení nulou (10<sup>−8</sup>).</li>
 <li><b>Rovnice momenta.</b> Slides mají η uvnitř rychlosti u. PyTorch ho má až u odečítání. Při stálém η je to totéž.</li></ul>
 <p class="small">Zdroj: MLR 2026/27, přednáška 7 (Slides). Ze Slides jsou příklad gradientu pro w = (0,5, 0,25), tabulka tří způsobů, čísla bias correction a sedlo i Bealova funkce s nastavením metod. Vlastní jsou příběh, údolí, prstenec, prokládání přímky, příklady pro momentum a RMSprop a ukázka kódu (Slides mají v poznámkách jen kratší výpočet jednoho gradientu).</p>

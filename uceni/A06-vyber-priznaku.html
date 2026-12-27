@@ -91,7 +91,7 @@ ul li,ol li{margin:4px 0}
 <circle cx="190" cy="110" r="95" fill="var(--var)" opacity=".25" stroke="var(--var)" stroke-width="2.5"/><circle cx="290" cy="110" r="95" fill="var(--bias)" opacity=".25" stroke="var(--bias)" stroke-width="2.5"/>
 <text x="130" y="105" text-anchor="middle">H(X|Y)</text><text x="240" y="105" text-anchor="middle" font-weight="700">I(X;Y)</text><text x="350" y="105" text-anchor="middle">H(Y|X)</text><text x="240" y="128" text-anchor="middle" class="t2">společné</text>
 <text x="80" y="28" text-anchor="middle">H(X)</text><text x="400" y="28" text-anchor="middle">H(Y)</text><text x="240" y="225" text-anchor="middle" class="t2">celá plocha obou kruhů = H(X,Y)</text></svg></div>
-<p><b>Matice korelací s cílem.</b> Spočítáš korelaci každého s každým a přidáš i cíl Y. Poslední sloupec říká, co je <b>relevantní</b> (souvisí s cílem). Zbytek říká, co je <b>redundantní</b> (příznaky se opakují navzájem).</p>
+<p><b>Matice korelací s cílem.</b> Spočítáš korelaci každého s každým a přidáš i cíl Y. Poslední řádek (a stejně tak poslední sloupec, matice je souměrná) říká, co je <b>relevantní</b> (souvisí s cílem). Zbytek říká, co je <b>redundantní</b> (příznaky se opakují navzájem).</p>
 <div class="card"><svg id="heat" viewBox="0 0 480 300" role="img" aria-label="Korelační matice čtyř příznaků a cíle"></svg></div>
 <p>F1 a F2 souvisí s cílem (0,65 a 0,60), jenže mezi sebou mají 0,92: skoro dvojníci. F3 a F4 spolu souvisí, s cílem skoro vůbec.</p>
 <p><b>mRMR</b> (minimum redundancy, maximum relevance) z toho dělá postup: první vezmu příznak s největší vzájemnou informací s cílem. Pak vždy přidávám ten, který má <b>velkou relevanci a malé překrytí s už vybranými</b>.</p>
@@ -319,7 +319,7 @@ function team(){const el=$('team'),say=$('tsay');$('stepctl').style.display=mode
  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m==mode));
  if(mode=='f'){const order=[0,1,2,3,4].sort((a,b)=>REL[b]-REL[a]);const sel=[order[0]];const sc={};
   const rest=[0,1,2,3,4].filter(j=>j!=sel[0]).map(j=>({j,red:mi(col(j),col(sel[0]))}));rest.forEach(o=>o.s=REL[o.j]-o.red);const b=rest.reduce((p,q)=>q.s>p.s?q:p);
-  el.innerHTML='<p class="small">Relevance: MI každého hráče s výhrou (bity)</p><div class="cand">'+order.map((j,i)=>row(NM[j],cz(REL[j],2),i<2)).join('')+'</div>'+`<p class="small">mRMR, druhé místo (první je ${NM[sel[0]]}): relevance − překrytí s ním</p><div class="cand">`+rest.map(o=>row(NM[o.j],`${cz(REL[o.j],2)} − ${cz(o.red,2)} = ${cz(o.s,2)}`,o==b)).join('')+'</div>';
+  el.innerHTML='<p class="small">Relevance: MI každého hráče s výhrou (bity)</p><div class="cand">'+order.map((j,i)=>row(NM[j],cz(REL[j],2),i<2)).join('')+'</div>'+`<p class="small">mRMR, druhé místo (první je ${NM[sel[0]]}): relevance − překrytí s ním</p><div class="cand">`+rest.map(o=>row(NM[o.j],`${cz(REL[o.j],2)} − ${cz(o.red,2)} = ${cz(+REL[o.j].toFixed(2)-+o.red.toFixed(2),2)}`,o==b)).join('')+'</div>';
   const top2=order.slice(0,2).sort();say.textContent=`Řazení po jednom bere ${names(top2)}: přesnost ${cz(cv(top2)*100,1)} %. mRMR bere ${names([sel[0],b.j])}: ${cz(cv([sel[0],b.j].sort())*100,1)} %. Dvojníka odmítl, ale dvojici Bára + Cyril (${cz(cv([1,2])*100,1)} %) neobjevil ani jeden.`;return}
  if(mode=='all'){const all=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)all.push([i,j]);all.sort((a,b)=>cv(b)-cv(a));
   el.innerHTML='<p class="small">Všech 10 dvojic, přesnost z křížové validace</p><div class="cand">'+all.map((S,i)=>row(names(S),cz(cv(S)*100,1)+' %',!i)).join('')+'</div>';

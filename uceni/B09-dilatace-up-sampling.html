@@ -90,7 +90,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <h3 id="s24">2.4 Pozor na díry (gridding)</h3>
 <p>Když se všude použije stejná dilatace (třeba 2, 2, 2), některé pixely se do výsledku <b>nikdy nedostanou</b>. Pole je 13 × 13, ale výstup vidí jen 49 ze 169 pixelů, v pravidelné mřížce.</p>
 <div class="card"><svg id="grd" class="fig" viewBox="0 0 420 220" style="max-width:640px" role="img" aria-label="Dilatace 2,2,2 nechá díry, dilatace 1,2,3 ne"></svg></div>
-<p><b>Gridding artefakt</b> = díry v tom, co výstup vidí. Lék: dilatace střídat tak, aby neměly společný dělitel (1, 2, 3 nebo 1, 2, 5).</p>
+<p><b>Gridding artefakt</b> = díry v tom, co výstup vidí. Lék: dilatace střídat. Se společným dělitelem (2, 2, 2 nebo 2, 4, 2) díry zůstanou vždy, osvědčené trojice bez děr jsou 1, 2, 3 nebo 1, 2, 5. Nemít společný dělitel ale samo nestačí: třeba 1, 5, 5 díry má (zkus v ukázce B).</p>
 
 <h3 id="s25">2.5 Zvětšování: čtyři způsoby</h3>
 <p>Segmentační nebo generativní síť potřebuje dostat mapu zpátky na plnou velikost. Stejný vstup 2 × 2, čtyři různé výsledky 4 × 4:</p>
@@ -130,7 +130,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p>Spočítej, kolik kopií filtru dopadlo na které políčko výstupu. U filtru 3 × 3 a stride 2 to není všude stejné: <b>1, 2 nebo 4</b>. Políčka se 4 kopiemi jsou pak asi 4× jasnější než ta s 1. Vzniká pravidelná mřížka.</p>
 <div class="card"><svg id="chk" class="fig" viewBox="0 0 420 210" style="max-width:640px" role="img" aria-label="Počty kopií 1, 2, 4 pro filtr 3x3 a stride 2 a rovnoměrné pro 4x4"></svg></div>
 <p><b>Příčina:</b> strana filtru (3) není dělitelná stridem (2), takže se kopie překrývají nestejně. Léky: filtr dělitelný stridem (4 × 4, stride 2), nebo jistější <b>bilinear zvětšení a za ním obyčejná konvoluce</b>. Naučené váhy to trochu vyrovnají, ale zřídka úplně.</p>
-<p class="small">Pomůcka: <i>kde se razítka kryjí víc, je tmavší flek</i>.</p>
+<p class="small">Pomůcka: <i>kde se razítka kryjí víc, je výraznější flek</i> (barva na papíře tmavší, pixel v obrázku jasnější).</p>
 
 <h3>Zapamatuj si tohle</h3>
 <div class="mem"><div style="--c:var(--var)"><b>Hrábě</b><span>Dilatace: stejných 9 vah, roztažené. Vidí dál, mapa se nezmenší.</span></div><div style="--c:var(--noise)"><b>Čtyři zvětšováky</b><span>Nearest, bilinear, unpooling, transponovaná. Učí se jen ta poslední.</span></div><div style="--c:var(--bias)"><b>Razítka</b><span>Transponovaná rozdává a sčítá. Nestejný překryv = šachovnice.</span></div></div>
@@ -193,7 +193,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <button data-k="w" style="--c:var(--bias)"><math><mi>w</mi><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>)</mo></math><small>váha</small></button></div>
 <p class="say" id="eqdsay" aria-live="polite"></p></div>
 <p>Jediný rozdíl proti obyčejné konvoluci je <b>δ před u a v</b>. Násobí se <b>posun uvnitř filtru</b>, ne poloha (i, j) v obrázku. Kdyby se násobila poloha, výstup by se jen podvzorkoval.</p>
-<p>Šířka okénka: (F − 1) · δ + 1. Padding pro stejnou velikost: P = (F − 1) · δ / 2. Parametry: F·F·D·K + K, <b>δ žádné nepřidá</b>. Pole po řetězci vrstev: 1 + (F − 1) · (δ₁ + δ₂ + …), pro 1, 2, 4 tedy 1 + 2 · 7 = 15.</p>
+<p>Šířka okénka: (F − 1) · δ + 1. Padding pro stejnou velikost: P = (F − 1) · δ / 2. Parametry: F·F·D·K + K, <b>δ žádné nepřidá</b>. Pole po řetězci vrstev se stridem 1: 1 + (F − 1) · (δ₁ + δ₂ + …), pro 1, 2, 4 tedy 1 + 2 · 7 = 15.</p>
 
 <h3 id="s42">4.2 Konvoluce jako matice</h3>
 <div class="formula"><math display="block"><mtext>konvoluce:</mtext><mspace width=".5em"/><mi>vec</mi><mo>(</mo><mi>Z</mi><mo>)</mo><mo>=</mo><mi>C</mi><mspace width=".3em"/><mi>vec</mi><mo>(</mo><mi>X</mi><mo>)</mo></math></div>
@@ -204,6 +204,8 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <tr><td>C</td><td>konvoluční matice: řídká, samé nuly a opakující se váhy filtru</td></tr>
 <tr><td>Cᵀ</td><td>C překlopená (řádky ↔ sloupce)</td></tr></table></div>
 <p>Rozměr C: pro vstup M × M (po paddingu) má <b>⌈M/S⌉² řádků a M² sloupců</b> (⌈ ⌉ = zaokrouhli nahoru). Pro M = 8: stride 1 → 64 × 64, stride 2 → 16 × 64. Příklad z přednášky: 5 × 5 se stride 2 → C je 9 × 25, Z je 3 × 3 a Cᵀ vec(Z) je zase 5 × 5, ale hodnoty se od X liší o 122 %.</p>
+<p><b>Proč v části 2.8 a v ukázce E vychází řádků méně:</b> přednáška počítá i pozice, kde filtr přečnívá přes pravý a dolní okraj (co je venku, je nula). My tam pro přehlednost bereme jen pozice, kde se filtr vejde celý, takže řádků je tolik, kolik má výstup bez paddingu: v ukázce E ((4 − 3)/1 + 1)² = 4 místo 4² = 16. Princip je stejný.</p>
+<p class="small">Písmena se opakují: C je tady konvoluční matice, v B7 u softmaxu počet tříd. δ je dilatace, v B4 to byl Diracův impuls.</p>
 <p class="small">Matice je jen vysvětlení, nikdo ji tak nepočítá (pro 256 × 256 by měla 4 miliardy políček). V přednášce se při odvození okénko kotví levým horním rohem, ne středem. Padding ve snímcích: N × N se doplní na M × M, M = N + (F − 1).</p>
 
 <h3 id="s43">4.3 Jak velký bude výstup transponované konvoluce</h3>
@@ -224,7 +226,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 
 <h2 id="s5">5 · Jak to poznáš v praxi</h2>
 <ul><li><b>Ve vygenerovaném obrázku je jemná mřížka:</b> transponovaná konvoluce s nestejným překryvem. Zkus bilinear + konvoluci.</li>
-<li><b>Segmentace vynechává detaily v pravidelném vzoru:</b> podívej se na dilatace, možná mají společný dělitel.</li>
+<li><b>Segmentace vynechává detaily v pravidelném vzoru:</b> podívej se na dilatace, možná mají společný dělitel nebo rostou moc rychle.</li>
 <li><b>Potřebuješ větší pole bez ztráty rozlišení:</b> dilatace. Daň je, že se počítá na velké mapě, takže je to drahé na paměť a čas.</li></ul>
 <h3>Jak to vypadá v PyTorch</h3>
 <pre><code>nn.Conv2d(64, 64, 3, padding=2, dilation=2)      # δ = 2: 36 928 parametrů, W×H zůstane
@@ -264,7 +266,7 @@ nn.Upsample(scale_factor=2, mode="bilinear")     # bez parametrů</code></pre>
 <li><b>Jen transponovaná konvoluce má parametry.</b> Nearest, bilinear a unpooling ne.</li>
 <li><b>Čísla z bilinear závisí na zarovnání</b> (align_corners). Na zkoušce stačí princip.</li>
 <li><b>Počty kopií 9 / 12 / 4 a 25 / 20 / 4</b> v přednášce jsou obě správně: první je výřez 5 × 5, druhý celý výstup 7 × 7.</li>
-<li><b>Invertibilita C při stride 1</b> závisí na konkrétním filtru, ne na stridu samotném. Při stride &gt; 1 neexistuje nikdy.</li></ul>
+<li><b>Invertibilita C při stride 1</b> závisí na konkrétním filtru, ne na stridu samotném. V příkladu z přednášky (C je 25 × 25) je det C = w<sub>1,1</sub><sup>25</sup>, takže inverze existuje, právě když w<sub>1,1</sub> ≠ 0. Při stride &gt; 1 neexistuje nikdy.</li></ul>
 <p class="small">Zdroj: MLR 2026/27, přednášky 9 a 8 (Slides). Příběh s mozaikářem, příklady [3, 5], razítka 2 × 2 a matice s vahami 1–9 jsou vlastní; obrázek 7 × 7, čtveřice 2, 5, 8, 11 a unpooling 4 × 4 jsou z přednášky.</p>
 </main>
 <script>

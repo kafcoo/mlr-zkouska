@@ -111,7 +111,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <p class="small">S 20 sadami, hloubkou 4 a M = 50 vychází variance 0,0087 proti 0,0048 (pokles asi 1,8krát) a bias² 0,0012 proti 0,0011. Se 100 sadami 0,0086 proti 0,0043 (2krát).</p>
 
 <h2 id="rho">6 · Proč variance neklesne M-krát: korelace ρ</h2>
-<p>Kdyby byli porotci <b>úplně nezávislí</b>, variance průměru by byla M-krát menší: Var = σ²/M (snímek 27). <b>σ²</b> („sigma na druhou“) je variance jednoho stromu, <b>M</b> je počet stromů.</p>
+<p>Kdyby byli porotci <b>úplně nezávislí</b>, variance průměru by byla M-krát menší: Var = σ²/M (snímek 27). <b>σ²</b> („sigma na druhou“) je variance jednoho stromu (na snímcích σ₁²), <b>M</b> je počet stromů. Pozor, v B1 znamenalo σ² něco jiného: šum, tedy chybu teploměru.</p>
 <p>Jenže porotci se učili na koších <b>z téhož koše</b>. Když je v původním koši divný meloun, spletou se na něm všichni stejně. Tomu, jak moc se dva modely pletou stejným směrem, se říká <b>korelace</b> a značí se <b>ρ</b> („ró“): 0 = nezávisle, 1 = vždy totéž. Snímek 28:</p>
 <div class="formula"><math display="block"><mrow><mi mathvariant="normal">Var</mi><mo>[</mo><msub><mi>h</mi><mrow><mi>b</mi><mi>a</mi><mi>g</mi><mi>g</mi></mrow></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>]</mo><mo>=</mo><mi>ρ</mi><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow><mi>M</mi></mfrac><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mrow></math></div>
 <p>Dva kusy, dva osudy:</p>
@@ -131,7 +131,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <details class="ask"><summary>Zkus si: co vyjde pro ρ = 0 a pro ρ = 1?</summary><p>ρ = 0: σ²/M, tedy ideál nezávislých. ρ = 1: σ² bez ohledu na M. Průměrovat stejné modely nemá cenu.</p></details>
 
 <h2 id="s7">7 · Boosting: štafeta, která se učí z chyb</h2>
-<p>Teď druhá cesta. Slabý porotce sám umí málo, třeba „meloun s hodně dutým zvukem je sladký“. <b>AdaBoost</b> (adaptivní boosting, snímky 34–44) z takových pravidel skládá silný celek:</p>
+<p>Teď druhá cesta. Slabý porotce sám umí málo, třeba „meloun, který duní jen málo, je sladký“. <b>AdaBoost</b> (adaptivní boosting, snímky 34–44) z takových pravidel skládá silný celek:</p>
 <ol><li>Na začátku jsou všechny melouny stejně důležité.</li>
 <li>Vyber pravidlo, které udělá <b>nejmenší váženou chybu</b>.</li>
 <li>Čím je pravidlo lepší, tím <b>hlasitější slovo</b> dostane (α).</li>
@@ -182,7 +182,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <svg id="gw" viewBox="0 -8 480 168" role="img" aria-label="Váha nejtěžšího bodu po kolech"></svg>
 </div>
 <h3 id="noise">Proč je boosting na šum citlivý</h3>
-<p>Špatně popsaný meloun popletou <b>všechna rozumná pravidla</b> (vždyť leží mezi opačnou třídou). Po každém omylu se mu váha násobí číslem e<sup>α</sup>, takže roste, a AdaBoost se věnuje čím dál víc jemu.</p>
+<p>Špatně popsaný meloun popletou <b>všechna rozumná pravidla</b> (vždyť leží mezi opačnou třídou). Po každém omylu se mu váha násobí číslem e<sup>α</sup> a po vydělení Z je větší než předtím. Čára v ukázce proto kolísá: když ho některé pravidlo trefí, váha klesne, po dalším omylu zase stoupne. Celkově ale zůstává vysoko a AdaBoost se věnuje hlavně jemu.</p>
 <p>V přednášce (snímek 43): dva shluky po 40 bodech, <b>3 otočené popisky</b>. Na začátku drží 3,75 % celkové váhy, po pár kolech kolem 40 % (po 40 kolech 37 %). Trénovací chyba klesne na 0, testovací zůstane asi 2 %. V tom příkladu tedy šum skoro neškodil, protože vyříznuté proužky jsou úzké. Poslední kola ale nic nepřinesla. S větším šumem nebo hlubšími modely by testovací chyba rostla.</p>
 
 <h2 id="s10">10 · Bagging proti boostingu</h2>
@@ -211,7 +211,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <tr><td>y<sub>i</sub> ∈ {−1, +1}</td><td>„třída“</td><td>+1 sladký, −1 nesladký</td></tr></table></div>
 <h3>Variance jednoho stromu (snímek 26)</h3>
 <div class="formula"><math display="block"><msub><mi mathvariant="normal">Var</mi><mi>T</mi></msub><mo>[</mo><msub><mi>h</mi><mi>T</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>]</mo><mo>=</mo><msub><mi>E</mi><mi>T</mi></msub><mo>[</mo><msup><mrow><mo>(</mo><msub><mi>h</mi><mi>T</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>−</mo><mover><mi>h</mi><mo>¯</mo></mover><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></math></div>
-<p>„Jak daleko je jeden strom od průměrného stromu, umocněné a zprůměrované přes různé trénovací sady.“ U stromu je to vysoké, protože se drží dat i se šumem. Pozor: je to <b>jen variance</b>, ne celá testovací chyba.</p>
+<p>„Jak daleko je jeden strom od průměrného stromu, umocněné a zprůměrované přes různé trénovací sady.“ U stromu je to vysoké, protože se drží dat i se šumem. Když totéž zprůměruješ ještě přes všechna x (na snímku E<sub>x,T</sub>), vyjde velké číslo, a to je ten „high variance problem“. Pozor: je to <b>jen variance</b>, ne celá testovací chyba.</p>
 <h3 id="alg">Algoritmus AdaBoost (snímek 36)</h3>
 <p>Klikni na každý kus.</p>
 <div class="card">
@@ -397,16 +397,16 @@ const DR=[[
  [ARR(90,292,200,292)+T(145,282,'váhy','middle','class="t2"')+BOX(230,292,60,30,'h₂','--bias')+ARR(260,292,370,292)+T(315,282,'váhy','middle','class="t2"')+BOX(400,292,60,30,'h₃','--bias'),'Každý další dostane váhy od předchozího.'],
  [T(240,330,'výsledek: sign(α₁h₁ + α₂h₂ + α₃h₃)'),'Výsledek je vážené hlasování.']],
  [[L(60,270,440,270)+L(60,270,60,30)+T(250,305,'počet stromů M')+T(66,22,'variance','start'),'Osy: vodorovně počet stromů, svisle variance.'],
-  [`<path d="${Array.from({length:60},(_,i)=>{const m=1+i*.25;return(i?'L':'M')+(60+i*6.3)+' '+(270-220/m)}).join('')}" fill="none" stroke="var(--ink2)" stroke-width="2.5" stroke-dasharray="7 5"/>`+T(435,262,'σ²/M','end','class="t2"'),'Nezávislé stromy: σ²/M, klesá k nule.'],
+  [`<path d="${Array.from({length:60},(_,i)=>{const m=1+i*.25;return(i?'L':'M')+(60+i*6.3)+' '+(270-220/m)}).join('')}" fill="none" stroke="var(--ink2)" stroke-width="2.5" stroke-dasharray="7 5"/>`+T(435,244,'σ²/M','end','class="t2"'),'Nezávislé stromy: σ²/M, klesá k nule.'],
   [`<path d="${Array.from({length:60},(_,i)=>{const m=1+i*.25;return(i?'L':'M')+(60+i*6.3)+' '+(270-220*(.36+.64/m))}).join('')}" fill="none" stroke="var(--var)" stroke-width="3.5"/>`+T(330,160,'skutečnost'),'Skutečné stromy z jedněch dat: klesá pomaleji.'],
-  [L(60,190.8,440,190.8,'--bias','stroke-dasharray="3 4"')+T(435,182,'ρσ²','end'),'Dno je ρσ²: tam se čára zastaví, ani milion stromů nepomůže.'],
+  [L(60,190.8,440,190.8,'--bias','stroke-dasharray="3 4"')+T(435,209,'ρσ²','end'),'Dno je ρσ²: tam se čára zastaví, ani milion stromů nepomůže.'],
   [T(250,328,'random forest: menší ρ → dno níž'),'Řekni, jak to řeší random forest.']],
  [[[0,1,2].map(i=>`<rect x="${20+i*155}" y="40" width="130" height="130" fill="none" stroke="var(--ink2)"/>`+T(85+i*155,30,`kolo ${i+1}`)).join('')+panel(0),'Tři čtverce. Do prvního nakresli dvě třídy, všechny značky stejně velké.'],
   [mistakes(0)+L(SX(0,ROUNDS[1].h.t),40,SX(0,ROUNDS[1].h.t),170,'--noise','style="stroke-width:4"')+T(85,195,'ε = 0,30')+T(85,217,'α = 0,42'),'Kolo 1: svislý řez vlevo. Tři popletená plus zakroužkuj, zapiš ε a α.'],
   [panel(1)+mistakes(1)+L(SX(1,ROUNDS[2].h.t),40,SX(1,ROUNDS[2].h.t),170,'--noise','style="stroke-width:4"')+T(240,195,'ε = 0,21')+T(240,217,'α = 0,65'),'Kolo 2: popletené z kola 1 nakresli větší. Řez vpravo je dostane správně, popletou se tři lehká minus.'],
   [panel(2)+mistakes(2)+L(330,SY(ROUNDS[3].h.t),460,SY(ROUNDS[3].h.t),'--noise','style="stroke-width:4"')+T(395,195,'ε = 0,14')+T(395,217,'α = 0,92'),'Kolo 3: tentokrát vodorovný řez.'],
   [T(240,262,'H = sign(0,42 h₁ + 0,65 h₂ + 0,92 h₃)')+T(240,292,'menší chyba → větší hlas'),'Sečti hlasy, vezmi znaménko.'],
-  [T(240,322,'šum: popletený meloun jen těžkne'),'Přidej slabinu: špatný popisek sbírá váhu.']]];
+  [T(240,322,'šum: špatně popsaný meloun sbírá váhu'),'Přidej slabinu: špatný popisek sbírá váhu.']]];
 let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;document.querySelectorAll('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==di))}
 $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr();
 /* --- otazky --- */

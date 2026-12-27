@@ -84,6 +84,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <div class="ctl"><label>Počet skrytých vrstev <input type="range" id="lnd" min="1" max="6" value="3"><b id="lndv">3</b></label><button id="lnn">Jiná náhodná síť</button></div>
 <svg id="ln" viewBox="0 0 520 260" role="img" aria-label="Výstup náhodné sítě v závislosti na jednom vstupu"></svg><p class="say" id="lns" aria-live="polite"></p></div>
 <p>Zkus to: zvol <b>Lineární</b> a přidávej vrstvy. Pořád vychází přímka. Pak přepni na <b>ReLU</b>: objeví se zlomy. <b>Tanh</b> dělá hladké vlny.</p>
+<p class="small">Historie ze Slides: jedna z prvních neuronových sítí postavených jako stroj byl <b>Rosenblattův Mark I Perceptron</b> (postavený 1959). Uměl oddělit třídy jen rovnou čarou. Chyběly mu skryté vrstvy a způsob, jak je učit. To přinesla až backpropagation (1986).</p>
 
 <h3>Plně propojená vrstva</h3>
 <p>Pohodář i Sportovec slyší <b>obě</b> informace a každý má <b>vlastní</b> váhy. Přesně to znamená <b>plně propojená vrstva</b> (fully connected layer): <b>každý neuron je spojený s každým vstupem.</b></p>
@@ -159,7 +160,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <tr><td><b>lineární</b></td><td>z</td><td>cokoli</td><td>1</td><td>výstup u regrese</td></tr>
 <tr><td><b>skok</b> (Heaviside), <b>signum</b></td><td>0 / 1, resp. −1 / 0 / 1</td><td>pár hodnot</td><td>všude 0, jen ve skoku „nekonečno“ (Diracův impuls δ, u signa 2δ)</td><td>historicky perceptron; gradientem se učit nedá</td></tr>
 <tr><td><b>sigmoida</b></td><td><span class="fr"><span>1</span><span>1 + e<sup>−z/T</sup></span></span></td><td>(0, 1)</td><td><span class="fr"><span>1</span><span>T</span></span> f(1 − f), nejvýš 0,25 při T = 1</td><td>výstup u dvou tříd</td></tr>
-<tr><td><b>tanh</b></td><td>2σ(2z) − 1</td><td>(−1, 1)</td><td>1 − f², nejvýš 1</td><td>skryté vrstvy; je souměrná kolem nuly, proto se učí líp než sigmoida</td></tr>
+<tr><td><b>tanh</b></td><td>2σ(2z) − 1 = <span class="fr"><span>e<sup>2z</sup> − 1</span><span>e<sup>2z</sup> + 1</span></span></td><td>(−1, 1)</td><td>1 − f² = 4σ(2z)(1 − σ(2z)), nejvýš 1</td><td>skryté vrstvy; je souměrná kolem nuly, proto se učí líp než sigmoida</td></tr>
 <tr><td><b>ReLU</b></td><td>max(0, z)</td><td>⟨0, ∞)</td><td>0 pro z &lt; 0, 1 pro z &gt; 0</td><td>dnes výchozí ve skrytých vrstvách</td></tr>
 <tr><td><b>softmax</b></td><td><span class="fr"><span>e<sup>z<sub>i</sub></sup></span><span>Σ<sub>j</sub> e<sup>z<sub>j</sub></sup></span></span></td><td>(0, 1), součet 1</td><td>f<sub>i</sub>(1 − f<sub>i</sub>) pro vlastní bod, −f<sub>i</sub>f<sub>j</sub> pro cizí</td><td>výstup u více tříd</td></tr></table></div>
 <p><b>T je teplota.</b> Čím menší, tím je sigmoida strmější a víc připomíná skok. My počítáme s T = 1. U ReLU derivace přesně v nule neexistuje. V praxi se tam dosadí 0 nebo 1 a nic se neděje.</p>
@@ -187,11 +188,13 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <p>Z 0,125 na 0,061 jedním krokem. Kdyby bylo z = 5, sklon by byl jen 0,0066 a skoro nic by se nestalo. To je mizející gradient na jednom neuronu.</p>
 
 <h3>Krok 4: celá vrstva najednou</h3>
-<p>Síť má K vrstev, číslují se k = 1 až K. Vstup se označí h<sub>0</sub> = x. Výstup vrstvy k je h<sub>k</sub> a poslední h<sub>K</sub> je předpověď ŷ.</p>
+<p>Síť má K vrstev, číslují se k = 1 až K. Vstup se označí h<sub>0</sub> = x. Výstup vrstvy k je h<sub>k</sub> a poslední h<sub>K</sub> je předpověď ŷ. Uvnitř matice je w<sub>ji</sub> váha <b>do neuronu j ze vstupu i</b>. Bias se schová stejně jako u jednoho neuronu: k h<sub>k−1</sub> připíšu jedničku a W<sub>k</sub> dostane o sloupec víc.</p>
 <div class="f"><span class="fw">Tam:</span> <b>z</b><sub>k</sub> = W<sub>k</sub> <b>h</b><sub>k−1</sub>, <b>h</b><sub>k</sub> = f(<b>z</b><sub>k</sub>)<br>
 <span class="bw">Zpátky přes aktivaci:</span> ∇<sub>z<sub>k</sub></sub>𝓛 = ∇<sub>h<sub>k</sub></sub>𝓛 ⊙ f′(<b>z</b><sub>k</sub>)<br>
 <span class="bw">Zpátky přes váhy:</span> ∇<sub>h<sub>k−1</sub></sub>𝓛 = W<sub>k</sub><sup>⊤</sup> ∇<sub>z<sub>k</sub></sub>𝓛<br>
-<span class="bw">Co chci:</span> ∇<sub>W<sub>k</sub></sub>𝓛 = ∇<sub>z<sub>k</sub></sub>𝓛 · <b>h</b><sub>k−1</sub><sup>⊤</sup></div>
+<span class="bw">Co chci:</span> ∇<sub>W<sub>k</sub></sub>𝓛 = ∇<sub>z<sub>k</sub></sub>𝓛 · <b>h</b><sub>k−1</sub><sup>⊤</sup><br>
+Oprava: W<sub>k</sub><sup>(t+1)</sup> = W<sub>k</sub><sup>(t)</sup> − η ∇<sub>W<sub>k</sub></sub>𝓛</div>
+<p>Začíná se u výstupu: pro ztrátu 𝓛 = ½‖ŷ − y‖² (polovina součtu čtverců přes všechny výstupy) je ∇<sub>h<sub>K</sub></sub>𝓛 = ŷ − y. Číslo (t) nahoře je pořadí kroku učení.</p>
 <div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>V příběhu</th></tr>
 <tr><td>∇<sub>z</sub>𝓛</td><td>„gradient el podle zet“</td><td>vina za součet každého kamaráda</td></tr>
 <tr><td>⊙</td><td>násob po prvcích, první s prvním</td><td>vina každého × jeho vlastní citlivost</td></tr>
@@ -215,7 +218,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <p>Index i je číslo vzorku (výletu), d jde přes složky výstupu. Přes celou sadu se ztráty sečtou nebo zprůměrují. Průměr je lepší: velikost gradientu pak nezávisí na tom, kolik mám dat.</p>
 <p><b>Geometricky:</b> předpověď i pravda jsou dva body na mapě. L2 norma je vzdušná vzdálenost (L2 ztráta je její druhá mocnina). L1 je cesta po ulicích, tedy vodorovný kus plus svislý. Obojí je zvláštní případ normy L<sub>p</sub> = <sup>p</sup>√(Σ|x<sub>d</sub>|<sup>p</sup>).</p>
 <div class="f">Softmax: ŷ<sub>c</sub> = <span class="fr"><span>e<sup>z<sub>c</sub></sup></span><span>Σ<sub>j</sub> e<sup>z<sub>j</sub></sup></span></span> &nbsp;&nbsp; Cross-entropy: 𝓛<sub>i</sub> = − Σ<sub>c=1..C</sub> ω<sub>c</sub> y<sub>i,c</sub> log ŷ<sub>i,c</sub></div>
-<ul><li>e<sup>z</sup> udělá z každého bodu kladné číslo, dělení součtem zařídí, že dají dohromady 1.</li><li>y<sub>i,c</sub> je 1 u správné třídy a 0 jinde (<b>one-hot</b>). Ze sumy proto zbude <b>jediný člen: −log pravděpodobnosti správné třídy.</b></li><li>ω<sub>c</sub> („omega“) je váha třídy. Vzácné třídě ji zvednu, aby ji síť nepřehlížela. Se samými jedničkami je to obyčejná cross-entropy.</li></ul>
+<ul><li>e<sup>z</sup> udělá z každého bodu kladné číslo, dělení součtem zařídí, že dají dohromady 1.</li><li>y<sub>i,c</sub> je 1 u správné třídy a 0 jinde (<b>one-hot</b>). Ze sumy proto zbude <b>jediný člen: −log pravděpodobnosti správné třídy.</b></li><li>ω<sub>c</sub> („omega“) je váha třídy. Vzácné třídě ji zvednu, aby ji síť nepřehlížela. Se samými jedničkami je to obyčejná cross-entropy.</li><li>log je přirozený logaritmus (ln).</li></ul>
 <div class="scroll"><table><tr><th></th><th class="num">hory</th><th class="num">koupaliště</th><th class="num">kino</th></tr>
 <tr><td>bod z</td><td class="num">2,0</td><td class="num">1,0</td><td class="num">0,1</td></tr>
 <tr><td>e<sup>z</sup> (součet 11,21)</td><td class="num">7,39</td><td class="num">2,72</td><td class="num">1,11</td></tr>
@@ -224,7 +227,9 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <tr><td>gradient ŷ − y, když jsou správně hory</td><td class="num">−0,341</td><td class="num">0,242</td><td class="num">0,099</td></tr></table></div>
 <p><b>Proč patří softmax a cross-entropy k sobě:</b> když se spojí, vyjde krásně jednoduchý gradient podle bodů: <b>∇<sub>z</sub>𝓛 = ŷ − y</b>. Žádné f′(z), které by se v saturaci ztratilo.</p>
 <details><summary>Navíc: proč vyjde zrovna ŷ − y</summary><p>Při prvním čtení klidně přeskoč.</p><p>Ztráta pro správnou třídu s je −log ŷ<sub>s</sub> = −z<sub>s</sub> + log Σ<sub>j</sub> e<sup>z<sub>j</sub></sup>. Zderivuji podle bodu z<sub>c</sub>. Druhý člen dá e<sup>z<sub>c</sub></sup> / Σe<sup>z<sub>j</sub></sup>, a to je přesně ŷ<sub>c</sub>. První člen dá −1 jen tehdy, když c = s, a to je přesně −y<sub>c</sub>. Dohromady ŷ<sub>c</sub> − y<sub>c</sub>.</p></details>
-<p><b>Tversky loss pro segmentaci.</b> TP = správně nalezené pixely objektu, FN = přehlédnuté, FP = navíc označené.</p>
+<p><b>Tversky loss pro segmentaci.</b> TP = správně nalezené pixely objektu, FN = přehlédnuté, FP = navíc označené. Síť ale nedává ano/ne, dává pravděpodobnosti. Proto se místo počítání kusů <b>sčítají pravděpodobnosti přes všechny pixely</b> (n je počet pixelů, index 1 = objekt, 0 = pozadí):</p>
+<div class="f">TP = Σ<sub>i</sub> y<sub>i,1</sub> ŷ<sub>i,1</sub>, &nbsp; FN = Σ<sub>i</sub> y<sub>i,1</sub> ŷ<sub>i,0</sub>, &nbsp; FP = Σ<sub>i</sub> y<sub>i,0</sub> ŷ<sub>i,1</sub></div>
+<p>Pixel objektu, kterému síť dá 0,8, tak přidá 0,8 do TP a 0,2 do FN. Díky tomu má ztráta derivaci a dá se podle ní učit.</p>
 <div class="f">T = 1 − <span class="fr"><span>TP</span><span>TP + β·FN + α·FP</span></span></div>
 <p>α a β určují, která chyba bolí víc. Vyšší β víc trestá přehlédnutí, což je v medicíně obvykle to horší. Pro α = β = 0,5 vyjde 1 − Dice (Dice je totéž co F1), pro α = β = 1 vyjde 1 − Jaccard. Příklad: TP = 8, FN = 4, FP = 1. Pro 0,5 a 0,5 je T = 1 − 8 / 10,5 = <b>0,238</b>. Pro β = 0,9 a α = 0,1 je T = 1 − 8 / 11,7 = <b>0,316</b>, přehlédnuté pixely bolí víc.</p>
 
@@ -399,5 +404,5 @@ cards('mlr-B04',[['Napiš výstup jednoho neuronu. Jak se z prahu stane váha?',
 ['L1, nebo L2 ztráta?','L2 umocňuje, takže je citlivá na odlehlé hodnoty. L1 je odolnější, ale nemá derivaci v nule. Kompromis je Huberova ztráta: u nuly kvadratická, dál lineární.','část 2, ztrátová funkce'],
 ['Co zbude z cross-entropy, když je cíl one-hot? Co dělají váhy ω?','Jen −log pravděpodobnosti správné třídy (krát její váha). Váhy ω zvyšují cenu chyb u vzácných tříd.','část 4, krok 5'],
 ['Co řídí α a β v Tversky loss?','α je váha za falešně označené pixely (FP), β za přehlédnuté (FN). Pro 0,5 a 0,5 je to 1 − Dice. Vyšší β vede k vyššímu recall, tedy méně přehlédnutým.','část 4, krok 5'],
-['Co uměl první perceptron a co mu chybělo?','Rosenblattův Mark I (postavený 1959) uměl třídy oddělit jen lineárně. Chyběly skryté vrstvy a způsob, jak je učit. To přinesla backpropagation (1986).','část 2, „Proč musí být nelineární“; perceptron bude v A10']]);
+['Co uměl první perceptron a co mu chybělo?','Rosenblattův Mark I (postavený 1959) uměl třídy oddělit jen lineárně. Chyběly skryté vrstvy a způsob, jak je učit. To přinesla backpropagation (1986).','část 2, „Proč musí být nelineární“; perceptron podrobně v A10']]);
 </script></body></html>

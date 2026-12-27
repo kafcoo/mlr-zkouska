@@ -109,7 +109,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
 <h2 id="s4">4 · Jak strom vyroste</h2>
 <h3>Hledání prahu: zkusit všechno</h3>
-<p>U čísla (váha, dutost) musí strom zvolit <b>práh</b> (threshold): hranici „je to víc než s?“. Počítač to udělá hrubou silou. Vezme <b>každý příznak</b> a u něj <b>každý možný práh</b> (stačí zkusit hranice mezi sousedními hodnotami), spočítá nečistotu obou beden, sečte a vybere nejlepší dvojici (příznak, práh).</p>
+<p>U čísla (váha, dutost) musí strom zvolit <b>práh</b> (threshold): hranici „je to víc než s?“. Počítač to udělá hrubou silou. Vezme <b>každý příznak</b> a u něj <b>každý možný práh</b> (stačí zkusit hranice mezi sousedními hodnotami), spočítá nečistotu obou beden, sečte ji (u Gini a entropie má větší bedna větší slovo, jako v části 3) a vybere nejlepší dvojici (příznak, práh).</p>
 <p>Teď to udělej ty. Posouvej práh a dívej se, jak se mění obě bedny.</p>
 <ol><li>Vyber <b>x₂ (skvrna)</b>, míru <b>chyba</b> a dej práh na <b>0,25</b>. Uvidíš 5 chyb nahoře a 1 dole, dohromady 6. Lepší to nejde.</li><li>Přepni na <b>x₁ (zvuk)</b> a zkus to taky. Pod 8 chyb se nedostaneš.</li><li>Přepni na <b>Gini</b>. Křivka dole je jemnější a nemá tolik plochých míst.</li></ol>
 <div class="card">
@@ -173,7 +173,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <h3>Proč stromy mít rád a proč ne</h3>
 <div class="scroll"><table><tr><th>Výhody</th><th>Nevýhody</th></tr>
 <tr><td>jednoduché, člověk je přečte (lékař, auditor)</td><td><b>nestabilní:</b> malá změna dat přepíše celý strom</td></tr>
-<tr><td>čísla i kategorie (barva, typ)</td><td><b>hluboký strom se přeučí</b></td></tr>
+<tr><td>čísla i kategorie (barva, typ); knihovna scikit-learn ale chce kategorie převedené na čísla</td><td><b>hluboký strom se přeučí</b></td></tr>
 <tr><td><b>nepotřebují škálování</b> (normalizaci): ptají se jen „víc než s?“</td><td>šikmé hranice jen po schodech</td></tr>
 <tr><td>zvládnou chybějící hodnoty (náhradní otázka, surrogate split) a provázané příznaky</td><td></td></tr></table></div>
 
@@ -190,7 +190,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <tr><td>kotě</td><td>srst</td><td>4</td><td>2</td><td>ano</td></tr><tr><td>had</td><td>šupiny</td><td>0</td><td>2</td><td>ne</td></tr><tr><td>pavouk</td><td>chitin</td><td>8</td><td>8</td><td>ne</td></tr><tr><td>zebra</td><td>srst</td><td>4</td><td>2</td><td>ne</td></tr><tr><td>kachna</td><td>peří</td><td>2</td><td>2</td><td>ne</td></tr></table></div>
 <ol><li>Na začátku je entropie log₂5 = <b>2,32 bitu</b> (pět stejně častých možností).</li>
 <li>Po otázce „kolik nohou?“: skupina {kotě, zebra} má ještě 1 bit, ostatní tři skupiny 0. Vážený průměr 2/5 · 1 = <b>0,4</b>.</li>
-<li>Informační zisk = 2,32 − 0,4 = <b>1,92 bitu</b>. Stejně vyjde povrch. Oči i roztomilost získají jen 0,72.</li>
+<li>Informační zisk = 2,32 − 0,4 = <b>1,92 bitu</b>. Stejně vyjde povrch. Oči i roztomilost nechají pohromadě čtyři zvířata (4/5 · 2 = 1,6), takže získají jen 0,72.</li>
 <li>Vyberu nohy (nebo povrch), a v namíchané skupině pokračuju.</li></ol>
 <p>Slabina ID3: má rád příznaky s mnoha hodnotami. Kdyby měl meloun „číslo lístku“, rozdělil by všechno čistě, ale k ničemu. C4.5 to opravuje tím, že zisk dělí tím, na kolik kusů otázka data rozdrobí.</p>
 
@@ -214,12 +214,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <div class="ctl"><span class="seg" id="fk"><button data-k="1" class="on">1 náhodný příznak na dělení</button><button data-k="2">oba příznaky</button></span></div>
  <svg id="fs" viewBox="-20 0 500 380" role="img" aria-label="Rozhodovací oblasti lesa"></svg>
  <div class="nums"><div style="--c:var(--ink2)"><b id="f1"></b><span>chyba na trénovacích</span></div><div style="--c:var(--gold)"><b id="f2"></b><span>chyba OOB</span></div><div style="--c:var(--bias)"><b id="f3"></b><span>chyba na nových</span></div></div>
- <p class="small">Čárkovaně je skutečná hranice (strom ji nezná). Kolečka jsou sladké, čtverce nesladké. Stromy rostou bez omezení, až do čistých listů.</p>
+ <p class="small">Čárkovaně je skutečná hranice (strom ji nezná). Kolečka jsou sladké, čtverce nesladké. Stromy rostou bez omezení, až do čistých listů. Spletená je i desetina nálepek nových melounů, takže pod 10 % se chyba na nových nedostane ani s dokonalou hranicí. A chyba 0 % na trénovacích neznamená úspěch: stromy se naučily i spletené nálepky.</p>
 </div>
 
 <h3 id="oob">Out-of-bag: testovací data zadarmo</h3>
 <p>Když losuješ s vracením, část melounů <b>nikdy nevytáhneš</b>. Pro daný strom jsou to <b>out-of-bag (OOB)</b> vzorky, „mimo pytel“. Vylosované jsou <b>InBag</b>, „v pytli“. Strom OOB melouny nikdy neviděl, takže na nich jde poctivě vyzkoušet.</p>
-<p><b>Kolik jich je? Odkud je těch 63 %:</b></p>
+<p><b>Kolik jich je?</b></p>
 <ol><li>Losuju jeden meloun z n. Že to <b>nebude</b> zrovna můj: pravděpodobnost 1 − 1/n.</li>
 <li>Losuju n-krát, pokaždé nezávisle. Že nepadne <b>ani jednou</b>: (1 − 1/n) · (1 − 1/n) · … = <b>(1 − 1/n)<sup>n</sup></b>.</li>
 <li>Pro n = 10 je to 0,35, pro n = 100 už 0,366. Pro velké n se blíží <b>1/e ≈ 0,37</b> (e je konstanta 2,718…).</li>
@@ -324,7 +324,7 @@ les.oob_score_         # přesnost z OOB vzorků</pre></div>
 <h2>12 · Kde se dá uklouznout</h2>
 <ul><li><b>Kritérium na snímku 16 je počet chyb</b>, ale v praxi (scikit-learn) se standardně počítá Gini. Vzorec řezu je stejný, jen místo E dosadíš jinou nečistotu a u Gini a entropie váží počtem vzorků.</li>
 <li><b>Gini na snímku 17 je součet n·G</b>, ne vážený průměr. Vybírá stejný řez, jen čísla jsou 19krát větší.</li>
-<li><b>Animace na snímku 17 řeže po patrech</b> (napřed obě děti kořene). Text říká „vezmi nejlepší oblast“. Pořadí řezů se tím může lišit, výsledný strom je stejný.</li>
+<li><b>Animace na snímku 17 řeže po patrech</b> (napřed obě děti kořene). Text říká „vezmi nejlepší oblast“. Pořadí řezů se tím může lišit, ale výsledný strom je stejný, když ho brzdí hloubka nebo velikost listu. Kdyby ho brzdil největší počet dělení, na pořadí by záleželo.</li>
 <li><b>„Uzel“</b> v přednášce znamená místo s otázkou, list se počítá zvlášť (kreslený strom na snímku 13).</li>
 <li><b>„Les brání přeučení“</b> na snímku 33 je zjednodušení: les se přeučí mnohem hůř, ale může.</li>
 <li><b>OOB a InBag:</b> 63 % je podíl <b>různých</b> vzorků, které strom viděl. Sám koš má n kusů, jen s opakováním.</li></ul>
@@ -371,7 +371,7 @@ function planeSVG(tree){let h=leaves(tree).map(l=>tree.no?shade(l.box,maj(l.pts)
  return frame()+h+dots(P)}
 function treeSVG(root){const ls=leaves(root),W=520,slot=W/ls.length;ls.forEach((l,i)=>l.x=slot*(i+.5));
  const place=n=>{if(n.no){place(n.no);place(n.yes);n.x=(n.no.x+n.yes.x)/2}};place(root);
- const Y=d=>24+d*70;let e='',b='';const walk=n=>{if(n.no){for(const[c,t]of[[n.no,'ne'],[n.yes,'ano']]){e+=`<line x1="${n.x}" y1="${Y(n.d)+14}" x2="${c.x}" y2="${Y(c.d)-14}" stroke="var(--ink2)" stroke-width="1.5"/><text class="t2" x="${(n.x+c.x)/2+(t=='ne'?-6:6)}" y="${(Y(n.d)+Y(c.d))/2+4}" text-anchor="${t=='ne'?'end':'start'}">${t}</text>`;walk(c)}
+ const Y=d=>24+d*70;let e='',b='';const walk=n=>{if(n.no){for(const[c,t]of[[n.no,'ne'],[n.yes,'ano']]){e+=`<line x1="${n.x}" y1="${Y(n.d)+14}" x2="${c.x}" y2="${Y(c.d)-14}" stroke="var(--ink2)" stroke-width="1.5"/><text class="t2" x="${(n.x+c.x)/2+(t=='ne'?-6:6)}" y="${(Y(n.d)+Y(c.d))/2-6}" text-anchor="${t=='ne'?'end':'start'}">${t}</text>`;walk(c)}
    const t=`x${n.j==0?'₁':'₂'} > ${cz(n.s,n.s*100%10==0?1:2)}`;b+=`<rect x="${n.x-39}" y="${Y(n.d)-15}" width="78" height="30" rx="14" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><text x="${n.x}" y="${Y(n.d)+5}" text-anchor="middle">${t}</text>`}
   else{const s=pos(n.pts),ns=n.pts.length-s,w=Math.min(68,slot-6);b+=`<rect x="${n.x-w/2}" y="${Y(n.d)-16}" width="${w}" height="40" rx="4" fill="${col(maj(n.pts))}" fill-opacity=".22" stroke="${col(maj(n.pts))}" stroke-width="2"/><text x="${n.x}" y="${Y(n.d)}" text-anchor="middle">${s} ano</text><text x="${n.x}" y="${Y(n.d)+17}" text-anchor="middle">${ns} ne</text>`}};walk(root);return e+b}
 /* --- cast 1-3: staticke obrazky --- */
@@ -442,8 +442,8 @@ $('rd').oninput=drawReg;drawReg();
 /* --- prorezani --- */
 (()=>{const node=(x,y,t)=>`<rect x="${x-32}" y="${y-14}" width="64" height="28" rx="14" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle">${t}</text>`,
  leaf=(x,y,c)=>`<rect x="${x-18}" y="${y-12}" width="36" height="24" rx="4" fill="${col(c)}" fill-opacity=".25" stroke="${col(c)}" stroke-width="2"/>`,ln=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="var(--ink2)" stroke-width="1.5"/>`;
- let h=ln(115,40,60,100)+ln(115,40,170,100)+ln(170,100,125,160)+ln(170,100,215,160)+ln(125,160,100,205)+ln(125,160,150,205)+leaf(60,100,0)+leaf(215,160,1)+leaf(100,205,1)+leaf(150,205,0)+node(115,40,'?')+node(170,100,'?')+node(125,160,'?')+
- `<rect x="78" y="78" width="160" height="148" rx="10" fill="none" stroke="var(--focus)" stroke-width="2" stroke-dasharray="6 4"/><text x="115" y="18" text-anchor="middle" font-weight="600">celý strom</text><text x="250" y="120" text-anchor="middle" font-size="22">✂ →</text>`+
+ let h=ln(115,40,54,100)+ln(115,40,170,100)+ln(170,100,125,160)+ln(170,100,215,160)+ln(125,160,100,205)+ln(125,160,150,205)+leaf(54,100,0)+leaf(215,160,1)+leaf(100,205,1)+leaf(150,205,0)+node(115,40,'?')+node(170,100,'?')+node(125,160,'?')+
+ `<rect x="78" y="78" width="160" height="148" rx="10" fill="none" stroke="var(--focus)" stroke-width="2" stroke-dasharray="6 4"/><text x="115" y="18" text-anchor="middle" font-weight="600">celý strom</text><text x="268" y="120" text-anchor="middle" font-size="22">✂ →</text>`+
  ln(380,40,335,100)+ln(380,40,425,100)+leaf(335,100,0)+leaf(425,100,1)+node(380,40,'?')+`<text x="380" y="18" text-anchor="middle" font-weight="600">po prořezání</text><text class="t2" x="380" y="160" text-anchor="middle">větev nahradil</text><text class="t2" x="380" y="180" text-anchor="middle">jeden list</text>`;
  $('pr').innerHTML=h})();
 /* --- ktery priznak je v koreni --- */
@@ -522,7 +522,7 @@ const C=[['Vysvětli pojmy uzel, list, větev, velikost a hloubka. Co je stump?'
 ['Porovnej chybu, entropii a Gini. Spočítej je pro list 4 : 1. Proč preferovat poslední dvě?','Chyba 0,2, Gini 0,32, entropie 0,72 bitu. Gini a entropie jsou hladké a ryze konkávní, reagují na každou změnu poměru tříd, chyba často zůstane stejná, i když se řez zlepšil.','s3','část 3'],
 ['Čím se liší regresní strom od klasifikačního?','Kritérium: součet čtverců odchylek. Hodnota listu: průměr místo většinové třídy. Tvar: po částech konstantní (schodovitá) funkce, neextrapoluje mimo rozsah trénovacích hodnot.','reg','část 4, Regresní strom'],
 ['Proč je v listu regrese zrovna průměr?','Protože průměr je číslo s nejmenším součtem čtverců odchylek. Vyplývá to přímo z minimalizace čtvercové chyby.','reg','část 4, Regresní strom'],
-['Uveď dvě výhody stromů oproti lineárním modelům při přípravě dat.','Nepotřebují škálování (normalizaci) a zvládají chybějící hodnoty a kategorie (surrogate splits).','s4','část 4, výhody'],
+['Uveď dvě výhody stromů oproti lineárním modelům při přípravě dat.','Nepotřebují škálování (normalizaci) a zvládají kategorie i chybějící hodnoty (u chybějících pomůže náhradní otázka, surrogate split).','s4','část 4, výhody'],
 ['Čím se liší ID3, C4.5 a CART?','ID3: informační zisk, jen kategorie, více větví. C4.5/C5.0: ID3 i pro čísla, gain ratio. CART: dvě větve, Gini nebo entropie, i regrese.','algs','část 5'],
 ['Co je prořezávání a jak se liší od pravidel zastavení?','Strom se nechá vyrůst celý a pak se odstřihnou větve, které nezlepšují chybu na validačních datech. Pravidla zastavení brzdí už během růstu.','prune','část 4, Prořezávání'],
 ['Co přidává random forest navíc k baggingu a proč to pomáhá?','V každém dělení náhodnou podmnožinu příznaků (typicky √d). Silný příznak pak nevyhraje vždy, stromy jsou méně korelované a průměr sníží varianci víc.','rand','část 6, Náhoda č. 2'],
