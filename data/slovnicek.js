@@ -64,7 +64,7 @@ const SLOVNICEK=[
 ['hyperparametr','hyperparameter','','Nastavení, které volím zvenku před učením a učení ho samo nemění, například k u sousedů.','A5#cast-2-1',['A1']],
 ['hledání v mřížce a náhodné hledání','grid search, random search','','Dva způsoby hledání nastavení: vyzkoušet všechny kombinace z mřížky, nebo daný počet náhodných.','A5#cast-2-3'],
 ['únik dat','data leakage','','Do učení se dostane informace, kterou model neměl mít, takže výsledek vypadá lépe, než je pravda.','A5#cast-2-4'],
-['prokletí dimenzionality (Hughesův jev)','curse of dimensionality, Hughes phenomenon','','S dalšími vlastnostmi data v prostoru řídnou, takže při stejném počtu vzorků výsledek nejdřív roste a pak klesá.','A5#cast-2-5'],
+['prokletí dimenzionality (Hughesův jev)','curse of dimensionality, Hughes phenomenon','','S dalšími vlastnostmi data v prostoru řídnou, takže při stejném počtu vzorků se výsledek může nejdřív zlepšovat a pak zhoršovat (Hughesův jev; není to zákon).','A5#cast-2-5'],
 
 // ---------- A6 ----------
 ['výběr příznaků','feature selection','','Nechám jen část původních sloupců, které mají pro předpověď smysl.','A6#cast-2-1'],
@@ -105,7 +105,7 @@ const SLOVNICEK=[
 
 // ---------- A11 ----------
 ['metoda podpůrných vektorů','support vector machine','SVM','Hledá hranici mezi třídami, kolem které je co nejširší prázdný pruh.','A11#cast-2'],
-['odstup (margin) a podpůrné vektory','margin, support vectors','SV','Odstup je vzdálenost hranice od nejbližšího bodu; body na kraji prázdného pruhu a uvnitř něj jako jediné určují, kde hranice vede.','A11#cast-2'],
+['odstup (margin) a podpůrné vektory','margin, support vectors','SV','Odstup je vzdálenost hranice od nejbližšího bodu; body na kraji prázdného pruhu, uvnitř něj a na špatné straně jako jediné určují, kde hranice vede.','A11#cast-2'],
 ['parametr C (a ν)','regularization parameter C, nu-SVM','C, ν','Cena za porušení pruhu (velké C hlídá každý bod, malé dá přednost širokému pruhu); varianta ν-SVM místo ní nastavuje ν, které omezuje podíl porušitelů.','A11#cast-2'],
 ['pantová ztráta','hinge loss','','Chyba je nula pro body správně a dost daleko od hranice a jinak roste přímo se vzdáleností.','A11#krok-4'],
 
@@ -145,7 +145,7 @@ const SLOVNICEK=[
 ['ReLU','rectified linear unit','ReLU','Záporné číslo změní na nulu a kladné nechá, jak je.','B4#krok-2',['B7']],
 ['softmax a logity','softmax, logits','','Softmax udělá z libovolných čísel na konci sítě (logitů) pravděpodobnosti, které dají dohromady 1.','B4#krok-5',['L1','B11']],
 ['plně propojená vrstva','fully connected layer, multilayer perceptron','FC, MLP','Vrstva, kde každý neuron dostává všechny výstupy předchozí vrstvy; několik takových za sebou je vícevrstvá síť.','B4#cast-2',['B7','B11']],
-['zpětné šíření chyby','backpropagation','','Od chyby na konci se sítí zpátky spočítá, o kolik a kterým směrem upravit každou váhu.','B4#cast-2',['B5']],
+['zpětné šíření chyby','backpropagation','','Od chyby na konci se sítí zpátky spočítá, jak moc a kterým směrem ji každá váha ovlivňuje (gradient); váhy pak mění až gradientní sestup.','B4#cast-2',['B5']],
 ['mizející gradient','vanishing gradient','','Sklon chyby cestou zpátky sítí slábne skoro na nulu, takže první vrstvy se přestanou učit.','B4#cast-2',['B8']],
 
 // ---------- B5 ----------
@@ -207,14 +207,14 @@ const SLOVNICEK=[
 ['předtrénování','pretraining','','První fáze učení: model na obrovském množství textu hádá, co následuje.','B12#cast-2'],
 ['doučení na pokynech a na preferencích','supervised fine-tuning, reinforcement learning from human feedback, direct preference optimization','SFT, RLHF, DPO','Model se nejdřív doučí na ukázkách dobrých odpovědí a potom se posouvá k těm, které lidé v porovnání dvojic označí za lepší.','B12#cast-5'],
 ['doladění a LoRA','fine-tuning, low-rank adaptation','LoRA','Hotový model se dál učí na vlastních datech; úsporná varianta nechá původní váhy být a učí jen malý přídavek.','B12#cast-5',['B10']],
-['teplota a top-p při výběru tokenu','temperature, top-p (nucleus) sampling','T, top-p','Teplota určuje, jak často model sáhne po méně pravděpodobném slově, a top-p vybírá jen z nejpravděpodobnějších, které dohromady pokrývají zvolený podíl.','B12#ukazka-C'],
+['teplota a top-p při výběru tokenu','temperature, top-p (nucleus) sampling','τ, top-p','Teplota určuje, jak často model sáhne po méně pravděpodobném slově, a top-p vybírá jen z nejpravděpodobnějších, které dohromady pokrývají zvolený podíl.','B12#ukazka-C'],
 ['halucinace','hallucination','','Tvrzení modelu, které zní jistě, ale není pravdivé.','B12#cast-2',['A12']],
 ['vyhledávání s doplněním do zadání','retrieval-augmented generation','RAG','K otázce se nejdřív najdou související dokumenty a model odpovídá s nimi před sebou.','B12#cast-5'],
 
 // ---------- B13 ----------
 ['generativní model','generative model','','Naučí se, jak data vypadají, a umí z nich vytvořit nový příklad.','B13#cast-2',['A1']],
 ['VAE a GAN','variational autoencoder, generative adversarial network','VAE, GAN','Starší generátory: VAE kóduje do malého obláčku, ze kterého jde losovat; v GAN jedna síť vyrábí padělky a druhá je odhaluje.','B13#cast-2'],
-['přiřazování toků','flow matching','','Síť se učí, jakým směrem a jak rychle posouvat šum po přímé cestě k datům.','B13#krok-2'],
+['přiřazování toků','flow matching','','Data a šum se spojí přímkou a síť se učí směr a rychlost pohybu po ní od dat k šumu; při generování se jde po malých krocích opačně, od šumu k datům.','B13#krok-2'],
 ['difuzní model','diffusion model, denoising diffusion probabilistic model','DDPM','Data se postupně zašumí a síť se učí šum po krocích zase odebírat.','B13#krok-6'],
 
 ['rekurentní neuronová síť','recurrent neural network','RNN','Síť, která čte posloupnost krok po kroku a nese si s sebou paměť.','B11#cast-5',['B10']],

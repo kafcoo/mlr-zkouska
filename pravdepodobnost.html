@@ -237,7 +237,7 @@ a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offse
 
 <div class="card" id="v-log"><h3 style="margin-top:0">Logaritmus, sigmoida, softmax</h3>
 <p class="vz"><math display="block"><mrow><mi>ln</mi><munder><mo>∏</mo><mi>i</mi></munder><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mi>ln</mi><msub><mi>p</mi><mi>i</mi></msub><mspace width="2em"/><mi mathvariant="normal">softmax</mi><msub><mrow><mo>(</mo><mi mathvariant="bold">z</mi><mo>)</mo></mrow><mi>k</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>k</mi></msub></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow></math></p>
-<dl class="kus"><dt>Součin</dt><dd>Velké ∏ znamená „vynásob všechno“. 0,9 · 0,8 = 0,72 a ln 0,9 + ln 0,8 = ln 0,72 = −0,329.</dd><dt>Proč nutné</dt><dd>0,1 na 400 je v počítači 0 (tak malé číslo neumí uložit), ale 400 · ln 0,1 = −921 je obyčejné číslo.</dd><dt>Softmax</dt><dd>e² = 7,39, e¹ = 2,72, e<sup>0,1</sup> = 1,11, součet 11,21. Chřipka 7,39 / 11,21 = 0,659.</dd><dt>Sigmoida</dt><dd>σ(0) = 0,5. Její derivace (sklon) je σ(1 − σ), nejvýš 0,25; daleko od nuly je skoro nulová.</dd></dl>
+<dl class="kus"><dt>Součin</dt><dd>Velké ∏ znamená „vynásob všechno“. 0,9 · 0,8 = 0,72 a ln 0,9 + ln 0,8 = ln 0,72 = −0,329.</dd><dt>Proč nutné</dt><dd>0,1 na 400 je v počítači 0 (tak malé číslo neumí uložit), ale 400 · ln 0,1 = −921 je obyčejné číslo. Používá se tu pravidlo ln a<sup>k</sup> = k · ln a. Pro e platí obdobně e<sup>a+b</sup> = e<sup>a</sup> · e<sup>b</sup>.</dd><dt>Softmax</dt><dd>e² = 7,39, e¹ = 2,72, e<sup>0,1</sup> = 1,11, součet 11,21. Chřipka 7,39 / 11,21 = 0,659.</dd><dt>Sigmoida</dt><dd>σ(0) = 0,5. Její derivace (sklon) je σ(1 − σ), nejvýš 0,25; daleko od nuly je skoro nulová.</dd></dl>
 <p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/logarithm-exponential-sigmoid-and-softmax" target="_blank" rel="noopener">L1/58</a></p></div>
 
 <div class="card" id="v-ce"><h3 style="margin-top:0">Entropie, cross-entropy, KL</h3>
@@ -380,7 +380,7 @@ function u1(){
 for(const id of['mu','sg'])$(id).oninput=()=>{sam=null;u1()};$('ia').oninput=$('ib').oninput=u1;
 $('ks').onclick=e=>{const k=e.target.dataset.k;if(k!=null){const m=+$('mu').value,s=+$('sg').value,q=v=>Math.round(v*20)/20;
   $('ia').value=q(m-k*s);$('ib').value=q(m+k*s);u1();
-  if(+k){const P=cdf(m+k*s,m,s)-cdf(m-k*s,m,s),a=m-k*s,b=m+k*s;$('n1a').textContent=cz(P,3);$('iav').textContent=cz(a,2);$('ibv').textContent=cz(b,2);$('s1').textContent=`μ ± ${k}σ, tedy ${cz(a,2)} až ${cz(b,2)} °C: plocha ${cz(P,3)}. Vyjde stejně pro jakékoli μ a σ.${sam?' Naměřených uvnitř: '+cz(sam.filter(x=>x>=a&&x<=b).length/sam.length,3)+'.':''}`}}
+  if(+k){const P=cdf(m+k*s,m,s)-cdf(m-k*s,m,s),a=m-k*s,b=m+k*s;$('n1a').textContent=cz(P,3);if(sam)$('n1s').textContent=cz(sam.filter(x=>x>=a&&x<=b).length/sam.length,3);$('iav').textContent=cz(a,2);$('ibv').textContent=cz(b,2);$('s1').textContent=`μ ± ${k}σ, tedy ${cz(a,2)} až ${cz(b,2)} °C: plocha ${cz(P,3)}. Vyjde stejně pro jakékoli μ a σ.${sam?' Naměřených uvnitř: '+cz(sam.filter(x=>x>=a&&x<=b).length/sam.length,3)+'.':''}`}}
  if(e.target.id=='smp'){const m=+$('mu').value,s=+$('sg').value;sam=Array.from({length:500},()=>m+s*Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random()));u1()}};
 /* ---------- ukázka 2: tabulka ---------- */
 let N=[20,10,5,65],W='j';const NM=['chřipka + horečka','chřipka bez horečky','horečka bez chřipky','ani jedno'];
@@ -427,7 +427,7 @@ function u4(){
  const X=v=>500+v*270,Y=v=>220-Math.min(v,5)*36;h+=L(500,220,775,220,'--ink2',2)+L(500,220,500,30,'--ink2',2);
  h+=`<path d="${curve(v=>-Math.log(v),.0068,1,X,Y)}" fill="none" stroke="var(--line)" stroke-width="3"/>`;for(let k=0;k<=5;k++)h+=T(492,Y(k)+5,k,'end','class="t2"');
  h+=T(512,24,'ztráta −ln q','start','class="b"')+T(640,252,'q správné třídy (0 až 1)','middle','class="t2"');
- p.forEach((v,j)=>{if(v){const l=-Math.log(q[j]);h+=dot(X(q[j]),Y(l),6,'--bias',1)+T(Math.min(X(q[j])+10,700),Y(l)-8,NAZ[j]+' '+cz(l,3),'start')}});$('d4').innerHTML=h;
+ p.forEach((v,j)=>{if(v){const l=-Math.log(q[j]);h+=dot(X(q[j]),Y(l),6,'--bias',1)+T(Math.min(X(q[j])+10,700),v<1?(q[j]<q[1-j]||j&&q[0]==q[1]?Math.max(46,Y(l)-26):Math.max(64,Y(l)-8)):Math.max(46,Y(l)-8),NAZ[j]+' '+cz(l,3),'start')}});$('d4').innerHTML=h;
  z.forEach((v,i)=>$('z'+i+'v').textContent=cz(v,1));
  $('h1').textContent=cz(H,3);$('h2').textContent=cz(CE,3);$('h3').textContent=cz(Math.max(0,CE-H),3);$('h4').textContent=cz(q[0]+q[1]+q[2],3);
  $('s4').textContent=TR<3?`Pravda je jistá (${NAZ[TR]}), takže H(p) = 0 a cross-entropy je totéž co KL: ztráta = −ln ${cz(q[TR],3)} = ${cz(CE,3)}.`:
