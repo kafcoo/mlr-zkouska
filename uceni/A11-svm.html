@@ -93,7 +93,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <details class="ask"><summary>Zkus si: model má 480 support vektorů z 500 vzorků. Je to dobrá zpráva?</summary><p>Většinou ne. U RBF to ukazuje na moc velké γ, model si data pamatuje. Může to být i velmi malým C. Navíc bude pomalý.</p></details>
 
 <h2 id="cast-3">3 · Teď si to vyzkoušej</h2>
-<h3 id="ukazka-1">Ukázka 1: natoč ulici</h3>
+<h3 id="ukazka-1">Ukázka 1: natoč ulici</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/svm-intuition" target="_blank" rel="noopener">L4/36</a></p>
 <ol><li>Otáčej ulici posuvníkem. Vlevo vidíš, jak široká se v daném směru vejde. Vpravo se kreslí margin podle úhlu.</li><li>Najdi vrchol křivky, nebo dej <b>Najdi nejlepší</b>.</li><li>Všimni si, že <b>všechny</b> tyhle ulice mají nula chyb. SVM vybere tu nejširší.</li></ol>
 <div class="card"><div class="ctl"><label>úhel ulice <input type="range" id="an" min="60" max="160" step="0.5" value="90" style="width:200px"><b id="anv"></b></label><button id="anb">Najdi nejlepší</button></div><div class="two"><svg id="rot" role="img" aria-label="Ulice v daném směru"></svg><svg id="cur" role="img" aria-label="Margin podle úhlu"></svg></div><p class="say" id="rsay" aria-live="polite"></p></div>
 <h3 id="ukazka-2">Ukázka 2: celý SVM pod rukama</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/svm-playground" target="_blank" rel="noopener">L4/45</a></p>
@@ -315,7 +315,7 @@ trio('p4',[['γ = 0,1',0,SP,1,kf('rbf',.1)],['γ = 1',0,SP,1,kf('rbf',1)],['γ =
 const gap=d=>{const r=d*Math.PI/180,n=[-Math.sin(r),Math.cos(r)],pr=y=>HP.filter(q=>q[2]==y).map(q=>q[0]*n[0]+q[1]*n[1]);let lo=Math.max(...pr(-1)),hi=Math.min(...pr(1)),s=1;return{n,c:(lo+hi)/2,m:(hi-lo)/2}};
 const AN=Array.from({length:2001},(_,i)=>i*.09),BA=AN.reduce((a,b)=>gap(b).m>gap(a).m?b:a);
 const OK=AN.filter(a=>gap(a).m>0),A0=Math.ceil(OK[0]),A1=Math.floor(OK[OK.length-1]);$('an').min=A0-6;$('an').max=A1+6;$('an').value=A0+12;
-function dA(){const d=+$('an').value,g=gap(d),P=plot('rot',{...HO,w:420,h:400,l:10,r:6,b:10,t:10});if(g.m>0){band(P,g.n,g.c,g.m);PT(P,HP);HP.forEach(q=>{if(Math.abs(Math.abs(q[0]*g.n[0]+q[1]*g.n[1]-g.c)-g.m)<1e-6)RI(P,q[0],q[1],'--focus')})}else{band(P,g.n,g.c,0);PT(P,HP)}P.end();
+function dA(){const d=+$('an').value,g=gap(d),P=plot('rot',{...HO,w:420,h:400,l:10,r:6,b:10,t:10});if(g.m>0){band(P,g.n,g.c,g.m);PT(P,HP);HP.forEach(q=>{if(Math.abs(Math.abs(q[0]*g.n[0]+q[1]*g.n[1]-g.c)-g.m)<.02)RI(P,q[0],q[1],'--focus')})}else{band(P,g.n,g.c,0);PT(P,HP)}P.end();
 const Q=plot('cur',{x:[A0-6,A1+6],y:[0,Math.ceil(gap(BA).m*11)/10],xt:[A0,Math.round(BA),A1],yt:[0,.2,.4,.6,.8,1].filter(v=>v<=gap(BA).m*1.1),xl:'úhel ulice (°)',yl:'margin',w:420,h:400,l:70});Q.path(OK.map(a=>[a,gap(a).m]),'--noise',3.5);Q.path([[d,0],[d,2]],'--ink',1.5,DA).dot(d,Math.max(0,g.m),'--ink',7).end();
 $('anv').textContent=cz(d,1)+'°';$('rsay').innerHTML=g.m<=0?'V tomhle směru už žádná rovná ulice třídy neoddělí.':`Nula chyb, margin <b>${cz(g.m)}</b>. `+(gap(BA).m-g.m<.004?'Tohle je nejširší možná ulice, přesně tu vrátí SVM.':`Jde to i širší, maximum je ${cz(gap(BA).m)}.`)}
 $('an').oninput=dA;$('anb').onclick=()=>{$('an').value=Math.round(BA*2)/2;dA()};dA();

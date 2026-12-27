@@ -86,7 +86,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p>Model obvykle nevydá rovnou „ano/ne“, ale <b>skóre</b>. Třídu z něj udělá až <b>práh</b> t: skóre nad t = pozitivní. Posunutím prahu dostaneš z <b>jednoho modelu</b> jiné chyby.</p>
 <p class="small">Kde se skóre bere: logistická regrese a neuronová síť = výstup sigmoidy nebo softmaxu (číslo 0 až 1) · random forest = podíl stromů pro třídu · k-NN = podíl sousedů · SVM = vzdálenost od hranice se znaménkem (na které straně bod leží) · naive Bayes = posteriorní pravděpodobnost.</p>
 <h3>Zkus si to</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L2.html#/roc-sweeping-the-threshold" target="_blank" rel="noopener">L2/17</a></p>
-<ol><li>Táhni práh t doprava a doleva. Sleduj, jak se mění TP, FP, FN, TN a jak se bod hýbe po křivce vpravo (tu rozebereme v části 4).</li>
+<ol><li>Táhni práh t doprava a doleva. Sleduj, jak se mění TP, FP, FN, TN a jak se bod hýbe po křivce vpravo (tu rozebereme v části 4). Vybarvená část oranžového kopce je <b>TPR</b>, vybarvená část modrého <b>FPR</b>. Když jde práh doleva, rostou obě.</li>
 <li>Nech prevalenci <b>5 %</b> a klikni na tři tlačítka. Všimni si, že „nejvyšší accuracy“ najde jen čtvrtinu požárů.</li>
 <li>Posuň prevalenci na <b>50 %</b> a pak na <b>1 %</b>. Senzitivita a specificita se nehnou, ale precision ano.</li></ol>
 <div class="card"><svg id="dens" viewBox="0 0 520 220" role="img" aria-label="Rozdělení skóre negativních a pozitivních a svislý práh" style="touch-action:none"></svg>

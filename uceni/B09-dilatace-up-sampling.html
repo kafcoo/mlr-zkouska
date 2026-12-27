@@ -86,12 +86,18 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 <p>Tři konvoluce 3 × 3 za sebou. Obyčejné vidí 3 → 5 → 7 pixelů. S dilatací 1, 2, 4 vidí <b>3 → 7 → 15</b>, a to se stejnými 27 vahami. Jediný filtr, který vidí 15 × 15, by potřeboval 225 vah.</p>
 <div class="card"><svg id="rfd" class="fig" viewBox="0 0 420 210" style="max-width:640px" role="img" aria-label="Receptivní pole 7 na 7 obyčejně a 15 na 15 s dilatacemi 1, 2, 4"></svg></div>
 <p><b>Když se dilatace zdvojnásobuje, pole roste exponenciálně; u obyčejných konvolucí jen po dvou pixelech.</b></p>
+<h4>Proč to tak roste: skládej pole po kopiích</h4>
+<p>Oranžový čtverec je to, co síť viděla dosud. Další vrstva má devět míst (křížky) a na každé položí celou kopii tohohle pole. Zmáčkni devětkrát „Další kopie“, pak přepni na 1, 5, 5 a udělej to znovu.</p>
+<div class="card"><div class="ctl"><button id="skA" class="on">δ = 1, 2, 4</button><button id="skB">δ = 1, 5, 5</button><button id="skN">Další kopie</button><button id="skV">Dokonči vrstvu</button><button id="skR">Znovu</button></div>
+<svg id="skl" class="fig" viewBox="0 0 390 390" style="max-width:430px" role="img" aria-label="Receptivní pole se skládá z devíti kopií předchozího pole"></svg>
+<p id="skT" class="say" aria-live="polite"></p></div>
 <details class="ask"><summary>Zkus si: kolik by bylo pole po čtvrté vrstvě s δ = 8?</summary><p>15 + 2 · 8 = 31 pixelů.</p></details>
 
 <h3 id="s24">2.4 Pozor na díry (gridding)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/playground-choose-the-dilations" target="_blank" rel="noopener">L9/24</a></p>
 <p>Když se všude použije stejná dilatace (třeba 2, 2, 2), některé pixely se do výsledku <b>nikdy nedostanou</b>. Pole je 13 × 13, ale výstup vidí jen 49 ze 169 pixelů, v pravidelné mřížce.</p>
 <div class="card"><svg id="grd" class="fig" viewBox="0 0 420 220" style="max-width:640px" role="img" aria-label="Dilatace 2,2,2 nechá díry, dilatace 1,2,3 ne"></svg></div>
 <p><b>Gridding artefakt</b> = díry v tom, co výstup vidí. Lék: dilatace střídat. Se společným dělitelem (2, 2, 2 nebo 2, 4, 2) díry zůstanou vždy, osvědčené trojice bez děr jsou 1, 2, 3 nebo 1, 2, 5. Nemít společný dělitel ale samo nestačí: třeba 1, 5, 5 díry má (zkus v ukázce B).</p>
+<p><b>Jak to poznat z hlavy:</b> každá vrstva položí na svých devět míst kopii dosavadního pole. Jdi od nejmenší dilatace. Dokud δ není větší než šířka dosavadního pole, kopie na sebe navážou: u 1, 2, 4 je 2 ≤ 3 a 4 ≤ 7. U 1, 5, 5 je 5 &gt; 3, takže mezi kopiemi zůstanou mezery.</p>
 
 <h3 id="s25">2.5 Zvětšování: čtyři způsoby</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/up-sampling-layers" target="_blank" rel="noopener">L9/32</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/up-sampling-the-same-map-three-ways" target="_blank" rel="noopener">L9/33</a></p>
 <p>Segmentační nebo generativní síť potřebuje dostat mapu zpátky na plnou velikost. Stejný vstup 2 × 2, čtyři různé výsledky 4 × 4:</p>
@@ -167,7 +173,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--focus)}
 
 <h3 id="d4">D · Razítkuj krok po kroku</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/transposed-convolution-what-the-product-does" target="_blank" rel="noopener">L9/44</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L9.html#/playground-where-does-the-checkerboard-come-from" target="_blank" rel="noopener">L9/46</a></p>
 <p>Mačkej „Další razítko“: vstupní číslo vynásobí filtr a přičte ho do výstupu. Pod výstupem je, kolik kopií kam dopadlo (tmavší = víc).</p>
-<ol><li>Filtr 3 × 3, stride 2: počty 1, 2, 4.</li><li>Přepni na 4 × 4: uvnitř všude 4, jen okraje jsou slabší.</li><li>Filtr 2 × 2, stride 2: nepřekrývá se nic.</li><li>Stride 1: skoro všechno se překrývá, ale pravidelně, a výstup neroste tolik.</li></ol>
+<ol><li>Filtr 3 × 3, stride 2: počty 1, 2, 4.</li><li>Přepni na 4 × 4: uvnitř všude 4, jen okraje jsou slabší.</li><li>Filtr 2 × 2, stride 2: nepřekrývá se nic.</li><li>Filtr 1 × 1, stride 2: filtr je menší než krok, takže do některých políček nedopadne nic a ve výstupu jsou díry.</li><li>Stride 1: skoro všechno se překrývá, ale pravidelně, a výstup neroste tolik.</li></ol>
 <div class="card">
  <div class="ctl"><label>vstup N×N <select id="tn"><option selected>2</option><option>3</option><option>4</option></select></label><label>filtr F×F <select id="tf"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label><label>stride S <select id="ts"><option>1</option><option selected>2</option><option>3</option></select></label></div>
  <div class="ctl"><button id="tnext">Další razítko</button><button id="tall">Všechna</button><button id="tres">Od začátku</button></div>
@@ -320,6 +326,19 @@ const heatmap=(g,x,y,s,nums)=>{const mx=Math.max(...g.flat());return grid(g.map(
 (()=>{let h='';[1,2,3].forEach((d,k)=>{const x=6+k*142,s=18;h+=T(x+63,18,'δ = '+d)+grid(blank(7).map(r=>r.map(()=>'')),x,28,s,{notext:1});const w=2*d+1,o=(7-w)/2;
  for(const u of[-1,0,1])for(const v of[-1,0,1])h+=R(x+(3+u*d)*s+2,28+(3+v*d)*s+2,s-4,s-4,'var(--var)','none');h+=R(x+o*s,28+o*s,w*s,w*s,'none','var(--bias)','stroke-width="3"')+T(x+63,176,`okénko ${w}×${w}`)+T(x+63,194,'9 vah','middle','class="t2"')});$('dil').innerHTML=h})();
 /* --- receptivní pole --- */
+/* skládání receptivního pole z kopií */
+(()=>{const N=23,m=11,c=17,o=0;let d=[1,2,4],k=0;const key=(r,q)=>r*N+q;
+const stamp=(F,dl,n)=>{const S=new Set();for(let i=0;i<n;i++){const dr=(Math.floor(i/3)-1)*dl,dq=(i%3-1)*dl;F.forEach(v=>S.add(key(Math.floor(v/N)+dr,v%N+dq)))}return S};
+const wd=F=>{const q=[...F].map(v=>v%N);return Math.max(...q)-Math.min(...q)+1};
+function draw(){let F=stamp(new Set([key(m,m)]),d[0],9);const vr=k<=9?1:2,n=k<=9?k:k-9;if(vr==2)F=stamp(F,d[1],9);
+ const dl=d[vr],S=stamp(F,dl,n);let last=new Set(k?[]:F);if(n){const i=n-1,dr=(Math.floor(i/3)-1)*dl,dq=(i%3-1)*dl;last=new Set([...F].map(v=>key(Math.floor(v/N)+dr,v%N+dq)))}
+ const done=n==9;let h='';for(let r=0;r<N;r++)for(let q=0;q<N;q++){const v=key(r,q),L1=last.has(v)&&!done,B=S.has(v);h+=R(o+q*c,o+r*c,c-1,c-1,L1?'var(--bias)':B?'var(--var)':'var(--soft)','none',L1?'fill-opacity=".85"':B?'fill-opacity=".55"':'')}
+ for(let i=0;i<9;i++){const x=o+(m+(i%3-1)*dl)*c+c/2-.5,y=o+(m+(Math.floor(i/3)-1)*dl)*c+c/2-.5;h+=L(x-4,y,x+4,y,'var(--ink)',2)+L(x,y-4,x,y+4,'var(--ink)',2)}
+ $('skl').innerHTML=h;const w=wd(F),W=w+2*dl,ok=dl<=w;
+ $('skT').innerHTML=k==0?`Po první vrstvě (δ = ${d[0]}) síť vidí pole 3 × 3. Křížky jsou místa filtru druhé vrstvy s δ = ${dl}.`:!done?`Vrstva ${vr+1}, δ = ${dl}: kopie ${n} z 9. Každá kopie je celé dosavadní pole ${w} × ${w}.`:`<b>Po vrstvě ${vr+1} je pole ${W} × ${W}.</b> Rozestup kopií je ${dl}, dosavadní pole široké ${w}: `+(ok?(S.size==W*W?'kopie na sebe navazují a díry nejsou.':'nové mezery nevznikly, ale díry z minulé vrstvy zůstaly.'):'kopie na sebe nedosáhnou a mezi nimi jsou díry.')+` Výstup vidí ${S.size} z ${W*W} pixelů.`;
+ $('skN').disabled=$('skV').disabled=k>=18}
+const set=v=>{d=v;k=0;$('skA').classList.toggle('on',v[1]==2);$('skB').classList.toggle('on',v[1]==5);draw()};
+$('skA').onclick=()=>set([1,2,4]);$('skB').onclick=()=>set([1,5,5]);$('skN').onclick=()=>{k=Math.min(18,k+1);draw()};$('skV').onclick=()=>{k=k<9?9:18;draw()};$('skR').onclick=()=>{k=0;draw()};draw()})();
 (()=>{const a=paths([1,1,1]),b=paths([1,2,4]);$('rfd').innerHTML=T(95,18,'δ = 1, 1, 1')+heatmap(a,60,60,10)+T(95,190,'pole 7×7')+T(300,18,'δ = 1, 2, 4')+heatmap(b,225,28,10)+T(300,200,'pole 15×15')})();
 (()=>{const a=paths([2,2,2]),b=paths([1,2,3]);$('grd').innerHTML=T(105,18,'2, 2, 2: díry')+heatmap(a,40,28,10)+T(105,180,'49 ze 169','middle','font-weight="600"')+T(315,18,'1, 2, 3: bez děr')+heatmap(b,250,28,10)+T(315,180,'169 ze 169','middle','font-weight="600"');$('grd').setAttribute('viewBox','0 0 420 190')})();
 /* --- čtyři způsoby --- */

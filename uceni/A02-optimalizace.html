@@ -118,6 +118,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <p>Vzdálenost od dna se v každém směru <b>násobí číslem</b> (1 − ηq). Aby klesala, musí být jeho velikost menší než 1. Pro nejstrmější směr L = max q<sub>i</sub> (největší <b>zakřivení</b>) z toho vyjde:</p>
 <div class="f"><math><mo>|</mo><mn>1</mn><mo>−</mo><mi>η</mi><msub><mi>q</mi><mi>i</mi></msub><mo>|</mo><mo>&lt;</mo><mn>1</mn><mtext> pro všechna </mtext><mi>i</mi><mspace width=".8em"/><mo>⟺</mo><mspace width=".8em"/><mi>η</mi><mo>&lt;</mo><mfrac><mn>2</mn><mi>L</mi></mfrac></math></div>
 <p>Tady L = 5, takže <b>η &lt; 0,4</b>. Správný krok není věc vkusu, strop určuje tvar krajiny.</p>
+<p>Strop určuje jen nejstrmější směr, v mírném se pak jde pomalu. Proto se vstupy před trénováním <b>standardizují</b> (A4): údolí je potom kulatější a jeden krok lépe sedí všem směrům.</p>
 <div class="card"><svg id="bowl" viewBox="0 0 520 320" role="img" aria-label="Trajektorie gradient descentu po vrstevnicích protáhlého údolí"></svg>
 <div class="ctl" id="eb"><button data-e="0.05">η = 0,05</button><button data-e="0.2" class="on">0,2</button><button data-e="0.38">0,38</button><button data-e="0.45">0,45</button></div>
 <div class="ctl"><label>jemně η <input type="range" id="eta2" min="0.01" max="0.5" step="0.01" value="0.2"><b id="eta2v">0,20</b></label></div>

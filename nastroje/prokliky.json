@@ -1208,6 +1208,12 @@
     ]
    ],
    [
+    "<h3 id=\"ukazka-1\">Ukázka 1: natoč ulici</h3>",
+    [
+     "L4/36"
+    ]
+   ],
+   [
     "<h3 id=\"ukazka-2\">Ukázka 2: celý SVM pod rukama</h3>",
     [
      "L4/45"
@@ -1600,6 +1606,12 @@
     ]
    ],
    [
+    "<h3>Hladově: nejlepší teď a nikdy se nevracet</h3>",
+    [
+     "L6/17"
+    ]
+   ],
+   [
     "<h3 id=\"stop\">Kdy přestat</h3>",
     [
      "L6/18",
@@ -1825,6 +1837,12 @@
     ]
    ],
    [
+    "<h3 id=\"ukazka-2\">Ukázka 2: GD, SGD a mini-batch při stejné práci</h3>",
+    [
+     "L7/22"
+    ]
+   ],
+   [
     "<h3 id=\"ukazka-3\">Ukázka 3: závod optimalizátorů</h3>",
     [
      "L7/28",
@@ -1923,6 +1941,12 @@
     "<h3>A nejprostší možnost: menší síť</h3>",
     [
      "L7/52"
+    ]
+   ],
+   [
+    "<h3 id=\"ukazka-2\">Ukázka 2: L1 proti L2</h3>",
+    [
+     "L7/37"
     ]
    ],
    [
@@ -2113,6 +2137,13 @@
     "<h3>Jak to vypadá v PyTorch</h3>",
     [
      "L8/33"
+    ]
+   ],
+   [
+    "<h2 id=\"s5\">5 · Jak to poznáš v praxi</h2>",
+    [
+     "L8/40",
+     "L8/41"
     ]
    ]
   ]
@@ -2509,7 +2540,9 @@
      "L10/25",
      "L10/35",
      "L10/37",
-     "L10/39"
+     "L10/39",
+     "L10/41",
+     "L10/47"
     ]
    ]
   ]

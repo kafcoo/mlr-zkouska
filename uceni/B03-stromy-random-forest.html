@@ -123,7 +123,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <p class="say" id="tsay" aria-live="polite"></p>
 </div>
 
-<h3>Hladově: nejlepší teď a nikdy se nevracet</h3>
+<h3>Hladově: nejlepší teď a nikdy se nevracet</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L6.html#/growing-a-classification-tree-greedy-search" target="_blank" rel="noopener">L6/17</a></p>
 <p>Po prvním řezu vzniknou dvě bedny. V každé se celé hledání <b>zopakuje</b>, jen s melouny, které v ní jsou. A tak pořád dál. Tomu se říká <b>hladový algoritmus</b> (greedy): v každém kroku vezme to nejlepší, co vidí právě teď, a své rozhodnutí už nikdy nezmění.</p>
 <p>Proč ne nejlepší možný strom najednou? Možných stromů je tolik, že projít všechny nejde (odborně: je to <b>NP-těžká</b> úloha). Hladový postup je kompromis, který v praxi funguje.</p>
 <ol><li>Mačkej „Další dělení“ a sleduj, jak se počet chyb mění <b>9 → 6 → 5 → 4 → 3 → 1</b> jako na snímku 17. Po každém řezu přibude uzel.</li><li>Zvedni největší hloubku na <b>4</b>. Poslední namíchaný list se rozřízne a chyb je 0.</li><li>Vrať hloubku na 3 a zvyš nejmenší list na <b>3</b>. Strom přestane stavět drobné ostrůvky.</li></ol>
