@@ -209,5 +209,7 @@ addEventListener('keydown',e=>{
 // hodnocení se mohlo změnit na jiné kartě prohlížeče
 const obnov=()=>{if(!K&&!konec)kresli()};
 addEventListener('storage',obnov);addEventListener('pageshow',e=>{if(e.persisted)obnov()});
+// kresleni.html#B4 předvolí jednu otázku
+if(STR.some(s=>s.id==location.hash.slice(1))){jedna=location.hash.slice(1);filtr='jedna'}
 kresli();
 </script></body></html>

@@ -30,6 +30,8 @@ Statický web bez buildu. `index.html` je rozcestník, `uceni/<ID>-<nazev>.html`
 
 - Stránky v kořeni (`zkouska.html` a další) mají společný vzhled v `pomucky.css` a čtou `data/stranky.js`: otázky, osnovy a kresby vytažené z `uceni/`. Po změně těchto částí stránky spusť `node nastroje/vytahni-data.mjs` (potřebuje Chromium od Playwrightu), soubor ručně neupravuj.
 - Odkazy na snímky („Na snímcích: L7/6“) vkládá `nastroje/prokliky.py` podle `nastroje/prokliky.json`. Ručně je do stránek nepiš, skript by je smazal.
+- Horní a dolní navigaci stránek vkládá `python3 nastroje/navigace.py` podle `DNY` a `PREDEM` v `index.html`.
+- `data/tahaky.js`, `data/vzorce.js`, `data/kresleni.js`, `data/slovnicek.js` a `data/opakovani.js` jsou psané ručně podle učebních stránek a přednášek. Když změníš tvrzení, vzorec, název kresby nebo `id` nadpisu na stránce, uprav je taky.
 - Vlastní data pomocných stránek jsou v `localStorage` pod `mlr-x-…`.
 
 ## Kontrola před nahráním
