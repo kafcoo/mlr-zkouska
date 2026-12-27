@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kreslení zpaměti · MLR</title>
+<link rel="stylesheet" href="pomucky.css">
+<style>
+button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
+.hl{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:600;padding:10px 18px}
+a:focus-visible,.volba:focus-within,select:focus-visible,.bod:focus-within{outline:3px solid var(--focus);outline-offset:2px}h1:focus,h2:focus{outline:none}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:600;padding:0;margin-bottom:8px}
+.volba{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--focus);outline:none;flex:none}
+.volba.vyb{border-color:var(--focus);background:var(--soft)}
+.volba span:last-child{font-size:14.5px;color:var(--ink2);white-space:nowrap}
+#sel{width:100%;margin:0 0 4px}
+.hlava{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}.hlava p{margin:0}
+.pruh{height:6px;border-radius:3px;background:var(--soft);margin:8px 0 14px;overflow:hidden}.pruh i{display:block;height:100%;background:var(--focus)}
+.tema{border-left:7px solid var(--c);padding-left:16px;margin:0}.tema p{margin:0;color:var(--ink2);font-size:15px}.tema b{color:var(--ink)}
+.zadani h2{margin:0;font-size:22px}.zadani .zad{font-size:20px;font-weight:600;line-height:1.4;margin:6px 0}
+.zadani ol{margin:8px 0;padding-left:26px}.zadani li{margin:4px 0}
+#vzor{scroll-margin-top:8px}#vzor .ctl{margin:0 0 8px;gap:10px}
+#veta{min-height:62px;margin:8px 0}
+#platno svg{max-width:660px;max-height:66vh;margin:0 auto}
+svg.kr text{font-size:var(--kfs,14px)}
+.prazdno{color:var(--ink2);border:2px dashed var(--line);border-radius:10px;padding:26px 16px;text-align:center;margin:0;max-width:none}
+.bod{display:grid;grid-template-columns:20px 1fr;gap:12px;align-items:center;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}
+.bod.ma{border-color:var(--noise);background:var(--soft)}
+.hodnot{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 8px}.hodnot button{min-height:56px;font-size:17px;border-bottom:5px solid var(--c)}
+kbd{font:600 13px/1 ui-monospace,Menlo,monospace;border:1px solid currentColor;border-radius:5px;padding:3px 6px;margin-right:8px;opacity:.75;white-space:nowrap}
+.small kbd{margin:0 2px 0 0}
+.dal{justify-content:space-between;margin:18px 0 10px}
+.kam a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);text-decoration:none}
+.pozn{border-left:4px solid var(--bias);background:var(--soft);border-radius:0 8px 8px 0;padding:10px 14px;margin:14px 0}.pozn p{margin:4px 0}
+.skup{margin:26px 0 8px;font-size:17px;line-height:1.35}
+.mriz{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.polozka{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;background:var(--card);padding:10px 12px;line-height:1.4;border-top:5px solid var(--stav,var(--line))}
+.polozka b{display:block;font-size:16px}.polozka .co{display:block;font-size:14.5px;color:var(--ink2)}.polozka .zn{display:block;margin-top:auto;font-size:13.5px;font-weight:600}
+.polozka .nahled{display:block;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:4px}.polozka svg{width:100%;height:170px}
+.nums.ctyri div{border-top-color:var(--c)}
+@media(max-width:560px){.nums{grid-template-columns:1fr 1fr}}
+</style></head><body><main>
+<nav class="zpet"><a href="index.html">← Všechny otázky</a></nav>
+<div id="app"><p>Stránka potřebuje zapnutý JavaScript.</p></div>
+</main>
+<script src="data/stranky.js"></script>
+<script src="data/kresleni.js"></script>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const R=['Umím','Váhám','Nevím'],BARVA=['var(--noise)','var(--focus)','var(--bias)'];
+const KLIC='mlr-x-kresleni';
+// Velikost písma pro popisky, které ji v datech nemají: stejná jako na učební stránce.
+const PISMO={A5:17,A6:17,A7:17,A8:16,A9:16,A10:16,A11:16,A12:17,B1:16,B2:16.5,B3:16.5,B4:14,B5:14,B6:14,B10:15,B11:15,B12:15,B13:15};
+
+const STR=STRANKY.slice().sort((a,b)=>a.id[0].localeCompare(b.id[0])||a.id.slice(1)-b.id.slice(1));
+// Stálé id kresby: id otázky a název bez písmene záložky, takže nezáleží na pořadí.
+const VSE=STR.flatMap(s=>s.kresby.map(k=>({key:s.id+'|'+k.nazev.replace(/^[A-Z] · /,''),s,k})));
+const podle=Object.fromEntries(VSE.map(x=>[x.key,x]));
+
+// ---- ukládání ----
+let ukladaSe=true,pamet={};
+function hodnoceni(){let v=null;try{v=JSON.parse(localStorage.getItem(KLIC))}catch(e){}
+ return v&&typeof v=='object'&&!Array.isArray(v)?Object.assign(v,pamet):{...pamet}}
+const stav=(key,h=hodnoceni())=>[0,1,2].includes(h[key])?h[key]:null;
+function zapis(key,j){const v=hodnoceni();v[key]=j;try{localStorage.setItem(KLIC,JSON.stringify(v))}catch(e){ukladaSe=false;pamet[key]=j}}
+
+// ---- výběr ----
+let filtr='vse',jedna=STR[0].id,michat=false,nahledy=false;
+let K=null,konec=null;
+function vyber(f){const h=hodnoceni();
+ if(f=='slabe')return[...VSE.filter(x=>stav(x.key,h)===2),...VSE.filter(x=>stav(x.key,h)===1)];
+ if(f=='nove')return VSE.filter(x=>stav(x.key,h)===null);
+ if(f=='jedna')return VSE.filter(x=>x.s.id===jedna);
+ return f=='vse'?VSE:VSE.filter(x=>x.s.id[0]===f)}
+function zamichej(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const tvar=(n,a,b,c)=>`${n} ${n==1?a:n>1&&n<5?b:c}`;
+const kreseb=n=>tvar(n,'kresba','kresby','kreseb');
+function zacni(keys,i=0){if(!keys.length)return;konec=null;K={keys,i,st:{},vysl:{}}}
+const karta=()=>podle[K.keys[K.i]];
+const stKarty=()=>K.st[K.keys[K.i]]||(K.st[K.keys[K.i]]={n:0,nap:0,videl:false,ma:new Set()});
+
+// ---- společné kusy ----
+const idcko=id=>`<span class="id ${id[0]}">${id}</span>`;
+const b=(a,t,o='')=>`<button type="button" data-a="${a}" ${o}>${t}</button>`;
+const bezUlozeni=()=>ukladaSe?'':'<div class="pozn" role="status"><p>Prohlížeč nedovolil ukládat. Hodnocení se po zavření stránky ztratí.</p></div>';
+const obraz=(s,k,n,popis)=>`<svg viewBox="${k.viewBox}" style="--kfs:${PISMO[s.id]||14}px" class="kr" role="img" aria-label="${popis}">${k.tahy.slice(0,n).map(t=>`<g>${t[0]}</g>`).join('')}</svg>`;
+const KLAVESY='<p class="small">Klávesy: <kbd>mezerník</kbd> nebo <kbd>→</kbd> další tah · <kbd>←</kbd> tah zpět · <kbd>C</kbd> celá kresba · <kbd>H</kbd> nápověda · <kbd>1</kbd> Umím · <kbd>2</kbd> Váhám · <kbd>3</kbd> Nevím · <kbd>N</kbd> další kresba · <kbd>P</kbd> předchozí kresba. Na české klávesnici mačkej horní řadu bez Shiftu.</p>';
+const dlazdice=l=>`<div class="nums ctyri">${l.map(([n,t,c])=>`<div style="--c:${c}"><b>${n}</b><span>${t}</span></div>`).join('')}</div>`;
+
+// ---- přehled ----
+function prehled(){
+ const h=hodnoceni(),pocet=j=>VSE.filter(x=>stav(x.key,h)===j).length,n=vyber(filtr).length;
+ const volba=(f,t)=>`<label class="volba ${f==filtr?'vyb':''}"><input type="radio" name="filtr" value="${f}" ${f==filtr?'checked':''}><span>${t}</span><span>${kreseb(vyber(f).length)}</span></label>`;
+ const proc=filtr=='slabe'?'Žádná kresba zatím nemá Váhám ani Nevím.':filtr=='nove'?'Všechny kresby už mají hodnocení.':'Tady nic není.';
+ const polozka=x=>{const j=stav(x.key,h);return `<button type="button" class="polozka" data-a="otevri" data-k="${x.key}" ${j===null?'':`style="--stav:${BARVA[j]}"`}>${nahledy?`<span class="nahled">${obraz(x.s,x.k,x.k.tahy.length,'Náhled kresby '+x.k.nazev)}</span>`:''}<b>${x.k.nazev}</b><span class="co">${ZADANI[x.key]||''}</span><span class="zn">${j===null?'Nenakresleno':R[j]}</span></button>`};
+ return `<h1 tabindex="-1">Kreslení zpaměti</h1>
+<p class="lead">Nakresli obrázek na papír a teprve pak ho po tazích porovnej se vzorem.</p>${bezUlozeni()}
+${dlazdice([[pocet(2),'Nevím',BARVA[2]],[pocet(1),'Váhám',BARVA[1]],[pocet(0),'Umím',BARVA[0]],[pocet(null),'nenakresleno','var(--line)']])}
+<div class="card"><fieldset><legend>Co kreslit</legend>
+${volba('vse','Všechno')}${volba('A','Jen oblast A')}${volba('B','Jen oblast B')}${volba('jedna','Jedna zkoušková otázka')}
+<select id="sel" aria-label="Která zkoušková otázka">${STR.map(s=>`<option value="${s.id}" ${s.id===jedna?'selected':''}>${s.id} · ${s.nazev} (${kreseb(s.kresby.length)})</option>`).join('')}</select>
+${volba('slabe','Jen slabé (Váhám a Nevím)')}${volba('nove','Jen nenakreslené (bez hodnocení)')}</fieldset>
+<div class="ctl"><label style="min-height:40px"><input type="checkbox" id="mich" ${michat?'checked':''}>Zamíchat pořadí</label></div>
+${n?`<div class="ctl">${b('start',`Začít kreslit (${kreseb(n)})`,'class="hl"')}<span class="small">Vezmi si papír a tužku.</span></div>`:`<div class="pozn" role="status"><p>${proc} Vyber jinou část.</p></div>`}</div>
+${KLAVESY}
+<h2>Všechny kresby (${VSE.length})</h2>
+<p>Klepnutím na kresbu ji začneš kreslit. Náhledy hotových kreseb prozradí, co máš nakreslit.</p>
+<div class="ctl">${b('nahledy',nahledy?'Skrýt náhledy':'Ukázat náhledy hotových kreseb',`aria-pressed="${nahledy}"`)}</div>
+${STR.map(s=>`<h3 class="skup">${idcko(s.id)} ${s.nazev}</h3><div class="mriz">${VSE.filter(x=>x.s===s).map(polozka).join('')}</div>`).join('')}`}
+
+// ---- karta ----
+function kostraKarty(){const {s,k,key}=karta(),j=stav(key),[kotva,cast]=SEKCE[s.id]||['','Kresby'];
+ return `<div class="hlava"><p class="small">Kresba ${K.i+1} z ${K.keys.length}</p>${b('konec','Ukončit kreslení')}</div>
+<div class="pruh" aria-hidden="true"><i style="width:${100*K.i/K.keys.length}%"></i></div>${bezUlozeni()}
+<div class="tema ${s.id[0]}"><p><b>${s.id}</b> · ${s.nazev}</p><p>${j===null?'Zatím nenakresleno':'Minule: '+R[j]}</p></div>
+<div class="card zadani"><h2 tabindex="-1">${k.nazev}</h2>
+<p class="zad">${ZADANI[key]||'Nakresli kresbu '+k.nazev+'.'}</p>
+<p>Nakresli to na papír a u každého prvku řekni nahlas, co znamená. Pak odkrývej.</p>
+<div id="napoveda"></div></div>
+<div class="card" id="vzor"><div class="ctl">${b('zpet','← Tah zpět')}${b('tah','Další tah →')}${b('cela','Celá kresba')}<span class="small" id="pocet"></span></div>
+<div class="say" id="veta" aria-live="polite"></div><div id="platno"></div></div>
+<div id="porovnani"></div>
+<div class="ctl dal">${b('predchozi','← Předchozí kresba',K.i?'':'disabled')}${b('dalsi',K.i<K.keys.length-1?'Přeskočit na další →':'Na konec kola →')}</div>
+<p class="kam"><a href="uceni/${s.soubor}.html#${kotva}" target="_blank" rel="noopener">Stránka ${s.id}: ${cast}, záložka ${k.nazev}</a> <span class="small">Ukáže řešení, otevírej až po nakreslení.</span></p>
+${KLAVESY}`}
+function napoveda(){const {k}=karta(),st=stKarty(),m=k.tahy.length;
+ $('#napoveda').innerHTML=st.nap?`<ol aria-live="polite">${k.tahy.slice(0,st.nap).map(t=>`<li>${t[1]}</li>`).join('')}</ol><div class="ctl">${st.nap<m?b('nap',`Další věta nápovědy (${st.nap} z ${m})`):`<span class="small">To jsou všechny věty (${m}).</span>`}${b('napskryt','Skrýt nápovědu')}</div>`
+  :`<div class="ctl">${b('nap','Nápověda: první tah slovy')}<span class="small">Věty bez obrázku, po jedné.</span></div>`}
+function porovnani(){const {k}=karta(),st=stKarty(),j=stav(K.keys[K.i]),e=$('#porovnani');
+ if(!st.videl){e.innerHTML='';return}
+ e.innerHTML=`<h2 tabindex="-1">Porovnej se svým papírem</h2><p>Zaškrtni, co na tvém papíře bylo. Co chybí, dokresli.</p>
+${k.tahy.map((t,i)=>`<label class="bod ${st.ma.has(i)?'ma':''}"><input type="checkbox" data-i="${i}" ${st.ma.has(i)?'checked':''}><span>${t[1]}</span></label>`).join('')}
+<p id="shoda" role="status">${shoda()}</p>
+<div class="hodnot" role="group" aria-label="Jak to šlo">${R.map((r,i)=>b('hod',`<kbd>${i+1}</kbd>${r}`,`data-j="${i}" style="--c:${BARVA[i]}" class="${j===i?'on':''}" aria-pressed="${j===i}"`)).join('')}</div>
+<p class="small">Klepnutím hodnocení zapíšeš a jdeš na další kresbu.</p>`}
+const shoda=()=>`Na tvém papíře: <b>${stKarty().ma.size} z ${karta().k.tahy.length}</b>.`;
+// překreslí jen části, které se mění s tahem
+function tahy(){const {s,k}=karta(),st=stKarty(),n=st.n,m=k.tahy.length;
+ $('#pocet').textContent=`Tah ${n} z ${m}`;
+ $('[data-a=zpet]').disabled=!n;$('[data-a=cela]').disabled=n>=m;
+ const t=$('[data-a=tah]');t.disabled=n>=m;t.textContent=n?'Další tah →':'Ukázat první tah →';t.classList.toggle('hl',n<m);
+ $('#veta').innerHTML=n?k.tahy[n-1][1]:'';
+ $('#platno').innerHTML=n?obraz(s,k,n,`Kresba ${k.nazev}, tah ${n} z ${m}`):'<p class="prazdno">Kresba je schovaná. Nejdřív ji nakresli na papír.</p>';
+ if(n===m&&!st.videl){st.videl=true;porovnani()}}
+
+function zaver(){const h=Object.entries(konec.vysl),n=j=>h.filter(x=>x[1]===j).length,bez=konec.keys.length-h.length;
+ const slabe=h.filter(x=>x[1]>0).sort((a,c)=>c[1]-a[1]);
+ return `<h1 tabindex="-1">Konec kola</h1>
+<p class="lead">Ohodnoceno: ${kreseb(h.length)}.${bez?` Bez hodnocení: ${kreseb(bez)}.`:''}</p>${bezUlozeni()}
+${dlazdice([[n(2),'Nevím',BARVA[2]],[n(1),'Váhám',BARVA[1]],[n(0),'Umím',BARVA[0]],[bez,'bez hodnocení','var(--line)']])}
+<div class="ctl">${slabe.length?b('slabe',`Překreslit slabé z tohoto kola (${kreseb(slabe.length)})`,'class="hl"'):''}${b('prehled','Zpět na přehled',slabe.length?'':'class="hl"')}${b('vrat','← Vrátit se do kola')}</div>
+${slabe.length?`<h2>Na tohle se ještě podívej</h2><div class="mriz">${slabe.map(([key,j])=>{const x=podle[key];return `<button type="button" class="polozka" data-a="otevri" data-k="${key}" style="--stav:${BARVA[j]}"><b>${x.s.id} · ${x.k.nazev}</b><span class="co">${ZADANI[key]||''}</span><span class="zn">${R[j]}</span></button>`}).join('')}</div>`:''}`}
+
+// ---- vykreslení ----
+function kresli(nova){
+ const a=document.activeElement;
+ const f=!nova&&a&&app.contains(a)?a.name=='filtr'?'[name=filtr]:checked':a.id?'#'+a.id:a.dataset.a?`[data-a="${a.dataset.a}"]`+(a.dataset.k?`[data-k="${CSS.escape(a.dataset.k)}"]`:''):'':'';
+ app.innerHTML=K?kostraKarty():konec?zaver():prehled();
+ if(K){napoveda();porovnani();tahy()}
+ if(nova){scrollTo(0,0);const h=K?$('#app h2[tabindex]'):$('#app h1');h.focus({preventScroll:true})}
+ else if(f){const e=$(f);e&&e.focus({preventScroll:true})}
+}
+// po odkrytí tahu posune kresbu do okna, pokud není celá vidět
+function ukazVzor(){const e=$('#vzor'),r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:r.height>innerHeight?'start':'nearest'})}
+
+// ---- akce ----
+function na(i){if(i>=K.keys.length){konec=K;K=null}else K.i=Math.max(0,i);kresli(true)}
+function krok(d){const st=stKarty(),m=karta().k.tahy.length,n=Math.max(0,Math.min(m,st.n+d));if(n===st.n)return;st.n=n;tahy();if(d>0)ukazVzor()}
+function ohodnot(j){const key=K.keys[K.i];zapis(key,j);K.vysl[key]=j;na(K.i+1)}
+function start(keys,i){zacni(keys,i);kresli(true)}
+const AKCE={
+ start(){const l=vyber(filtr).map(x=>x.key);start(michat?zamichej(l):l)},
+ // z přehledu: kresby téže otázky, začíná se na té vybrané
+ otevri(d){const s=podle[d.k].s,l=VSE.filter(x=>x.s===s).map(x=>x.key);start(l,l.indexOf(d.k))},
+ nahledy(){nahledy=!nahledy;kresli()},
+ konec(){if(Object.keys(K.vysl).length){konec=K;K=null}else K=null;kresli(true)},
+ vrat(){K=konec;konec=null;kresli(true)},
+ slabe(){const v=konec.vysl;start(Object.keys(v).filter(k=>v[k]>0).sort((a,c)=>v[c]-v[a]))},
+ prehled(){konec=null;kresli(true)},
+ zpet(){krok(-1)},tah(){krok(1)},cela(){krok(99)},
+ nap(){stKarty().nap++;napoveda()},napskryt(){stKarty().nap=0;napoveda()},
+ predchozi(){na(K.i-1)},dalsi(){na(K.i+1)},
+ hod(d){ohodnot(+d.j)}};
+app.onclick=e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a;
+ // po klepnutí myší nebo prstem pustí tlačítko, aby mezerník dál odkrýval tahy
+ if(e.detail&&K)t.blur();
+ AKCE[a](t.dataset);
+ // klávesnicové ovládání: když se stisknuté tlačítko vypne nebo nahradí, focus nezmizí
+ if(!e.detail&&K&&(document.activeElement===document.body||document.activeElement.disabled)){const n=$(a.startsWith('nap')?'[data-a=nap],[data-a=napskryt]':'[data-a=tah]:not(:disabled),[data-a=zpet]:not(:disabled)');n&&n.focus({preventScroll:true})}};
+app.onchange=e=>{const t=e.target;
+ if(t.name=='filtr'){filtr=t.value;kresli()}
+ else if(t.id=='sel'){jedna=t.value;filtr='jedna';kresli()}
+ else if(t.id=='mich')michat=t.checked;
+ else if(K&&t.dataset.i!==undefined){const st=stKarty();t.checked?st.ma.add(+t.dataset.i):st.ma.delete(+t.dataset.i);
+  t.closest('.bod').classList.toggle('ma',t.checked);$('#shoda').innerHTML=shoda()}};
+addEventListener('keydown',e=>{
+ if(!K||e.ctrlKey||e.metaKey||e.altKey)return;
+ const st=stKarty(),p=e.key.toLowerCase();
+ // e.code kvůli české klávesnici, kde horní řada píše +ěš
+ const j=[0,1,2].find(j=>e.key==String(j+1)||e.code=='Digit'+(j+1)||e.code=='Numpad'+(j+1));
+ if(e.key==' '){if(e.target.closest('button,a,input,summary'))return; // tam dělá mezerník to, co vždycky
+  e.preventDefault();if(!e.repeat)krok(1)}
+ else if(e.key=='ArrowRight'){e.preventDefault();if(!e.repeat)krok(1)}
+ else if(e.key=='ArrowLeft'){e.preventDefault();if(!e.repeat)krok(-1)}
+ else if(e.repeat)return;
+ else if(j!==undefined){if(st.videl){e.preventDefault();ohodnot(j)}}
+ else if(p=='c')krok(99);
+ else if(p=='h'){if(st.nap<karta().k.tahy.length){st.nap++;napoveda()}}
+ else if(p=='n')na(K.i+1);
+ else if(p=='p'&&K.i)na(K.i-1)});
+// hodnocení se mohlo změnit na jiné kartě prohlížeče
+const obnov=()=>{if(!K&&!konec)kresli()};
+addEventListener('storage',obnov);addEventListener('pageshow',e=>{if(e.persisted)obnov()});
+kresli();
+</script></body></html>

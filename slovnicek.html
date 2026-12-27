@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slovníček · MLR</title>
+<link rel="stylesheet" href="pomucky.css">
+<style>
+.lista{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;margin:6px 0;border-bottom:1px solid var(--line);gap:8px 12px}
+#hledat{flex:1 1 240px;min-width:0}#otazka{flex:0 1 300px;min-width:0;max-width:100%}
+#pocet{margin:6px 0 0}
+.pismeno{margin:22px 0 4px;font-size:18px;color:var(--ink2);border-bottom:2px solid var(--line)}
+.p{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+.hlava{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.hlava b{font-size:18px}.en{color:var(--ink2);font-size:15px}
+.zk{font-size:13.5px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--soft)}
+.p p{margin:4px 0;max-width:none}
+.pata{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.pata a{display:inline-flex;align-items:center;min-height:40px;color:var(--var)}
+.st{display:inline-block;font-size:13px;font-weight:700;border-left:4px solid var(--c);background:var(--soft);border-radius:4px;padding:0 7px;margin-right:5px}.L{--c:var(--focus)}
+.odkryt{width:100%;text-align:left;font-size:18px;font-weight:600;background:none;border:0;padding:4px 0}
+.odkryt[aria-expanded=true]{color:var(--ink2);font-size:15px}
+.dvojice{table-layout:fixed;min-width:640px}.dvojice th:nth-child(odd),.dvojice td:nth-child(odd){width:19%}
+.dvojice td:nth-child(3){border-left:2px solid var(--line);padding-left:12px}.dvojice th:nth-child(3){border-left:2px solid var(--line);padding-left:12px}
+.dvojice td a{font-weight:700;color:inherit;text-decoration-color:var(--var);text-underline-offset:3px;display:inline-block;padding:4px 0}
+a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+</style></head><body><main>
+<nav class="zpet"><a href="index.html">← Všechny otázky</a><a href="pravdepodobnost.html">Pravděpodobnost od nuly</a></nav>
+<h1>Slovníček</h1>
+<p class="lead">Najdi pojem, nebo zapni zkoušení: řekni větu nahlas a teprve potom klepni.</p>
+<p class="toc">Obsah: <a href="#neplest">Neplést si</a> · <a href="#pojmy">Všechny pojmy</a></p>
+
+<h2 id="neplest">Neplést si</h2>
+<div class="scroll"><table class="dvojice" id="dvojice"><thead><tr><th>Tohle</th><th>je</th><th>a tohle</th><th>je</th></tr></thead><tbody></tbody></table></div>
+
+<h2 id="pojmy">Všechny pojmy</h2>
+<div class="ctl lista">
+<input type="search" id="hledat" placeholder="Hledej: česky, anglicky, zkratka" aria-label="Hledat pojem" autocomplete="off">
+<select id="otazka" aria-label="Filtr podle otázky"></select>
+<button id="zkouseni" aria-pressed="false">Zkoušení: vypnuto</button>
+<button id="zamichat" hidden>Zamíchat</button>
+<button id="zakryt" hidden>Zakrýt vše</button>
+</div>
+<p class="meta" id="pocet" aria-live="polite"></p>
+<div id="seznam"></div>
+<noscript><p>Slovníček potřebuje zapnutý JavaScript.</p></noscript>
+
+<p class="small" style="margin-top:40px">Štítek říká, do které zkouškové otázky pojem patří; L1 je dodatek první přednášky o pravděpodobnosti. Věty jsou zjednodušené, přesnější vysvětlení najdeš pod odkazem.</p>
+</main>
+<script src="data/slovnicek.js"></script>
+<script>
+(function(){
+var SOUBOR={A1:'A01-zaklady-vzdalenosti-knn-kmeans',A2:'A02-optimalizace',A3:'A03-metriky-roc-nevyvazene-tridy',A4:'A04-validace-predzpracovani',A5:'A05-hyperparametry-leakage-dimenzionalita',A6:'A06-vyber-priznaku',A7:'A07-redukce-priznaku',A8:'A08-linearni-regrese',A9:'A09-polynomialni-kernelova-regrese',A10:'A10-linearni-klasifikace',A11:'A11-svm',A12:'A12-vibecoding',B1:'B01-bias-variance',B2:'B02-bagging-boosting',B3:'B03-stromy-random-forest',B4:'B04-neuronove-site',B5:'B05-optimalizatory-autograd',B6:'B06-regularizace-siti',B7:'B07-konvolucni-site',B8:'B08-skip-bottleneck-autoencoder',B9:'B09-dilatace-up-sampling',B10:'B10-architektury-podle-ulohy',B11:'B11-transformery',B12:'B12-tokenizace-embeddingy-llm',B13:'B13-difuzni-modely-flow-matching'};
+var NAZEV={A1:'Základy ML, vzdálenosti, k-NN, k-means',A2:'Optimalizace',A3:'Metriky, ROC/AUC, nevyvážené třídy',A4:'Validace a předzpracování',A5:'Hyperparametry, únik dat, dimenzionalita',A6:'Výběr příznaků',A7:'Redukce příznaků',A8:'Lineární regrese',A9:'Polynomiální a kernelová regrese',A10:'Lineární klasifikace',A11:'Support vector machines',A12:'Vibecoding',B1:'Bias–variance tradeoff',B2:'Bagging a boosting',B3:'Stromy a random forest',B4:'Neuronové sítě',B5:'Optimalizátory, autograd',B6:'Regularizace sítí',B7:'Konvoluční sítě',B8:'Skip connections, bottleneck, autoencoder',B9:'Dilatovaná konvoluce a up-sampling',B10:'Architektury podle úlohy',B11:'Transformery, self-attention, ViT',B12:'Tokenizace, embeddingy, LLM',B13:'Difuzní modely a flow matching',L1:'Pravděpodobnost'};
+function el(t,c,text){var e=document.createElement(t);if(c)e.className=c;if(text!==undefined)e.textContent=text;return e}
+function odkaz(k){var a=k.split('#');return (a[0]==='L1'?'pravdepodobnost.html':'uceni/'+SOUBOR[a[0]]+'.html')+'#'+a[1]}
+function norm(s){return s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/×/g,'x').toLowerCase()}
+function hole(s){return norm(s).replace(/[^\p{L}\p{N}]/gu,'')}
+// začátky od každého slova bez mezer a pomlček, aby „knn“ našlo „k-NN“, ale nic nevzniklo z prostředku slov
+function zacatky(s){var t=norm(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);return t.map(function(x,i){return t.slice(i).join('')})}
+function pismeno(s){var t=s.toLowerCase();if(t.indexOf('ch')===0)return 'CH';var z=t.charAt(0);return ('čřšž'.indexOf(z)>=0?z:norm(z)).toUpperCase()}
+
+var P=SLOVNICEK.map(function(r){
+  var hl=r[1]+' '+r[2];
+  return {cz:r[0],en:r[1],zk:r[2],veta:r[3],kam:r[4],tagy:[r[4].split('#')[0]].concat(r[5]||[]),
+    n:norm(r[0]+' | '+hl),h:[].concat(zacatky(r[0]),zacatky(r[1]),zacatky(r[2])),los:0,otevreno:false};
+}).sort(function(a,b){return a.cz.localeCompare(b.cz,'cs')});
+
+var tb=document.querySelector('#dvojice tbody');
+NEPLEST.forEach(function(r){
+  var tr=el('tr');
+  [[r[0],r[4],r[1]],[r[2],r[5],r[3]]].forEach(function(x){
+    var td=el('td'),a=el('a','',x[0]);a.href=odkaz(x[1]);td.appendChild(a);tr.appendChild(td);tr.appendChild(el('td','',x[2]));
+  });
+  tb.appendChild(tr);
+});
+
+var sel=document.getElementById('otazka');
+function volba(g,v,t){var o=el('option','',t);o.value=v;g.appendChild(o)}
+volba(sel,'','Všechny otázky');
+[['Oblast A','A'],['Oblast B','B'],['Mimo otázky','L']].forEach(function(s){
+  var g=el('optgroup');g.label=s[0];
+  Object.keys(NAZEV).forEach(function(k){if(k.charAt(0)===s[1])volba(g,k,k+' · '+NAZEV[k])});
+  sel.appendChild(g);
+});
+
+var vstup=document.getElementById('hledat'),seznam=document.getElementById('seznam'),pocet=document.getElementById('pocet'),
+    bz=document.getElementById('zkouseni'),bm=document.getElementById('zamichat'),bk=document.getElementById('zakryt');
+var zkousim=false,zamichano=false;
+
+function telo(p){
+  var d=el('div');
+  if(zkousim){
+    var h=el('div','hlava');h.appendChild(el('span','en',p.en));if(p.zk)h.appendChild(el('span','zk',p.zk));d.appendChild(h);
+  }
+  d.appendChild(el('p','',p.veta));
+  var f=el('div','pata'),t=el('span');
+  p.tagy.forEach(function(k){var s=el('span','st '+k.charAt(0),k);s.title=NAZEV[k];t.appendChild(s)});
+  var a=el('a','','Vysvětlení v '+p.tagy[0]+' →');a.href=odkaz(p.kam);
+  f.appendChild(t);f.appendChild(a);d.appendChild(f);
+  return d;
+}
+function karta(p){
+  var c=el('div','p');
+  if(zkousim){
+    var b=el('button','odkryt',p.cz);b.type='button';c.appendChild(b);
+    var obsah=null;
+    var nastav=function(){
+      b.setAttribute('aria-expanded',p.otevreno);
+      if(p.otevreno&&!obsah){obsah=telo(p);c.appendChild(obsah)}
+      if(!p.otevreno&&obsah){obsah.remove();obsah=null}
+    };
+    b.onclick=function(){p.otevreno=!p.otevreno;nastav()};
+    nastav();
+  }else{
+    var h=el('div','hlava');h.appendChild(el('b','',p.cz));h.appendChild(el('span','en',p.en));if(p.zk)h.appendChild(el('span','zk',p.zk));
+    c.appendChild(h);c.appendChild(telo(p));
+  }
+  return c;
+}
+function kresli(){
+  var q=norm(vstup.value.trim()),qh=hole(vstup.value),f=sel.value;
+  var v=P.filter(function(p){
+    if(f&&p.tagy.indexOf(f)<0)return false;
+    return !q||p.n.indexOf(q)>=0||(qh!==''&&p.h.some(function(x){return x.indexOf(qh)===0}));
+  });
+  if(zkousim&&zamichano)v.sort(function(a,b){return a.los-b.los});
+  seznam.textContent='';
+  var posledni='';
+  v.forEach(function(p){
+    if(!(zkousim&&zamichano)){
+      var z=pismeno(p.cz);
+      if(z!==posledni){seznam.appendChild(el('h3','pismeno',z));posledni=z}
+    }
+    seznam.appendChild(karta(p));
+  });
+  pocet.textContent=v.length?'Zobrazeno '+v.length+' z '+P.length+'.':'Nic nenalezeno. Zkus kratší slovo, nebo zruš filtr otázky.';
+}
+vstup.addEventListener('input',kresli);
+sel.addEventListener('change',kresli);
+bz.onclick=function(){
+  zkousim=!zkousim;zamichano=false;P.forEach(function(p){p.otevreno=false});
+  bz.textContent='Zkoušení: '+(zkousim?'zapnuto':'vypnuto');bz.classList.toggle('on',zkousim);bz.setAttribute('aria-pressed',zkousim);
+  bm.hidden=bk.hidden=!zkousim;kresli();
+};
+bm.onclick=function(){zamichano=true;P.forEach(function(p){p.los=Math.random();p.otevreno=false});kresli()};
+bk.onclick=function(){P.forEach(function(p){p.otevreno=false});kresli()};
+kresli();
+})();
+</script>
+</body></html>

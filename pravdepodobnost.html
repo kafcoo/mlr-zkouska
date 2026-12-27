@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pravděpodobnost od nuly · MLR</title>
+<link rel="stylesheet" href="pomucky.css">
+<style>
+p.slo{margin:2px 0 10px}.slo a:hover{background:var(--soft)}
+.def{border-left:5px solid var(--var);background:var(--card);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0;max-width:none}
+.vz{font-size:20px;margin:4px 0 8px;overflow-x:auto;overflow-y:hidden;padding:4px 0}.vz math{font-size:1.05em}
+.kus{display:grid;grid-template-columns:110px 1fr;gap:4px 14px;margin:6px 0 0}.kus dt{color:var(--ink2);font-size:15px}.kus dd{margin:0}
+@media(max-width:560px){.kus{grid-template-columns:1fr}}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:700px){.duo{grid-template-columns:1fr}}
+.duo .card{margin:0}
+.ctl label{min-height:40px}.ctl label b{min-width:3.6em;font-variant-numeric:tabular-nums}
+input[type=range]{height:40px}
+.tab22{max-width:520px}.tab22 td,.tab22 th{text-align:center}.tab22 td{font-variant-numeric:tabular-nums;font-size:19px}
+.tab22 td.hi{background:color-mix(in srgb,var(--focus) 34%,transparent);font-weight:700}.tab22 td.lo{background:color-mix(in srgb,var(--focus) 13%,transparent)}
+.step{display:inline-flex;align-items:center;gap:6px}.step button{min-width:40px;padding:4px 8px}.step output{display:inline-block;min-width:2.4em}
+.odpoved{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+details.navic{border:1px dashed var(--line);border-radius:10px;padding:8px 14px;margin:10px 0}
+a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+</style></head><body><main>
+<nav class="zpet"><a href="index.html">← Všechny otázky</a><a href="slovnicek.html">Slovníček</a></nav>
+<p class="meta">MLR · přednáška 1, dodatek 1, snímky 58–64</p>
+<h1>Pravděpodobnost od nuly</h1>
+<p class="lead">Projdi části 1–3 popořadě a u každého obrázku si řekni nahlas, co na něm vidíš; potom zkus vzorce a otázky na konci.</p>
+<p>Žádná zkoušková otázka se takhle nejmenuje a v přednášce je to jen dodatek. Bez těchhle pojmů se ale špatně vysvětlují metriky, stromy, ztrátové funkce i neuronové sítě.</p>
+<p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html" target="_blank" rel="noopener">L1 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L1/L1-cs-140bd0123a.html" target="_blank" rel="noopener">L1 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L1/L1-talk-cs-09fb83cd2e.m4a" target="_blank" rel="noopener">L1 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
+<p class="toc">Obsah: <a href="#cast-1">1 Příběh</a> · <a href="#cast-2">2 Pojmy</a> · <a href="#cast-3">3 Ukázky</a> · <a href="#cast-4">4 Vzorce</a> · <a href="#cast-5">5 Kde to potkáš</a> · <a href="#cast-6">6 Otázky</a> · <a href="#cast-7">7 Kde uklouznout</a></p>
+
+<h2 id="cast-1">1 · Příběh: pondělí v ordinaci</h2>
+<p>Sedíš v čekárně praktické lékařky. Ona dopředu neví, kdo přijde, s čím a jakou bude mít teplotu. Přesto se musí rozhodovat: kolik si nechat času, komu udělat test, čemu věřit.</p>
+<p>Má k tomu jedinou pomůcku: <b>sešit, do kterého si čárkuje</b>. Z minulých pondělků v něm má 100 pacientů. U každého si zapsala dvě věci: jestli měl <b>horečku</b> a jestli se nakonec ukázalo, že má <b>chřipku</b>.</p>
+<p>Pravděpodobnost je způsob, jak z takového sešitu mluvit o dalším pacientovi, kterého ještě neviděla.</p>
+<div class="scroll"><table><tr><th>V ordinaci</th><th>V machine learningu</th></tr>
+<tr><td>pacient, který právě otevřel dveře</td><td><b>náhodný pokus</b>, nový vzorek</td></tr>
+<tr><td>jeho teplota, počet lidí v čekárně</td><td><b>náhodná veličina</b></td></tr>
+<tr><td>sešit se 100 minulými pacienty</td><td><b>data</b></td></tr>
+<tr><td>horečka, kašel</td><td><b>příznaky</b> (co model vidí)</td></tr>
+<tr><td>diagnóza</td><td><b>třída</b> (co má model uhodnout)</td></tr>
+<tr><td>odhad doktorky „na 66 % chřipka“</td><td><b>výstup klasifikátoru</b></td></tr>
+<tr><td>jak moc se spletla, když diagnózu zjistí</td><td><b>ztráta</b> (loss)</td></tr></table></div>
+<p class="small">Ordinace i všechna čísla o pacientech jsou vymyšlený příklad. Čísla v tabulce 100 pacientů jsou stejná jako u 100 e-mailů na snímku 60, jen se jmenují jinak: horečka je slovo „free“, chřipka je spam.</p>
+
+<h2 id="cast-2">2 · Pojmy po jednom</h2>
+
+<h3 id="p-pravdepodobnost">2.1 Pravděpodobnost</h3>
+<div class="card"><svg id="g25" viewBox="0 0 800 190" role="img" aria-label="Sto teček jako sto pacientů, dvacet pět vybarvených má horečku"></svg></div>
+<p><b>Co vidím:</b> 100 koleček, každé je jeden pacient ze sešitu. Plných je 25, ti měli horečku.</p>
+<p class="def"><b>Pravděpodobnost</b> je číslo od 0 do 1, které říká, jak moc s nějakou událostí počítat. 0 znamená nikdy, 1 znamená vždy. Z dat ji odhadneš jako podíl: kolikrát to nastalo, děleno kolika pokusy. Tady P(horečka) = 25 / 100 = 0,25.</p>
+<p class="small">P se čte „pravděpodobnost“. P(horečka) čteš „pravděpodobnost, že pacient má horečku“. Pravděpodobnosti všech možností, které se navzájem vylučují, dají dohromady 1: P(horečka) + P(bez horečky) = 0,25 + 0,75.</p>
+
+<h3 id="p-pmf">2.2 Náhodná veličina a PMF: když se hodnoty dají vyjmenovat</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/random-variables-pmf-and-pdf" target="_blank" rel="noopener">L1/59</a></p>
+<p>Doktorka si čárkuje i to, kolik lidí přijde za čtvrt hodiny. Vyjde jí 0, 1, 2 nebo 3. Takové číslo, které dopadne pokaždé jinak, je <b>náhodná veličina</b> a značí se velkým písmenem X.</p>
+<div class="card"><svg id="pmf" viewBox="0 0 800 270" role="img" aria-label="Sloupcový graf: 0 lidí 0,1; 1 člověk 0,4; 2 lidé 0,3; 3 lidé 0,2"></svg></div>
+<p><b>Co vidím:</b> čtyři oddělené sloupce, mezi nimi nic není. Výška sloupce je přímo pravděpodobnost. Když výšky sečtu, vyjde 0,1 + 0,4 + 0,3 + 0,2 = 1.</p>
+<p class="def"><b>PMF</b> (probability mass function, pravděpodobnostní funkce) přiřadí <b>každé jednotlivé hodnotě</b> její pravděpodobnost. Používá se pro <b>diskrétní</b> veličinu, to je taková, jejíž hodnoty jdou vypsat po jedné. Všechny sloupce dohromady dají 1.</p>
+<p>V přednášce je příkladem kostka: šest sloupců, každý 1/6. V ML je PMF <b>výstup klasifikátoru</b>: pravděpodobnost pro každou třídu, dohromady 1.</p>
+
+<h3 id="p-pdf">2.3 PDF (hustota): když hodnot mezi sebou je nekonečně mnoho</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/random-variables-pmf-and-pdf" target="_blank" rel="noopener">L1/59</a></p>
+<p>Teplota může být 36,6 nebo 36,61 nebo 36,6137. Takové veličině se říká <b>spojitá</b>. Sloupec pro každou hodnotu nakreslit nejde. Místo sloupců se kreslí křivka.</p>
+<div class="card"><svg id="pdf" viewBox="0 0 800 290" role="img" aria-label="Křivka hustoty teploty zdravých lidí, vrchol ve výšce 1,33, vybarvená plocha mezi 36,4 a 36,8"></svg></div>
+<p><b>Co vidím:</b> křivka je vysoká tam, kde teploty vycházejí často. Vybarvená plocha mezi 36,4 a 36,8 °C má velikost 0,495: zhruba polovina zdravých pacientů má teplotu v tomhle rozmezí. A vrchol křivky je ve výšce <b>1,33</b>, tedy nad 1.</p>
+<p class="def"><b>PDF</b> (probability density function, hustota pravděpodobnosti) je křivka, u které je <b>pravděpodobností plocha pod ní</b>, ne výška. Celá plocha je přesně 1. Jedna přesná hodnota má pravděpodobnost 0, protože nad jedním bodem žádná plocha není.</p>
+<p><b>Proč může být hustota větší než 1.</b> Výška není pravděpodobnost. Je to „pravděpodobnost na jeden stupeň“. Zdravé teploty se vejdou do zhruba jednoho stupně, a protože plocha musí být 1, křivka musí vyrůst nad 1. Představ si obdélník široký 0,5: aby měl plochu 1, musí být vysoký 2.</p>
+<details class="ask"><summary>Zkus si: jaká je pravděpodobnost, že pacient má teplotu přesně 36,600000… °C?</summary><p>Nula. Plocha nad jediným bodem má šířku 0. Ptát se má smysl jen na rozmezí, třeba 36,55 až 36,65.</p></details>
+
+<h3 id="p-sdruzena">2.4 Sdružená, marginální a podmíněná</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/joint-marginal-and-conditional-probability" target="_blank" rel="noopener">L1/60</a></p>
+<p>Teď obě věci najednou. Sto pacientů roztřídím do čtyř přihrádek.</p>
+<div class="card"><svg id="quad" viewBox="0 0 800 330" role="img" aria-label="Čtyři přihrádky: chřipka a horečka 20, chřipka bez horečky 10, horečka bez chřipky 5, ani jedno 65"></svg></div>
+<p><b>Co vidím:</b> řádky říkají chřipka ano nebo ne, sloupce horečka ano nebo ne. Kolečko je oranžové, když má pacient chřipku, a plné, když má horečku.</p>
+<div class="scroll"><table class="tab22"><tr><th></th><th>horečka</th><th>bez horečky</th><th>celkem</th></tr>
+<tr><th>chřipka</th><td>20</td><td>10</td><td><b>30</b></td></tr>
+<tr><th>bez chřipky</th><td>5</td><td>65</td><td><b>70</b></td></tr>
+<tr><th>celkem</th><td><b>25</b></td><td><b>75</b></td><td>100</td></tr></table></div>
+<p class="def"><b>Sdružená</b> pravděpodobnost = obě věci najednou, jedna přihrádka děleno všemi: P(chřipka, horečka) = 20/100 = 0,20. Čárka se čte „a zároveň“.</p>
+<p class="def"><b>Marginální</b> pravděpodobnost = jen jedna věc, druhá mě nezajímá, takže sečtu celý řádek nebo sloupec: P(chřipka) = (20 + 10)/100 = 0,30. Jmenuje se podle toho, že součty se píšou na okraj (margin) tabulky.</p>
+<p class="def"><b>Podmíněná</b> pravděpodobnost = už něco vím, a proto se dívám jen na tu část lidí: P(chřipka | horečka) = 20/25 = 0,80. Svislá čára se čte „když vím, že“.</p>
+<p><b>Pořadí se nesmí prohodit.</b> P(horečka | chřipka) = 20/30 = 0,67. Čitatel je stejných 20 lidí, ale dělím jinou skupinou.</p>
+<p class="def"><b>Nezávislost:</b> dvě věci jsou nezávislé, když jedna o druhé nic neřekne. Pak platí P(A, B) = P(A) · P(B). U nás by muselo být 0,30 · 0,25 = 0,075 pacientů s obojím, ale je jich 0,20. Horečka a chřipka tedy <b>nezávislé nejsou</b>.</p>
+<details class="ask"><summary>Zkus si: přijde pacient bez horečky. Jaká je pravděpodobnost chřipky?</summary><p>Dívám se jen do sloupce „bez horečky“: 10 ze 75, tedy 0,13. Bez téhle informace to bylo 0,30, s horečkou 0,80.</p></details>
+
+<h3 id="p-bayes">2.5 Bayesovo pravidlo: otočení podmínky</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/bayes-rule" target="_blank" rel="noopener">L1/61</a></p>
+<p>Výrobce testu umí změřit, jak často test vyjde pozitivně u nemocných. Doktorka ale potřebuje opak: test vyšel pozitivně, je pacient nemocný? Příklad ze Slides: nemoc má 1 člověk z 1000. Test zachytí 99 % nemocných a u 99 % zdravých vyjde správně negativně.</p>
+<div class="card"><svg id="tree" viewBox="0 0 800 300" role="img" aria-label="Strom: ze 100 000 lidí je 100 nemocných a 99 900 zdravých, pozitivní test má 99 nemocných a 999 zdravých"></svg></div>
+<p><b>Co vidím:</b> vezmu 100 000 lidí a jen je počítám. Pozitivní test má 99 nemocných, ale taky 999 zdravých. Zdravých je totiž tak moc, že i 1 % omylů z nich udělá velkou skupinu.</p>
+<p class="def"><b>Bayesovo pravidlo</b> spočítá z P(pozitivní | nemocný) opačnou pravděpodobnost P(nemocný | pozitivní). V lidech: nemocní s pozitivním testem děleno <b>všemi</b> s pozitivním testem, tedy 99 / (99 + 999) = 99/1098 = <b>9 %</b>.</p>
+<p>Takže „test je na 99 % přesný“ a „mám pozitivní test, jsem na 99 % nemocný“ jsou dvě úplně jiné věty. Čtyři slova, která k tomu přednáška chce:</p>
+<div class="scroll"><table><tr><th>Slovo</th><th>Co to je</th><th>U testu</th></tr>
+<tr><td><b>prior</b></td><td>co vím předem, ještě bez testu</td><td>P(nemocný) = 0,001</td></tr>
+<tr><td><b>likelihood</b> (věrohodnost)</td><td>jak dobře by pozorování sedělo, kdyby to byla pravda</td><td>P(+ | nemocný) = 0,99</td></tr>
+<tr><td><b>evidence</b></td><td>jak často to pozorování vidím celkem</td><td>P(+) = 0,01098</td></tr>
+<tr><td><b>posterior</b></td><td>co vím po testu</td><td>P(nemocný | +) = 0,09</td></tr></table></div>
+<details class="ask"><summary>Zkus si (snímek 65): nemoc má 1 člověk ze 100, test je z 90 % citlivý a z 90 % specifický. Co znamená pozitivní výsledek?</summary><p>Na 1000 lidí: 10 nemocných, z nich 9 pozitivních. 990 zdravých, z nich 99 pozitivních. Nemocný je 9 ze 108, tedy <b>8,3 %</b>.</p></details>
+
+<h3 id="p-stredni">2.6 Střední hodnota a rozptyl</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/expectation-variance-and-covariance" target="_blank" rel="noopener">L1/62</a></p>
+<p>Doktorka chce dvě čísla: kolik lidí za čtvrt hodiny přijde „obvykle“ a jak moc se to od obvyklého liší.</p>
+<div class="card"><svg id="mean" viewBox="0 0 800 270" role="img" aria-label="Sloupce PMF jako závaží na houpačce, těžiště je v 1,6"></svg></div>
+<p><b>Co vidím:</b> stejné sloupce jako u PMF, jako závaží na prkně. Trojúhelník je místo, kde by prkno zůstalo v rovnováze: 1,6. Šipky ukazují, o kolik jsou jednotlivé hodnoty vedle.</p>
+<p class="def"><b>Střední hodnota</b> E[X] je těžiště rozdělení: každou hodnotu vynásobím její pravděpodobností a sečtu. 0·0,1 + 1·0,4 + 2·0,3 + 3·0,2 = <b>1,6</b>. Takový počet nikdy nepřijde, je to průměr přes mnoho čtvrthodin.</p>
+<p class="def"><b>Rozptyl</b> (variance) Var(X) je průměrná druhá mocnina vzdálenosti od střední hodnoty. Tady <b>0,84</b>. Odmocnina z něj je <b>směrodatná odchylka</b> σ („sigma“) = 0,92 člověka, už ve stejných jednotkách jako X.</p>
+<p>Když sleduješ dvě veličiny naráz, třeba teplotu a tep, přibude <b>kovariance</b>: kladná, když bývají obě nad průměrem společně, záporná, když jde jedna nahoru a druhá dolů. Po vydělení oběma odchylkami z ní je <b>korelace</b> r, vždy mezi −1 a 1. Příklad je v <a href="#v-kov">části 4</a>.</p>
+<h3>Průměr z více pokusů skáče méně</h3>
+<div class="card"><div class="ctl" id="dbtn" role="group" aria-label="Kolik kostek průměrovat"><span>Průměr z kolika kostek:</span><button data-m="1">1</button><button data-m="4" class="on">4</button><button data-m="16">16</button></div>
+<svg id="dice" viewBox="0 0 800 220" role="img" aria-label="Rozdělení průměru z M kostek"></svg><p class="say" id="dsay" aria-live="polite"></p></div>
+<p class="def">Průměr z M <b>nezávislých</b> pokusů má stejnou střední hodnotu, ale rozptyl <b>σ²/M</b>, tedy M-krát menší. Proto <a href="uceni/B02-bagging-boosting.html#whyvar">bagging</a> průměruje mnoho modelů. A protože jeho modely úplně nezávislé nejsou, klesne rozptyl <a href="uceni/B02-bagging-boosting.html#rho">méně</a>.</p>
+
+<h3 id="p-normalni">2.7 Normální rozdělení</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/the-normal-distribution" target="_blank" rel="noopener">L1/63</a></p>
+<div class="card"><svg id="bell" viewBox="0 0 800 318" role="img" aria-label="Zvonová křivka s pásy jedna, dvě a tři směrodatné odchylky: 68,3, 95,4 a 99,7 procenta"></svg></div>
+<p><b>Co vidím:</b> zvon souměrný kolem středu. Do pásu o šířce jedné odchylky na každou stranu padne 68 % lidí, do dvou 95 %, do tří skoro všichni.</p>
+<p class="def"><b>Normální (Gaussovo) rozdělení</b> je zvonová hustota se dvěma čísly. <b>μ</b> („mí“) je střed: posouvá zvon doleva a doprava. <b>σ</b> („sigma“) je šířka: malá dá úzký vysoký zvon, velká nízký a široký. Zapisuje se 𝒩(μ, σ²).</p>
+<div class="mem"><div style="--c:var(--var)"><b>μ ± 1σ: 68,3 %</b><span>36,3 až 36,9 °C</span></div><div style="--c:var(--focus)"><b>μ ± 2σ: 95,4 %</b><span>36,0 až 37,2 °C</span></div><div style="--c:var(--bias)"><b>μ ± 3σ: 99,7 %</b><span>35,7 až 37,5 °C</span></div></div>
+<p>Podle tohohle modelu je 37,5 °C u zdravého člověka hodně vzácné, je to 3σ nad středem. Počtu odchylek od středu se říká <b>z-score</b>: (37,5 − 36,6) / 0,3 = 3.</p>
+<p>Proč je zvon všude: průměr z mnoha nezávislých drobných vlivů se mu blíží. Je to vidět na kostkách nahoře, pro 16 kostek už vychází skoro přesně zvon.</p>
+<details class="ask"><summary>Zkus si: co se stane s vrcholem zvonu, když σ zmenším na polovinu?</summary><p>Zvon bude dvakrát užší, a protože plocha musí zůstat 1, bude dvakrát vyšší. Pro σ = 0,3 je vrchol 1,33, pro σ = 0,15 je 2,66. Pro σ = 0,1 je to 3,99 (číslo z poznámek přednášky).</p></details>
+
+<h3 id="p-log">2.8 Logaritmus, sigmoida a softmax</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/logarithm-exponential-sigmoid-and-softmax" target="_blank" rel="noopener">L1/58</a></p>
+<p>Tři nástroje, které budeš hned potřebovat.</p>
+<div class="card"><svg id="lns" viewBox="0 0 800 260" role="img" aria-label="Vlevo minus logaritmus pravděpodobnosti, vpravo sigmoida"></svg></div>
+<p><b>Co vidím:</b> vlevo −ln p. Pro p = 1 je to 0, pro p blízko nuly roste do nekonečna. Vpravo sigmoida: libovolné číslo stlačí mezi 0 a 1.</p>
+<p class="def"><b>Logaritmus</b> (ln, přirozený) dělá ze součinu součet: ln(a·b) = ln a + ln b. Je rostoucí, takže co maximalizuje číslo, maximalizuje i jeho logaritmus. <b>Minus</b> logaritmus pravděpodobnosti čti jako „jak velké překvapení“.</p>
+<p class="def"><b>Sigmoida</b> σ(z) = 1 / (1 + e<sup>−z</sup>) udělá z jednoho skóre jednu pravděpodobnost. <b>Softmax</b> udělá z několika skóre několik pravděpodobností, které dají dohromady 1. <span class="small">Pozor, σ je tady jméno funkce, ne směrodatná odchylka.</span></p>
+<p>Doktorka dá třem diagnózám body: chřipka 2,0, nachlazení 1,0, angína 0,1. Softmax z nich udělá <b>0,659, 0,242 a 0,099</b> (čísla ze snímku 58). To je PMF přes tři třídy. Víc v <a href="uceni/B04-neuronove-site.html#ukazka-3">ukázce u neuronových sítí</a>.</p>
+
+<h3 id="p-entropie">2.9 Entropie, cross-entropy a KL divergence</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/entropy-cross-entropy-and-kl-divergence" target="_blank" rel="noopener">L1/64</a></p>
+<p><b>Nejdřív nejistota.</b> Pacient sedí v křesle a doktorka ještě neví, co mu je.</p>
+<div class="card"><svg id="ent" viewBox="0 0 800 220" role="img" aria-label="Tři rozdělení diagnóz: rovnoměrné má entropii 1,58 bitu, skoro jisté 0,57 bitu, jisté 0 bitů"></svg></div>
+<p><b>Co vidím:</b> čím jsou sloupce vyrovnanější, tím hůř se hádá. Když stojí jediný sloupec, není co hádat.</p>
+<p class="def"><b>Entropie</b> H(p) = průměrné překvapení = <b>nejistota</b> rozdělení p. Je 0, když je výsledek jistý, a největší, když jsou všechny možnosti stejně pravděpodobné. S logaritmem o základu 2 se měří v bitech: férová mince 1 bit, mince 0,9/0,1 jen 0,469 bitu.</p>
+<p><b>Teď model.</b> Pravda o pacientech je p. Doktorka ale věří svému odhadu q.</p>
+<div class="card"><svg id="ce" viewBox="0 0 800 250" role="img" aria-label="Skutečné diagnózy p jistě chřipka a odhad q 0,659 0,242 0,099"></svg></div>
+<p><b>Co vidím:</b> modré sloupce jsou pravda (laboratoř potvrdila chřipku, takže 1, 0, 0), oranžové jsou odhad před testem. Jediné, co se trestá, je, kolik odhadu chybí na správném sloupci.</p>
+<p class="def"><b>Cross-entropy</b> (křížová entropie) H(p, q) = průměrné překvapení, když věci chodí podle p, ale já čekám podle q. Je vždy aspoň tak velká jako H(p).</p>
+<p class="def"><b>KL divergence</b> D<sub>KL</sub>(p ‖ q) = H(p, q) − H(p) = o kolik víc překvapení si způsobím tím, že mám špatný model. Nikdy není záporná a je 0 jen když q = p.</p>
+<p><b>Proč je cross-entropy ztráta klasifikace.</b> U trénovacího příkladu správnou třídu znám, takže p má jedničku na ní a jinde nuly. Říká se tomu <b>one-hot</b>. Z celého vzorce pak zbude jediný člen: <b>−ln q<sub>správné</sub></b>. Správná chřipka s q = 0,659 stojí 0,417. Kdyby to byla angína, které model dal jen 0,099, stálo by to 2,317. Sebejistý omyl je velmi drahý, a to model nutí dávat správné třídě co nejvíc.</p>
+
+<h3>Zapamatuj si tohle</h3>
+<div class="mem"><div style="--c:var(--var)"><b>PMF sloupce, PDF plocha</b><span>U hustoty výška není pravděpodobnost.</span></div><div style="--c:var(--bias)"><b>„| “ = dívej se jen sem</b><span>Změní se skupina, kterou dělím.</span></div><div style="--c:var(--noise)"><b>Vzácná nemoc = plané poplachy</b><span>99% test a přesto 9 %.</span></div></div>
+<div class="mem"><div style="--c:var(--var)"><b>μ kde, σ jak široko</b><span>68 · 95 · 99,7</span></div><div style="--c:var(--focus)"><b>Entropie = nejistota</b><span>Nejvyšší, když je to vyrovnané.</span></div><div style="--c:var(--bias)"><b>Loss = −ln q správné</b><span>Sebejistý omyl stojí nejvíc.</span></div></div>
+
+<h2 id="cast-3">3 · Teď si to vyzkoušej</h2>
+<p>Všechny čtyři ukázky opravdu počítají. U každé je napsáno, co zmáčknout a čeho si všimnout.</p>
+
+<h3 id="ukazka-1">Ukázka 1: hustota a plocha</h3>
+<ol><li>Zmáčkni <b>±1σ</b>, <b>±2σ</b>, <b>±3σ</b> a čti plochu.</li><li>Posuň <b>σ na 0,10</b>. Vrchol vyletí k 3,99, ale celá plocha je pořád 1.</li><li>Zmáčkni <b>Změř 500 pacientů</b>. Podíl naměřených ve vybarveném rozmezí vyjde blízko ploše.</li></ol>
+<div class="card">
+ <div class="ctl"><label>střed μ <input type="range" id="mu" min="35.8" max="37.8" step="0.1" value="36.6"><b id="muv"></b></label><label>šířka σ <input type="range" id="sg" min="0.1" max="0.8" step="0.05" value="0.3"><b id="sgv"></b></label></div>
+ <div class="ctl"><label>od <input type="range" id="ia" min="35" max="39" step="0.05" value="36.4"><b id="iav"></b></label><label>do <input type="range" id="ib" min="35" max="39" step="0.05" value="36.8"><b id="ibv"></b></label></div>
+ <div class="ctl" id="ks"><button data-k="1">±1σ</button><button data-k="2">±2σ</button><button data-k="3">±3σ</button><button data-k="0">přesně jeden bod</button><button id="smp">Změř 500 pacientů</button></div>
+ <svg id="d1" viewBox="0 0 800 330" role="img" aria-label="Hustota normálního rozdělení s vybarveným intervalem"></svg>
+ <div class="nums"><div style="--c:var(--var)"><b id="n1a"></b><span>plocha = pravděpodobnost</span></div><div style="--c:var(--bias)"><b id="n1h"></b><span>výška vrcholu (hustota)</span></div><div style="--c:var(--noise)"><b id="n1s"></b><span>podíl z naměřených</span></div><div style="--c:var(--ink)"><b>1</b><span>celá plocha</span></div></div>
+ <p class="say" id="s1" aria-live="polite"></p>
+</div>
+
+<h3 id="ukazka-2">Ukázka 2: jedna tabulka, pět pravděpodobností</h3>
+<ol><li>Mačkej tlačítka pod tabulkou. <b>Tmavě</b> je, co se počítá nahoře ve zlomku, <b>světleji</b> zbytek toho, čím se dělí.</li><li>Porovnej P(chřipka | horečka) a P(horečka | chřipka).</li><li>Zmáčkni <b>Nezávislé počty</b>: podmíněná pravděpodobnost se srovná s marginální.</li></ol>
+<div class="card">
+ <div class="scroll"><table class="tab22"><tr><th></th><th>horečka</th><th>bez horečky</th><th>celkem</th></tr>
+ <tr><th>chřipka</th><td id="c0"></td><td id="c1"></td><td id="r0"></td></tr>
+ <tr><th>bez chřipky</th><td id="c2"></td><td id="c3"></td><td id="r1"></td></tr>
+ <tr><th>celkem</th><td id="k0"></td><td id="k1"></td><td id="all"></td></tr></table></div>
+ <div class="ctl" id="steps"></div>
+ <div class="ctl"><button id="pre1">Počty ze Slides</button><button id="pre2">Nezávislé počty</button></div>
+ <div class="ctl" id="which" role="group" aria-label="Co spočítat"><button data-w="j" class="on">sdružená</button><button data-w="m">marginální</button><button data-w="a">P(chřipka | horečka)</button><button data-w="b">P(horečka | chřipka)</button><button data-w="i">nezávislé?</button></div>
+ <p class="say" id="s2" aria-live="polite"></p>
+</div>
+
+<h3 id="ukazka-3">Ukázka 3: Bayes na lidech</h3>
+<ol><li>Začni na <b>0,1 %</b>: skoro všechny pozitivní výsledky jsou od zdravých.</li><li>Přepni na <b>10 %</b> a <b>50 %</b>. Test je stejný, ale pozitivní výsledek teď znamená něco úplně jiného.</li><li>Vrať 0,1 % a zkus zlepšit <b>specificitu</b> na 99,9 %. Pomůže to mnohem víc než lepší citlivost.</li></ol>
+<div class="card">
+ <div class="ctl" id="prevb" role="group" aria-label="Jak častá je nemoc"><span>Nemocných v populaci:</span><button data-p="0.001">0,1 %</button><button data-p="0.01">1 %</button><button data-p="0.1">10 %</button><button data-p="0.5">50 %</button></div>
+ <div class="ctl"><label>citlivost <input type="range" id="se" min="50" max="100" step="0.1" value="99"><b id="sev"></b></label><label>specificita <input type="range" id="sp" min="50" max="100" step="0.1" value="99"><b id="spv"></b></label></div>
+ <p class="small"><b>Citlivost</b> = kolik procent nemocných test zachytí. <b>Specificita</b> = u kolika procent zdravých vyjde správně negativní.</p>
+ <svg id="d3" viewBox="0 0 800 415" role="img" aria-label="Tisíc teček obarvených podle nemoci a výsledku testu"></svg>
+ <div class="key"><span style="color:var(--bias)">● nemocný, test +</span><span style="color:var(--bias)">○ nemocný, test −</span><span style="color:var(--var)">● zdravý, test +</span><span>· zdravý, test −</span></div>
+ <p>Pravděpodobnost nemoci <b>po pozitivním testu</b>: <span class="odpoved" id="post"></span></p>
+ <p class="say" id="s3" aria-live="polite"></p>
+</div>
+
+<h3 id="ukazka-4">Ukázka 4: kolik stojí špatný odhad</h3>
+<ol><li>Táhni body diagnóz a sleduj oranžové sloupce q. To dělá softmax.</li><li>Nech pravdu <b>chřipka</b> a stáhni jí body dolů: ztráta roste čím dál rychleji.</li><li>Zvol <b>půl na půl</b> a zkus najít body, kdy je KL nejmenší. Nule se přiblížíš, jen když q ≈ p.</li></ol>
+<div class="card">
+ <div class="ctl"><label>chřipka <input type="range" id="z0" min="-4" max="6" step="0.1" value="2"><b id="z0v"></b></label><label>nachlazení <input type="range" id="z1" min="-4" max="6" step="0.1" value="1"><b id="z1v"></b></label><label>angína <input type="range" id="z2" min="-4" max="6" step="0.1" value="0.1"><b id="z2v"></b></label></div>
+ <div class="ctl" id="truth" role="group" aria-label="Jaká je pravda"><span>Pravda p:</span><button data-t="0" class="on">chřipka</button><button data-t="1">nachlazení</button><button data-t="2">angína</button><button data-t="3">půl na půl</button></div>
+ <svg id="d4" viewBox="0 0 800 270" role="img" aria-label="Sloupce pravdy p a odhadu q a křivka ztráty"></svg>
+ <div class="nums"><div style="--c:var(--var)"><b id="h1"></b><span>H(p) nejistota pravdy</span></div><div style="--c:var(--bias)"><b id="h2"></b><span>H(p, q) cross-entropy</span></div><div style="--c:var(--focus)"><b id="h3"></b><span>KL = rozdíl</span></div><div style="--c:var(--noise)"><b id="h4"></b><span>součet q</span></div></div>
+ <p class="say" id="s4" aria-live="polite"></p>
+ <p class="small">Tady se počítá s přirozeným logaritmem, jako v neuronových sítích (jednotka se jmenuje nat). V bitech by všechna tři čísla byla 1,44krát větší.</p>
+</div>
+
+<h2 id="cast-4">4 · Vzorce po kouscích</h2>
+<p>Nic nového, jen zápis toho, co už umíš spočítat z obrázků. Velké Σ znamená „sečti přes všechny možnosti“, ∫ totéž pro spojité hodnoty: plocha pod křivkou.</p>
+
+<div class="card" id="v-pdf"><h3 style="margin-top:0">PMF a PDF</h3>
+<p class="vz"><math display="block"><mrow><munder><mo>∑</mo><mi>x</mi></munder><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo>)</mo><mo>=</mo><mn>1</mn><mspace width="2em"/><mi>P</mi><mo>(</mo><mi>a</mi><mo>≤</mo><mi>X</mi><mo>≤</mo><mi>b</mi><mo>)</mo><mo>=</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo><mspace width="0.2em"/><mi>d</mi><mi>x</mi></mrow></math></p>
+<dl class="kus"><dt>Přečti</dt><dd>„Pravděpodobnosti všech hodnot dají jednu.“ „Pravděpodobnost, že X padne mezi a a b, je plocha pod hustotou od a do b.“</dd><dt>Značky</dt><dd>X je veličina, x konkrétní hodnota, velké P pravděpodobnost, malé p hustota.</dd><dt>Na číslech</dt><dd>0,1 + 0,4 + 0,3 + 0,2 = 1. Zdravá teplota mezi 36,4 a 36,8: plocha 0,495.</dd><dt>Ze Slides</dt><dd>Výška člověka 𝒩(175, 7²): mezi 170 a 180 cm je plocha 0,525.</dd></dl>
+<p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/random-variables-pmf-and-pdf" target="_blank" rel="noopener">L1/59</a></p></div>
+
+<div class="card" id="v-podm"><h3 style="margin-top:0">Podmíněná, součinové pravidlo, nezávislost</h3>
+<p class="vz"><math display="block"><mrow><mi>P</mi><mo>(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo></mrow><mrow><mi>P</mi><mo>(</mo><mi>B</mi><mo>)</mo></mrow></mfrac><mspace width="2em"/><mi>P</mi><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo><mo>=</mo><mi>P</mi><mo>(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo>)</mo><mspace width="0.2em"/><mi>P</mi><mo>(</mo><mi>B</mi><mo>)</mo></mrow></math></p>
+<dl class="kus"><dt>Přečti</dt><dd>„P A za podmínky B je sdružená děleno marginální B.“ Druhý zápis je totéž vynásobené: nejdřív nastane B, a z těch případů ještě A.</dd><dt>Na číslech</dt><dd>0,20 / 0,25 = 0,80. A zpátky 0,80 · 0,25 = 0,20.</dd><dt>Marginální</dt><dd>P(A) = Σ<sub>b</sub> P(A, b): sečti řádek. 0,20 + 0,10 = 0,30.</dd><dt>Nezávislost</dt><dd>P(A, B) = P(A) · P(B), čili P(A | B) = P(A): vědět B nic nepřidá.</dd></dl>
+<p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/joint-marginal-and-conditional-probability" target="_blank" rel="noopener">L1/60</a></p></div>
+
+<div class="card" id="v-bayes"><h3 style="margin-top:0">Bayesovo pravidlo</h3>
+<p class="vz"><math display="block"><mrow><mi>P</mi><mo>(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo>(</mo><mi>B</mi><mo>∣</mo><mi>A</mi><mo>)</mo><mspace width="0.2em"/><mi>P</mi><mo>(</mo><mi>A</mi><mo>)</mo></mrow><mrow><mi>P</mi><mo>(</mo><mi>B</mi><mo>)</mo></mrow></mfrac><mspace width="2em"/><mi>P</mi><mo>(</mo><mi>B</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mi>a</mi></munder><mi>P</mi><mo>(</mo><mi>B</mi><mo>∣</mo><mi>a</mi><mo>)</mo><mspace width="0.2em"/><mi>P</mi><mo>(</mo><mi>a</mi><mo>)</mo></mrow></math></p>
+<dl class="kus"><dt>Přečti</dt><dd>„Posterior je likelihood krát prior lomeno evidence.“</dd><dt>Jmenovatel</dt><dd>Všechny cesty, kterými může B nastat: pozitivní test u nemocných plus u zdravých.</dd><dt>Na číslech</dt><dd>0,99 · 0,001 / (0,99 · 0,001 + 0,01 · 0,999) = 0,00099 / 0,01098 = 0,090. Jsou to lidé ze stromu vydělení 100 000.</dd></dl>
+<details class="navic"><summary>Navíc: odkud se vzorec bere</summary><p>Sdruženou jde rozepsat dvěma způsoby: P(A, B) = P(A | B) P(B) a zároveň P(B | A) P(A). Obě pravé strany se rovnají; vydělím P(B). Kontrola na tabulce: P(chřipka | horečka) = 0,667 · 0,30 / 0,25 = 0,80.</p></details>
+<p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/bayes-rule" target="_blank" rel="noopener">L1/61</a></p></div>
+
+<div class="card" id="v-stredni"><h3 style="margin-top:0">Střední hodnota a rozptyl</h3>
+<p class="vz"><math display="block"><mrow><mi>E</mi><mo>[</mo><mi>X</mi><mo>]</mo><mo>=</mo><munder><mo>∑</mo><mi>x</mi></munder><mi>x</mi><mspace width="0.2em"/><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo>)</mo><mspace width="2em"/><mi mathvariant="normal">Var</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>=</mo><mi>E</mi><mo>[</mo><msup><mrow><mo>(</mo><mi>X</mi><mo>−</mo><mi>E</mi><mo>[</mo><mi>X</mi><mo>]</mo><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></mrow></math></p>
+<dl class="kus"><dt>Přečti</dt><dd>„Střední hodnota: hodnoty vážené pravděpodobností.“ „Rozptyl: střední hodnota druhé mocniny odchylky od střední hodnoty.“</dd><dt>Na číslech</dt><dd>Odchylky od 1,6 jsou −1,6, −0,6, 0,4, 1,4. Umocním a zvážím: 0,1·2,56 + 0,4·0,36 + 0,3·0,16 + 0,2·1,96 = 0,84. σ = √0,84 = 0,92.</dd><dt>Kostka</dt><dd>E = 3,5, Var = 35/12 = 2,92, σ = 1,71.</dd><dt>Pravidla</dt><dd>E[aX + b] = a·E[X] + b a Var(aX + b) = a²·Var(X). Deset minut na člověka a 5 minut navíc: E = 10·1,6 + 5 = 21 minut, rozptyl 100·0,84 = 84. Posun b šířku nemění.</dd><dt>Průměr</dt><dd>M nezávislých kopií: rozptyl σ²/M.</dd></dl>
+<p>Když neznáš pravděpodobnosti a máš jen n naměřených čísel:</p>
+<p class="vz"><math display="block"><mrow><mover><mi>x</mi><mo>¯</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mi>i</mi></msub><mspace width="2em"/><msup><mi>s</mi><mn>2</mn></msup><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><msup><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></math></p>
+<p>x̄ („x s pruhem“) je obyčejný průměr, s² odhad rozptylu. Dělí se n − 1, protože rozptyl se měří kolem průměru spočítaného z týchž dat, ne kolem skutečného středu; dělení n by vycházelo v průměru moc malé. U PCA přednáška píše 1/n, pro velké n je to jedno.</p>
+<p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/expectation-variance-and-covariance" target="_blank" rel="noopener">L1/62</a></p></div>
+
+<div class="card" id="v-kov"><h3 style="margin-top:0">Kovariance a korelace</h3>
+<p class="vz"><math display="block"><mrow><mi mathvariant="normal">cov</mi><mo>(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>)</mo><mo>=</mo><mi>E</mi><mo>[</mo><mo>(</mo><mi>X</mi><mo>−</mo><mi>E</mi><mo>[</mo><mi>X</mi><mo>]</mo><mo>)</mo><mo>(</mo><mi>Y</mi><mo>−</mo><mi>E</mi><mo>[</mo><mi>Y</mi><mo>]</mo><mo>)</mo><mo>]</mo><mspace width="2em"/><mi>r</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">cov</mi><mo>(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>)</mo></mrow><mrow><msub><mi>σ</mi><mi>X</mi></msub><msub><mi>σ</mi><mi>Y</mi></msub></mrow></mfrac></mrow></math></p>
+<p>Tři pacienti, teplota 37, 38, 39 a tep 70, 90, 80:</p>
+<div class="scroll"><table><tr><th>Pacient</th><th class="num">teplota − 38</th><th class="num">tep − 80</th><th class="num">součin</th></tr>
+<tr><td>1</td><td class="num">−1</td><td class="num">−10</td><td class="num">10</td></tr><tr><td>2</td><td class="num">0</td><td class="num">10</td><td class="num">0</td></tr><tr><td>3</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr></table></div>
+<p>Kovariance z dat: (10 + 0 + 0) / (3 − 1) = 5. Odchylky: s teploty = 1, s tepu = 10. Korelace r = 5 / (1 · 10) = <b>0,5</b>: spolu spíš rostou, ale ne úplně. Korelace 0 neznamená nezávislost, jen že tam není <a href="uceni/A06-vyber-priznaku.html#cast-2-2">přímková souvislost</a>.</p>
+<p>Když spočítáš kovarianci pro každou dvojici příznaků, dostaneš <b>kovarianční matici</b>. S ní pracuje <a href="uceni/A07-redukce-priznaku.html#cast-4-3">PCA</a>.</p>
+<p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/expectation-variance-and-covariance" target="_blank" rel="noopener">L1/62</a></p></div>
+
+<div class="card" id="v-gauss"><h3 style="margin-top:0">Normální rozdělení</h3>
+<p class="vz"><math display="block"><mrow><mi>𝒩</mi><mo>(</mo><mi>x</mi><mo>;</mo><mi>μ</mi><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><mn>2</mn><mi>π</mi><msup><mi>σ</mi><mn>2</mn></msup></mrow></msqrt></mfrac><mi>exp</mi><mo>(</mo><mo>−</mo><mfrac><msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo>)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo>)</mo></mrow></math></p>
+<dl class="kus"><dt>Přečti po kusech</dt><dd><b>(x − μ)²</b>: jak daleko jsem od středu, na druhou. <b>/ 2σ²</b>: v poměru k šířce. <b>exp(−…)</b>: e na minus to, takže čím dál, tím menší číslo. <b>Zlomek vpředu</b>: jen zařídí, aby plocha byla 1.</dd><dt>Na číslech</dt><dd>Ve středu je exp(0) = 1, zbude zlomek: 1 / √(2π · 0,09) = 1,33. O jedno σ vedle: 1,33 · e<sup>−0,5</sup> = 0,81.</dd></dl>
+<p><b>Ve více rozměrech</b> (teplota a tep naráz) místo σ² stojí kovarianční matice Σ:</p>
+<p class="vz"><math display="block"><mrow><mi>𝒩</mi><mo>(</mo><mi mathvariant="bold">x</mi><mo>;</mo><mi mathvariant="bold">μ</mi><mo>,</mo><mi mathvariant="normal">Σ</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>exp</mi><mrow><mo>(</mo><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo>(</mo><mi mathvariant="bold">x</mi><mo>−</mo><mi mathvariant="bold">μ</mi><mo>)</mo></mrow><mi mathvariant="normal">⊤</mi></msup><msup><mi mathvariant="normal">Σ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><mi mathvariant="bold">x</mi><mo>−</mo><mi mathvariant="bold">μ</mi><mo>)</mo><mo>)</mo></mrow></mrow><msqrt><mrow><msup><mrow><mo>(</mo><mn>2</mn><mi>π</mi><mo>)</mo></mrow><mi>d</mi></msup><mi>det</mi><mspace width="0.2em"/><mi mathvariant="normal">Σ</mi></mrow></msqrt></mfrac></mrow></math></p>
+<div class="card" style="margin:8px 0"><svg id="ell" viewBox="0 0 800 280" role="img" aria-label="Elipsy stejné hustoty pro matici s řádky 2 1 a 1 2, protažené šikmo nahoru"></svg></div>
+<p><b>Co vidím:</b> místa se stejnou hustotou jsou <b>elipsy</b>. Jejich osy míří ve směru vlastních vektorů matice Σ a poloviční délky na k odchylkách jsou k·√λ (λ je vlastní číslo). Na obrázku je matice ze snímku s řádky (2, 1) a (1, 2): vlastní čísla 3 a 1, takže elipsa je šikmo protažená. d je počet rozměrů, det Σ determinant, číslo udávající, jak velkou plochu rozdělení zabírá. Vlastní vektory vysvětluje <a href="uceni/A07-redukce-priznaku.html#cast-3-2">A7</a>.</p>
+<p><b>Proč z toho vyleze MSE.</b></p>
+<p class="vz"><math display="block"><mrow><mo>−</mo><mi>ln</mi><mspace width="0.2em"/><mi>𝒩</mi><mo>(</mo><mi>y</mi><mo>;</mo><mover><mi>y</mi><mo>^</mo></mover><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>)</mo><mo>=</mo><mfrac><msup><mrow><mo>(</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo>^</mo></mover><mo>)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo>+</mo><mtext>konstanta</mtext></mrow></math></p>
+<p>Řeknu: skutečná hodnota y je předpověď ŷ („y se stříškou“) plus gaussovský šum. Nejpravděpodobnější model je ten, který má nejmenší minus logaritmus. Konstanta na modelu nezávisí, takže zbývá <b>nejmenší součet čtverců chyb</b>, tedy MSE (střední kvadratická chyba, používá ji <a href="uceni/A08-linearni-regrese.html#krok-3">lineární regrese</a>).</p>
+<p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/the-normal-distribution" target="_blank" rel="noopener">L1/63</a></p></div>
+
+<div class="card" id="v-log"><h3 style="margin-top:0">Logaritmus, sigmoida, softmax</h3>
+<p class="vz"><math display="block"><mrow><mi>ln</mi><munder><mo>∏</mo><mi>i</mi></munder><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mi>ln</mi><msub><mi>p</mi><mi>i</mi></msub><mspace width="2em"/><mi mathvariant="normal">softmax</mi><msub><mrow><mo>(</mo><mi mathvariant="bold">z</mi><mo>)</mo></mrow><mi>k</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>k</mi></msub></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow></math></p>
+<dl class="kus"><dt>Součin</dt><dd>Velké ∏ znamená „vynásob všechno“. 0,9 · 0,8 = 0,72 a ln 0,9 + ln 0,8 = ln 0,72 = −0,329.</dd><dt>Proč nutné</dt><dd>0,1 na 400 je v počítači 0 (tak malé číslo neumí uložit), ale 400 · ln 0,1 = −921 je obyčejné číslo.</dd><dt>Softmax</dt><dd>e² = 7,39, e¹ = 2,72, e<sup>0,1</sup> = 1,11, součet 11,21. Chřipka 7,39 / 11,21 = 0,659.</dd><dt>Sigmoida</dt><dd>σ(0) = 0,5. Její derivace (sklon) je σ(1 − σ), nejvýš 0,25; daleko od nuly je skoro nulová.</dd></dl>
+<p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/logarithm-exponential-sigmoid-and-softmax" target="_blank" rel="noopener">L1/58</a></p></div>
+
+<div class="card" id="v-ce"><h3 style="margin-top:0">Entropie, cross-entropy, KL</h3>
+<p class="vz"><math display="block"><mrow><mi>H</mi><mo>(</mo><mi>p</mi><mo>)</mo><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>p</mi><mi>k</mi></msub><mi>log</mi><msub><mi>p</mi><mi>k</mi></msub><mspace width="2em"/><mi>H</mi><mo>(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo>)</mo><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>p</mi><mi>k</mi></msub><mi>log</mi><msub><mi>q</mi><mi>k</mi></msub></mrow></math></p>
+<p class="vz"><math display="block"><mrow><msub><mi>D</mi><mi mathvariant="normal">KL</mi></msub><mo>(</mo><mi>p</mi><mo>‖</mo><mi>q</mi><mo>)</mo><mo>=</mo><mi>H</mi><mo>(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo>)</mo><mo>−</mo><mi>H</mi><mo>(</mo><mi>p</mi><mo>)</mo><mo>≥</mo><mn>0</mn></mrow></math></p>
+<dl class="kus"><dt>Přečti</dt><dd>k běží přes třídy. „Vezmi překvapení −log u každé třídy a zprůměruj ho podle toho, jak často ta třída opravdu nastává.“ U H(p, q) se průměruje podle p, ale překvapení se bere z q.</dd><dt>Na číslech</dt><dd>Pravda p = půl na půl, model q = 0,9 / 0,1, logaritmus o základu 2: H(p) = 1 bit, H(p, q) = −0,5·log₂0,9 − 0,5·log₂0,1 = 1,737, KL = 0,737 bitu.</dd><dt>Nesouměrné</dt><dd>Prohodím-li je: D<sub>KL</sub>(q ‖ p) = 1 − 0,469 = 0,531. Není to tedy vzdálenost v obvyklém smyslu.</dd><dt>Člen s 0</dt><dd>Když je p<sub>k</sub> = 0, člen se počítá jako 0.</dd></dl>
+<details class="navic"><summary>Navíc: cross-entropy z maximální věrohodnosti</summary><p>Chci model, podle kterého je to, co se v datech opravdu stalo, co nejpravděpodobnější. Pravděpodobnost všech správných diagnóz naráz je součin q<sub>správné</sub> přes pacienty (beru je jako nezávislé). Logaritmus udělá ze součinu součet, minus z maximalizace minimalizaci. Vyjde průměr z −ln q<sub>správné</sub>, tedy cross-entropy. Totéž pro dvě třídy je <a href="uceni/A10-linearni-klasifikace.html#krok-4">log loss</a>.</p></details>
+<p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L1.html#/entropy-cross-entropy-and-kl-divergence" target="_blank" rel="noopener">L1/64</a></p></div>
+
+<h2 id="cast-5">5 · Kde to potkáš v otázkách</h2>
+<div class="scroll"><table><tr><th>Pojem</th><th>Kde se používá</th></tr>
+<tr><td>tabulka počtů, podmíněná pravděpodobnost</td><td><a href="uceni/A03-metriky-roc-nevyvazene-tridy.html#s2">A3: matice záměn a metriky</a></td></tr>
+<tr><td>prior, vzácná třída</td><td><a href="uceni/A03-metriky-roc-nevyvazene-tridy.html#s7">A3: nevyvážené třídy</a></td></tr>
+<tr><td>průměr, odchylka, z-score</td><td><a href="uceni/A04-validace-predzpracovani.html#s4">A4: škálování</a> · <a href="uceni/A04-validace-predzpracovani.html#s6">odlehlé hodnoty</a></td></tr>
+<tr><td>korelace, entropie, vzájemná informace</td><td><a href="uceni/A06-vyber-priznaku.html#cast-4">A6: výběr příznaků</a></td></tr>
+<tr><td>rozptyl, kovarianční matice</td><td><a href="uceni/A07-redukce-priznaku.html#cast-4-3">A7: PCA</a></td></tr>
+<tr><td>sigmoida, věrohodnost, log loss</td><td><a href="uceni/A10-linearni-klasifikace.html#krok-3">A10: logistická regrese</a></td></tr>
+<tr><td>střední hodnota, rozptyl modelu</td><td><a href="uceni/B01-bias-variance.html#cast-4">B1: bias–variance</a></td></tr>
+<tr><td>rozptyl průměru σ²/M</td><td><a href="uceni/B02-bagging-boosting.html#whyvar">B2: bagging</a></td></tr>
+<tr><td>entropie jako nečistota</td><td><a href="uceni/B03-stromy-random-forest.html#s3">B3: rozhodovací stromy</a></td></tr>
+<tr><td>softmax a cross-entropy</td><td><a href="uceni/B04-neuronove-site.html#krok-5">B4: ztrátové funkce</a> · <a href="uceni/B10-architektury-podle-ulohy.html#cast-4">B10: architektury</a></td></tr>
+<tr><td>softmax jako váhy</td><td><a href="uceni/B11-transformery.html#cast-4">B11: attention</a></td></tr>
+<tr><td>PMF přes slova, teplota</td><td><a href="uceni/B12-tokenizace-embeddingy-llm.html#ukazka-C">B12: volba dalšího tokenu</a></td></tr>
+<tr><td>gaussovský šum</td><td><a href="uceni/B13-difuzni-modely-flow-matching.html#cast-4">B13: difuzní modely</a></td></tr></table></div>
+
+<h2 id="cast-6">6 · Na co se můžou doptat</h2>
+<p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
+<div id="cards"></div>
+
+<h2 id="cast-7">7 · Kde se dá uklouznout</h2>
+<ul><li><b>Výška hustoty není pravděpodobnost.</b> Pravděpodobnost je plocha.</li>
+<li><b>P(A | B) a P(B | A) jsou různé věci.</b> Na snímku 60 je to 0,80 a 0,67.</li>
+<li><b>U testu se zapomíná na prior.</b> Bez toho, jak častá je nemoc, se posterior spočítat nedá.</li>
+<li><b>σ má tři významy:</b> směrodatná odchylka, sigmoida a jinde v přednáškách i šířka jádra. Řekni vždy, kterou myslíš.</li>
+<li><b>Pravidlo 68–95–99,7 platí pro normální rozdělení.</b> Pro jiný tvar dat obecně neplatí.</li>
+<li><b>„Průměr M modelů má M-krát menší rozptyl“</b> platí jen pro nezávislé modely.</li>
+<li><b>Základ logaritmu mění jen jednotku</b> (bity nebo naty), ne to, který model vyhraje.</li></ul>
+<p class="small">Zdroj: MLR 2026/27, přednáška 1 (Slides), snímky 58–65. Ordinace, teploty zdravých lidí (model 𝒩(36,6, 0,3²), ne lékařský údaj), počty příchozích, příklad s tepem a simulace jsou vlastní, v přednášce nejsou.</p>
+</main>
+<script>
+const $=s=>document.getElementById(s);
+const cz=(v,d=2)=>v.toFixed(d).replace('.',',').replace('-','−');
+const pct=v=>cz(100*v,v>0&&v<.1?1:0)+' %';
+const T=(x,y,t,a='middle',o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${o}>${t}</text>`;
+const L=(x1,y1,x2,y2,c='--line',w=1,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="${w}" ${o}/>`;
+const R=(x,y,w,h,c,o='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="var(${c})" ${o}/>`;
+const dot=(x,y,r,c,full)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${full?`var(${c})`:'none'}" stroke="var(${c})" stroke-width="2"/>`;
+/* normální rozdělení: hustota a distribuční funkce (erf podle Abramowitze a Steguna 7.1.26, chyba pod 2·10⁻⁷) */
+const nd=(x,m,s)=>Math.exp(-((x-m)**2)/(2*s*s))/(s*Math.sqrt(2*Math.PI));
+const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
+const cdf=(x,m,s)=>.5*(1+erf((x-m)/(s*Math.SQRT2)));
+const curve=(f,x0,x1,X,Y,n=200)=>Array.from({length:n+1},(_,i)=>{const x=x0+(x1-x0)*i/n;return(i?'L':'M')+X(x).toFixed(1)+' '+Y(f(x)).toFixed(1)}).join('');
+const area=(f,a,b,X,Y,c,o=.35)=>b>a?`<path d="M${X(a)} ${Y(0)}${curve(f,a,b,X,Y).replace('M','L')}L${X(b)} ${Y(0)}Z" fill="var(${c})" opacity="${o}"/>`:'';
+
+/* ---------- obrázky k pojmům ---------- */
+function pictures(){
+ /* 100 pacientů, 25 s horečkou */
+ let h='';for(let i=0;i<100;i++){const c=i%25,r=Math.floor(i/25),f=c<6||(c==6&&r==0);h+=dot(28+c*31,26+r*34,9,f?'--focus':'--ink2',f)}
+ h+=T(400,180,'plné kolečko = horečka (25 ze 100), prázdné = bez horečky (75)');$('g25').innerHTML=h;
+ /* PMF */
+ const P=[.1,.4,.3,.2],Y=v=>220-v*430;h=L(100,220,700,220,'--ink2',2);
+ P.forEach((p,i)=>{const x=160+i*160;h+=R(x-35,Y(p),70,220-Y(p),'--var')+T(x,Y(p)-8,cz(p,1),'middle','class="b"')+T(x,242,i)});
+ h+=T(400,264,'kolik lidí přijde za čtvrt hodiny (X)','middle','class="t2"');$('pmf').innerHTML=h;
+ /* PDF */
+ const X=x=>60+(x-35.6)*340,Y2=v=>240-v*140,f=x=>nd(x,36.6,.3);h='';
+ for(const v of[0,.5,1,1.5])h+=L(60,Y2(v),740,Y2(v))+T(50,Y2(v)+5,cz(v,1),'end','class="t2"');
+ h+=area(f,36.4,36.8,X,Y2,'--var')+`<path d="${curve(f,35.6,37.6,X,Y2)}" fill="none" stroke="var(--var)" stroke-width="3"/>`;
+ for(const v of[35.6,36,36.4,36.8,37.2,37.6])h+=T(X(v),260,cz(v,1),'middle','class="t2"');
+ h+=T(X(36.6),Y2(.55),'plocha 0,495','middle','class="b"')+T(X(36.6),Y2(1.33)-10,'vrchol 1,33','middle','class="b"')+T(400,284,'teplota zdravého člověka ve °C','middle','class="t2"');$('pdf').innerHTML=h;
+ /* čtyři přihrádky */
+ const box=(x,y,w,n,cols,flu,fev,lab)=>{let s=`<rect x="${x}" y="${y}" width="${w}" height="120" rx="10" fill="none" stroke="var(--line)" stroke-width="2"/>`;for(let i=0;i<n;i++)s+=dot(x+16+(i%cols)*19,y+18+Math.floor(i/cols)*21,6,flu?'--bias':'--ink2',fev);return s+T(x+w-10,y+110,lab,'end','class="b"')};
+ h=T(268,18,'horečka (25)')+T(600,18,'bez horečky (75)')+T(14,92,'chřipka','start')+T(14,112,'(30)','start','class="t2"')+T(14,224,'bez chřipky','start')+T(14,244,'(70)','start','class="t2"');
+ h+=box(150,30,236,20,10,1,1,'20')+box(400,30,386,10,10,1,0,'10')+box(150,164,236,5,10,0,1,'5');
+ h+=`<rect x="400" y="164" width="386" height="160" rx="10" fill="none" stroke="var(--line)" stroke-width="2"/>`;for(let i=0;i<65;i++)h+=dot(416+(i%18)*19,182+Math.floor(i/18)*24,6,'--ink2',0);h+=T(776,314,'65','end','class="b"');$('quad').innerHTML=h;
+ /* strom */
+ const nod=(x,y,w,t,c)=>`<rect x="${x}" y="${y}" width="${w}" height="40" rx="8" fill="var(--card)" stroke="var(${c})" stroke-width="2.5"/>`+T(x+w/2,y+25,t);
+ h=L(180,150,300,70,'--ink2')+L(180,150,300,218,'--ink2')+L(470,70,570,32,'--ink2')+L(470,70,570,98,'--ink2')+L(470,218,570,182,'--ink2')+L(470,218,570,252,'--ink2');
+ h+=nod(10,130,170,'100 000 lidí','--ink2')+nod(300,50,170,'100 nemocných','--bias')+nod(300,198,170,'99 900 zdravých','--var');
+ h+=nod(570,12,170,'99 test +','--focus')+nod(570,78,170,'1 test −','--line')+nod(570,162,170,'999 test +','--focus')+nod(570,232,170,'98 901 test −','--line');
+ h+=T(222,98,'0,1 %','end','class="t2"')+T(222,200,'99,9 %','end','class="t2"')+T(515,38,'99 %','end','class="t2"')+T(515,104,'1 %','end','class="t2"')+T(515,186,'1 %','end','class="t2"')+T(515,254,'99 %','end','class="t2"');
+ h+=T(400,292,'pozitivní test má 99 + 999 lidí; nemocných z nich je jen 99','middle','class="b"');$('tree').innerHTML=h;
+ /* těžiště */
+ const X3=v=>160+v*160,Y3=v=>180-v*330;h=L(100,180,700,180,'--ink2',4);
+ P.forEach((p,i)=>h+=R(X3(i)-28,Y3(p),56,180-Y3(p),'--var','opacity=".75"')+T(X3(i),Y3(p)-8,cz(p,1))+T(X3(i)+(i==2?20:0),202,i));
+ h+=`<path d="M${X3(1.6)} 184l-18 30h36z" fill="var(--bias)"/>`+T(X3(1.6),234,'E[X] = 1,6','middle','class="b"');
+ [-1.6,-.6,.4,1.4].forEach((d,i)=>{h+=`<path d="M${X3(1.6)} ${244+(i%2)*14}H${X3(i)}" stroke="var(--focus)" stroke-width="3"/><circle cx="${X3(i)}" cy="${244+(i%2)*14}" r="4" fill="var(--focus)"/>`+T(i<2?X3(i)-10:X3(i)+10,249+(i%2)*14,(d>0?'+':'')+cz(d,1),i<2?'end':'start','class="t2"')});
+ h+=L(X3(1.6),236,X3(1.6),264,'--focus',2);$('mean').innerHTML=h;
+ /* zvon s pásy */
+ const X4=z=>400+z*100,Y4=v=>230-v*480,g=z=>nd(z,0,1);h='';
+ h+=area(g,-3,3,X4,Y4,'--bias',.25)+area(g,-2,2,X4,Y4,'--focus',.28)+area(g,-1,1,X4,Y4,'--var',.45);
+ h+=`<path d="${curve(g,-3.8,3.8,X4,Y4)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+L(20,230,780,230,'--ink2',2);
+ ['μ−3σ','μ−2σ','μ−σ','μ','μ+σ','μ+2σ','μ+3σ'].forEach((t,i)=>h+=T(X4(i-3),250,t,'middle','class="t2"'));
+ [['68,3 %',1,272],['95,4 %',2,290],['99,7 %',3,308]].forEach(([t,k,y])=>h+=L(X4(-k),y-4,X4(k),y-4,'--ink2',1.5)+R(372,y-12,56,15,'--card')+T(400,y+1,t,'middle','class="b"'));$('bell').innerHTML=h;
+ /* −ln p a sigmoida */
+ const X5=p=>50+p*320,Y5=v=>210-v*40;h=L(50,210,370,210,'--ink2',2)+L(50,210,50,20,'--ink2',2);
+ h+=`<path d="${curve(p=>-Math.log(p),.012,1,X5,Y5)}" fill="none" stroke="var(--bias)" stroke-width="3"/>`;
+ for(const[p,d]of[[Math.exp(.1)/(Math.exp(2)+Math.exp(1)+Math.exp(.1)),8],[Math.exp(2)/(Math.exp(2)+Math.exp(1)+Math.exp(.1)),-10]])h+=dot(X5(p),Y5(-Math.log(p)),4,'--bias',1)+T(X5(p)+8,Y5(-Math.log(p))+d,`p = ${cz(p,3)} → ${cz(-Math.log(p),3)}`,'start');
+ h+=T(210,232,'pravděpodobnost p','middle','class="t2"')+T(44,214,'0','end','class="t2"')+T(370,226,'1','middle','class="t2"')+T(60,20,'−ln p','start','class="b"');
+ const X6=z=>600+z*27,Y6=v=>210-v*170;h+=L(438,210,762,210,'--ink2',2)+L(438,40,762,40,'--line',1,'stroke-dasharray="4 4"')+L(600,210,600,30,'--line');
+ h+=`<path d="${curve(z=>1/(1+Math.exp(-z)),-6,6,X6,Y6)}" fill="none" stroke="var(--var)" stroke-width="3"/>`+dot(600,Y6(.5),4,'--var',1)+T(610,Y6(.5)+16,'σ(0) = 0,5','start');
+ h+=T(432,44,'1','end','class="t2"')+T(432,214,'0','end','class="t2"')+T(600,232,'skóre z','middle','class="t2"')+T(450,26,'sigmoida','start','class="b"');$('lns').innerHTML=h;
+ /* entropie tří rozdělení */
+ const H2=p=>-p.reduce((s,v)=>s+(v>0?v*Math.log2(v):0),0);h='';
+ [[[1/3,1/3,1/3],'netuší'],[[.9,.05,.05],'skoro jistá'],[[1,0,0],'jistá']].forEach(([p,n],i)=>{const x=40+i*260;h+=L(x,150,x+200,150,'--ink2',2);p.forEach((v,j)=>h+=R(x+14+j*62,150-v*115,48,v*115,'--var')+T(x+38+j*62,168,['chř.','nach.','ang.'][j],'middle','class="t2"'));h+=T(x+100,22,n,'middle','class="b"')+T(x+100,196,`H = ${cz(H2(p),2)} bitu`)});$('ent').innerHTML=h;
+ /* p a q */
+ h=L(60,190,740,190,'--ink2',2);const q=[.659,.242,.099];['chřipka','nachlazení','angína'].forEach((n,j)=>{const x=180+j*220;h+=R(x-55,190-(j?0:1)*150,50,(j?0:1)*150,'--var')+R(x+5,190-q[j]*150,50,q[j]*150,'--bias')+T(x-30,190-(j?0:150)-8,j?0:1)+T(x+30,182-q[j]*150,cz(q[j],3))+T(x,212,n)});
+ h+=R(280,228,14,14,'--var')+T(300,240,'pravda p','start')+R(440,228,14,14,'--bias')+T(460,240,'odhad q','start');$('ce').innerHTML=h;
+ /* elipsy */
+ const cx=400,cy=140,u=38;h=L(cx-190,cy,cx+190,cy)+L(cx,10,cx,270);
+ for(const k of[1,2])h+=`<ellipse cx="${cx}" cy="${cy}" rx="${k*Math.sqrt(3)*u}" ry="${k*u}" transform="rotate(-45 ${cx} ${cy})" fill="none" stroke="var(--var)" stroke-width="2"/>`;
+ const c=Math.SQRT1_2,a1=Math.sqrt(3)*u*c,a2=u*c;
+ h+=L(cx,cy,cx+a1,cy-a1,'--bias',4)+dot(cx+a1,cy-a1,4,'--bias',1)+L(cx,cy,cx+a2,cy+a2,'--noise',4)+dot(cx+a2,cy+a2,4,'--noise',1);
+ h+=T(cx+a1+110,cy-a1-22,'√3 ve směru (1, 1)','start')+L(cx+a1+4,cy-a1-2,cx+a1+106,cy-a1-26,'--line')+T(cx+a2+120,cy+a2+30,'√1 ve směru (1, −1)','start')+L(cx+a2+4,cy+a2+2,cx+a2+116,cy+a2+26,'--line');$('ell').innerHTML=h;
+}
+/* ---------- kostky ---------- */
+function dice(M){
+ let d=[1];for(let m=0;m<M;m++){const n=Array(d.length+5).fill(0);d.forEach((v,i)=>{for(let k=0;k<6;k++)n[i+k]+=v/6});d=n}
+ const val=i=>(M+i)/M,mean=d.reduce((s,p,i)=>s+p*val(i),0),sd=Math.sqrt(d.reduce((s,p,i)=>s+p*(val(i)-mean)**2,0));
+ const X=v=>80+(v-1)*128,mx=Math.max(...d),w=Math.min(46,128/M*.7);let h=L(50,180,750,180,'--ink2',2);
+ d.forEach((p,i)=>h+=R(X(val(i))-w/2,180-p/mx*150,w,p/mx*150,'--var'));for(let v=1;v<=6;v++)h+=T(X(v),198,v,'middle','class="t2"');
+ h+=L(X(mean),22,X(mean),180,'--bias',2,'stroke-dasharray="5 4"')+T(400,216,'průměr z hodu '+(M==1?'jednou kostkou':M+' kostkami'),'middle','class="t2"');
+ $('dice').innerHTML=h;document.querySelectorAll('#dbtn button').forEach(b=>b.classList.toggle('on',+b.dataset.m==M));
+ $('dsay').textContent=`Střední hodnota ${cz(mean,1)}. Směrodatná odchylka ${cz(sd,2)}, to je 1,71 / √${M}. Rozptyl ${cz(sd*sd,2)} = 2,92 / ${M}.`}
+$('dbtn').onclick=e=>{if(e.target.dataset.m)dice(+e.target.dataset.m)};
+/* ---------- ukázka 1: hustota ---------- */
+let sam=null;
+function u1(){
+ const m=+$('mu').value,s=+$('sg').value;let a=+$('ia').value,b=+$('ib').value;if(a>b)[a,b]=[b,a];
+ const X=x=>60+(x-35)*180,Y=v=>285-v*62,f=x=>nd(x,m,s),P=cdf(b,m,s)-cdf(a,m,s),peak=nd(m,m,s);
+ let h='';for(const v of[0,1,2,3,4])h+=L(60,Y(v),780,Y(v),v==1?'--ink2':'--line',1,v==1?'stroke-dasharray="6 5"':'')+T(50,Y(v)+5,v,'end','class="t2"');
+ if(sam){const n=Array(40).fill(0);sam.forEach(x=>{const i=Math.floor((x-35)*10);if(i>=0&&i<40)n[i]++});n.forEach((c,i)=>h+=R(X(35+i/10)+1,Y(c/sam.length/.1),16,285-Y(c/sam.length/.1),'--noise','opacity=".45"'))}
+ h+=`<clipPath id="clip-hustota"><rect x="60" y="0" width="720" height="290"/></clipPath><g clip-path="url(#clip-hustota)">`+area(f,Math.max(35,a),Math.min(39,b),X,Y,'--var',.45)+`<path d="${curve(f,35,39,X,Y,400)}" fill="none" stroke="var(--var)" stroke-width="3"/></g>`;
+ h+=L(X(a),285,X(a),24,'--ink2',1.5,'stroke-dasharray="3 4"')+L(X(b),285,X(b),24,'--ink2',1.5,'stroke-dasharray="3 4"');
+ for(let v=35;v<=39;v++)h+=T(X(v),305,v,'middle','class="t2"');h+=T(420,326,'teplota ve °C; čárkovaná vodorovná čára = hustota 1','middle','class="t2"');$('d1').innerHTML=h;
+ $('muv').textContent=cz(m,1);$('sgv').textContent=cz(s,2);$('iav').textContent=cz(+$('ia').value,2);$('ibv').textContent=cz(+$('ib').value,2);
+ $('n1a').textContent=cz(P,3);$('n1h').textContent=cz(peak,2);
+ const frac=sam&&sam.filter(x=>x>=a&&x<=b).length/sam.length;$('n1s').textContent=sam?cz(frac,3):'—';
+ $('s1').textContent=a==b?`Rozmezí od ${cz(a,2)} do ${cz(b,2)} má šířku nula, takže pravděpodobnost je 0, i když je tam hustota ${cz(f(a),2)}.`:
+  `P(${cz(a,2)} ≤ X ≤ ${cz(b,2)}) = ${cz(P,3)}. ${peak>1?'Křivka vede nad hustotou 1, a přesto je to v pořádku: plocha pod celou křivkou zůstává 1.':'Zvon je tak široký, že hustota nikde nepřesáhne 1.'}`}
+for(const id of['mu','sg'])$(id).oninput=()=>{sam=null;u1()};$('ia').oninput=$('ib').oninput=u1;
+$('ks').onclick=e=>{const k=e.target.dataset.k;if(k!=null){const m=+$('mu').value,s=+$('sg').value,q=v=>Math.round(v*20)/20;
+  $('ia').value=q(m-k*s);$('ib').value=q(m+k*s);u1();
+  if(+k){const P=cdf(m+k*s,m,s)-cdf(m-k*s,m,s),a=m-k*s,b=m+k*s;$('n1a').textContent=cz(P,3);$('iav').textContent=cz(a,2);$('ibv').textContent=cz(b,2);$('s1').textContent=`μ ± ${k}σ, tedy ${cz(a,2)} až ${cz(b,2)} °C: plocha ${cz(P,3)}. Vyjde stejně pro jakékoli μ a σ.${sam?' Naměřených uvnitř: '+cz(sam.filter(x=>x>=a&&x<=b).length/sam.length,3)+'.':''}`}}
+ if(e.target.id=='smp'){const m=+$('mu').value,s=+$('sg').value;sam=Array.from({length:500},()=>m+s*Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random()));u1()}};
+/* ---------- ukázka 2: tabulka ---------- */
+let N=[20,10,5,65],W='j';const NM=['chřipka + horečka','chřipka bez horečky','horečka bez chřipky','ani jedno'];
+$('steps').innerHTML=NM.map((n,i)=>`<span class="step">${n}: <button data-i="${i}" data-d="-5" aria-label="ubrat 5, ${n}">−5</button><output id="o${i}"></output><button data-i="${i}" data-d="5" aria-label="přidat 5, ${n}">+5</button></span>`).join('');
+function u2(){
+ const[a,b,c,d]=N,n=a+b+c+d,fl=a+b,fe=a+c;['c0','c1','c2','c3'].forEach((id,i)=>$(id).textContent=N[i]);N.forEach((v,i)=>$('o'+i).textContent=v);
+ $('r0').textContent=fl;$('r1').textContent=c+d;$('k0').textContent=fe;$('k1').textContent=b+d;$('all').textContent=n;
+ const hi={j:['c0'],m:['c0','c1','r0'],a:['c0'],b:['c0'],i:['c0']}[W],lo={j:['c1','c2','c3'],m:['c2','c3'],a:['c2','k0'],b:['c1','r0'],i:['r0','k0']}[W];
+ document.querySelectorAll('.tab22 td[id]').forEach(t=>{t.classList.toggle('hi',hi.includes(t.id));t.classList.toggle('lo',lo.includes(t.id))});
+ const f=(x,y)=>y?cz(x/y,2):'nelze (dělím nulou)';let s;
+ if(!n)s='V sešitu nikdo není.';
+ else if(W=='j')s=`Sdružená P(chřipka, horečka) = ${a} / ${n} = ${f(a,n)}. Jedna přihrádka děleno všemi.`;
+ else if(W=='m')s=`Marginální P(chřipka) = (${a} + ${b}) / ${n} = ${f(fl,n)}. Celý řádek děleno všemi.`;
+ else if(W=='a')s=`P(chřipka | horečka) = ${a} / ${fe} = ${f(a,fe)}. Koukám jen do sloupce s horečkou.`;
+ else if(W=='b')s=`P(horečka | chřipka) = ${a} / ${fl} = ${f(a,fl)}. Koukám jen do řádku s chřipkou.`;
+ else{const j=a/n,p=fl/n*fe/n;s=`P(chřipka, horečka) = ${cz(j,3)}, součin P(chřipka) · P(horečka) = ${cz(fl/n,2)} · ${cz(fe/n,2)} = ${cz(p,3)}. ${Math.abs(j-p)<1e-9?'Rovnají se: nezávislé. Horečka o chřipce nic neříká.':'Nerovnají se: závislé. Vědět o horečce mění odhad chřipky.'}`}
+ $('s2').textContent=s;document.querySelectorAll('#which button').forEach(x=>x.classList.toggle('on',x.dataset.w==W))}
+$('steps').onclick=e=>{const d=e.target.dataset;if(d.d){N[d.i]=Math.max(0,Math.min(95,N[d.i]+ +d.d));u2()}};
+$('which').onclick=e=>{if(e.target.dataset.w){W=e.target.dataset.w;u2()}};
+$('pre1').onclick=()=>{N=[20,10,5,65];u2()};$('pre2').onclick=()=>{N=[10,30,15,45];W='i';u2()};
+/* ---------- ukázka 3: Bayes ---------- */
+let PR=.001;
+const num=v=>Math.round(v).toLocaleString('cs-CZ');
+function u3(){
+ const se=$('se').value/100,sp=$('sp').value/100,tp=PR*se,fp=(1-PR)*(1-sp),pos=tp+fp,post=pos?tp/pos:0;
+ const nsick=Math.round(1000*PR),ntp=Math.round(1000*tp),nfn=nsick-ntp,nfp=Math.round(1000*fp),ntn=1000-nsick-nfp;
+ let h=T(400,16,'1 000 lidí, každá tečka jeden','middle','class="b"');
+ for(let i=0;i<1000;i++){const x=22+(i%50)*15.4,y=34+Math.floor(i/50)*17;
+  if(i<ntp)h+=dot(x,y,5,'--bias',1);else if(i<nsick)h+=dot(x,y,4.5,'--bias',0);else if(i<nsick+nfp)h+=dot(x,y,5,'--var',1);else h+=`<circle cx="${x}" cy="${y}" r="2" fill="var(--ink2)" opacity=".6"/>`}
+ h+=T(400,390,`z 1 000 (zaokrouhleno) · nemocní s +: ${ntp}, nemocní s −: ${nfn}, zdraví s +: ${nfp}, zdraví s −: ${ntn}`,'middle','class="t2"');
+ h+=T(400,410,`na 100 000: pozitivních ${num(1e5*pos)}, z toho nemocných ${num(1e5*tp)}`,'middle','class="b"');$('d3').innerHTML=h;
+ $('sev').textContent=cz(100*se,1)+' %';$('spv').textContent=cz(100*sp,1)+' %';$('post').textContent=pos?cz(100*post,1)+' %':'—';
+ const neg=1-pos,pn=neg?PR*(1-se)/neg:0;
+ $('s3').textContent=`${cz(se,3)} · ${cz(PR,3)} / (${cz(se,3)} · ${cz(PR,3)} + ${cz(1-sp,3)} · ${cz(1-PR,3)}) = ${cz(post,3)}. Po negativním testu je pravděpodobnost nemoci ${cz(100*pn,3)} %. ${post<.499?'Většina pozitivních výsledků je planý poplach.':post<=.501?'Pozitivní výsledek je půl na půl.':'Pozitivní výsledek už většinou znamená nemoc.'}`;
+ document.querySelectorAll('#prevb button').forEach(b=>b.classList.toggle('on',+b.dataset.p==PR))}
+$('prevb').onclick=e=>{if(e.target.dataset.p){PR=+e.target.dataset.p;u3()}};$('se').oninput=$('sp').oninput=u3;
+/* ---------- ukázka 4: cross-entropy ---------- */
+let TR=0;const PS=[[1,0,0],[0,1,0],[0,0,1],[.5,.5,0]],NAZ=['chřipka','nachlazení','angína'];
+function u4(){
+ const z=[0,1,2].map(i=>+$('z'+i).value),e=z.map(Math.exp),sum=e.reduce((a,b)=>a+b),q=e.map(v=>v/sum),p=PS[TR];
+ const H=-p.reduce((s,v)=>s+(v?v*Math.log(v):0),0),CE=-p.reduce((s,v,i)=>s+(v?v*Math.log(q[i]):0),0);
+ let h=L(20,220,430,220,'--ink2',2);NAZ.forEach((n,j)=>{const x=90+j*140;h+=R(x-40,220-p[j]*170,36,p[j]*170,'--var')+R(x+4,220-q[j]*170,36,q[j]*170,'--bias')+T(x-22,212-p[j]*170,cz(p[j],p[j]%1?1:0))+T(x+24,212-q[j]*170,cz(q[j],3))+T(x,240,n)});
+ h+=R(100,252,12,12,'--var')+T(118,263,'pravda p','start')+R(250,252,12,12,'--bias')+T(268,263,'odhad q','start');
+ const X=v=>500+v*270,Y=v=>220-Math.min(v,5)*36;h+=L(500,220,775,220,'--ink2',2)+L(500,220,500,30,'--ink2',2);
+ h+=`<path d="${curve(v=>-Math.log(v),.0068,1,X,Y)}" fill="none" stroke="var(--line)" stroke-width="3"/>`;for(let k=0;k<=5;k++)h+=T(492,Y(k)+5,k,'end','class="t2"');
+ h+=T(512,24,'ztráta −ln q','start','class="b"')+T(640,252,'q správné třídy (0 až 1)','middle','class="t2"');
+ p.forEach((v,j)=>{if(v){const l=-Math.log(q[j]);h+=dot(X(q[j]),Y(l),6,'--bias',1)+T(Math.min(X(q[j])+10,700),Y(l)-8,NAZ[j]+' '+cz(l,3),'start')}});$('d4').innerHTML=h;
+ z.forEach((v,i)=>$('z'+i+'v').textContent=cz(v,1));
+ $('h1').textContent=cz(H,3);$('h2').textContent=cz(CE,3);$('h3').textContent=cz(Math.max(0,CE-H),3);$('h4').textContent=cz(q[0]+q[1]+q[2],3);
+ $('s4').textContent=TR<3?`Pravda je jistá (${NAZ[TR]}), takže H(p) = 0 a cross-entropy je totéž co KL: ztráta = −ln ${cz(q[TR],3)} = ${cz(CE,3)}.`:
+  `Pravda je půl na půl, takže i dokonalý model má ztrátu H(p) = ${cz(H,3)}. Navíc platí ${cz(Math.max(0,CE-H),3)}, to je KL.`;
+ document.querySelectorAll('#truth button').forEach(b=>b.classList.toggle('on',+b.dataset.t==TR))}
+for(const i of[0,1,2])$('z'+i).oninput=u4;$('truth').onclick=e=>{if(e.target.dataset.t){TR=+e.target.dataset.t;u4()}};
+/* ---------- otázky ---------- */
+const C=[
+['Proč může být hustota pravděpodobnosti větší než 1?','Protože výška křivky není pravděpodobnost. Pravděpodobnost je plocha pod křivkou a ta celá je 1. Když se hodnoty vejdou do úzkého rozmezí, musí být křivka vysoká: normální rozdělení se σ = 0,1 má vrchol 3,99.','p-pdf','část 2.3'],
+['Jaký je rozdíl mezi P(A | B) a P(B | A)? Dej příklad.','Dělí se jinou skupinou. Ze 100 pacientů má 20 chřipku i horečku. P(chřipka | horečka) = 20/25 = 0,80, ale P(horečka | chřipka) = 20/30 = 0,67. Jedno na druhé převádí Bayesovo pravidlo.','p-sdruzena','část 2.4'],
+['Test má citlivost i specificitu 99 %, nemoc má 1 člověk z 1000. Vyšel pozitivně. Jak pravděpodobná je nemoc?','Asi 9 %. Ze 100 000 lidí je 100 nemocných, 99 z nich pozitivních. Z 99 900 zdravých vyjde pozitivně 999. Nemocných mezi pozitivními je 99 z 1098. Důvod je malý prior.','p-bayes','část 2.5'],
+['Kdy jsou dvě události nezávislé?','Když P(A, B) = P(A) · P(B), jinak řečeno P(A | B) = P(A): vědět B nic o A neřekne. U chřipky a horečky je sdružená 0,20, ale součin 0,30 · 0,25 = 0,075, takže nezávislé nejsou.','p-sdruzena','část 2.4'],
+['Co říká střední hodnota a co rozptyl? Co udělá průměrování M nezávislých hodnot?','Střední hodnota je těžiště rozdělení, rozptyl průměrná druhá mocnina odchylky od ní. Průměr M nezávislých hodnot má stejnou střední hodnotu a rozptyl σ²/M. Toho využívá bagging; jeho modely ale nezávislé nejsou, takže získá méně.','p-stredni','část 2.6'],
+['Co dělají μ a σ v normálním rozdělení a co je pravidlo 68–95–99,7?','μ posouvá zvon, σ určuje šířku (a tím i výšku). Do μ ± σ padne 68,3 %, do μ ± 2σ 95,4 %, do μ ± 3σ 99,7 %. Hodnota dál než 3σ je velmi vzácná, často odlehlá.','p-normalni','část 2.7'],
+['Proč se u regrese používá součet čtverců chyb? Co to má společného s normálním rozdělením?','Když předpokládám, že data jsou předpověď plus gaussovský šum, je minus logaritmus pravděpodobnosti (y − ŷ)²/(2σ²) plus konstanta. Nejpravděpodobnější model je tedy ten s nejmenší MSE.','v-gauss','část 4, normální rozdělení'],
+['Co je entropie a kdy je nejvyšší?','Míra nejistoty rozdělení, průměrné překvapení: H(p) = −Σ p log p. Nejvyšší je, když jsou všechny možnosti stejně pravděpodobné (férová mince 1 bit). Nulová je, když je výsledek jistý.','p-entropie','část 2.9'],
+['Proč je cross-entropy ztráta pro klasifikaci?','Správná třída je one-hot, takže z cross-entropy zbude −ln q správné třídy. Minimalizovat ji je totéž jako maximalizovat pravděpodobnost správných odpovědí. Sebejistý omyl stojí hodně, ztráta je hladká a má gradient i u příkladů, které už jsou dobře zařazené.','p-entropie','část 2.9'],
+['Co je KL divergence? Může být záporná? Je souměrná?','D_KL(p ‖ q) = H(p, q) − H(p), tedy kolik stojí navíc popsat p modelem q. Záporná být nemůže, nula je jen pro q = p. Souměrná není: pro p = (0,5; 0,5) a q = (0,9; 0,1) je jedním směrem 0,737 bitu, druhým 0,531.','v-ce','část 4, entropie']];
+const KEY='mlr-x-pravdepodobnost',RN=['Umím','Váhám','Nevím'];
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return v&&typeof v=='object'?v:{}}catch(e){return{}}};let st=load();
+$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1].replace('D_KL','D<sub>KL</sub>')}</p><p class="small">Vysvětlení: <a href="#${c[2]}">${c[3]}</a></p><div class="rate" data-i="${i}">${RN.map((r,j)=>`<button type="button" data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>{b.classList.toggle('on',st[d.dataset.i]===j);b.setAttribute('aria-pressed',st[d.dataset.i]===j)}));const v=C.map((_,i)=>st[i]);$('score').textContent=RN.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
+$('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st=load();st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};
+addEventListener('pageshow',()=>{st=load();rate()});
+pictures();dice(4);u1();u2();u3();u4();rate();
+</script></body></html>
