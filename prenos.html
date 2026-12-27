@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Přenos hodnocení · MLR</title><link rel="stylesheet" href="pomucky.css">
+<style>textarea{width:100%;min-height:110px;font:13px ui-monospace,Menlo,monospace;word-break:break-all}.hl{background:var(--ink);color:var(--card);border-color:var(--ink)}label.v{display:flex;gap:10px;align-items:center;min-height:40px}label.v input{width:20px;height:20px;accent-color:var(--focus)}</style>
+</head><body><main>
+<nav class="zpet"><a href="index.html">← Všechny otázky</a></nav>
+<h1>Přenos hodnocení</h1>
+<p class="lead">Umím, Váhám a Nevím se ukládá v každém prohlížeči zvlášť. Tady je přeneseš třeba z tabletu na notebook.</p>
+<p class="small">Nic se nikam neposílá, web nemá server. Kód obsahuje jen tvoje hodnocení a historii zkoušek nanečisto.</p>
+
+<h2>1 · Odsud</h2>
+<div class="card"><p id="stav"></p>
+<div class="ctl"><button id="kop" class="hl">Zkopírovat kód</button><button id="soub">Stáhnout jako soubor</button><button id="sdil" hidden>Sdílet</button></div>
+<p id="hl1" class="small" aria-live="polite">Kód si pošli do druhého zařízení, třeba zprávou sám sobě, a tam ho vlož dole.</p>
+<details><summary>Ukázat kód</summary><textarea id="ven" readonly aria-label="Kód s hodnocením"></textarea></details></div>
+
+<h2>2 · Sem</h2>
+<div class="card"><p>Vlož kód z druhého zařízení, nebo vyber stažený soubor.</p>
+<textarea id="dov" aria-label="Kód z druhého zařízení" placeholder="MLR1:…"></textarea>
+<div class="ctl"><button id="cti" class="hl">Načíst</button><label>nebo soubor <input type="file" id="fi" accept=".txt,text/plain"></label></div>
+<div id="nah" hidden><div id="co" class="say" aria-live="polite"></div>
+<div id="kon"><p>U otázek, které se liší, nechat hodnocení:</p>
+<label class="v"><input type="radio" name="p" value="n" checked> z kódu (z druhého zařízení)</label><label class="v"><input type="radio" name="p" value="t"> z tohohle zařízení</label></div>
+<div class="ctl"><button id="ano" class="hl">Přidat k tomuhle zařízení</button><button id="ne">Zrušit</button></div></div>
+<p id="hl2" class="small" aria-live="polite"></p>
+<div class="ctl"><button id="zpet" hidden>Vrátit stav před posledním načtením</button></div></div>
+<script>
+const $=i=>document.getElementById(i),ZAL='mlr-z-zaloha',VYN=/^mlr-(z-|x-.*rozdelan)/;
+const nacti=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const klice=()=>Object.keys(localStorage).filter(k=>/^mlr-[ABx][\w-]*$/.test(k)&&!VYN.test(k)).sort();
+const hodn=v=>v&&typeof v=='object'&&!Array.isArray(v)&&Object.values(v).every(x=>[0,1,2].includes(x));
+const vse=()=>Object.fromEntries(klice().map(k=>[k,nacti(k)]).filter(([,v])=>v&&typeof v=='object'));
+const soucet=d=>{let n=[0,0,0],z=0;for(const v of Object.values(d))if(hodn(v))for(const x of Object.values(v))n[x]++;else if(Array.isArray(v))z+=v.length;return[n,z]};
+const popis=d=>{const[n,z]=soucet(d);return`Umím ${n[0]}, Váhám ${n[1]}, Nevím ${n[2]}`+(z?`, zkoušky nanečisto ${z}`:'')};
+const zabal=d=>'MLR1:'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function rozbal(s){s=s.replace(/\s+/g,'');const m=s.match(/MLR1:([\w-]+)/);if(!m)throw 0;const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+ const o={};for(const[k,v]of Object.entries(d))if(/^mlr-[ABx][\w-]*$/.test(k)&&!VYN.test(k)&&v&&typeof v=='object'&&(hodn(v)||Array.isArray(v)))o[k]=v;return o}
+let kod='',nove=null;
+function ukaz(){const d=vse();kod=zabal(d);$('ven').value=kod;const[n,z]=soucet(d),p=n[0]+n[1]+n[2]+z;$('stav').innerHTML=p?`V tomhle prohlížeči máš: <b>${popis(d)}</b>.`:'V tomhle prohlížeči zatím žádné hodnocení není.';for(const i of['kop','soub','sdil'])$(i).disabled=!p;$('zpet').hidden=!nacti(ZAL)}
+$('kop').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(kod)}catch(e){$('ven').closest('details').open=true;$('ven').select();try{ok=document.execCommand('copy')}catch(x){ok=false}}$('hl1').textContent=ok?'Zkopírováno. V druhém zařízení otevři tuhle stránku a vlož kód do části 2.':'Kopírování prohlížeč nepovolil. Kód je označený, zkopíruj ho ručně.'};
+$('soub').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([kod],{type:'text/plain'}));a.download='mlr-hodnoceni.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);$('hl1').textContent='Soubor mlr-hodnoceni.txt je mezi staženými.'};
+if(navigator.share){$('sdil').hidden=false;$('sdil').onclick=()=>navigator.share({text:kod}).catch(()=>{})}
+/* spojení: hodnocení po jednotlivých otázkách, historie zkoušek bez opakování */
+function spoj(ted,n,prednost){const o={...ted};for(const[k,v]of Object.entries(n)){const t=ted[k];if(Array.isArray(v)){const m=new Map([...(Array.isArray(t)?t:[]),...v].map(x=>[JSON.stringify(x),x]));o[k]=[...m.values()].sort((a,b)=>String(a.d||'').localeCompare(String(b.d||'')))}
+ else if(hodn(t))o[k]=prednost=='n'?{...t,...v}:{...v,...t};else o[k]=v}return o}
+function precti(s){$('hl2').textContent='';try{nove=rozbal(s)}catch(e){nove=null;$('nah').hidden=true;$('hl2').textContent=s.trim()?'Tohle není celý kód. Zkopíruj ho znovu, začíná MLR1:.':'Nejdřív vlož kód.';return}
+ const t=vse();let no=0,li=0;for(const[k,v]of Object.entries(nove))if(hodn(v))for(const[i,x]of Object.entries(v)){const y=t[k]?.[i];if(y==null)no++;else if(y!=x)li++}
+ $('co').innerHTML=`V kódu je: <b>${popis(nove)}</b>. Nových hodnocení ${no}, odlišných ${li}. Nic se nemaže.`;$('kon').hidden=!li;$('nah').hidden=false}
+$('cti').onclick=()=>precti($('dov').value);$('fi').onchange=async e=>{const f=e.target.files[0];if(f){const s=await f.text();$('dov').value=s;precti(s)}};
+$('ne').onclick=()=>{nove=null;$('nah').hidden=true;$('dov').value='';$('hl2').textContent='Zrušeno, nic se nezměnilo.'};
+$('ano').onclick=()=>{const t=vse(),v=spoj(t,nove,document.querySelector('[name=p]:checked').value);try{localStorage.setItem(ZAL,JSON.stringify(t));for(const[k,x]of Object.entries(v))localStorage.setItem(k,JSON.stringify(x))}catch(e){$('hl2').textContent='Prohlížeč nedovolil uložit (třeba anonymní okno).';return}
+ $('nah').hidden=true;$('dov').value='';nove=null;ukaz();$('hl2').textContent='Hotovo. Teď tu máš: '+popis(vse())+'.'};
+$('zpet').onclick=()=>{const z=nacti(ZAL);if(!z)return;for(const k of klice())if(!(k in z))localStorage.removeItem(k);for(const[k,x]of Object.entries(z))localStorage.setItem(k,JSON.stringify(x));localStorage.removeItem(ZAL);ukaz();$('hl2').textContent='Vráceno. Teď tu máš: '+popis(vse())+'.'};
+ukaz();addEventListener('pageshow',ukaz);
+</script></main></body></html>

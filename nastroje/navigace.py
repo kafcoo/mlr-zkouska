@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Vloží do stránek v uceni/ horní řádek (zpět, co se hodí předem) a dolní navigaci (předchozí, další, procvičování).
+Pořadí a návaznosti bere z index.html (DNY a PREDEM). Dá se pouštět opakovaně."""
+import json, os, re
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ix = open(R + '/index.html', encoding='utf8').read()
+PREDEM = json.loads(re.search(r'const PREDEM=(\{.*?\});', ix)[1])
+OT = re.findall(r"\['([AB]\d+)','([^']+)','([^']+)'\]", ix)
+SOUB = {i: (f, n) for i, f, n in OT}
+STYL = ('<style data-nav>.nv{font-size:15px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px;margin-bottom:14px;color:var(--ink2)}.nv a{color:inherit;padding:4px 0}'
+        '.nd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:52px}.nd a{color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:60px}'
+        '.nd a:hover{background:var(--soft)}.nd small{display:block;color:var(--ink2);font-size:13.5px}.nd .r{text-align:right;grid-column:2}@media print{.nv,.nd{display:none}}</style>')
+for k, (i, f, n) in enumerate(OT):
+    p = f'{R}/uceni/{f}.html'; t = open(p, encoding='utf8').read()
+    t = re.sub(r'<style data-nav>.*?</style>|<nav class="n[vdp]".*?</nav>|<nav style="margin-bottom:14px.*?</nav>', '', t, flags=re.S)
+    odk = lambda j, extra='': f'<a href="{SOUB[j][0]}.html"{extra} title="{SOUB[j][1]}">{j}</a>'
+    pr = PREDEM.get(i, [])
+    predem = f'<span>Předem se hodí: {", ".join(map(odk, pr))}</span>' if pr else ''
+    hore = f'<nav class="nv" aria-label="Navigace"><a href="../index.html">← Všechny otázky</a>{predem}</nav>'
+    cv = ''.join(f'<a href="../{s}.html#{i}">{x}</a>' for s, x in (('opakovani', 'otázky od přednášejících'), ('tahaky', 'tahák na jednu stranu'), ('vzorce', 'vzorce'), ('kresleni', 'kreslení zpaměti')) if os.path.exists(f'{R}/{s}.html'))
+    cv = f'<nav class="nv" style="margin-top:44px" aria-label="Procvičování"><span>Procvičit {i}:</span>{cv}</nav>'
+    dole = '<nav class="nd" style="margin-top:14px" aria-label="Předchozí a další otázka">'
+    if k: a, b, c = OT[k-1]; dole += f'<a href="{b}.html"><small>← Předchozí</small>{a} · {c}</a>'
+    if k < len(OT) - 1: a, b, c = OT[k+1]; dole += f'<a class="r" href="{b}.html"><small>Další →</small>{a} · {c}</a>'
+    dole += '</nav>'
+    assert t.count('<main>') == t.count('</main>') == 1, f
+    t = t.replace('</head>', STYL + '</head>', 1).replace('<main>', '<main>' + hore, 1).replace('</main>', cv + dole + '</main>', 1)
+    open(p, 'w', encoding='utf8').write(t)
+print(len(OT), 'stránek')
