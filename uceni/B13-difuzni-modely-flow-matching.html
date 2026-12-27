@@ -44,7 +44,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p class="lead">Jak vznikne obrázek, který nikdy nikdo nevyfotil? Zničit obrázek šumem je snadné. Celý trik je naučit se jít zpátky, po malých krocích.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html" target="_blank" rel="noopener">L12 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L12/L12-cs-72303083f4.html" target="_blank" rel="noopener">L12 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L12/L12-talk-cs-6e7206709d.m4a" target="_blank" rel="noopener">L12 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 popořadě, v klidu, bez vzorců. Vzorce přijdou v části 4 a každý z nich už budeš znát z příběhu. Části 5–8 jsou trénink na zkoušku.</p>
 
-<h2>1 · Příběh: rozcestníky v mlze</h2>
+<h2 id="cast-1">1 · Příběh: rozcestníky v mlze</h2>
 <p>Kolem kotliny leží <b>šest vesnic</b>. Jednou v noci přišla bouře a každého člověka odfoukla <b>po přímce</b> z jeho domu na náhodné místo. Ráno jsou lidé rozházení všude možně a není poznat, kdo odkud je.</p>
 <div class="card fig"><svg id="p1" viewBox="0 0 460 300" role="img" aria-label="Šest vesnic a přímé dráhy lidí odfouknutých na náhodná místa"></svg>
 <div class="key"><span><i style="border-color:var(--bias)"></i>vesnice</span><span><i style="border-color:var(--ink2)"></i>dráhy lidí</span><span>● kde skončili</span></div></div>
@@ -60,7 +60,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p><b>Nejdůležitější myšlenka:</b> síť se učí směr. Obrázek vznikne tak, že začnu v šumu a jdu po malých krocích proti tomu směru.</p>
 <p class="small">Kde příběh přestává platit: „místo“ obrázku nemá dvě souřadnice, ale miliony, jednu na každé číslo v obrázku. A nechceme trefit existující dům, ale postavit nový, který do vesnice zapadne.</p>
 
-<h2>2 · Pojmy jeden po druhém</h2>
+<h2 id="cast-2">2 · Pojmy jeden po druhém</h2>
 <h3>Co je generativní model</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/discriminative-or-generative" target="_blank" rel="noopener">L12/4</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/a-generator-turns-noise-into-data" target="_blank" rel="noopener">L12/5</a></p>
 <div class="card fig"><svg id="p2" viewBox="0 0 460 200" role="img" aria-label="Vlevo hranice mezi dvěma třídami, vpravo nové body podobné datům"></svg></div>
 <ul><li><b>Diskriminativní model</b> (vlevo) se ptá: <b>do které třídy to patří?</b> Stačí mu hranice.</li>
@@ -103,7 +103,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <details class="ask"><summary>Zkus si: proč na trénování nepotřebuju popisky obrázků?</summary><p>Protože správná odpověď (směr) vznikne z obrázku a šumu, který jsem přidal sám.</p></details>
 <details class="ask"><summary>Zkus si: v čem je to lehčí než GAN?</summary><p>Síť má pevný cíl. U GAN se cíl pořád hýbe, protože soupeř (detektiv) se učí taky, a trénování se může rozkmitat.</p></details>
 
-<h2>3 · Teď si to vyzkoušej</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/playground-noise-to-data" target="_blank" rel="noopener">L12/17</a></p>
+<h2 id="cast-3">3 · Teď si to vyzkoušej</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/playground-noise-to-data" target="_blank" rel="noopener">L12/17</a></p>
 <p>1 500 cizinců se probudí na náhodných místech a jde podle rozcestníků. Šipky ukazují, kam se má jít. Všechno se počítá přímo tady a šipky jsou přesné, tedy jako od dokonale naučené sítě.</p>
 <ol><li>Dej <b>1 krok</b> a „Přehraj“. Všichni skončí na jednom místě uprostřed, kde žádná vesnice není.</li><li>Dej <b>2 kroky</b>. Vznikne rozmazaný kruh.</li><li>Dej <b>4</b> a pak <b>64</b>. Vesnice se zaplní.</li><li>Nech 64 kroků a táhni posuvníkem <b>t</b>. U t = 1 míří všechny šipky doprostřed, u t = 0,1 každá k nejbližší vesnici.</li><li>Zapni <b>dráhy z bouře</b>. Přímky, na kterých se učilo, se kříží všude. Vypni je a zapni <b>cesty zpátky</b>: ty se ohýbají.</li></ol>
 <div class="card"><div class="ctl" id="pn"><span class="small">Počet kroků N:</span></div>
@@ -115,7 +115,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p>Data jsou jen −1 a +1. Vodorovně je čas (jdeme zleva, od šumu k datům), svisle poloha. Hýbej startem a počtem kroků.</p>
 <div class="card fig"><div class="ctl"><label>Start x <input type="range" id="ox" min="-2" max="2" step="0.1" value="1"><b id="oxv"></b></label><label>Kroků N <input type="range" id="on" min="1" max="10" value="2"><b id="onv"></b></label></div><svg id="one" viewBox="0 0 460 270" role="img" aria-label="Cesta jednoho čísla od šumu k datům"></svg><p class="say" id="osay" aria-live="polite"></p></div>
 
-<h2>4 · Vzorce po kouscích</h2>
+<h2 id="cast-4">4 · Vzorce po kouscích</h2>
 <h3>Značky</h3>
 <div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>V příběhu</th></tr>
 <tr><td><b>x</b><sub>0</sub></td><td>„iks nula“</td><td>dům, tedy skutečný obrázek (všechny jeho pixely)</td></tr>
@@ -126,12 +126,12 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <tr><td><span class="hat"><b>x</b></span><sub>0</sub></td><td>„iks nula se stříškou“</td><td>nejlepší odhad, odkud asi je</td></tr></table></div>
 <p>Tučné písmeno znamená, že je to celá řada čísel.</p>
 
-<h3>Krok 1: cesta po přímce</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/a-straight-line-from-data-to-noise" target="_blank" rel="noopener">L12/10</a></p>
+<h3 id="krok-1">Krok 1: cesta po přímce</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/a-straight-line-from-data-to-noise" target="_blank" rel="noopener">L12/10</a></p>
 <div class="card f"><p><b>x</b><sub>t</sub> = (1 − t) · <b>x</b><sub>0</sub> + t · <b>ε</b></p></div>
 <p>Čti: „vezmi (1 − t) dílů dat a t dílů šumu“. Při t = 0,25 jsou to tři čtvrtiny dat a čtvrtina šumu.</p>
 <p>Příklad: x<sub>0</sub> = (1; 2), ε = (−0,5; 0,4), t = 0,25. Vyjde 0,75·(1; 2) + 0,25·(−0,5; 0,4) = <b>(0,625; 1,6)</b>.</p>
 
-<h3>Krok 2: cíl učení je rychlost</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/the-training-target-a-velocity" target="_blank" rel="noopener">L12/14</a></p>
+<h3 id="krok-2">Krok 2: cíl učení je rychlost</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/the-training-target-a-velocity" target="_blank" rel="noopener">L12/14</a></p>
 <div class="card f"><p>cíl = <b>ε</b> − <b>x</b><sub>0</sub></p><p>ℒ(θ) = E ‖ <b>v</b><sub>θ</sub>(<b>x</b><sub>t</sub>, t) − (<b>ε</b> − <b>x</b><sub>0</sub>) ‖²</p></div>
 <p>Čti: „průměr (E) z druhé mocniny vzdálenosti mezi tím, co řekla síť, a skutečným směrem“. Dvojité čáry ‖ ‖ znamenají délku vektoru.</p>
 <p>Na čase cíl nezávisí. Po přímce se jde pořád stejně rychle.</p>
@@ -144,7 +144,7 @@ loss = ((model(xt, t) - (eps - x0))**2).mean()    # porovnat směr
 loss.backward(); opt.step(); opt.zero_grad()      # upravit váhy</pre>
 <p class="small">Kód počítá průměr i přes složky vektoru, takže by v příkladu vypsal 0,45 / 2 = 0,225. Na výsledku učení to nic nemění.</p>
 
-<h3>Krok 3: proč vyjde průměr</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/the-best-single-guess-is-the-mean" target="_blank" rel="noopener">L12/11</a></p>
+<h3 id="krok-3">Krok 3: proč vyjde průměr</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/the-best-single-guess-is-the-mean" target="_blank" rel="noopener">L12/11</a></p>
 <p>Máš říct jedno číslo c a pravda je napůl −1 a napůl +1. Kolik zaplatíš v průměru, když se platí druhá mocnina chyby?</p>
 <div class="scroll"><table><tr><th>Tvůj tip c</th><th>Pokuta, když je +1</th><th>Pokuta, když je −1</th><th class="num">Průměr</th></tr><tr><td>1</td><td>0</td><td>4</td><td class="num">2</td></tr><tr><td>0,5</td><td>0,25</td><td>2,25</td><td class="num">1,25</td></tr><tr><td>0</td><td>1</td><td>1</td><td class="num"><b>1</b></td></tr></table></div>
 <p>Nejlevnější je 0, tedy <b>průměr</b>, i když sám nikdy nenastane. Obecně:</p>
@@ -154,7 +154,7 @@ loss.backward(); opt.step(); opt.zero_grad()      # upravit váhy</pre>
 <p>Hvězdička znamená ideální síť. Svislá čára je „za podmínky, že“: průměruju jen přes ty, kdo jsou právě tady. Zlomek říká totéž názorně: <b>směr od odhadnutého domu ke mně, vydělený časem</b>, který cesta zatím trvala.</p>
 <details><summary>Navíc: odkud se vezme odhad x<sub>0</sub> (výpočet)</summary><p>Data jsou ±1, čas t = 0,5 a já stojím na x = 0,3. Kdo přišel z +1, je teď někde kolem 0,5. Kdo z −1, kolem −0,5. Obě skupiny jsou rozptýlené s šířkou 0,5.</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/which-data-point-made-this-noisy-point" target="_blank" rel="noopener">L12/12</a></p><p>Poměr výšek obou kopců v místě 0,3 je exp(2x(1 − t)/t²) = e<sup>1,2</sup> = 3,32. Váhy tedy jsou 3,32 / 4,32 = <b>0,769</b> pro +1 a <b>0,231</b> pro −1.</p><p>Odhad: 0,769 · 1 + 0,231 · (−1) = <b>0,537</b> (počítáno s nezaokrouhlenými váhami). Obecně <span class="hat">x</span><sub>0</sub> = Σ<sub>k</sub> a<sub>k</sub> x<sub>0</sub><sup>(k)</sup>, vážený průměr všech dat. Váhy jsou softmax, stejně jako v attention.</p></details>
 
-<h3>Krok 4: generování</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/sampling-small-steps-back-to-the-data" target="_blank" rel="noopener">L12/16</a></p>
+<h3 id="krok-4">Krok 4: generování</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/sampling-small-steps-back-to-the-data" target="_blank" rel="noopener">L12/16</a></p>
 <div class="card f"><p><b>x</b> ← <b>x</b> − Δt · <b>v</b><sub>θ</sub>(<b>x</b>, t), &nbsp;&nbsp; Δt = 1 / N</p></div>
 <p>Čti: „nové místo = staré místo minus malý krok krát směr“. Δt (delta té) je délka kroku, N počet kroků. Mínus proto, že jdu <b>proti</b> větru, od šumu k datům. Vypadá to jako krok gradientního sestupu, jen se nemění váhy, ale obrázek.</p>
 <p>Data ±1, start x = 1,0. Ideální odhad je tu <span class="hat">x</span><sub>0</sub> = tanh(x(1 − t)/t²), funkce, která čísla plynule stlačí mezi −1 a 1. Dva kroky:</p>
@@ -162,24 +162,24 @@ loss.backward(); opt.step(); opt.zero_grad()      # upravit váhy</pre>
 <div class="scroll"><table><tr><th>Kroků</th><th>Cesta</th><th>Kde skončím</th></tr><tr><td>1</td><td>1,0 → 0,000</td><td>průměr dat, šmouha</td></tr><tr><td>2</td><td>1,0 → 0,500 → 0,762</td><td>blíž</td></tr><tr><td>3</td><td>1,0 → 0,667 → 0,564 → 0,998</td><td>skoro přesně v datech</td></tr><tr><td>4</td><td>1,0 → 0,750 → 0,607 → 0,723 → 1,000</td><td>v datech</td></tr></table></div>
 <p>Náhoda je jen na začátku. Stejný start dá vždy stejný výsledek.</p>
 
-<h3>Krok 5: jedna síť, několik pohledů</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/one-network-four-readings" target="_blank" rel="noopener">L12/19</a></p>
+<h3 id="krok-5">Krok 5: jedna síť, několik pohledů</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/one-network-four-readings" target="_blank" rel="noopener">L12/19</a></p>
 <div class="card f"><p><span class="hat"><b>x</b></span><sub>0</sub> = <b>x</b><sub>t</sub> − t · <b>v</b> &nbsp;&nbsp;&nbsp; <span class="hat"><b>ε</b></span> = <b>x</b><sub>t</sub> + (1 − t) · <b>v</b></p></div>
 <p>Když znám místo, čas a směr, dopočítám odhad čistého obrázku i odhad šumu. Z příkladu: <span class="hat">x</span><sub>0</sub> = (0,625; 1,6) − 0,25·(−1,2; −1,0) = <b>(0,925; 1,85)</b>. Pravda byla (1; 2). A <span class="hat">ε</span> = (0,625; 1,6) + 0,75·(−1,2; −1,0) = <b>(−0,275; 0,85)</b>, pravda byla (−0,5; 0,4).</p>
 <p>Obráceně získám rychlost z odhadu dat, <b>v</b> = (<b>x</b><sub>t</sub> − <span class="hat"><b>x</b></span><sub>0</sub>) / t, nebo z odhadu šumu, <b>v</b> = (<span class="hat"><b>ε</b></span> − <b>x</b><sub>t</sub>) / (1 − t).</p>
 <p>Proto je jedno, jestli článek říká, že síť odhaduje rychlost, šum, nebo čistý obrázek. Jde to převést. Čtvrté jméno je <b>score</b>, −<span class="hat">ε</span>/t: směr, kterým obrázek vypadá víc jako skutečná data. Přesně je to gradient logaritmu hustoty zašuměných dat, ∇<sub>x</sub> log p<sub>t</sub>(x). V příkladu −(−0,275; 0,85) / 0,25 = (1,1; −3,4).</p>
 
-<h3>Krok 6: starší difuze (DDPM)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/diffusion-and-ddpm-the-same-family" target="_blank" rel="noopener">L12/21</a></p>
+<h3 id="krok-6">Krok 6: starší difuze (DDPM)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/diffusion-and-ddpm-the-same-family" target="_blank" rel="noopener">L12/21</a></p>
 <div class="card f"><p><b>x</b><sub>t</sub> = √<span class="o">α</span><sub>t</sub> · <b>x</b><sub>0</sub> + √(1 − <span class="o">α</span><sub>t</sub>) · <b>ε</b></p></div>
 <p><span class="o">α</span><sub>t</sub> čti „alfa s pruhem“. Je to předem daný plán, kolik dat v kroku t zbývá. Skoro 1 znamená téměř čistý obrázek, skoro 0 téměř čistý šum, takže s rostoucím t klesá. Zase jen směs dat a šumu, jen poměry běží po oblouku místo po přímce.</p>
 <p>Příklad: x<sub>0</sub> = 0,8, <span class="o">α</span> = 0,64, ε = −0,5. Odmocniny jsou 0,8 a 0,6, takže x<sub>t</sub> = 0,64 − 0,30 = <b>0,34</b>. Síť odhadne šum −0,4 a já z rovnice vyjádřím data: (0,34 + 0,6 · 0,4) / 0,8 = <b>0,725</b>.</p>
 
-<h3>Krok 7: guidance, aby poslouchal zadání</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/classifier-free-guidance" target="_blank" rel="noopener">L12/26</a></p>
+<h3 id="krok-7">Krok 7: guidance, aby poslouchal zadání</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/classifier-free-guidance" target="_blank" rel="noopener">L12/26</a></p>
 <div class="card f"><p><b>v</b> = <b>v</b><sub>∅</sub> + w · (<b>v</b><sub>c</sub> − <b>v</b><sub>∅</sub>)</p></div>
 <p>v<sub>∅</sub> je směr <b>bez zadání</b>, v<sub>c</sub> směr <b>se zadáním</b> („liška ve sněhu“). Rozdíl říká, co zadání mění, a w ho zesílí. Příklad: v<sub>∅</sub> = (1; 0), v<sub>c</sub> = (1; 1), w = 3 → (1; 0) + 3·(0; 1) = <b>(1; 3)</b>.</p>
 <ul><li>w = 0: zadání ignoruju, w = 1: běžně poslouchám,</li><li>w &gt; 1: držím se ho víc, ale obrázky jsou si podobnější. Moc velké w výsledek přestřelí.</li></ul>
 <p>Obojí umí jedna síť: při učení se jí asi v 10 % případů zadání smaže. Jmenuje se to <b>classifier-free guidance</b>.</p>
 
-<h2>5 · Jak to vypadá v praxi</h2>
+<h2 id="cast-5">5 · Jak to vypadá v praxi</h2>
 <h3>Flow matching × DDPM</h3>
 <div class="scroll"><table><tr><th></th><th>DDPM (2020)</th><th>Flow matching (2022)</th></tr>
 <tr><td><b>cesta</b></td><td>zakřivená</td><td>přímka</td></tr><tr><td><b>síť odhaduje</b></td><td>šum ε</td><td>rychlost v</td></tr><tr><td><b>ztráta</b></td><td>kvadratická chyba</td><td>kvadratická chyba</td></tr><tr><td><b>generování</b></td><td>1 000 kroků s novým šumem, později asi 50 (DDIM, bez nového šumu)</td><td>4–50 kroků, bez další náhody</td></tr><tr><td><b>příklady</b></td><td>Stable Diffusion 1.5, SDXL</td><td>Stable Diffusion 3, FLUX</td></tr></table></div>
@@ -196,13 +196,13 @@ loss.backward(); opt.step(); opt.zero_grad()      # upravit váhy</pre>
 <h3>Zkus poznat, co se stalo</h3>
 <div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="k">Málo kroků</button><button data-a="w">Moc velké w</button><button data-a="m">Zapamatování</button><button data-a="g">Kolaps GAN</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
 
-<h2>6 · Čtyři obrázky na papír</h2>
+<h2 id="cast-6">6 · Čtyři obrázky na papír</h2>
 <p>Obrázky A, B a C jsou jádro otázky. D přidej, když zbude čas. Klikej „Další tah“, kresli a říkej větu nahlas.</p>
 <div class="ctl" id="tabs"><button data-d="0" class=on>A · Přímka</button><button data-d="1">B · Průměrná šipka</button><button data-d="2">C · Malé kroky</button><button data-d="3">D · Celý generátor</button></div>
 <div class="card fig"><svg id="draw" viewBox="0 0 460 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
 <div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
 
-<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<h2 id="cast-7">7 · Jak to říct u zkoušky (asi 5 minut)</h2>
 <ol class="oral">
 <li><b>Co je generativní model.</b><p class="say2">Klasifikátor hledá hranici mezi třídami. Generativní model se naučí, jak data vypadají, a vytvoří nový příklad. Společná myšlenka je přetvořit náhodný šum na data.</p></li>
 <li><b>Cesta k šumu.</b> Obrázek A.<p class="say2">Vezmu obrázek x nula a šum epsilon a smíchám je po přímce: jedna minus t krát data plus t krát šum. V t rovno nula mám data, v t rovno jedna čistý šum.</p></li>
@@ -212,11 +212,11 @@ loss.backward(); opt.step(); opt.zero_grad()      # upravit váhy</pre>
 <li><b>Vztah k difuzi.</b><p class="say2">DDPM je stejná rodina. Má zakřivenou cestu, síť odhaduje šum a původně potřebovala tisíc kroků s přidáváním šumu. Šum, čistý obrázek i rychlost jdou mezi sebou přepočítat.</p></li>
 <li><b>Praxe.</b> Obrázek D.<p class="say2">Generuje se v latentním prostoru autoencoderu, protože je menší. Síť je dnes transformer. Zadání se posiluje pomocí classifier-free guidance, za cenu menší pestrosti.</p></li></ol>
 
-<h2>8 · Na co se můžou doptat</h2>
+<h2 id="cast-8">8 · Na co se můžou doptat</h2>
 <p>Tohle je zkouška, ne výklad. Když nevíš, u odpovědi je napsané, ke které části se vrátit. Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
 <div id="cards"></div>
 
-<h2>9 · Kde se dá uklouznout</h2>
+<h2 id="cast-9">9 · Kde se dá uklouznout</h2>
 <ul><li><b>Směr času.</b> V přednášce jsou data v t = 0 a šum v t = 1. Jinde (třeba v původním článku o flow matching) je to naopak. Řekni, kterou dohodu používáš.</li>
 <li><b>Přímé jsou trénovací dráhy, ne cesty při generování.</b> Ty se ohýbají, protože jdou podle průměrných šipek.</li>
 <li><b>Dráhy se kříží jen na papíře.</b> Dvě cesty při generování nikdy nejsou na stejném místě ve stejný čas. Kdyby byly, dál by šly spolu.</li>
@@ -228,6 +228,9 @@ loss.backward(); opt.step(); opt.zero_grad()      # upravit váhy</pre>
 
 </main>
 <script>
+/* z „část 4, krok 2“ udělá odkazy na nadpisy podle id */
+function odk(s){let d='';return s.replace(/<[^>]*>|(?:(část|krok|ukázk|obráz)[a-zěšřžýáíéůú]*\s+)?(?<![\wÀ-ž])(\d+(?:\.\d+)?|[A-E])(?![\wÀ-ž])|[a-zA-ZÀ-ž„]+/g,(m,w,n)=>{if(!n){if(!/^(a|až|<.*)$/.test(m))d='';return m}if(w)d=w;const id={část:'cast-',krok:'krok-',ukázk:'ukazka-'}[d];const e=id&&document.getElementById(id+n.replace('.','-'));return e?`<a href="#${e.id}">${m}</a>`:m})}
+
 const KEY="mlr-B13";
 const $=s=>document.getElementById(s),cz=(v,d=2)=>(Object.is(+v.toFixed(d),-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
 const mkr=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -312,7 +315,7 @@ const C=[['Napiš x<sub>t</sub> pro flow matching. Co je cíl učení a proč je
 ['Jaký je rozdíl mezi DDPM a flow matching?','Stejná rodina. DDPM má zakřivenou cestu, odhaduje šum a původně potřeboval asi 1 000 kroků s přidáváním šumu. Flow matching má přímku, odhaduje rychlost a generuje bez další náhody ve 4–50 krocích.','část 5, tabulka'],
 ['Co udělá w = 0, w = 1 a w = 5 v guidance?','w = 0 zadání ignoruje, w = 1 ho běžně sleduje, w = 5 ho přehání: přesnější podle zadání, ale méně pestré a může přestřelit.','část 4, krok 7'],
 ['Proč se generuje v latentním prostoru?','Pixelů je moc: 3,1 milionu čísel u obrázku 1024 × 1024. Cena attention roste s druhou mocninou počtu tokenů. Latent je asi 6krát menší a po rozdělení na čtverečky dá 4 096 tokenů.','část 5'],
-['Čím se liší VAE od obyčejného autoencoderu?','Autoencoder zobrazí vstup na jeden bod a mezi body zůstanou díry, náhodný bod se dekóduje na nesmysl. VAE každému vstupu dá malý obláček a tlačí je k jedné Gaussově křivce, takže díry zmizí a dá se z prostoru losovat.','část 2, rozklikávací „VAE a GAN“; autoencoder v B8'],
+['Čím se liší VAE od obyčejného autoencoderu?','Autoencoder zobrazí vstup na jeden bod a mezi body zůstanou díry, náhodný bod se dekóduje na nesmysl. VAE každému vstupu dá malý obláček a tlačí je k jedné Gaussově křivce, takže díry zmizí a dá se z prostoru losovat.','část 2, rozklikávací „VAE a GAN“; autoencoder v <a href="B08-skip-bottleneck-autoencoder.html">B8</a>'],
 ['Jak funguje GAN a proč ho difuze nahradila?','Generátor vyrábí padělky, diskriminátor je odhaluje, oba se učí proti sobě. Cíl se pořád hýbe, trénování je nestabilní a hrozí mode collapse, kdy generátor vyrábí stále totéž. Difuze má pevný cíl a je to obyčejná regrese.','část 2, rozklikávací „VAE a GAN“'],
 ['Proč musí síť dostat i t?','Stejně vypadající vstup znamená při velkém a malém šumu něco jiného. Podle t síť ví, jak silný šum čekat a jestli má odhadovat hrubý tvar, nebo detaily.','část 5, síť uvnitř'],
 ['Jsou vygenerovaná data automaticky anonymní?','Ne. Ideální model konečné sady vrací trénovací příklady a skutečné sítě si některé taky pamatují. Kontrola: ke každému vygenerovanému obrázku najít nejbližší trénovací.','část 5, rizika']];
@@ -322,7 +325,7 @@ let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map
 $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr();
 /* --- otazky --- */
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const RT=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${RT.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+const RT=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${odk(c[2])}</p><div class="rate" data-i="${i}">${RT.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
 function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=RT.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
 $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate();
 </script></body></html>

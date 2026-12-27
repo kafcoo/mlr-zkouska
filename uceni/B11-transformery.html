@@ -44,7 +44,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p class="lead">Slovo „koruna“ znamená pokaždé něco jiného. Jak to má síť poznat? Podívá se na ostatní slova ve větě. Celý transformer je postavený kolem téhle jediné myšlenky.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html" target="_blank" rel="noopener">L11 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L11/L11-cs-6d05181fbe.html" target="_blank" rel="noopener">L11 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L11/L11-talk-cs-5cda034476.m4a" target="_blank" rel="noopener">L11 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 popořadě, v klidu. Jediný velký vzorec je v části 4, a to až po ručním výpočtu. Části 5–8 jsou trénink na zkoušku. Navazuje stránka B12 se stejným příkladem.</p>
 
-<h2>1 · Příběh: porada u kulatého stolu</h2>
+<h2 id="cast-1">1 · Příběh: porada u kulatého stolu</h2>
 <p>Přečti si tři věty:</p>
 <ul><li>Král si nasadil <b>korunu</b>.</li><li><b>Koruna</b> stromu roste.</li><li>Česká <b>koruna</b> posílila.</li></ul>
 <p>Jedno slovo, tři významy. Ty je rozlišíš hned, protože vidíš <b>sousední slova</b>. Tomu se říká <b>kontext</b>.</p>
@@ -58,7 +58,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p><b>Nejdůležitější myšlenka:</b> každé slovo se přepíše na <b>vážený průměr</b> slov ve větě. Váhy si síť spočítá sama podle toho, kdo je pro koho důležitý.</p>
 <p>Jmenuje se to <b>self-attention</b>: attention je pozornost a self (samo na sebe) proto, že věta poslouchá sama sebe.</p>
 
-<h2>2 · Pojmy jeden po druhém</h2>
+<h2 id="cast-2">2 · Pojmy jeden po druhém</h2>
 <h3>Slovo jako místo na mapě</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/why-one-hot-is-not-enough" target="_blank" rel="noopener">L11/6</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/embedding-the-definition" target="_blank" rel="noopener">L11/7</a></p>
 <p>Síť umí jen čísla. Každé slovo proto dostane <b>embedding</b>, tedy pár čísel, a s nimi místo na mapě. Slova s podobným významem leží blízko sebe. (Jak mapa vznikne, je v otázce B12.)</p>
 <div class="card fig"><svg id="p2" viewBox="0 0 460 330" role="img" aria-label="Mapa slov se třemi shluky a slovem koruna mezi nimi"></svg></div>
@@ -97,7 +97,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <details class="ask"><summary>Zkus si: proč nejsou query a key totéž?</summary><p>Protože „co hledám“ a „co nabízím“ se liší. Bez toho by moje pozornost k tobě byla vždy stejná jako tvoje ke mně.</p></details>
 <details class="ask"><summary>Zkus si: přeházíš slova ve větě a poziční kódování vynecháš. Co se změní na výstupu?</summary><p>Jen pořadí výstupů. Každé slovo dostane přesně tentýž nový vektor jako předtím.</p></details>
 
-<h2>3 · Teď si to vyzkoušej</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/playground-attention-on-your-own-sentence" target="_blank" rel="noopener">L11/18</a></p>
+<h2 id="cast-3">3 · Teď si to vyzkoušej</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/playground-attention-on-your-own-sentence" target="_blank" rel="noopener">L11/18</a></p>
 <p>Mapa je z přednášky, slova jsou přeložená. Červená je koruna. Čáry ukazují, koho poslouchá: čím tlustší, tím víc. Kosočtverec je její nové místo.</p>
 <ol><li>Zvol větu <b>rostliny</b> a nech projekce <b>vypnuté</b> (query, key i value jsou tentýž vektor). Koruna dá 0,80 sama sobě a skoro se nepohne. Je pořád blíž penězům.</li><li><b>Zapni</b> naučené projekce W<sup>Q</sup> a W<sup>K</sup>. Teď poslouchá sousedy a skočí mezi rostliny.</li><li>Zkus <b>peníze</b> a <b>klenoty</b>. Stejné slovo, jiné místo.</li><li>Dej <b>Zamíchat pořadí</b>. Řádky v tabulce se přeházejí, ale výsledek se nezmění. Proto je potřeba poziční kódování.</li></ol>
 <div class="card fig"><div class="ctl" id="pre"><button data-s="0 1 5 2">klenoty</button><button data-s="9 8 5 10">peníze</button><button data-s="11 12 5 13">rostliny</button><button id="mix">Zamíchat pořadí</button></div>
@@ -106,7 +106,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <svg id="att" viewBox="0 0 460 330" role="img" aria-label="Mapa slov s pozorností slova koruna"></svg>
 <div class="scroll"><table class="mx" id="am"></table></div><p class="small">Řádek = kdo poslouchá, sloupec = koho. Každý řádek dá dohromady 1. V rámečku je koruna.</p><p class="say" id="asay" aria-live="polite"></p></div>
 
-<h2>4 · Vzorec po kouscích</h2>
+<h2 id="cast-4">4 · Vzorec po kouscích</h2>
 <h3>Nejdřív rukou: dva tokeny, bez projekcí</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/self-attention-in-three-steps" target="_blank" rel="noopener">L11/12</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/step-3-the-weighted-sum" target="_blank" rel="noopener">L11/15</a></p>
 <p>Zmenšíme mapu na dvě čísla: první říká „příroda“, druhé „peníze“. Koruna je napůl: <b>(1, 1)</b>. Strom je <b>(2, 0)</b>, banka <b>(0, 2)</b>. Věta: „koruna stromu“.</p>
 <ol><li><b>Podobnost.</b> Koruna s korunou: 1·1 + 1·1 = 2. Koruna se stromem: 1·2 + 1·0 = 2.</li>
@@ -163,7 +163,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p>pos je číslo židle, i vybírá ručičku hodin (d je d<sub>model</sub>). Sudá místa vektoru mají sinus, lichá kosinus. Malé i = rychlá vlna, velké i = pomalá. Dvě pěkné vlastnosti: vektor má pořád <b>stejnou délku</b> √(d/2), takže slovo nepřehluší, a podobnost dvou pozic závisí <b>jen na jejich vzdálenosti</b>.</p>
 <p class="small">Není to jediná možnost. BERT a ViT mají poziční vektory naučené. Dnešní velké jazykové modely používají většinou RoPE: místo přičítání otočí q a k o úhel podle pozice.</p>
 
-<h2>5 · Celý transformer a kde se používá</h2>
+<h2 id="cast-5">5 · Celý transformer a kde se používá</h2>
 <h3>Blok encoderu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/the-encoder-block" target="_blank" rel="noopener">L11/34</a></p>
 <p>Po poradě si každý sám v klidu promyslí, co slyšel. To je celý blok, jen se opakuje:</p>
 <div class="card fig"><svg id="p6" viewBox="0 0 460 390" role="img" aria-label="Blok encoderu a blok decoderu vedle sebe"></svg></div>
@@ -201,13 +201,13 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p><b>ViT × CNN.</b> CNN má v sobě zabudované, že sousední pixely patří k sobě (<b>inductive bias</b>, předpoklad daný stavbou). ViT to neví a musí se to naučit z dat. Proto potřebuje víc dat nebo silnou augmentaci. Zato vidí celý obrázek hned od první vrstvy.</p>
 <p class="small">Drobný rozdíl ve stavbě: ViT normalizuje <b>před</b> attention a MLP (pre-norm): x + Sublayer(LayerNorm(x)). Hluboké sítě se tak učí stabilněji.</p>
 
-<h2>6 · Čtyři obrázky na papír</h2>
+<h2 id="cast-6">6 · Čtyři obrázky na papír</h2>
 <p>Obrázek B je srdce otázky, ten musíš umět vždycky. Klikej „Další tah“, kresli zároveň a říkej větu nahlas.</p>
 <div class="ctl" id="tabs"><button data-d="0" class=on>A · Proč kontext</button><button data-d="1">B · Q, K, V</button><button data-d="2">C · Encoder a decoder</button><button data-d="3">D · ViT</button></div>
 <div class="card fig"><svg id="draw" viewBox="0 0 460 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
 <div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
 
-<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<h2 id="cast-7">7 · Jak to říct u zkoušky (asi 5 minut)</h2>
 <ol class="oral">
 <li><b>Proč to existuje.</b> Obrázek A.<p class="say2">Statický embedding dá slovu koruna jediný vektor, i když může jít o strom, peníze nebo krále. Potřebuju, aby se vektor změnil podle okolních slov. To dělá self-attention.</p></li>
 <li><b>Query, key, value.</b> Obrázek B.<p class="say2">Z každého tokenu udělám třemi naučenými maticemi dotaz, klíč a hodnotu. Dotaz je, co hledám, klíč, co nabízím, a hodnota, co předám.</p></li>
@@ -217,11 +217,11 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <li><b>Vision transformer.</b> Obrázek D.<p class="say2">Obrázek rozřežu na 196 čtverečků 16 krát 16, z každého je token, přidám class token a pozice a pustím je encoderem. Chybí zabudovaná lokálnost, proto chce víc dat než CNN.</p></li>
 <li><b>Cena a přínos.</b><p class="say2">Cena roste s druhou mocninou délky. Výhodou je paralelní učení a přímý pohled na libovolně vzdálený token, což rekurentní síť neumí.</p></li></ol>
 
-<h2>8 · Na co se můžou doptat</h2>
+<h2 id="cast-8">8 · Na co se můžou doptat</h2>
 <p>Tohle je zkouška, ne výklad. Když nevíš, u odpovědi je napsané, ke které části se vrátit. Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
 <div id="cards"></div>
 
-<h2>9 · Kde se dá uklouznout</h2>
+<h2 id="cast-9">9 · Kde se dá uklouznout</h2>
 <ul><li><b>V je value, 𝒱 je slovník.</b> V přednášce se píšou podobně. A K je tu matice klíčů, v jiných přednáškách počet filtrů.</li>
 <li><b>d<sub>k</sub> je počet čísel klíče</b>, ne jeho délka jako vzdálenost.</li>
 <li><b>Maska patří před softmax.</b> Kdyby se váhy nulovaly až po něm, řádek by nedal dohromady 1.</li>
@@ -233,6 +233,9 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 
 </main>
 <script>
+/* z „část 4, krok 2“ udělá odkazy na nadpisy podle id */
+function odk(s){let d='';return s.replace(/<[^>]*>|(?:(část|krok|ukázk|obráz)[a-zěšřžýáíéůú]*\s+)?(?<![\wÀ-ž])(\d+(?:\.\d+)?|[A-E])(?![\wÀ-ž])|[a-zA-ZÀ-ž„]+/g,(m,w,n)=>{if(!n){if(!/^(a|až|<.*)$/.test(m))d='';return m}if(w)d=w;const id={část:'cast-',krok:'krok-',ukázk:'ukazka-'}[d];const e=id&&document.getElementById(id+n.replace('.','-'));return e?`<a href="#${e.id}">${m}</a>`:m})}
+
 const KEY="mlr-B11";
 const $=s=>document.getElementById(s),cz=(v,d=2)=>(Object.is(+v.toFixed(d),-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
 const mkr=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -328,7 +331,7 @@ let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map
 $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr();
 /* --- otazky --- */
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const RT=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${RT.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+const RT=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${odk(c[2])}</p><div class="rate" data-i="${i}">${RT.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
 function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=RT.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
 $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate();
 </script></body></html>

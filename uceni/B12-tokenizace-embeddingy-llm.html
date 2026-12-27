@@ -44,7 +44,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p class="lead">Jak se z obyčejného textu stane model, který odpovídá na otázky? Rozsekat text na kousky, dát kouskům místo na mapě, naučit se hádat další kousek a nakonec se naučit slušně odpovídat.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html" target="_blank" rel="noopener">L11 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L11/L11-cs-6d05181fbe.html" target="_blank" rel="noopener">L11 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L11/L11-talk-cs-5cda034476.m4a" target="_blank" rel="noopener">L11 podcast česky ↓</a> <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html" target="_blank" rel="noopener">L12 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L12/L12-cs-72303083f4.html" target="_blank" rel="noopener">L12 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L12/L12-talk-cs-6e7206709d.m4a" target="_blank" rel="noopener">L12 podcast česky ↓</a> <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html" target="_blank" rel="noopener">L5 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L5/L5-cs-df7d97ac64.html" target="_blank" rel="noopener">L5 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L5/L5-talk-cs-63faca33dd.m4a" target="_blank" rel="noopener">L5 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 popořadě, v klidu. Vzorce a počítání rukou jsou v části 4. Části 5–8 jsou trénink na zkoušku. Co se děje uvnitř sítě (attention), je na stránce B11. Slovo „koruna“ nás provází na obou.</p>
 
-<h2>1 · Příběh: praktikant, který neumí česky</h2>
+<h2 id="cast-1">1 · Příběh: praktikant, který neumí česky</h2>
 <p>Do knihovny nastoupil praktikant. <b>Neumí ani slovo česky.</b> Má ale nekonečnou trpělivost a spoustu knih. Za pár měsíců píše dopisy tak plynule, že si nikdo ničeho nevšimne. Jak to udělal?</p>
 <ol><li>Rozstříhal text na <b>kousky, které se často opakují</b>, a každému dal číslo.</li><li>Kousky rozvěsil na <b>nástěnku</b> tak, aby ty z podobných vět visely blízko sebe.</li><li>Četl knihy a u každého místa si zakryl pokračování a <b>hádal, co přijde dál</b>.</li><li>Dostal ukázky, <b>jak se odpovídá na dopisy</b>.</li><li>Vedoucí mu pak vždy ukázal na <b>lepší ze dvou</b> jeho odpovědí.</li></ol>
 <div class="card fig"><svg id="p1" viewBox="0 20 460 190" role="img" aria-label="Pět kroků praktikanta: stříhání, nástěnka, hádání, ukázky, porovnávání"></svg></div>
@@ -58,7 +58,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p><b>Nejdůležitější myšlenka:</b> celý jazykový model dělá jedinou věc: <b>odhaduje, jaký kousek textu přijde dál.</b> Připojí ho a odhaduje znovu.</p>
 <p class="small">Kde příběh přestává platit: praktikant by časem začal rozumět. O modelu to tvrdit nemůžeme. Víme jen, že umí věrohodně pokračovat v textu a že z toho vznikly i schopnosti, které užitečně řeší úlohy.</p>
 
-<h2>2 · Pojmy jeden po druhém</h2>
+<h2 id="cast-2">2 · Pojmy jeden po druhém</h2>
 <h3>Tokenizace: na jaké kousky stříhat</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/tokenization-from-words-to-numbers" target="_blank" rel="noopener">L11/4</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/tokens-and-the-context-window" target="_blank" rel="noopener">L5/8</a></p>
 <p>Síť násobí čísla, takže se text musí převést na čísla. Jak velké mají být kousky?</p>
 <ul><li><b>Celá slova?</b> Oxfordský slovník jich má 171 476 a stejně přijde nové slovo nebo překlep, který v něm není.</li><li><b>Jednotlivá písmena?</b> Stačí jich pár, ale věta je pak strašně dlouhá.</li><li><b>Něco mezi: časté skupiny písmen.</b> To se používá.</li></ul>
@@ -110,24 +110,24 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <details class="ask"><summary>Zkus si: která fáze naučí model odpovědět „Paříž“ místo další otázky?</summary><p>Instruction tuning. Že je to Paříž, ví už z předtrénování. Tady se naučí, že má odpovědět.</p></details>
 <details class="ask"><summary>Zkus si: chceš, aby model vracel pořád stejný, spolehlivý formát. Jaká teplota?</summary><p>Nízká. Vyšší teplota přidává pestrost, a tu tady nechceš.</p></details>
 
-<h2>3 · Teď si to vyzkoušej</h2>
-<h3>Ukázka A: BPE krok po kroku</h3>
+<h2 id="cast-3">3 · Teď si to vyzkoušej</h2>
+<h3 id="ukazka-A">Ukázka A: BPE krok po kroku</h3>
 <ol><li>Klikni třikrát na „Slep nejčastější dvojici“. Sleduj, co vznikne ze slova „roste“.</li><li>Dole je slovo <b>starosta</b>, které v textu nebylo. Podívej se, že ho umí zapsat.</li><li>Napiš vlastní text a zkus to znovu. Opakovaná slova se slepí rychle celá.</li></ol>
 <div class="card"><p><label class="small" for="bt">Text</label><br><input type="text" id="bt" style="width:100%" value="koruna strom roste rostou rostl list"></p><div class="ctl"><button id="bs">Slep nejčastější dvojici</button><button id="br">Od začátku</button><button id="b1">Příklad ze Slides</button></div>
 <div id="bw"></div><p class="say" id="bsay" aria-live="polite"></p><div class="scroll"><table class="mx" id="btab"></table></div>
 <p style="margin-top:14px"><label>Nové slovo: <input type="text" id="bn" value="starosta" style="width:150px"></label> → <span id="bo"></span></p></div>
 
-<h3>Ukázka B: slova si najdou místo sama</h3>
+<h3 id="ukazka-B">Ukázka B: slova si najdou místo sama</h3>
 <p>Síť Skip-Gram se učí přímo tady. Dostala jen 18 krátkých vět, zkrácených na podstatná jména, třeba „větev list strom kořen“ nebo „cena mince koruna banka“. O významech nic neví, barvy jsou jen pro tebe.</p>
 <ol><li>Na začátku je vše na hromádce uprostřed, čísla jsou náhodná.</li><li>Klikni na <b>Trénuj</b>. Vzniknou tři shluky.</li><li>Najdi <b>korunu</b>. Zůstane blízko středu a k žádné skupině se nepřidá naplno, protože má sousedy ze všech tří. K některé může mít o něco blíž.</li><li>Dej <b>Jiný náhodný začátek</b> a trénuj znovu. Mapa bude jinak natočená, ale shluky budou stejné. Záleží jen na vzájemných vzdálenostech.</li></ol>
 <div class="card fig"><div class="ctl"><button id="wt">Trénuj</button><button id="wr">Jiný náhodný začátek</button><span class="small" id="wi"></span></div><svg id="w2" viewBox="0 0 460 330" role="img" aria-label="Mapa slov, která se učí ze sousedů"></svg><p class="say" id="wsay" aria-live="polite"></p></div>
 
-<h3>Ukázka C: teplota a top-p</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/playground-sampling-temperature" target="_blank" rel="noopener">L12/35</a></p>
+<h3 id="ukazka-C">Ukázka C: teplota a top-p</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L12.html#/playground-sampling-temperature" target="_blank" rel="noopener">L12/35</a></p>
 <p>Věta zní <b>„Koruna stromu …“</b>. Síť dala pěti slovům syrová čísla (logity) 2; 1; 0,5; 0; −1.</p>
 <ol><li>Teplota <b>0,5</b> a „Losuj 20×“. Skoro samé „roste“.</li><li>Teplota <b>2</b>. Občas padne „zdražuje“: plynulá věta, ale o jiné koruně.</li><li>Teplota 1 a top-p <b>0,9</b>. „Zdražuje“ zmizí úplně.</li></ol>
 <div class="card fig"><div class="ctl"><label>Teplota τ <input type="range" id="tt" min="0.1" max="3" step="0.1" value="1"><b id="ttv"></b></label><label>Top-p <input type="range" id="tp" min="0.5" max="1" step="0.05" value="1"><b id="tpv"></b></label><button id="td">Losuj 20×</button></div><svg id="tb" viewBox="0 0 460 200" role="img" aria-label="Pravděpodobnosti pěti slov"></svg><p class="say" id="tsay" aria-live="polite"></p></div>
 
-<h2>4 · Vzorce po kouscích</h2>
+<h2 id="cast-4">4 · Vzorce po kouscích</h2>
 <h3>BPE rukou</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L11.html#/byte-pair-encoding-by-hand" target="_blank" rel="noopener">L11/5</a></p>
 <p>Text: koruna, strom, roste, rostou, rostl, list. Rozepsáno na znaky a konce slov je to 37 kousků a 13 různých znaků.</p>
 <div class="scroll"><table><tr><th>Krok</th><th>Nejčastější dvojice</th><th>Kde je</th><th class="num">Kolikrát</th><th class="num">Druhá nejčastější</th><th class="num">Slovník</th><th class="num">Kousků v textu</th></tr>
@@ -187,7 +187,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p>Model si je jistý na 30 %. Má tipovat, nebo říct „nevím“?</p>
 <div class="scroll"><table><tr><th>Známkování</th><th class="num">Tip</th><th class="num">„Nevím“</th><th>Co se vyplatí</th></tr><tr><td>správně 1, špatně 0</td><td class="num">0,3</td><td class="num">0</td><td>tipovat vždycky</td></tr><tr><td>správně 1, špatně −1</td><td class="num">0,3 − 0,7 = −0,4</td><td class="num">0</td><td>přiznat, že nevím</td></tr></table></div>
 
-<h2>5 · Celé trénování a co z něj plyne v praxi</h2>
+<h2 id="cast-5">5 · Celé trénování a co z něj plyne v praxi</h2>
 <div class="scroll"><table><tr><th>Fáze</th><th>Data</th><th>Co se zmenšuje</th><th>Co z toho je</th></tr>
 <tr><td><b>1 · předtrénování</b></td><td>biliony tokenů textu, očištěné a bez duplicit</td><td>cross-entropy dalšího tokenu</td><td>doplňovač, má znalosti</td></tr>
 <tr><td><b>2 · instruction tuning (SFT)</b></td><td>tisíce až statisíce dvojic otázka a odpověď</td><td>totéž, jen na odpovědi</td><td>odpovídá, drží formu</td></tr>
@@ -207,13 +207,13 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <h3>Zkus určit fázi</h3>
 <div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="1">Předtrénování</button><button data-a="2">Instruction tuning</button><button data-a="3">Preference</button><button data-a="4">Volba tokenu</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
 
-<h2>6 · Čtyři obrázky na papír</h2>
+<h2 id="cast-6">6 · Čtyři obrázky na papír</h2>
 <p>Obrázek A a B jsou kostra odpovědi. C a D přidej podle toho, na co se ptají. Klikej „Další tah“, kresli a říkej větu nahlas.</p>
 <div class="ctl" id="tabs"><button data-d="0" class=on>A · Od textu k tokenu</button><button data-d="1">B · Fáze trénování</button><button data-d="2">C · Word2Vec</button><button data-d="3">D · Teplota</button></div>
 <div class="card fig"><svg id="draw" viewBox="0 0 460 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
 <div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
 
-<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<h2 id="cast-7">7 · Jak to říct u zkoušky (asi 5 minut)</h2>
 <ol class="oral">
 <li><b>Od textu k číslům.</b> Obrázek A.<p class="say2">Síť počítá s čísly, takže text rozdělím na tokeny. Používají se části slov. Slovník vytvoří byte-pair encoding: začne od znaků a opakovaně slepuje nejčastější sousední dvojici. Neznámé slovo se vždycky dá složit z menších kousků.</p></li>
 <li><b>Embedding.</b><p class="say2">Číslo tokenu nic neříká a one-hot vektory jsou od sebe všechny stejně daleko. Embedding je naučená tabulka, která tokenu přiřadí vektor několika set čísel tak, aby podobné tokeny byly blízko.</p></li>
@@ -223,11 +223,11 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <li><b>Generování.</b> Obrázek D.<p class="say2">Další token se losuje z rozdělení. Teplota dělí logity před softmaxem, nízká zostří, vysoká zploští. Top-p nechá jen nejpravděpodobnější tokeny do daného součtu.</p></li>
 <li><b>Halucinace.</b><p class="say2">Model je učený na věrohodné pokračování, ne na pravdu, a hodnocení správně nebo špatně odměňuje tipování. Pomáhá vyhledávání zdrojů, odměňovat přiznání nevím a kontrola.</p></li></ol>
 
-<h2>8 · Na co se můžou doptat</h2>
+<h2 id="cast-8">8 · Na co se můžou doptat</h2>
 <p>Tohle je zkouška, ne výklad. Když nevíš, u odpovědi je napsané, ke které části se vrátit. Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
 <div id="cards"></div>
 
-<h2>9 · Kde se dá uklouznout</h2>
+<h2 id="cast-9">9 · Kde se dá uklouznout</h2>
 <ul><li><b>Token není slovo.</b> Může to být část slova, čárka i číslo. Pravidlo „tolik znaků na token“ se učit nemá, záleží na textu, ze kterého slovník vznikl.</li>
 <li><b>BPE hledá časté, ne gramatické.</b> Že vyjde koncovka nebo kořen, je jen vedlejší výsledek.</li>
 <li><b>One-hot není špatně, jen plýtvá.</b> A nic neříká o podobnosti.</li>
@@ -240,6 +240,9 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 
 </main>
 <script>
+/* z „část 4, krok 2“ udělá odkazy na nadpisy podle id */
+function odk(s){let d='';return s.replace(/<[^>]*>|(?:(část|krok|ukázk|obráz)[a-zěšřžýáíéůú]*\s+)?(?<![\wÀ-ž])(\d+(?:\.\d+)?|[A-E])(?![\wÀ-ž])|[a-zA-ZÀ-ž„]+/g,(m,w,n)=>{if(!n){if(!/^(a|až|<.*)$/.test(m))d='';return m}if(w)d=w;const id={část:'cast-',krok:'krok-',ukázk:'ukazka-'}[d];const e=id&&document.getElementById(id+n.replace('.','-'));return e?`<a href="#${e.id}">${m}</a>`:m})}
+
 const KEY="mlr-B12";
 const $=s=>document.getElementById(s),cz=(v,d=2)=>(Object.is(+v.toFixed(d),-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
 const mkr=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -328,7 +331,7 @@ const C=[['Co dělá jeden krok BPE? Proč nenarazí na neznámé slovo?','Spoč
 ['Proč je one-hot špatná reprezentace, i kdyby paměť nevadila?','Neříká nic o podobnosti. Skalární součin každých dvou různých slov je 0 a vzdálenost √2. Tabulka podobností je jednotková matice.','část 4, one-hot'],
 ['Co znamená d ≪ |𝒱| a co by se pokazilo, kdyby d bylo stejně velké jako slovník?','Vektor je mnohem kratší než slovník. Síť musí šetřit, a tak dá podobným slovům podobné vektory. Při d = |𝒱| by mohla dát každému slovu vlastní směr, tedy zase one-hot, a tabulka by měla |𝒱|² vah.','část 4, embedding'],
 ['Jak se Word2Vec učí bez anotací?','Skip-Gram ze slova předpovídá sousedy, CBOW ze sousedů slovo. Správné odpovědi jsou přímo v textu. Embedding je skrytá vrstva, přesněji řádky matice W<sub>in</sub>.','část 2 a ukázka B'],
-['Proč nestačí Word2Vec a potřebujeme transformer?','Word2Vec dá slovu jeden vektor bez ohledu na větu. Koruna je pak kompromis mezi třemi významy. Attention vektor upraví podle kontextu.','část 2 a stránka B11'],
+['Proč nestačí Word2Vec a potřebujeme transformer?','Word2Vec dá slovu jeden vektor bez ohledu na větu. Koruna je pak kompromis mezi třemi významy. Attention vektor upraví podle kontextu.','část 2 a stránka <a href="B11-transformery.html">B11</a>'],
 ['Co přesně je loss při předtrénování?','Průměrná cross-entropy dalšího tokenu: −log pravděpodobnosti, kterou model dal správnému tokenu. Tříd je tolik, kolik má slovník tokenů.','část 4, předtrénování'],
 ['Které tokeny se počítají při instruction tuningu a proč?','Jen tokeny odpovědi včetně koncové značky. Model se má naučit odpovídat a včas přestat, ne psát otázky za uživatele.','část 4, instruction tuning'],
 ['Známky odpovědí jsou 1,5 a 0,3. S jakou pravděpodobností je první lepší a jaká je ztráta?','σ(1,5 − 0,3) = σ(1,2) = 0,769. Ztráta −ln 0,769 = 0,263.','část 4, preference'],
@@ -342,7 +345,7 @@ let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map
 $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr();
 /* --- otazky --- */
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const RT=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${RT.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+const RT=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${odk(c[2])}</p><div class="rate" data-i="${i}">${RT.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
 function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=RT.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
 $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate();
 </script></body></html>

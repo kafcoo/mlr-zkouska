@@ -44,7 +44,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p class="lead">Jedna síť se umí dívat na obrázek. Co z ní vyleze, záleží na tom, na co se zeptáš. Celé téma je o tom, jak se podle otázky mění konec sítě, chyba, kterou učíme, a způsob, jak výsledek měříme.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html" target="_blank" rel="noopener">L10 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L10/L10-cs-7db6449e03.html" target="_blank" rel="noopener">L10 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L10/L10-talk-cs-19c67060e0.m4a" target="_blank" rel="noopener">L10 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 popořadě, v klidu. Vzorce a počítání rukou jsou v části 4. Části 5–8 jsou trénink na zkoušku.</p>
 
-<h2>1 · Příběh: jedna fotka, pět otázek</h2>
+<h2 id="cast-1">1 · Příběh: jedna fotka, pět otázek</h2>
 <p>Jsi na brigádě v psím hotelu. Majitelka ti ukáže <b>jednu fotku</b> dvorku a postupně se ptá na různé věci. Díváš se pořád <b>stejnýma očima</b>. Jen odpověď pokaždé vypadá jinak.</p>
 <div class="card fig"><svg id="p1" viewBox="0 0 460 420" role="img" aria-label="Stejná fotka psa a kočky pětkrát: jméno, číslo, vyčištěný obrázek, vybarvený pes, rámečky"></svg></div>
 <div class="scroll"><table><tr><th>Majitelka se ptá</th><th>Co odevzdáš</th><th>V machine learningu</th></tr>
@@ -57,7 +57,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <p><b>Nejdůležitější myšlenka:</b> páteř zůstává, mění se hlava a chyba, kterou při učení zmenšujeme.</p>
 <p class="small">Kde příběh přestává platit: ty ses dívat naučil jednou provždy. Páteř sítě se učí z příkladů a pro novou úlohu se obvykle ještě doladí.</p>
 
-<h2>2 · Úlohy jedna po druhé</h2>
+<h2 id="cast-2">2 · Úlohy jedna po druhé</h2>
 <h3>Páteř: obrázek se zmenšuje a „ztlušťuje“</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/one-backbone-two-heads" target="_blank" rel="noopener">L10/4</a></p>
 <p>Obrázek je pro počítač tabulka čísel. Páteř je <b>konvoluční síť (CNN)</b>: malá okénka jezdí po obrázku a hledají vzory, nejdřív hrany, pak uši a tlapky. Mezi nimi je <b>pooling</b>, který obrázek zmenší na polovinu. (Podrobně otázka B7.)</p>
 <div class="card fig"><svg id="p2" viewBox="0 0 460 210" role="img" aria-label="Páteř zmenšuje obrázek z 224 na 7 a za ní je hlava pro klasifikaci nebo regresi"></svg></div>
@@ -102,8 +102,8 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <details class="ask"><summary>Zkus si: síť má z fotky odhadnout věk člověka. Jaká je poslední vrstva?</summary><p>Jeden neuron bez aktivace. Je to regrese, chceme libovolné číslo.</p></details>
 <details class="ask"><summary>Zkus si: co se u segmentace pokazí, když U-Netu vezmeš přeskoky?</summary><p>Bude vědět, co na obrázku je, ale okraje budou rozmazané. Přesná poloha se v hrdle ztratila.</p></details>
 
-<h2>3 · Teď si to vyzkoušej</h2>
-<h3>Ukázka A: jak dobrá je omalovánka</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/playground-move-the-prediction-watch-the-scores" target="_blank" rel="noopener">L10/19</a></p>
+<h2 id="cast-3">3 · Teď si to vyzkoušej</h2>
+<h3 id="ukazka-A">Ukázka A: jak dobrá je omalovánka</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/playground-move-the-prediction-watch-the-scores" target="_blank" rel="noopener">L10/19</a></p>
 <p>Modrý kruh je skutečný objekt (třeba nádor). Ty posouváš a zvětšuješ to, co vybarvila síť. Každý pixel patří do jedné skupiny:</p>
 <ul><li><b>TP</b> (true positive): vybarveno správně,</li><li><b>FP</b> (false positive): vybarveno navíc,</li><li><b>FN</b> (false negative): zapomenuto.</li></ul>
 <ol><li>Dej velikost <b>0,75</b>. Síť vybarvila málo, zbyl prstenec zapomenutých pixelů.</li><li>Dej velikost <b>1,25</b>. Teď je naopak vybarveno moc. Porovnej Dice v obou případech.</li><li>Přepni na „hlídám zapomenuté“ a zkus obojí znovu. Tversky teď trestá zapomenutí víc než přidání.</li><li>Zmenši kruh na 0,5 a podívej se na „správných pixelů“. Číslo je pořád vysoké, i když je objekt vybarvený jen ze čtvrtiny.</li></ol>
@@ -114,13 +114,13 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <div class="nums"><div style="--c:var(--var)"><b id="nd"></b><span>Dice</span></div><div style="--c:var(--bias)"><b id="ni"></b><span>IoU</span></div><div style="--c:var(--focus)"><b id="ntv"></b><span>Tversky</span></div><div style="--c:var(--ink)"><b id="na"></b><span>správných pixelů</span></div></div>
 <p class="say" id="segsay" aria-live="polite"></p></div>
 
-<h3>Ukázka B: jak se vyhazují dvojité rámečky</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/box-iou-and-nms-by-hand" target="_blank" rel="noopener">L10/28</a></p>
+<h3 id="ukazka-B">Ukázka B: jak se vyhazují dvojité rámečky</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/box-iou-and-nms-by-hand" target="_blank" rel="noopener">L10/28</a></p>
 <p>Detektor našel dva psy vedle sebe, ale nakreslil čtyři rámečky. U každého je skóre, tedy jak si je jistý. <b>NMS</b> (non-maximum suppression, potlačení slabších) dvojité vyhodí.</p>
 <ol><li>Nech práh <b>0,5</b> a klikej „Další krok“. Sleduj, s kým se vítěz porovnává.</li><li>Dej práh <b>0,3</b> a začni znovu. Správný rámeček druhého psa (0,70) zmizí, protože má s prvním IoU 0,33, a zůstane ten horší (0,60). Moc přísné.</li><li>Dej <b>0,7</b>. Nevyhodí se nic. Moc mírné.</li></ol>
 <div class="card fig"><div class="ctl"><button id="nmsn">Další krok</button><button id="nmsr">Od začátku</button><label>Práh IoU <input type="range" id="thr" min="0.1" max="0.9" step="0.05" value="0.5"><b id="thrv"></b></label></div>
 <svg id="nms" viewBox="0 0 460 300" role="img" aria-label="Čtyři překrývající se rámečky a postup NMS"></svg><p class="say" id="nmssay" aria-live="polite"></p></div>
 
-<h2>4 · Vzorce po kouscích</h2>
+<h2 id="cast-4">4 · Vzorce po kouscích</h2>
 <h3>Loss pro klasifikaci: softmax a cross-entropy</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/softmax-and-cross-entropy-on-real-numbers" target="_blank" rel="noopener">L10/7</a></p>
 <p>Síť dá tři syrová čísla (logity): králík 1,2, pes 3,1, kočka 0,7. Softmax každé z nich umocní (e na to číslo, tím bude kladné) a vydělí součtem:</p>
 <div class="scroll"><table><tr><th></th><th class="num">logit z</th><th class="num">e<sup>z</sup></th><th class="num">pravděpodobnost</th></tr><tr><td>králík</td><td class="num">1,2</td><td class="num">3,32</td><td class="num">3,32 / 27,53 = <b>0,121</b></td></tr><tr><td>pes</td><td class="num">3,1</td><td class="num">22,20</td><td class="num">22,20 / 27,53 = <b>0,806</b></td></tr><tr><td>kočka</td><td class="num">0,7</td><td class="num">2,01</td><td class="num">2,01 / 27,53 = <b>0,073</b></td></tr></table></div>
@@ -174,7 +174,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <h3>Kolik návrhů zkouší Faster R-CNN</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/how-many-proposals-is-a-set-of-proposals" target="_blank" rel="noopener">L10/32</a></p>
 <p>Na každé místo malé mapy položí 9 vzorových rámečků, <b>kotev</b> (anchors): 3 velikosti × 3 poměry stran. Síť k nim odhaduje jen posun a změnu velikosti. Fotka 600 × 800 zmenšená 16krát dá mapu 38 × 50, tedy 38 · 50 · 9 = <b>17 100</b> kotev. Po NMS zbude asi 2 000 návrhů.</p>
 
-<h2>5 · Jak se rozhodneš v praxi</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/summary-one-encoder-many-heads" target="_blank" rel="noopener">L10/53</a></p>
+<h2 id="cast-5">5 · Jak se rozhodneš v praxi</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L10.html#/summary-one-encoder-many-heads" target="_blank" rel="noopener">L10/53</a></p>
 <p>Tuhle tabulku uměj vyprávět. Je to celá otázka na jednom místě. Jdi po řádku: co chci → jaký je konec sítě → jakou chybu učím → čím měřím.</p>
 <div class="scroll"><table><tr><th>Úloha</th><th>Výstup</th><th>Poslední vrstva</th><th>Loss</th><th>Metrika<br><span style="font-weight:400">(sloupec navíc)</span></th></tr>
 <tr><td><b>klasifikace</b></td><td>C pravděpodobností</td><td>FC + softmax</td><td>(vážená) cross-entropy</td><td>accuracy, F1, AUC <b>+</b></td></tr>
@@ -197,13 +197,13 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <h3>Zkus poznat úlohu</h3>
 <div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="k">Klasifikace</button><button data-a="r">Regrese</button><button data-a="i">Image-to-image</button><button data-a="s">Segmentace</button><button data-a="d">Detekce</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
 
-<h2>6 · Čtyři obrázky na papír</h2>
+<h2 id="cast-6">6 · Čtyři obrázky na papír</h2>
 <p>Začni obrázkem A, ten je kostra celé odpovědi. Klikej „Další tah“, kresli zároveň a říkej větu nahlas.</p>
 <div class="ctl" id="tabs"><button data-d="0" class=on>A · Páteř a hlavy</button><button data-d="1">B · U-Net</button><button data-d="2">C · Detektory</button><button data-d="3">D · Překryv</button></div>
 <div class="card fig"><svg id="draw" viewBox="0 0 460 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
 <div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
 
-<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<h2 id="cast-7">7 · Jak to říct u zkoušky (asi 5 minut)</h2>
 <p>Tučně je kostra, pod ní příklad, jak to může znít. Přečti si to, zavři stránku a řekni to po svém.</p>
 <ol class="oral">
 <li><b>Hlavní myšlenka.</b> Kreslím obrázek A.<p class="say2">Architektura je encoder a hlava. Encoder obrázek stlačí do malé mapy s významem a může být pro všechny úlohy stejný. Podle toho, jaký chci výstup, volím hlavu, loss a metriku.</p></li>
@@ -214,11 +214,11 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <li><b>Detekce.</b> Obrázek C.<p class="say2">Výstupem jsou rámečky s třídou a skóre a předem nevím kolik. Faster R-CNN nejdřív navrhne oblasti a pak je klasifikuje. YOLO to udělá najednou v mřížce. Dvojité rámečky odstraní NMS podle IoU. Měřím mAP.</p></li>
 <li><b>Praxe na závěr.</b><p class="say2">Nezačínám od nuly. Vezmu předtrénovaný encoder, doladím ho a přidám augmentaci.</p></li></ol>
 
-<h2>8 · Na co se můžou doptat</h2>
+<h2 id="cast-8">8 · Na co se můžou doptat</h2>
 <p>Tohle je zkouška, ne výklad. Když nevíš, u odpovědi je napsané, ke které části se vrátit. Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
 <div id="cards"></div>
 
-<h2>9 · Kde se dá uklouznout</h2>
+<h2 id="cast-9">9 · Kde se dá uklouznout</h2>
 <ul><li><b>Softmax u segmentace neběží přes plochu.</b> Běží přes třídy v každém pixelu zvlášť. V poznámkách ke kvízu je to označené jako častá chyba.</li>
 <li><b>Tversky index × Tversky loss.</b> V přednášce 10 je TI index (víc je líp), v přednášce 7 písmeno T znamená rovnou loss 1 − TI.</li>
 <li><b>U-Net přeskoky lepí, ResNet sčítá.</b> Obojí je „skip connection“, ale jiná operace (otázka B8).</li>
@@ -229,6 +229,9 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 
 </main>
 <script>
+/* z „část 4, krok 2“ udělá odkazy na nadpisy podle id */
+function odk(s){let d='';return s.replace(/<[^>]*>|(?:(část|krok|ukázk|obráz)[a-zěšřžýáíéůú]*\s+)?(?<![\wÀ-ž])(\d+(?:\.\d+)?|[A-E])(?![\wÀ-ž])|[a-zA-ZÀ-ž„]+/g,(m,w,n)=>{if(!n){if(!/^(a|až|<.*)$/.test(m))d='';return m}if(w)d=w;const id={část:'cast-',krok:'krok-',ukázk:'ukazka-'}[d];const e=id&&document.getElementById(id+n.replace('.','-'));return e?`<a href="#${e.id}">${m}</a>`:m})}
+
 const KEY="mlr-B10";
 const $=s=>document.getElementById(s),cz=(v,d=2)=>(Object.is(+v.toFixed(d),-0)?0:v).toFixed(d).replace('.',',').replace('-','−');
 const mkr=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -325,7 +328,7 @@ let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map
 $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};$('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr();
 /* --- otazky --- */
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const RT=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${RT.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+const RT=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${odk(c[2])}</p><div class="rate" data-i="${i}">${RT.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
 function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=RT.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
 $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate();
 </script></body></html>

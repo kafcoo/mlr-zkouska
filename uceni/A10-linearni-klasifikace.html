@@ -42,7 +42,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <p class="lead">Místo čísla chceš odpověď ano, nebo ne. Model je pořád tatáž přímka jako v regresi. Jen se neptáš, jak vysoko leží, ale na které její straně jsi.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html" target="_blank" rel="noopener">L4 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L4/L4-cs-73a8b60f5d.html" target="_blank" rel="noopener">L4 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L4/L4-talk-cs-b0fd746e80.m4a" target="_blank" rel="noopener">L4 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 popořadě, v klidu, skoro bez vzorců. V části 4 se vzorce postaví po kouscích a spočítají na malých číslech. Části 5–8 jsou trénink na zkoušku.</p>
 
-<h2>1 · Příběh: stihneme to do 30 minut?</h2>
+<h2 id="cast-1">1 · Příběh: stihneme to do 30 minut?</h2>
 <p>Zákazník v pizzerii nechce slyšet minuty. Ptá se: „Stihnete to do půl hodiny?“ Díváš se na dvě věci: jak je to <b>daleko</b> a jak dlouhá je <b>fronta</b> objednávek. V sešitě máš minulé objednávky a u každé poznámku <b>stihli</b>, nebo <b>nestihli</b>.</p>
 <div class="card"><svg id="p1" role="img" aria-label="Objednávky podle vzdálenosti a fronty, přímka odděluje stihnuté od nestihnutých"></svg>
 <div class="key"><span style="color:var(--bias)">● stihli (třída −1)</span><span style="color:var(--var)">✕ nestihli (třída +1)</span><span><i style="border-color:var(--ink)"></i>tvoje hranice</span></div></div>
@@ -59,7 +59,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <ul><li>daleko a fronta, (2; 1): z = 2 + 1 − 1 = <b>+2</b> → kladné, <b>nestihneme</b></li><li>obvyklá vzdálenost, fronta mírně větší, (0; 0,5): z = 0 + 0,5 − 1 = <b>−0,5</b> → záporné, <b>stihneme</b></li><li>dál, ale skoro bez fronty, (1,5; −0,5): z = 1,5 − 0,5 − 1 = <b>0</b> → přesně na hranici</li></ul>
 <p>Je to stejný výpočet jako v lineární regresi (A8), „krát váha a sečíst“. <b>Regrese si nechá číslo, klasifikace se podívá jen na jeho znaménko.</b></p>
 
-<h2>2 · Pojmy po jednom</h2>
+<h2 id="cast-2">2 · Pojmy po jednom</h2>
 <h3>Rozhodovací hranice</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/linear-models-regression-vs.-classification" target="_blank" rel="noopener">L4/3</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/linear-classification-visualizations" target="_blank" rel="noopener">L4/4</a></p>
 <div class="card"><svg id="p2" role="img" aria-label="Hranice, vektor vah kolmý k ní, na jedné straně kladné skóre, na druhé záporné"></svg></div>
 <p>Hranice je množina míst, kde je skóre <b>přesně nula</b>. Na jednu stranu skóre roste do plusu, na druhou klesá do mínusu. Šipka <b>w</b> (váhy) je na hranici <b>kolmá</b> a ukazuje k třídě +1. Když váhy změním, hranice se <b>natočí</b>. Když změním posun <i>b</i>, <b>posune se</b>.</p>
@@ -100,21 +100,21 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <details class="ask"><summary>Zkus si: co udělá perceptron s objednávkou, kterou zařadil správně, ale jen o chlup?</summary><p>Nic. Nezajímá ho, jak těsné to bylo. To vylepší až SVM.</p></details>
 <details class="ask"><summary>Zkus si: v sešitě jsou dvě úplně stejné objednávky, jedna stihnutá, druhá ne. Jsou data lineárně separabilní?</summary><p>Ne. Žádná přímka nedá dva totožné body na opačné strany.</p></details>
 
-<h2>3 · Teď si to vyzkoušej</h2>
-<h3>Ukázka 1: kdo se nechá vychýlit</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/least-squares-vs.-logistic-far-points" target="_blank" rel="noopener">L4/31</a></p>
+<h2 id="cast-3">3 · Teď si to vyzkoušej</h2>
+<h3 id="ukazka-1">Ukázka 1: kdo se nechá vychýlit</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/least-squares-vs.-logistic-far-points" target="_blank" rel="noopener">L4/31</a></p>
 <ol><li>Vypni <b>vzdálený shluk</b>. Obě přímky vedou mezerou mezi třídami a nechybují.</li><li>Zapni ho a posouvej ho <b>ještě dál</b>. MSE hranice se naklání čím dál víc, logistická se skoro nehne.</li><li>Zkus si říct proč, než si přečteš větu pod obrázkem.</li></ol>
 <div class="card"><div class="ctl"><label><input type="checkbox" id="far" checked>vzdálený shluk</label><label>posun shluku <input type="range" id="sh" min="-1.5" max="3" step="0.1" value="0"><b id="shv"></b></label></div><svg id="ls" role="img" aria-label="Hranice MSE klasifikátoru a logistické regrese"></svg><div class="nums"><div style="--c:var(--focus)"><b id="e1"></b><span>chyb MSE klasifikátor</span></div><div style="--c:var(--noise)"><b id="e2"></b><span>chyb logistická regrese</span></div></div><p class="say" id="lsay" aria-live="polite"></p></div>
-<h3>Ukázka 2: dispečer se učí (perceptron)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/appendix-perceptron-playground" target="_blank" rel="noopener">L4/65</a></p>
+<h3 id="ukazka-2">Ukázka 2: dispečer se učí (perceptron)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/appendix-perceptron-playground" target="_blank" rel="noopener">L4/65</a></p>
 <ol><li>Klikej <b>Další chyba</b>. Čárkovaná je hranice před opravou, plná po ní. Zakroužkovaný bod opravu způsobil.</li><li>Čísla u bodů říkají, <b>kolikrát</b> se u nich chybovalo. Většina bodů nemá žádné.</li><li>Dojeď do konce a podívej se na řádek pod grafem: z těch pár bodů jdou váhy <b>přesně složit</b>.</li><li>Zapni <b>zlobivý bod</b> a dej <b>Do konce</b>. Data už nejsou separabilní a perceptron nikdy neskončí.</li></ol>
 <div class="card"><div class="ctl"><button id="pe">Další chyba</button><button id="pr">Do konce</button><button id="p0">Znovu</button><label><input type="checkbox" id="bad">zlobivý bod</label></div><svg id="pc" role="img" aria-label="Perceptron krok po kroku"></svg><p class="say" id="psay" aria-live="polite"></p></div>
 
-<h2>4 · Vzorec po kouscích</h2>
-<h3>Krok 1: skóre a znaménko</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/fit-a-linear-model" target="_blank" rel="noopener">L4/5</a></p>
+<h2 id="cast-4">4 · Vzorec po kouscích</h2>
+<h3 id="krok-1">Krok 1: skóre a znaménko</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/fit-a-linear-model" target="_blank" rel="noopener">L4/5</a></p>
 <div class=f><math display=block><mi>z</mi><mo>=</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi><mo>+</mo><mi>b</mi><mo>=</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>b</mi></math></div><div class=f><math display=block><mover accent=true><mi>y</mi><mo stretchy=false>^</mo></mover><mo>=</mo><mi>sign</mi><mspace width=.12em></mspace><mo stretchy=false>(</mo><mi>z</mi><mo stretchy=false>)</mo></math></div>
 <p><math><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi></math> (čti „w transponované krát x“) je skalární součin, tedy vynásob dvojice a sečti. <b>sign</b> je znaménko: z kladného čísla udělá +1, ze záporného −1. Hranice je tam, kde <math><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi><mo>+</mo><mi>b</mi><mo>=</mo><mn>0</mn></math>.</p>
 <p><b>Trik s jedničkou</b> jako v A8: ke každému vzorku přidám příznak 1 a posun <i>b</i> se stane jeho vahou. Označím to vlnkou a píšu krátce <math><mi>z</mi><mo>=</mo><msup><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover><mo stretchy=false>⊤</mo></msup><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover></math>.</p>
 <p><b>Proč je w na hranici kolmé?</b> Vezmu dva body na hranici. Oba mají skóre 0, takže když je odečtu, zbude <math><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>A</mi></msub><mo>−</mo><msub><mi>𝐱</mi><mi>B</mi></msub><mo stretchy=false>)</mo><mo>=</mo><mn>0</mn></math>. Skalární součin nula znamená pravý úhel.</p>
-<h3>Krok 2: správně, nebo špatně? Součin y · z</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/loss-choices-for-linear-models" target="_blank" rel="noopener">L4/6</a></p>
+<h3 id="krok-2">Krok 2: správně, nebo špatně? Součin y · z</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/loss-choices-for-linear-models" target="_blank" rel="noopener">L4/6</a></p>
 <p>Když je štítek +1 a −1, stačí ho vynásobit skóre:</p>
 <ul><li>y · z &gt; 0: znaménka souhlasí, <b>správně</b>. Čím větší, tím dál od hranice.</li><li>y · z &lt; 0: znaménka se liší, <b>špatně</b>.</li></ul>
 <p>Přednáška tomuhle součinu říká <b>margin</b> (rezerva). Všechny klasifikační chyby jde nakreslit jako funkci tohoto jediného čísla:</p>
@@ -126,7 +126,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <p>Podívej se na první řádek. Vzorek je bezpečně správně, a MSE za něj stejně účtuje 4. To je celý problém z části 2 v jednom čísle.</p>
 <p><b>Proč se neminimalizuje přímo 0–1 chyba?</b> Je to schod. Skoro všude je plochá, takže gradient je nula a neřekne, kterým směrem se zlepšit. Ostatní křivky jsou její použitelné náhražky.</p>
 
-<h3>Krok 3: sigmoida</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/logistic-regression" target="_blank" rel="noopener">L4/27</a></p>
+<h3 id="krok-3">Krok 3: sigmoida</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/logistic-regression" target="_blank" rel="noopener">L4/27</a></p>
 <div class=f><math display=block><mi>p</mi><mo stretchy=false>(</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo stretchy=false>|</mo><mi>𝐱</mi><mo stretchy=false>)</mo><mo>=</mo><mi>σ</mi><mo stretchy=false>(</mo><mi>z</mi><mo stretchy=false>)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup></mrow></mfrac></math></div>
 <p>Čti: „pravděpodobnost, že třída je 1, když vidím x“. Dosaď: pro z = 0 je e⁰ = 1, takže 1 / (1 + 1) = <b>0,5</b>. Pro z = 2 je e⁻² ≈ 0,14, takže 1 / 1,14 ≈ <b>0,88</b>. Pro z = −2 je e² ≈ 7,4, takže 1 / 8,4 ≈ <b>0,12</b>.</p>
 <p><b>Rozhodnutí:</b> řeknu třídu 1, když p ≥ 0,5. To je totéž jako z ≥ 0. Sigmoida je sice zakřivená, ale <b>hranice zůstává rovná</b>. Práh 0,5 můžu posunout, když je jeden druh chyby dražší (ROC křivka, A3). Pro štítky ±1 přednáška kreslí i roztaženou verzi 2σ(z) − 1: jde od −1 do 1 a práh má v nule.</p>
@@ -134,7 +134,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <div class=f><math display=block><mi>log</mi><mspace width=.12em></mspace><mfrac><mrow><mi>P</mi><mo stretchy=false>(</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo stretchy=false>|</mo><mi>𝐱</mi><mo stretchy=false>)</mo></mrow><mrow><mi>P</mi><mo stretchy=false>(</mo><mi>y</mi><mo>=</mo><mn>0</mn><mo stretchy=false>|</mo><mi>𝐱</mi><mo stretchy=false>)</mo></mrow></mfrac><mo>=</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi><mo>+</mo><mi>b</mi></math></div>
 <p>Vlevo je logaritmus <b>šance</b> (log-odds): pravděpodobnost „ano“ děleno „ne“. Vpravo obyčejné lineární skóre. Každý příznak tedy přičte k logaritmu šance pevný kus.</p>
 
-<h3>Krok 4: odkud se bere log loss</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/logistic-regression-a-probabilistic-model" target="_blank" rel="noopener">L4/28</a></p>
+<h3 id="krok-4">Krok 4: odkud se bere log loss</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/logistic-regression-a-probabilistic-model" target="_blank" rel="noopener">L4/28</a></p>
 <p>Hledám váhy, při kterých by to, co se opravdu stalo, bylo <b>co nejpravděpodobnější</b>. Tomu se říká <b>maximální věrohodnost</b> (maximum likelihood). Štítky teď píšu 1 a 0 a <math><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mi>σ</mi><mo stretchy=false>(</mo><msub><mi>z</mi><mi>i</mi></msub><mo stretchy=false>)</mo></math>.</p>
 <div class=f><math display=block><mi>L</mi><mo stretchy=false>(</mo><mi>𝐰</mi><mo>,</mo><mi>b</mi><mo stretchy=false>)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msubsup><mi>p</mi><mi>i</mi><mrow><msub><mi>y</mi><mi>i</mi></msub></mrow></msubsup><mo stretchy=false>(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub><msup><mo stretchy=false>)</mo><mrow><mn>1</mn><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub></mrow></msup></math></div>
 <p>Velké Π znamená „vynásob přes všechny vzorky“. Exponenty jsou jen přepínač: pro y = 1 zbyde p, pro y = 0 zbyde 1 − p. Vždy je to pravděpodobnost toho, co nastalo.</p>
@@ -145,11 +145,11 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <div class=f><math display=block><msub><mi>ℒ</mi><mrow><mi>log</mi><mspace width=.12em></mspace></mrow></msub><mo stretchy=false>(</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy=false>)</mo><mo>=</mo><mi>log</mi><mspace width=.12em></mspace><mo stretchy=false>(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>y</mi><mi>z</mi></mrow></msup><mo stretchy=false>)</mo></math></div>
 <p>Je to jen jiné kódování štítků, ne jiná chyba. Pro y = +1 a z = 2 dá první zápis −log 0,88 ≈ 0,13 a druhý log(1 + 0,14) ≈ 0,13.</p>
 
-<h3>Krok 5: proč log loss, a ne MSE</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/logistic-regression-behaviour" target="_blank" rel="noopener">L4/30</a></p>
+<h3 id="krok-5">Krok 5: proč log loss, a ne MSE</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/logistic-regression-behaviour" target="_blank" rel="noopener">L4/30</a></p>
 <ol><li><b>Moc správné body.</b> MSE na skóre trestá i bod, který je daleko na správné straně. Log loss se u něj blíží nule.</li><li><b>Velké omyly.</b> Daleko na špatné straně roste MSE s druhou mocninou, log loss jen <b>lineárně</b> (zhruba |z|). Jeden outlier tolik nerozhodne.</li><li><b>Význam výstupu.</b> MSE klasifikátor dává čísla jako 3 nebo −5. Logistická regrese dává pravděpodobnost.</li></ol>
 <p>Někdo se může zeptat: „A co MSE až <b>po</b> sigmoidě?“ Pak úloha přestane být konvexní (může mít víc důlků) a u sebejistého omylu je sigmoida plochá, takže je gradient skoro nulový a učení se zasekne. Log loss je u logistické regrese <b>konvexní</b>, má jediné minimum.</p>
 
-<h3>Krok 6: jak se to učí</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/appendix-logistic-gradient" target="_blank" rel="noopener">L4/64</a></p>
+<h3 id="krok-6">Krok 6: jak se to učí</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/appendix-logistic-gradient" target="_blank" rel="noopener">L4/64</a></p>
 <p>Uzavřený vzorec jako u OLS tu <b>není</b>, protože váhy jsou schované uvnitř sigmoidy. Použije se <b>gradientní sestup</b> (A2): spočítám sklon a udělám malý krok dolů. Gradient jednoho vzorku vychází překvapivě hezky:</p>
 <div class=f><math display=block><mfrac><mrow><mo stretchy=false>∂</mo><mi>ℒ</mi></mrow><mrow><mo stretchy=false>∂</mo><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover></mrow></mfrac><mo>=</mo><mo stretchy=false>(</mo><mi>σ</mi><mo stretchy=false>(</mo><mi>z</mi><mo stretchy=false>)</mo><mo>−</mo><mi>y</mi><mo stretchy=false>)</mo><mspace width=.25em></mspace><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover></math></div>
 <p>Čti: <b>(co jsem tvrdil − co se stalo) krát vstup</b>. Když jsem se trefil, je závorka skoro nula a nic se neděje. Pro celý sešit se příspěvky vzorků sečtou:</p>
@@ -162,7 +162,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <tr><td>nové váhy</td><td>(0, 0) − 1 · (−0,5; −1) = <b>(0,5; 1)</b></td></tr>
 <tr><td>znovu skóre</td><td>z = 0,5 · 1 + 1 · 2 = 2,5, σ(2,5) ≈ <b>0,92</b>, chyba ≈ <b>0,08</b></td></tr></table></div>
 
-<h3>Krok 7: perceptron</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/perceptron-learning-rule" target="_blank" rel="noopener">L4/33</a></p>
+<h3 id="krok-7">Krok 7: perceptron</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/perceptron-learning-rule" target="_blank" rel="noopener">L4/33</a></p>
 <p>Chyba je nula, když je vzorek správně, a jinak roste lineárně:</p>
 <div class=f><math display=block><msub><mi>ℒ</mi><mrow><mtext>perc</mtext></mrow></msub><mo>=</mo><mo>max</mo><mo stretchy=false>(</mo><mn>0</mn><mo>,</mo><mspace width=.25em></mspace><mo>−</mo><mi>y</mi><mspace width=.25em></mspace><msup><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover><mo stretchy=false>⊤</mo></msup><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mo stretchy=false>)</mo></math></div>
 <p>Pravidlo učení. Klikni na každý kus:</p>
@@ -174,7 +174,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <tr><td>B</td><td>−1 · (1 − 1) = 0, chyba</td><td>− (1, −1)</td><td><b>(0, 2)</b></td></tr>
 <tr><td>A</td><td>+1 · 2 = 2 ✓</td><td>nic</td><td>(0, 2)</td></tr>
 <tr><td>B</td><td>−1 · (−2) = 2 ✓</td><td>nic</td><td>(0, 2), konec</td></tr></table></div>
-<h3>Krok 8: proč jsou váhy kombinací vzorků</h3>
+<h3 id="krok-8">Krok 8: proč jsou váhy kombinací vzorků</h3>
 <p>Podívej se na sloupec „Oprava“. Váhy vznikly takhle: (0, 0) + 1 · (1, 1) − 1 · (1, −1) = (0, 2). Nic jiného než vzorky v nich není. Obecně:</p>
 <div class=f><math display=block><mover accent=true><mrow><mi>𝐰</mi></mrow><mo stretchy=false>~</mo></mover><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>α</mi><mi>i</mi></msub><msub><mover accent=true><mrow><mi>𝐱</mi></mrow><mo stretchy=false>~</mo></mover><mi>i</mi></msub><mo>,</mo><mspace width=1.2em></mspace><msub><mi>α</mi><mi>i</mi></msub><mo>=</mo><mi>η</mi><mspace width=.25em></mspace><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>·</mo><mo stretchy=false>(</mo><mtext>počet&nbsp;chyb&nbsp;u&nbsp;vzorku&nbsp;</mtext><mi>i</mi><mo stretchy=false>)</mo></math></div>
 <p>Místo vah si můžu pamatovat čísla <b>α</b>, jedno na vzorek. To je <b>duální tvar</b>. Skóre nového vzorku je pak</p>
@@ -189,7 +189,7 @@ for _ in range(epochs):          # několikrát celým sešitem
             w += y[i] * X[i]         # přičtu vzorek se znaménkem</pre>
 <p class="small">Sloupec jedniček už je v X. Rychlost učení η chybí schválně: když začínám s nulou, jen vynásobí všechny váhy a hranici nezmění.</p>
 
-<h2>5 · Přehled metod a praxe</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/summary-one-model-many-losses" target="_blank" rel="noopener">L4/48</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/summary-five-linear-classifiers-on-one-dataset" target="_blank" rel="noopener">L4/49</a></p>
+<h2 id="cast-5">5 · Přehled metod a praxe</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/summary-one-model-many-losses" target="_blank" rel="noopener">L4/48</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/summary-five-linear-classifiers-on-one-dataset" target="_blank" rel="noopener">L4/49</a></p>
 <p>Model je u všech stejný, <math><mi>sign</mi><mspace width=.12em></mspace><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo></math>. Liší se jen tím, <b>co považují za chybu</b>, a proto nakreslí jinou přímku.</p>
 <div class="scroll"><table><tr><th>Metoda</th><th>Podle čeho hledá hranici</th><th>Hotový vzorec</th><th>Silná a slabá stránka</th></tr>
 <tr><td><b>LDA</b></td><td>středy tříd daleko od sebe, třídy úzké (A7)</td><td>ano</td><td>jednoduchá; počítá jen s průměry a rozptylem, vzdálené body ji táhnou</td></tr>
@@ -208,13 +208,13 @@ for _ in range(epochs):          # několikrát celým sešitem
 <h3>Zkus poznat metodu</h3>
 <div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="m">MSE klasifikátor</button><button data-a="l">Logistická regrese</button><button data-a="p">Perceptron</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
 
-<h2>6 · Čtyři obrázky na papír</h2>
+<h2 id="cast-6">6 · Čtyři obrázky na papír</h2>
 <p>Klikej „Další tah“, kresli zároveň s tím a říkej větu pod obrázkem nahlas.</p>
 <div class="ctl" id="tabs"></div>
 <div class="card"><svg id="draw" viewBox="0 0 640 400" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
 <div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
 
-<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<h2 id="cast-7">7 · Jak to říct u zkoušky (asi 5 minut)</h2>
 <p>Tučně je kostra, pod ní příklad, jak to může znít. Přečti si to, zavři stránku a řekni to po svém.</p>
 <ol class="oral">
 <li><b>O co jde.</b><p class="say2">Model je stejný jako u lineární regrese, w transponované x plus b. U klasifikace mě zajímá jen znaménko. Kde je skóre nula, tam je rozhodovací hranice, a vektor w je na ni kolmý.</p></li>
@@ -225,11 +225,11 @@ for _ in range(epochs):          # několikrát celým sešitem
 <li><b>Obrázek C, ztráty.</b><p class="say2">Vodorovně y krát z. MSE vpravo zase roste, log loss klesá k nule, perceptron je nula hned od hranice.</p></li>
 <li><b>Obrázek D, perceptron.</b><p class="say2">Procházím vzorky a jen u chyby přičtu y krát x. Na separabilních datech to skončí po konečném počtu kroků. Protože začínám od nuly a jen přičítám vzorky, je w jejich lineární kombinace. To je motivace pro duální tvar a kernely.</p></li></ol>
 
-<h2>8 · Na co se můžou doptat</h2>
+<h2 id="cast-8">8 · Na co se můžou doptat</h2>
 <p>Nejdřív odpověz nahlas, pak rozklikni. U odpovědi je napsané, ke které části se vrátit. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
 <div id="cards"></div>
 
-<h2>9 · Kde se dá uklouznout</h2>
+<h2 id="cast-9">9 · Kde se dá uklouznout</h2>
 <ul><li><b>Logistická „regrese“ je klasifikace.</b> Jméno má podle toho, že lineárně modeluje logaritmus šance.</li>
 <li><b>Dvoje štítky.</b> Vzorec −y log σ − (1 − y) log(1 − σ) platí jen pro y ∈ {0, 1}. Vzorec log(1 + e<sup>−yz</sup>) jen pro y ∈ {−1, +1}. Nemíchej je a na začátku řekni, které používáš.</li>
 <li><b>Sigmoida nedělá zakřivenou hranici.</b> Jen přepočítá skóre. Hranice p = 0,5 je pořád přímka.</li>
@@ -276,8 +276,10 @@ function eqs(id,say,E,k0){const f=k=>{document.querySelectorAll(`#${id} button`)
 /* poznavacka */
 function quiz(Q){let i=0;const f=()=>{$('qz').innerHTML=Q[i][0];$('qzs').textContent='Vyber odpověď.'};$('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){i=(i+1)%Q.length;f()}else if(a)$('qzs').innerHTML=(a==Q[i][1]?'Správně. ':'Ne. ')+Q[i][2]};f()}
 /* otazky s hodnocenim */
+/* z „část 4, krok 2“ udělá odkazy na nadpisy podle id */
+function odk(s){let d='';return s.replace(/<[^>]*>|(?:(část|krok|ukázk|obráz)[a-zěšřžýáíéůú]*\s+)?(?<![\wÀ-ž])(\d+(?:\.\d+)?|[A-E])(?![\wÀ-ž])|[a-zA-ZÀ-ž„]+/g,(m,w,n)=>{if(!n){if(!/^(a|až|<.*)$/.test(m))d='';return m}if(w)d=w;const id={část:'cast-',krok:'krok-',ukázk:'ukazka-'}[d];const e=id&&document.getElementById(id+n.replace('.','-'));return e?`<a href="#${e.id}">${m}</a>`:m})}
 function cards(KEY,C){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${odk(c[2])}</p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
 const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=R.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`};
 $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
 /* posouvani bodu v grafu; vraci souradnice ve svg */

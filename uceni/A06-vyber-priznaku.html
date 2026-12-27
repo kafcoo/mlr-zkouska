@@ -46,7 +46,7 @@ ul li,ol li{margin:4px 0}
 <p class="lead">V tabulce je spousta sloupců. <b>Které z nich si nechat?</b> Jsou tři rodiny postupů: ohodnotit sloupce podle statistiky, vyzkoušet je s modelem, nebo to nechat na modelu samotném.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html" target="_blank" rel="noopener">L3 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L3/L3-cs-8aec941b9d.html" target="_blank" rel="noopener">L3 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L3/L3-talk-cs-381e48b5cb.m4a" target="_blank" rel="noopener">L3 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1 a 2 popořadě. Část 3 jsou dvě ukázky, které počítají doopravdy. Vzorce v části 4. Části 5–8 jsou trénink na zkoušku.</p>
 
-<h2>1 · Příběh: trenér skládá tým</h2>
+<h2 id="cast-1">1 · Příběh: trenér skládá tým</h2>
 <p>Trenér má na soupisce desítky hráčů a na hřiště jich smí poslat jen pár. Má tři možnosti:</p>
 <ul><li><b>Podívat se do statistik</b> každého hráče a vzít ty s nejlepšími čísly. Nikdo nemusí hrát.</li>
 <li><b>Zkoušet sestavy na přátelácích:</b> postaví tým, podívá se na výsledek, někoho vymění a zkouší dál.</li>
@@ -63,8 +63,8 @@ ul li,ol li{margin:4px 0}
 <tr><td>dvojice, která funguje jen spolu</td><td><b>interakce</b> příznaků</td></tr></table></div>
 <p><b>Kde příběh přestává platit:</b> trenér hráče zná. Statistika v datech vidí jen souvislost, ne to, proč vzniká.</p>
 
-<h2>2 · Pojmy po jednom</h2>
-<h3>2.1 Výběr × redukce</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/feature-selection-vs.-feature-reduction" target="_blank" rel="noopener">L3/4</a></p>
+<h2 id="cast-2">2 · Pojmy po jednom</h2>
+<h3 id="cast-2-1">2.1 Výběr × redukce</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/feature-selection-vs.-feature-reduction" target="_blank" rel="noopener">L3/4</a></p>
 <div class="card"><svg viewBox="0 0 480 200" role="img" aria-label="Výběr ponechá některé původní sloupce, redukce vytvoří nové sloupce smícháním původních">
 <text x="120" y="20" text-anchor="middle" font-weight="600">výběr (selection)</text><text x="360" y="20" text-anchor="middle" font-weight="600">redukce (reduction)</text>
 <g fill="var(--soft)" stroke="var(--line)"><rect x="30" y="34" width="56" height="32"/><rect x="92" y="34" width="56" height="32"/><rect x="154" y="34" width="56" height="32"/><rect x="270" y="34" width="56" height="32"/><rect x="332" y="34" width="56" height="32"/><rect x="394" y="34" width="56" height="32"/></g>
@@ -77,7 +77,7 @@ ul li,ol li{margin:4px 0}
 <p><b>Výběr příznaků</b> (feature selection) = nechám <b>podmnožinu původních sloupců</b>. <b>Redukce příznaků</b> (feature reduction, extraction) = vyrobím <b>nové sloupce</b> z původních (to je otázka A7). Po výběru mám pořád „tlak“ a „puls“, po redukci „komponentu 1“, které se špatně rozumí.</p>
 <p>Proč vůbec vybírat: méně sloupců znamená menší riziko přeučení (při málo datech další sloupce škodí, to je <i>Hughesův jev</i> z otázky A5), rychlejší model a výsledek, kterému jde rozumět.</p>
 
-<h3>2.2 Filter: ohodnoť statistikou, model netrénuj</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/filter-methods" target="_blank" rel="noopener">L3/5</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/correlation-coefficients" target="_blank" rel="noopener">L3/6</a></p>
+<h3 id="cast-2-2">2.2 Filter: ohodnoť statistikou, model netrénuj</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/filter-methods" target="_blank" rel="noopener">L3/5</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/correlation-coefficients" target="_blank" rel="noopener">L3/6</a></p>
 <p><b>Filter</b> = každý příznak dostane známku podle toho, <b>jak souvisí s cílem</b>. Žádný předpovídací model se netrénuje. Je to rychlé. Potřebuješ na to míru souvislosti.</p>
 <p><b>Korelace</b> říká, jak moc spolu dvě čísla jdou. Je od −1 do +1.</p>
 <div class="card"><svg id="pears" viewBox="0 0 480 190" role="img" aria-label="Tři bodové grafy s kladnou, zápornou a nulovou korelací"></svg></div>
@@ -97,7 +97,7 @@ ul li,ol li{margin:4px 0}
 <p><b>mRMR</b> (minimum redundancy, maximum relevance) z toho dělá postup: první vezmu příznak s největší vzájemnou informací s cílem. Pak vždy přidávám ten, který má <b>velkou relevanci a malé překrytí s už vybranými</b>.</p>
 <details class="ask"><summary>Zkus si: máš „váhu v kilogramech“ a „váhu v librách“, obě silně souvisí s cílem. Co udělá jednoduché řazení podle korelace a co mRMR?</summary><p>Řazení vezme obě, i když nesou totéž. mRMR vezme jednu a druhou potrestá za překrytí.</p></details>
 
-<h3>2.3 Wrapper: zkoušej podmnožiny s modelem</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/one-objective-different-search-strategies" target="_blank" rel="noopener">L3/17</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/forward-selection-steps-trials-and-evaluation" target="_blank" rel="noopener">L3/18</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/backward-elimination-try-every-removal" target="_blank" rel="noopener">L3/20</a></p>
+<h3 id="cast-2-3">2.3 Wrapper: zkoušej podmnožiny s modelem</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/one-objective-different-search-strategies" target="_blank" rel="noopener">L3/17</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/forward-selection-steps-trials-and-evaluation" target="_blank" rel="noopener">L3/18</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/backward-elimination-try-every-removal" target="_blank" rel="noopener">L3/20</a></p>
 <p><b>Wrapper</b> = pro každou zkoušenou sadu sloupců <b>natrénuju model</b> a změřím ho (křížovou validací, to je opakované dělení trénovacích dat na učicí a zkušební díl). Vidí, jak sloupce fungují spolu, ale stojí to spoustu trénování.</p>
 <p>Zkusit všechny sady (<b>brute force</b>, hrubá síla) jde jen u pár sloupců. Proto se hledá chytřeji: náhodně (<b>random search</b>), nebo <b>hladově</b> (greedy): udělám vždy nejlepší krok, který je právě po ruce, a už se k němu nevracím.</p>
 <div class="two"><div class="card"><svg viewBox="0 0 360 230" role="img" aria-label="Forward selection: začínám s prázdnou sadou a přidávám">
@@ -130,7 +130,7 @@ ul li,ol li{margin:4px 0}
 <div class="card"><svg id="greedy" viewBox="0 0 480 220" role="img" aria-label="Chyby jednotlivých příznaků a dvojic: hladový postup mine nejlepší dvojici BC"></svg></div>
 <p>Sám nejlepší je A, takže hladový postup se ho drží a skončí u AB (chyba 0,18). Nejlepší dvojice je přitom BC (0,10) a A v ní vůbec není. Pomáhají <b>heuristiky</b> (praktická pravidla bez záruky): <b>local search</b> (zkus vyměnit jeden příznak, AB → CB, a výměnu nech, když pomůže) a <b>náhodné restarty</b> (totéž z různých začátků).</p>
 
-<h3>2.4 Embedded: výběr vestavěný v modelu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/embedded-methods-1" target="_blank" rel="noopener">L3/22</a></p>
+<h3 id="cast-2-4">2.4 Embedded: výběr vestavěný v modelu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/embedded-methods-1" target="_blank" rel="noopener">L3/22</a></p>
 <p><b>Embedded</b> = model vybírá příznaky <b>sám během učení</b>, žádné zvláštní zkoušení sad.</p>
 <p><b>LASSO</b> (regularizace L1): lineární model, který každému příznaku dá váhu a výsledek sečte, dostane pokutu za součet velikostí vah. Některé váhy pak vyjdou <b>přesně nula</b>, a ty příznaky jsou vyřazené. <b>Elastic Net</b> míchá L1 a L2. Samotná L2 (ridge) váhy jen zmenšuje, na nulu je nedostane, takže nevybírá.</p>
 <div class="card"><svg viewBox="0 0 480 210" role="img" aria-label="Váhy příznaků: ridge je všechny zmenší, LASSO některé vynuluje">
@@ -151,8 +151,8 @@ ul li,ol li{margin:4px 0}
 <h3>Zapamatuj si tohle</h3>
 <div class="mem"><div style="--c:var(--var)"><b>Filter = statistiky</b><span>Rychlé, bez modelu, hodnotí hlavně po jednom.</span></div><div style="--c:var(--bias)"><b>Wrapper = přáteláky</b><span>Zkouším sady s modelem. Drahé.</span></div><div style="--c:var(--noise)"><b>Embedded = minuty</b><span>Model vyřadí sám (LASSO, stromy).</span></div></div>
 
-<h2>3 · Teď si to vyzkoušej</h2>
-<h3>3.1 Co která míra uvidí</h3>
+<h2 id="cast-3">3 · Teď si to vyzkoušej</h2>
+<h3 id="cast-3-1">3.1 Co která míra uvidí</h3>
 <p>Vyber tvar závislosti a sleduj tři čísla (300 bodů, MI se počítá z 6 × 6 přihrádek).</p>
 <ol><li><b>Přímka:</b> všechny tři míry ji vidí.</li><li><b>Exponenciála:</b> Spearman skoro 1, Pearson méně.</li><li><b>Parabola:</b> obě korelace skoro 0, vzájemná informace ne.</li><li><b>Odlehlý bod:</b> Pearson se nechá strhnout.</li></ol>
 <div class="card"><div class="ctl" id="shape"><button data-s="0" class="on">Přímka</button><button data-s="1">Exponenciála</button><button data-s="2">Parabola</button><button data-s="3">Nic</button><button data-s="4">Odlehlý bod</button></div>
@@ -161,15 +161,15 @@ ul li,ol li{margin:4px 0}
 <div class="nums big4"><div style="--c:var(--var)"><b id="rp"></b><span>Pearson</span></div><div style="--c:var(--bias)"><b id="rs"></b><span>Spearman</span></div><div style="--c:var(--noise)"><b id="rm"></b><span>MI (bity)</span></div></div>
 <p class="say" id="csay" aria-live="polite"></p></div>
 
-<h3>3.2 Tým, kde hladový trenér selže</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/one-example-greedy-can-miss-the-best-pair" target="_blank" rel="noopener">L3/57</a></p>
+<h3 id="cast-3-2">3.2 Tým, kde hladový trenér selže</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/one-example-greedy-can-miss-the-best-pair" target="_blank" rel="noopener">L3/57</a></p>
 <p>Pět hráčů a 200 zápasů. <b>Adam</b> je dobrý sám. <b>Bára</b> a <b>Cyril</b> sami skoro nic, ale spolu výborní. <b>David</b> je Adamův dvojník. <b>Emil</b> je čistý šum. Model: lineární klasifikátor (každému sloupci dá váhu a sečte), hodnocený 5násobnou křížovou validací.</p>
 <ol><li><b>Filter:</b> podívej se, koho vezme řazení podle MI a koho mRMR.</li><li><b>Forward:</b> klikej „Další krok“. Končí na dvou hráčích: sleduj, že dvojici Bára + Cyril vůbec nezkusí.</li><li><b>Backward</b> a <b>brute force:</b> porovnej.</li></ol>
 <div class="card"><div class="ctl" id="mode"><button data-m="f" class="on">Filter</button><button data-m="fw">Forward</button><button data-m="bw">Backward</button><button data-m="all">Brute force</button></div>
 <div class="ctl" id="stepctl"><button id="step">Další krok</button><button id="restart">Od začátku</button></div>
 <div id="team"></div><p class="say" id="tsay" aria-live="polite"></p></div>
 
-<h2>4 · Vzorec po kouscích</h2>
-<h3>4.1 Pearson a Spearman</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/pearson-vs.-spearman-correlation" target="_blank" rel="noopener">L3/7</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/pearson-vs.-spearman-by-hand" target="_blank" rel="noopener">L3/8</a></p>
+<h2 id="cast-4">4 · Vzorec po kouscích</h2>
+<h3 id="cast-4-1">4.1 Pearson a Spearman</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/pearson-vs.-spearman-correlation" target="_blank" rel="noopener">L3/7</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/pearson-vs.-spearman-by-hand" target="_blank" rel="noopener">L3/8</a></p>
 <div class="formula"><math display="block"><msub><mi>ρ</mi><mi>P</mi></msub><mo>=</mo><mfrac><mrow><mi>cov</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow><mrow><msub><mi>σ</mi><mi>x</mi></msub><msub><mi>σ</mi><mi>y</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mo>∑</mo><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo>)</mo><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow><msqrt><mrow><mo>∑</mo><msup><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup><mo>∑</mo><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mfrac></math></div>
 <p>ρ („ró“) je korelace. x̄ je průměr (pruh = průměr). <b>Čitatel</b> (kovariance): pro každý vzorek vynásob, o kolik je x nad průměrem, s tím, o kolik je y nad průměrem. Když jsou obě zároveň nahoře nebo dole, sčítají se kladná čísla. <b>Jmenovatel</b> (směrodatné odchylky σ) to vydělí velikostí rozptylu, aby vyšlo číslo od −1 do 1.</p>
 <p><b>Spearman:</b> ρ<sub>S</sub>(x, y) = ρ<sub>P</sub>(pořadí x, pořadí y).</p>
@@ -178,14 +178,14 @@ ul li,ol li{margin:4px 0}
 <tr><td class="num">−2</td><td class="num">−5,2</td><td class="num">10,4</td></tr><tr><td class="num">−1</td><td class="num">−4,2</td><td class="num">4,2</td></tr><tr><td class="num">0</td><td class="num">−2,2</td><td class="num">0</td></tr><tr><td class="num">1</td><td class="num">1,8</td><td class="num">1,8</td></tr><tr><td class="num">2</td><td class="num">9,8</td><td class="num">19,6</td></tr></table></div>
 <p>Součet součinů je 36, součty čtverců 10 a 148,8, takže ρ<sub>P</sub> = 36 / √(10 · 148,8) = <b>0,933</b>. Pořadí x i y je 1–5, takže ρ<sub>S</sub> = <b>1</b>. Když prohodíš poslední dvě y (16 a 8), Spearman klesne na 0,9 a Pearson na 0,73.</p>
 
-<h3>4.2 Entropie</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/entropy" target="_blank" rel="noopener">L3/9</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/entropy-histograms" target="_blank" rel="noopener">L3/10</a></p>
+<h3 id="cast-4-2">4.2 Entropie</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/entropy" target="_blank" rel="noopener">L3/9</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/entropy-histograms" target="_blank" rel="noopener">L3/10</a></p>
 <div class="formula"><math display="block"><mi>H</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mi>x</mi></munder><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo><msub><mi>log</mi><mn>2</mn></msub><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo></math></div>
 <p>p(x) = jak často nastane výsledek x. log<sub>2</sub> p je „na kolikátou musím umocnit 2, abych dostal p“; minus před sumou dělá z výsledku kladné číslo. Férová mince: −(0,5 · (−1) + 0,5 · (−1)) = <b>1 bit</b>. Mince 90 : 10: <b>0,469 bitu</b>. Kostka: log<sub>2</sub> 6 = <b>2,585 bitu</b>. Jistý výsledek: <b>0</b>.</p>
 <p>Další dvě varianty ze Slides: <b>společná entropie</b> H(X,Y) = totéž pro dvojice hodnot; <b>podmíněná entropie</b> H(X|Y) = kolik nejistoty o X zbude, když už znám Y:</p>
 <div class="formula"><math display="block"><mi>H</mi><mo>(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>)</mo><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow></munder><mi>p</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo><msub><mi>log</mi><mn>2</mn></msub><mi>p</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></math>
 <math display="block"><mi>H</mi><mo>(</mo><mi>X</mi><mo>|</mo><mi>Y</mi><mo>)</mo><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mi>y</mi></munder><mi>p</mi><mo>(</mo><mi>y</mi><mo>)</mo><munder><mo>∑</mo><mi>x</mi></munder><mi>p</mi><mo>(</mo><mi>x</mi><mo>|</mo><mi>y</mi><mo>)</mo><msub><mi>log</mi><mn>2</mn></msub><mi>p</mi><mo>(</mo><mi>x</mi><mo>|</mo><mi>y</mi><mo>)</mo></math></div>
 
-<h3>4.3 Vzájemná informace</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/mutual-information" target="_blank" rel="noopener">L3/11</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/mutual-information-in-practice" target="_blank" rel="noopener">L3/12</a></p>
+<h3 id="cast-4-3">4.3 Vzájemná informace</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/mutual-information" target="_blank" rel="noopener">L3/11</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/mutual-information-in-practice" target="_blank" rel="noopener">L3/12</a></p>
 <div class="formula"><math display="block"><mi>I</mi><mo>(</mo><mi>X</mi><mo>;</mo><mi>Y</mi><mo>)</mo><mo>=</mo><mi>H</mi><mo>(</mo><mi>Y</mi><mo>)</mo><mo>−</mo><mi>H</mi><mo>(</mo><mi>Y</mi><mo>|</mo><mi>X</mi><mo>)</mo></math>
 <math display="block"><mo>=</mo><mi>H</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>+</mo><mi>H</mi><mo>(</mo><mi>Y</mi><mo>)</mo><mo>−</mo><mi>H</mi><mo>(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>)</mo></math>
 <math display="block"><mo>=</mo><munder><mo>∑</mo><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow></munder><mi>p</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo><msub><mi>log</mi><mn>2</mn></msub><mfrac><mrow><mi>p</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow><mrow><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo><mi>p</mi><mo>(</mo><mi>y</mi><mo>)</mo></mrow></mfrac></math></div>
@@ -195,17 +195,17 @@ ul li,ol li{margin:4px 0}
 <ol><li>Vyděl 10: p(ano, ano) = 0,4, p(ano, ne) = 0,1 a souměrně.</li><li>Krajní pravděpodobnosti jsou všude 0,5, takže „kdyby nezávisely“ = 0,25.</li><li>MI = 2 · 0,4 · log<sub>2</sub>(0,4/0,25) + 2 · 0,1 · log<sub>2</sub>(0,1/0,25) = <b>0,278 bitu</b>.</li></ol>
 <p>U <b>spojitých čísel</b> se hodnoty neopakují, takže se hustota odhaduje: přihrádkami (histogram), z nejbližších sousedů (kNN), nebo hladkými „kopečky“ kolem bodů (KDE, kernel density estimation). Výsledek závisí na volbě počtu přihrádek, sousedů nebo šířky kopečku. V knihovně scikit-learn: <code>mutual_info_classif</code> pro třídy, <code>mutual_info_regression</code> pro číselný cíl; vrací „naty“, na bity se dělí ln 2.</p>
 
-<h3>4.4 mRMR</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/mrmr-minimum-redundancy-maximum-relevance" target="_blank" rel="noopener">L3/14</a></p>
+<h3 id="cast-4-4">4.4 mRMR</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/mrmr-minimum-redundancy-maximum-relevance" target="_blank" rel="noopener">L3/14</a></p>
 <div class="formula"><math display="block"><msup><mi>j</mi><mo>∗</mo></msup><mo>=</mo><munder><mi>arg max</mi><mrow><mi>j</mi><mo>∉</mo><mi mathvariant="script">S</mi></mrow></munder><mrow><mo>[</mo><mi>I</mi><mo>(</mo><msub><mi>X</mi><mi>j</mi></msub><mo>;</mo><mi>Y</mi><mo>)</mo><mo>−</mo><mfrac><mn>1</mn><mrow><mo>|</mo><mi mathvariant="script">S</mi><mo>|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi mathvariant="script">S</mi></mrow></munder><mi>I</mi><mo>(</mo><msub><mi>X</mi><mi>j</mi></msub><mo>;</mo><msub><mi>X</mi><mi>i</mi></msub><mo>)</mo><mo>]</mo></mrow></math></div>
 <p><b>arg max</b> = vyber to j, pro které je výraz největší. <i>j</i> ∉ 𝒮 = jen z ještě nevybraných. První člen je <b>relevance</b>, druhý <b>průměrné překrytí</b> s vybranými (|𝒮| je jejich počet).</p>
 <p><b>Na číslech:</b> relevance A = 0,40, D = 0,38, C = 0,10. První se vybere A. Překrytí s A: D 0,90, C 0,02. Skóre D = 0,38 − 0,90 = <b>−0,52</b>, skóre C = 0,10 − 0,02 = <b>0,08</b>. Vybere se C, přestože D má větší relevanci.</p>
 
-<h3>4.5 Wrapper jako optimalizace</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/wrapper-selection-is-optimization" target="_blank" rel="noopener">L3/16</a></p>
+<h3 id="cast-4-5">4.5 Wrapper jako optimalizace</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L3.html#/wrapper-selection-is-optimization" target="_blank" rel="noopener">L3/16</a></p>
 <div class="formula"><math display="block"><msup><mi>S</mi><mo>∗</mo></msup><mo>=</mo><munder><mi>arg min</mi><mrow><mi>S</mi><mo>⊆</mo><mi mathvariant="script">F</mi><mo>,</mo><mo>|</mo><mi>S</mi><mo>|</mo><mo>=</mo><mi>k</mi></mrow></munder><msub><mover><mi>R</mi><mo>^</mo></mover><mtext>CV</mtext></msub><mo>(</mo><msub><mi mathvariant="script">P</mi><mi>S</mi></msub><mo>)</mo></math></div>
 <p>Ze všech sad <i>S</i> o velikosti <i>k</i> z množiny všech příznaků ℱ vyber tu s nejmenší chybou z křížové validace; 𝒫<sub>S</sub> je celý postup (předzpracování + model) natrénovaný jen na sloupcích <i>S</i>. Hladový krok dopředu je <i>j</i>∗ = arg max CVAcc(S ∪ {j}), pak S ← S ∪ {j∗}. Dozadu arg max CVAcc(S \ {j}), pak S ← S \ {j∗}. (∪ přidat, \ odebrat, ← „ulož do“.)</p>
 <p><b>Kolik je to práce:</b> všech neprázdných sad je 2<sup>d</sup> − 1. Pro 30 příznaků <b>1 073 741 823</b>. Forward dotažený do konce vyzkouší d(d+1)/2 = <b>465</b> sad, s 5násobnou validací 2 325 trénování.</p>
 
-<h2>5 · Jak to poznáš v praxi</h2>
+<h2 id="cast-5">5 · Jak to poznáš v praxi</h2>
 <ul><li><b>Hodně tisíc sloupců, málo vzorků</b> (geny): začni filtrem, je levný.</li>
 <li><b>Desítky sloupců a čas:</b> wrapper.</li>
 <li><b>Model, který vybírat umí</b> (LASSO, stromy): nic navíc netřeba.</li>
@@ -213,12 +213,12 @@ ul li,ol li{margin:4px 0}
 <h3>Zkus poznat, co použít</h3>
 <div class="card"><p id="qz"></p><div class="ctl" id="qzb"></div><p class="say" id="qzs" aria-live="polite"></p></div>
 
-<h2>6 · Čtyři obrázky na papír</h2>
+<h2 id="cast-6">6 · Čtyři obrázky na papír</h2>
 <div class="ctl" id="tabs"></div>
 <div class="card"><svg id="draw" viewBox="0 0 480 330" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
 <div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
 
-<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<h2 id="cast-7">7 · Jak to říct u zkoušky (asi 5 minut)</h2>
 <ol class="oral">
 <li><b>O co jde.</b><p class="say2">Z původních příznaků chci nechat podmnožinu. Na rozdíl od redukce nevytvářím nové, takže výsledek zůstane čitelný. Pomáhá to proti přeučení a šetří výpočet.</p></li>
 <li><b>Tři rodiny</b> (nakresli tři krabičky).<p class="say2">Filter hodnotí statistikou bez modelu. Wrapper zkouší sady s modelem a validací. Embedded vybírá model sám při učení.</p></li>
@@ -227,11 +227,11 @@ ul li,ol li{margin:4px 0}
 <li><b>Embedded.</b><p class="say2">LASSO s L1 pokutou vynuluje některé váhy. Stromy vybírají příznak v každém uzlu. L2 sama nevybírá.</p></li>
 <li><b>Pozor na únik.</b><p class="say2">Výběr patří dovnitř křížové validace, jinak je odhad moc dobrý.</p></li></ol>
 
-<h2>8 · Na co se můžou doptat</h2>
+<h2 id="cast-8">8 · Na co se můžou doptat</h2>
 <p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
 <div id="cards"></div>
 
-<h2>9 · Kde se dá uklouznout</h2>
+<h2 id="cast-9">9 · Kde se dá uklouznout</h2>
 <ul><li><b>Korelace 0 ≠ nezávislost.</b> A korelace neříká nic o příčině.</li>
 <li><b>Slabý příznak sám může být důležitý ve dvojici.</b> Filtr po jednom ho zahodí.</li>
 <li><b>Hladový postup zkouší hodně sad, ale ne všechny.</b> Na otázku „proč to není vyčerpávající hledání“: rozhodnutí se nevracejí.</li>
@@ -258,9 +258,11 @@ function initDraw(DR){let di=0,ds=1;
  $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di][1].length;dr()};
  $('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr()}
 /* --- otazky zkousejicich: Q = [[otazka,odpoved,kde],...] --- */
+/* z „část 4, krok 2“ udělá odkazy na nadpisy podle id */
+function odk(s){let d='';return s.replace(/<[^>]*>|(?:(část|krok|ukázk|obráz)[a-zěšřžýáíéůú]*\s+)?(?<![\wÀ-ž])(\d+(?:\.\d+)?|[A-E])(?![\wÀ-ž])|[a-zA-ZÀ-ž„]+/g,(m,w,n)=>{if(!n){if(!/^(a|až|<.*)$/.test(m))d='';return m}if(w)d=w;const id={část:'cast-',krok:'krok-',ukázk:'ukazka-'}[d];const e=id&&document.getElementById(id+n.replace('.','-'));return e?`<a href="#${e.id}">${m}</a>`:m})}
 function initCards(Q,KEY){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
  const Rt=['Umím','Váhám','Nevím'];
- $('cards').innerHTML=Q.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${Rt.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ $('cards').innerHTML=Q.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${odk(c[2])}</p><div class="rate" data-i="${i}">${Rt.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
  const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=Rt.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${Q.length})`};
  $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){}rate()}};rate()}
 /* --- kviz: QZ = [[zadani,[moznosti],spravna,proc],...] --- */

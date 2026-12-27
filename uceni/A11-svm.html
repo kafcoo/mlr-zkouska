@@ -42,7 +42,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <p class="lead">Když třídy oddělí hodně různých přímek, kterou vybrat? SVM říká: tu, kolem které je nejvíc volného místa. Zbytek otázky je o tom, co dělat, když volné místo není, a jak hranici ohnout.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html" target="_blank" rel="noopener">L4 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L4/L4-cs-73a8b60f5d.html" target="_blank" rel="noopener">L4 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L4/L4-talk-cs-b0fd746e80.m4a" target="_blank" rel="noopener">L4 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 popořadě, v klidu, skoro bez vzorců. V části 4 se vzorce postaví po kouscích a celý SVM se spočítá ručně na dvou bodech. Části 5–8 jsou trénink. Navazuje to na A10 (hranice a skóre) a A9 (duál a kernel).</p>
 
-<h2>1 · Příběh: co nejširší ulice</h2>
+<h2 id="cast-1">1 · Příběh: co nejširší ulice</h2>
 <p>Pizzerie má dvě pobočky a každý dům patří pod jednu z nich. Město chce čtvrti oddělit <b>rovnou ulicí</b>. Má dvě pravidla: ulice má být <b>co nejširší</b> a <b>nesmí stát na žádném domě</b>.</p>
 <div class="card"><svg id="p1" role="img" aria-label="Dvě skupiny domů a nejširší ulice mezi nimi, tři domy stojí přesně na kraji"></svg>
 <div class="key"><span style="color:var(--var)">✕ domy pobočky +1</span><span style="color:var(--bias)">● domy pobočky −1</span><span><i style="border-color:var(--ink)"></i>střed ulice</span><span><i style="border-color:var(--ink2);border-top-style:dashed"></i>kraje ulice</span></div></div>
@@ -58,7 +58,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <tr><td>výška odškodného</td><td><b>C</b></td></tr>
 <tr><td>zatáčející ulice</td><td><b>kernel SVM</b></td></tr></table></div>
 
-<h2>2 · Pojmy po jednom</h2>
+<h2 id="cast-2">2 · Pojmy po jednom</h2>
 <h3>Margin a support vektory</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/svm-intuition" target="_blank" rel="noopener">L4/36</a></p>
 <p>V obrázku nahoře už jsou oba. <b>Margin</b> = <b>vzdálenost hranice od nejbližšího bodu.</b> Celá ulice je široká <b>dva marginy</b>, jeden na každou stranu. <b>Support vektory</b> = <b>body, které hranici drží.</b> Jsou to ty na kraji a bez nich by vyšla jiná.</p>
 <p><b>SVM</b> (support vector machine) = <b>lineární klasifikátor, který hledá hranici s největším marginem.</b></p>
@@ -91,33 +91,33 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <details class="ask"><summary>Zkus si: v datech je jeden špatně označený bod uprostřed cizí třídy. Malé, nebo velké C?</summary><p>Spíš menší. S velkým C by se hranice snažila vyhovět i jemu.</p></details>
 <details class="ask"><summary>Zkus si: model má 480 support vektorů z 500 vzorků. Je to dobrá zpráva?</summary><p>Většinou ne. U RBF to ukazuje na moc velké γ, model si data pamatuje. Může to být i velmi malým C. Navíc bude pomalý.</p></details>
 
-<h2>3 · Teď si to vyzkoušej</h2>
-<h3>Ukázka 1: natoč ulici</h3>
+<h2 id="cast-3">3 · Teď si to vyzkoušej</h2>
+<h3 id="ukazka-1">Ukázka 1: natoč ulici</h3>
 <ol><li>Otáčej ulici posuvníkem. Vlevo vidíš, jak široká se v daném směru vejde. Vpravo se kreslí margin podle úhlu.</li><li>Najdi vrchol křivky, nebo dej <b>Najdi nejlepší</b>.</li><li>Všimni si, že <b>všechny</b> tyhle ulice mají nula chyb. SVM vybere tu nejširší.</li></ol>
 <div class="card"><div class="ctl"><label>úhel ulice <input type="range" id="an" min="60" max="160" step="0.5" value="90" style="width:200px"><b id="anv"></b></label><button id="anb">Najdi nejlepší</button></div><div class="two"><svg id="rot" role="img" aria-label="Ulice v daném směru"></svg><svg id="cur" role="img" aria-label="Margin podle úhlu"></svg></div><p class="say" id="rsay" aria-live="polite"></p></div>
-<h3>Ukázka 2: celý SVM pod rukama</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/svm-playground" target="_blank" rel="noopener">L4/45</a></p>
+<h3 id="ukazka-2">Ukázka 2: celý SVM pod rukama</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/svm-playground" target="_blank" rel="noopener">L4/45</a></p>
 <p>Padesát bodů z přednášky. Stránka SVM opravdu počítá, při každé změně znovu. <b>Body můžeš chytit a posunout.</b> Tlustá čára je hranice, tenké jsou kraje pásu, kroužky support vektory.</p>
 <ol><li>Lineární kernel, <b>C = 1</b>. Pak jeď s C dolů na 0,01 a nahoru na 30. Sleduj šířku pásu a počet kroužků.</li><li>Chyť bod <b>bez kroužku</b> a trochu ho posuň tak, aby zůstal mimo pás. Nic se nezmění. Pak posuň bod <b>s kroužkem</b>.</li><li>Přepni na <b>RBF</b> a zvyšuj γ z 0,1 na 10. Hranice se ohýbá, pak vzniknou ostrůvky a počet support vektorů letí nahoru.</li></ol>
 <div class="card"><div class="ctl"><label>kernel <select id="ke"><option value="lin">lineární</option><option value="poly">polynomiální</option><option value="rbf">RBF</option></select></label><label>C <input type="range" id="C" min="-2" max="1.5" step="0.1" value="0"><b id="Cv"></b></label><label id="gl">γ <input type="range" id="g" min="-1.5" max="1.5" step="0.1" value="0"><b id="gv"></b></label><label id="pl">stupeň p <input type="range" id="p" min="1" max="6" value="3"><b id="pv"></b></label><button id="rs">Původní body</button></div>
 <svg id="sv" role="img" aria-label="Interaktivní SVM"></svg>
 <div class="nums"><div style="--c:var(--ink)"><b id="s1"></b><span>support vektorů</span></div><div style="--c:var(--noise)"><b id="s2"></b><span>v pásu, správně</span></div><div style="--c:var(--focus)"><b id="s3"></b><span>špatně zařazených</span></div><div style="--c:var(--ink2)"><b id="s4"></b><span>margin 1/‖w‖</span></div></div><p class="say" id="ssay" aria-live="polite"></p></div>
 
-<h2>4 · Vzorec po kouscích</h2>
-<h3>Krok 1: vzdálenost bodu od hranice</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/from-intuition-to-svm-optimization" target="_blank" rel="noopener">L4/37</a></p>
+<h2 id="cast-4">4 · Vzorec po kouscích</h2>
+<h3 id="krok-1">Krok 1: vzdálenost bodu od hranice</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/from-intuition-to-svm-optimization" target="_blank" rel="noopener">L4/37</a></p>
 <p>Skóre bodu je <math><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><mi>𝐱</mi><mo>+</mo><mi>b</mi></math> (krát váha, sečíst, přičíst posun, viz A10). Hranice je tam, kde vyjde nula. Skutečná vzdálenost bodu od hranice je</p>
 <div class=f><math display=block><mfrac><mrow><mrow><mo stretchy=false>|</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>|</mo></mrow></mrow><mrow><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow></mrow></mfrac></math></div>
 <p>Nahoře je velikost skóre, dole délka vektoru vah (‖<b>w</b>‖, podle Pythagora). Dělit se musí proto, že skóre samo závisí na měřítku vah: když váhy zdvojnásobím, skóre se zdvojnásobí, ale přímka je pořád tatáž.</p>
-<h3>Krok 2: zvolím si měřítko</h3>
+<h3 id="krok-2">Krok 2: zvolím si měřítko</h3>
 <p>Když na měřítku nezáleží, můžu si ho <b>vybrat</b>. Řeknu: nejbližší body ať mají skóre přesně <b>+1</b> a <b>−1</b>. Všechny ostatní jsou dál, takže platí</p>
 <div class=f><math display=block><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo><mo stretchy=false>≥</mo><mn>1</mn><mspace width=1.2em></mspace><mtext>pro&nbsp;všechna&nbsp;</mtext><mi>i</mi></math></div>
 <p>Součin se štítkem y znamená „na správné straně“ (záporné skóre krát −1 je kladné). Je to <b>volba, ne odvozený fakt</b>, a vyučující na tom trvá.</p>
 <p>Dosadím nejbližší bod do vzdálenosti: nahoře je 1, takže <b>margin = 1/‖w‖</b> a celá ulice má šířku <b>2/‖w‖</b>.</p>
-<h3>Krok 3: největší margin = nejmenší váhy</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/from-intuition-to-svm-optimization" target="_blank" rel="noopener">L4/37</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/hard-margin-svm-primal-and-dual" target="_blank" rel="noopener">L4/38</a></p>
+<h3 id="krok-3">Krok 3: největší margin = nejmenší váhy</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/from-intuition-to-svm-optimization" target="_blank" rel="noopener">L4/37</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/hard-margin-svm-primal-and-dual" target="_blank" rel="noopener">L4/38</a></p>
 <p>Chci co největší 1/‖<b>w</b>‖. Zlomek je největší, když je jmenovatel nejmenší. Místo délky vezmu její druhou mocninu, protože se lépe derivuje. Polovina je jen kosmetická, aby při derivaci zmizela dvojka.</p>
 <div class=f><math display=block><munder><mo>min</mo><mrow><mi>𝐰</mi><mo>,</mo><mi>b</mi></mrow></munder><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><msup><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup><mspace width=1.2em></mspace><mtext>za&nbsp;podmínky</mtext><mspace width=1.2em></mspace><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo><mo stretchy=false>≥</mo><mn>1</mn></math></div>
 <p>To je <b>hard-margin SVM v primárním tvaru</b>. Minimalizuju mísu a podmínky jsou rovné. Takové úloze se říká <b>konvexní kvadratický program</b> (QP): má jedno globální minimum a jsou na ni hotové řešiče.</p>
 
-<h3>Krok 4: soft margin a hinge loss</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/soft-margin-svm" target="_blank" rel="noopener">L4/39</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/soft-margin-svm-hinge-loss-l2" target="_blank" rel="noopener">L4/40</a></p>
+<h3 id="krok-4">Krok 4: soft margin a hinge loss</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/soft-margin-svm" target="_blank" rel="noopener">L4/39</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/soft-margin-svm-hinge-loss-l2" target="_blank" rel="noopener">L4/40</a></p>
 <p>Do podmínky přidám vůli <math><msub><mi>ξ</mi><mi>i</mi></msub></math> a do účtu odškodné:</p>
 <div class=f><math display=block><munder><mo>min</mo><mrow><mi>𝐰</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>𝛏</mi></mrow></munder><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><msup><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>C</mi><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>ξ</mi><mi>i</mi></msub></math></div>
 <div class=f><math display=block><mtext>za&nbsp;podmínky</mtext><mspace width=1.2em></mspace><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo><mo stretchy=false>≥</mo><mn>1</mn><mo>−</mo><msub><mi>ξ</mi><mi>i</mi></msub><mo>,</mo><mspace width=1.2em></mspace><msub><mi>ξ</mi><mi>i</mi></msub><mo stretchy=false>≥</mo><mn>0</mn></math></div>
@@ -134,7 +134,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <p>A máme stejnou kostru jako všude v přednášce: <b>chyba + pokuta za velké váhy</b>. Soft-margin SVM je lineární model s hinge loss a L₂ regularizací. Jen přísnost stojí u chyby (C), ne u pokuty (λ), a proto C ~ 1/λ.</p>
 <p><b>Rozdíl proti perceptronu:</b> ten má zlom v nule, takže mu stačí „správně“. Hinge má zlom v <b>jedničce</b>, takže chce „správně <b>a s rezervou</b>“.</p>
 
-<h3>Krok 5: duální tvar</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/hard-margin-svm-primal-and-dual" target="_blank" rel="noopener">L4/38</a></p>
+<h3 id="krok-5">Krok 5: duální tvar</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/hard-margin-svm-primal-and-dual" target="_blank" rel="noopener">L4/38</a></p>
 <p>Z A10 víš, že váhy perceptronu jsou poskládané z trénovacích vzorků. U SVM platí totéž:</p>
 <div class=f><math display=block><mi>𝐰</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>α</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><msub><mi>𝐱</mi><mi>i</mi></msub></math></div>
 <p>Číslo <math><msub><mi>α</mi><mi>i</mi></msub><mo stretchy=false>≥</mo><mn>0</mn></math> říká, <b>jak silně bod i tlačí na hranici</b>. Kdo se ulice nedotýká, netlačí, takže má α = 0. Místo vah tedy můžu hledat tahle α, jedno na vzorek:</p>
@@ -150,7 +150,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <p>Derivace podle <b>w</b> rovná nule dá <math><mi>𝐰</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>α</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><msub><mi>𝐱</mi><mi>i</mi></msub></math>. Derivace podle <i>b</i> rovná nule dá <math><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>α</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></math>. Obojí dosadím zpátky, <b>w</b> i <i>b</i> zmizí a zbude duál.</p>
 <p>KKT podmínka (complementary slackness) říká: <math><msub><mi>α</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo><mo>−</mo><mn>1</mn><mo stretchy=false>)</mo><mo>=</mo><mn>0</mn></math>. Aspoň jeden činitel je tedy nula. Když bod není na kraji, je závorka nenulová, a proto musí být α = 0. Odtud řídkost.</p></details>
 
-<h3>Krok 6: celý SVM ručně na dvou bodech</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/appendix-svm-two-points" target="_blank" rel="noopener">L4/67</a></p>
+<h3 id="krok-6">Krok 6: celý SVM ručně na dvou bodech</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/appendix-svm-two-points" target="_blank" rel="noopener">L4/67</a></p>
 <p>Bod A = (1, 1) má třídu +1, bod B = (−1, −1) třídu −1.</p>
 <div class="card"><svg id="p6" role="img" aria-label="Dva body, hranice mezi nimi a kraje pásu"></svg></div>
 <div class="scroll"><table><tr><th>Krok</th><th>Výpočet</th></tr>
@@ -163,7 +163,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <tr><td>kontrola</td><td>skóre A: ½ + ½ = 1 ✓, skóre B: −1 ✓. ‖<b>w</b>‖ = √(¼ + ¼) = 1/√2 ✓</td></tr></table></div>
 <p>Navíc primární hodnota ½‖<b>w</b>‖² = ¼ a duální 2 · ¼ − 4 · 1/16 = ¼. <b>Oba tvary dají totéž.</b></p>
 
-<h3>Krok 7: kernel SVM</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/kernel-svm" target="_blank" rel="noopener">L4/43</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/kernel-svm-effect-of-the-kernel-and-γ" target="_blank" rel="noopener">L4/44</a></p>
+<h3 id="krok-7">Krok 7: kernel SVM</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/kernel-svm" target="_blank" rel="noopener">L4/43</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/kernel-svm-effect-of-the-kernel-and-γ" target="_blank" rel="noopener">L4/44</a></p>
 <p>Data jsou v duálu jen ve skalárních součinech, takže je vyměním za kernel, přesně jako v A9: <math><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><msub><mi>𝐱</mi><mi>j</mi></msub><mo stretchy=false>→</mo><mi>k</mi><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>,</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo stretchy=false>)</mo></math>. Skóre nového bodu je pak</p>
 <div class=f><math display=block><mi>f</mi><mo stretchy=false>(</mo><mi>𝐱</mi><mo stretchy=false>)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo stretchy=false>∈</mo><mtext>SV</mtext></mrow></munder><msub><mi>α</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mspace width=.25em></mspace><mrow style=color:var(--bias)><mi>k</mi><mo stretchy=false>(</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>,</mo><mi>𝐱</mi><mo stretchy=false>)</mo></mrow><mo>+</mo><mi>b</mi></math></div>
 <ul><li>Čti: „jak moc se nový bod podobá support vektorům jedné a druhé třídy“.</li><li>f = 0 je hranice, f = ±1 jsou kraje pásu. V původním prostoru jsou <b>zakřivené</b>, v rozšířeném je to pořád nadrovina.</li><li>Žádné <b>w</b> už nemám. <b>Modelem je seznam support vektorů a jejich α.</b></li><li>Velikost úlohy závisí na počtu vzorků (tabulka n × n), ne na dimenzi. Proto jde i RBF, která odpovídá nekonečné dimenzi.</li></ul>
@@ -172,7 +172,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <tr><td>RBF</td><td><math><mi>exp</mi><mspace width=.12em></mspace><mo stretchy=false>(</mo><mo>−</mo><mi>γ</mi><msup><mrow><mo stretchy=false>‖</mo><msub><mi>𝐱</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐱</mi><mi>j</mi></msub><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup><mo stretchy=false>)</mo></math></td><td>vyšší γ = 1/(2σ²) → užší dosah, složitější hranice, víc SV</td></tr></table></div>
 <p>Příklad z přednášky: dva soustředné prstence, 400 bodů. Lineární SVM trefí 62 %, RBF s γ = 1 všechno.</p>
 
-<h3>Krok 8: C-SVM × ν-SVM</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/c-svm-vs.-ν-svm" target="_blank" rel="noopener">L4/42</a></p>
+<h3 id="krok-8">Krok 8: C-SVM × ν-SVM</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/c-svm-vs.-ν-svm" target="_blank" rel="noopener">L4/42</a></p>
 <p>Číslo C je nepohodlné. Je 10 hodně? Záleží na datech. <b>ν-SVM</b> (čti „ný“) proto místo ceny zadává <b>podíl</b> mezi 0 a 1:</p>
 <div class=f><math display=block><munder><mo>min</mo><mrow><mi>𝐰</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>𝛏</mi><mo>,</mo><mi>ρ</mi></mrow></munder><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><msup><mrow><mo stretchy=false>‖</mo><mi>𝐰</mi><mo stretchy=false>‖</mo></mrow><mn>2</mn></msup><mo>−</mo><mi>ν</mi><mi>ρ</mi><mo>+</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msub><mi>ξ</mi><mi>i</mi></msub></math></div>
 <div class=f><math display=block><mtext>za&nbsp;podmínky</mtext><mspace width=1.2em></mspace><msub><mi>y</mi><mi>i</mi></msub><mo stretchy=false>(</mo><msup><mi>𝐰</mi><mo stretchy=false>⊤</mo></msup><msub><mi>𝐱</mi><mi>i</mi></msub><mo>+</mo><mi>b</mi><mo stretchy=false>)</mo><mo stretchy=false>≥</mo><mi>ρ</mi><mo>−</mo><msub><mi>ξ</mi><mi>i</mi></msub><mo>,</mo><mspace width=1.2em></mspace><msub><mi>ξ</mi><mi>i</mi></msub><mo stretchy=false>≥</mo><mn>0</mn><mo>,</mo><mspace width=1.2em></mspace><mi>ρ</mi><mo stretchy=false>≥</mo><mn>0</mn></math></div>
@@ -187,7 +187,7 @@ svg text{font-size:15px}.mem span b{display:inline;font-size:inherit;color:var(-
 <p>Je to <b>stejná rodina řešení</b>. Ke každému ν (pokud ρ &gt; 0) existuje C se stejnou hranicí, na těchhle datech třeba ν = 0,5 odpovídá C ≈ 0,11. V ukázce 2 se pod grafem odpovídající ν počítá průběžně, vyzkoušej to.</p>
 <details><summary>Navíc: proč ty dvě meze platí</summary><p>Duál ν-SVM (snímek 68) je skoro stejný jako u C-SVM:</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/appendix-nu-svm" target="_blank" rel="noopener">L4/68</a></p><div class=f><math display=block><munder><mo>max</mo><mrow><mi>𝛂</mi></mrow></munder><mo>−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msub><mi>α</mi><mi>i</mi></msub><msub><mi>α</mi><mi>j</mi></msub><msub><mi>y</mi><mi>i</mi></msub><msub><mi>y</mi><mi>j</mi></msub><mspace width=.25em></mspace><msubsup><mi>𝐱</mi><mi>i</mi><mo stretchy=false>⊤</mo></msubsup><msub><mi>𝐱</mi><mi>j</mi></msub></math></div><div class=f><math display=block><mtext>za&nbsp;podmínky</mtext><mspace width=1.2em></mspace><mn>0</mn><mo stretchy=false>≤</mo><msub><mi>α</mi><mi>i</mi></msub><mo stretchy=false>≤</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac><mo>,</mo><mspace width=1.2em></mspace><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>α</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width=1.2em></mspace><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>α</mi><mi>i</mi></msub><mo stretchy=false>≥</mo><mi>ν</mi></math></div><p>Každé α má tedy strop 1/n. Když je ρ &gt; 0, platí poslední podmínka přesně: součet všech α je ν.</p><p>Bod, který překáží, má α na stropu 1/n. Kdyby jich bylo víc než ν · n, součet by ν přesáhl. Proto překážejících je <b>nejvýš</b> ν.</p><p>Každý support vektor přispěje nejvýš 1/n. Aby se nasčítalo ν, musí jich být <b>aspoň</b> ν · n.</p><p>Když je ν na promíchaných datech moc malé, vyjde ρ = 0 a řešení je <b>w</b> = 0, tedy žádný klasifikátor. V přednášce to nastává zhruba pod 0,28.</p><p>Převod na C-SVM: všechno vydělím ρ a vyjde C = 1/(n · ρ).</p></details>
 
-<h2>5 · Jak se používá v praxi</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/svm-and-kernel-svm-in-practice" target="_blank" rel="noopener">L4/46</a></p>
+<h2 id="cast-5">5 · Jak se používá v praxi</h2><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L4.html#/svm-and-kernel-svm-in-practice" target="_blank" rel="noopener">L4/46</a></p>
 <ol><li><b>Standardizuj příznaky.</b> SVM měří vzdálenosti. Bez toho rozhodne příznak s největšími čísly.</li><li><b>Začni lineárním kernelem</b> nebo RBF.</li><li><b>Vylaď C a γ</b> (nebo p) na logaritmické mřížce s křížovou validací (A5).</li><li><b>Podívej se na počet support vektorů.</b> Skoro všechny body jako SV u RBF znamenají, že si model data pamatuje.</li></ol>
 <div class="scroll"><table><tr><th></th><th>Málo support vektorů</th><th>Hodně support vektorů</th></tr>
 <tr><td>hranice (RBF)</td><td>jednodušší</td><td>složitější</td></tr><tr><td>paměť a rychlost předpovědi</td><td>malá, rychlá</td><td>velká, pomalá</td></tr><tr><td>možná příčina</td><td>data se málo překrývají</td><td>moc velké γ, nebo moc malé C</td></tr></table></div>
@@ -200,13 +200,13 @@ NuSVC(kernel="rbf", nu=0.5)        # totéž, ale zadávám podíl</pre>
 <h3>Zkus poznat, co s tím</h3>
 <div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="cu">Zvýšit C</button><button data-a="cd">Snížit C</button><button data-a="gu">Zvýšit γ</button><button data-a="gd">Snížit γ</button><button data-a="k">Použít kernel</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
 
-<h2>6 · Čtyři obrázky na papír</h2>
+<h2 id="cast-6">6 · Čtyři obrázky na papír</h2>
 <p>Klikej „Další tah“, kresli zároveň s tím a říkej větu pod obrázkem nahlas.</p>
 <div class="ctl" id="tabs"></div>
 <div class="card"><svg id="draw" viewBox="0 0 640 400" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
 <div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
 
-<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<h2 id="cast-7">7 · Jak to říct u zkoušky (asi 5 minut)</h2>
 <p>Tučně je kostra, pod ní příklad, jak to může znít. Přečti si to, zavři stránku a řekni to po svém.</p>
 <ol class="oral">
 <li><b>O co jde.</b><p class="say2">Separabilní data oddělí nekonečně mnoho nadrovin. SVM vybere tu s největším marginem, tedy vzdáleností od nejbližších bodů. Těm se říká support vektory a jen ony hranici určují.</p></li>
@@ -217,11 +217,11 @@ NuSVC(kernel="rbf", nu=0.5)        # totéž, ale zadávám podíl</pre>
 <li><b>Duální tvar.</b><p class="say2">W je součet alfa krát y krát x. Alfy hledám v duální úloze, jedna na vzorek, nenulové jsou jen u support vektorů a u měkkého marginu jsou shora omezené C. Data jsou tam jen ve skalárních součinech.</p></li>
 <li><b>Obrázek D, kernel.</b><p class="say2">Skalární součin nahradím kernelem a dostanu zakřivenou hranici. U RBF velké gama znamená krátký dosah bodů, složitou hranici a hodně support vektorů. C a gama ladím křížovou validací na standardizovaných datech.</p></li></ol>
 
-<h2>8 · Na co se můžou doptat</h2>
+<h2 id="cast-8">8 · Na co se můžou doptat</h2>
 <p>Nejdřív odpověz nahlas, pak rozklikni. U odpovědi je napsané, ke které části se vrátit. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
 <div id="cards"></div>
 
-<h2>9 · Kde se dá uklouznout</h2>
+<h2 id="cast-9">9 · Kde se dá uklouznout</h2>
 <ul><li><b>Margin je 1/‖w‖, celý pás 2/‖w‖.</b> Přednáška používá tohle rozdělení. Některé knihy říkají margin celé šířce, tak to u tabule pojmenuj.</li>
 <li><b>„≥ 1“ je volba měřítka.</b> Neodvozuje se z dat. Vyučující to chce slyšet.</li>
 <li><b>Support vektory nejsou jen body na kraji.</b> To platí pro hard margin. U soft marginu k nim patří i všechny body v pásu a na špatné straně.</li>
@@ -271,8 +271,10 @@ function eqs(id,say,E,k0){const f=k=>{document.querySelectorAll(`#${id} button`)
 /* poznavacka */
 function quiz(Q){let i=0;const f=()=>{$('qz').innerHTML=Q[i][0];$('qzs').textContent='Vyber odpověď.'};$('qzb').onclick=e=>{const a=e.target.dataset.a;if(e.target.id=='qzn'){i=(i+1)%Q.length;f()}else if(a)$('qzs').innerHTML=(a==Q[i][1]?'Správně. ':'Ne. ')+Q[i][2]};f()}
 /* otazky s hodnocenim */
+/* z „část 4, krok 2“ udělá odkazy na nadpisy podle id */
+function odk(s){let d='';return s.replace(/<[^>]*>|(?:(část|krok|ukázk|obráz)[a-zěšřžýáíéůú]*\s+)?(?<![\wÀ-ž])(\d+(?:\.\d+)?|[A-E])(?![\wÀ-ž])|[a-zA-ZÀ-ž„]+/g,(m,w,n)=>{if(!n){if(!/^(a|až|<.*)$/.test(m))d='';return m}if(w)d=w;const id={část:'cast-',krok:'krok-',ukázk:'ukazka-'}[d];const e=id&&document.getElementById(id+n.replace('.','-'));return e?`<a href="#${e.id}">${m}</a>`:m})}
 function cards(KEY,C){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+const R=['Umím','Váhám','Nevím'];$('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${odk(c[2])}</p><div class="rate" data-i="${i}">${R.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
 const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=R.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`};
 $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
 /* posouvani bodu v grafu; vraci souradnice ve svg */

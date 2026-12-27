@@ -43,7 +43,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <p class="lead">Učení sítě je sestup z kopce v mlze. Potřebuješ vědět dvě věci: kudy je to dolů a jak velký krok udělat. První otázka je gradient, druhá optimalizátor.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html" target="_blank" rel="noopener">L7 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L7/L7-cs-138d898aad.html" target="_blank" rel="noopener">L7 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L7/L7-talk-cs-ab14bc77b2.m4a" target="_blank" rel="noopener">L7 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 popořadě, v klidu, skoro bez vzorců. Vzorce přijdou v části 4. Je dobré mít za sebou B4, protože tu pokračuje stejná parta i stejná čísla.</p>
 
-<h2>1 · Příběh: parta v mlze</h2>
+<h2 id="cast-1">1 · Příběh: parta v mlze</h2>
 <p>Parta z otázky B4 na výlet opravdu šla. Na hřebeni padla mlha, není vidět na krok. Chtějí do údolí. Mapu nemají, cítí jen, <b>jak se svažuje zem pod nohama</b>. Tak udělají krok dolů, znovu zjistí sklon, udělají další krok.</p>
 <div class="card"><svg id="p1" viewBox="0 0 520 280" role="img" aria-label="Profil krajiny: turista na svahu, mělký dolík za hrbolem a hluboké údolí"></svg></div>
 <div class="scroll"><table><tr><th>V příběhu</th><th>V učení sítě</th></tr>
@@ -56,7 +56,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <p><b>Gradient</b> = <b>seznam čísel, jedno pro každou váhu: o kolik se změní ztráta, když tou váhou trochu pohnu.</b> Ukazuje směr, kudy to jde nejprudčeji <b>nahoru</b>. Proto se chodí <b>proti</b> němu. Tomu se říká <b>gradient descent</b>, gradientní sestup.</p>
 <p class="small">Kde příběh přestává platit: krajina má jen dva směry, síť jich má tolik, kolik má vah, klidně miliony. A „výška“ se počítá z dat, takže když vezmu jen část dat, krajina se mi trochu vlní.</p>
 
-<h2>2 · Pojmy po jednom</h2>
+<h2 id="cast-2">2 · Pojmy po jednom</h2>
 <h3>Odkud vzít sklon, způsob 1: vyzkoušej to (numericky)</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/numerical-gradient-perturb-and-evaluate" target="_blank" rel="noopener">L7/16</a></p>
 <p>Našlápnu kousek dopředu a kousek dozadu, porovnám výšky a mám sklon. O síti nemusím vědět nic.</p>
 <div class="card"><svg id="p2" viewBox="0 0 520 250" role="img" aria-label="Křivka ztráty, dva body vzdálené o epsilon a přímka mezi nimi"></svg></div>
@@ -117,15 +117,15 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <details class="ask"><summary>Zkus si: ztráta skáče nahoru a dolů a neklesá. Co změníš jako první?</summary><p>Zmenším learning rate. Kroky přeskakují údolí.</p></details>
 <details class="ask"><summary>Zkus si: síť má 1000 vah. Kolikrát musím spočítat ztrátu pro numerický gradient, když měřím tam i zpátky?</summary><p>2 × 1000 = 2000krát. Autogradu stačí jeden průchod tam a jeden zpátky.</p></details>
 
-<h2>3 · Teď si to vyzkoušej</h2>
-<h3>Ukázka 1: délka kroku</h3>
+<h2 id="cast-3">3 · Teď si to vyzkoušej</h2>
+<h3 id="ukazka-1">Ukázka 1: délka kroku</h3>
 <p>Jednoduché údolí 𝓛 = ½w². Sklon v místě w je přímo w. Projdi čtyři tlačítka zleva doprava.</p>
 <div class="card"><div class="ctl" id="lrb"><button data-k="0.1">malý 0,1</button><button data-k="0.7">akorát 0,7</button><button data-k="1.8">velký 1,8</button><button data-k="2.1">moc velký 2,1</button></div><svg id="lr" viewBox="0 0 520 260" role="img" aria-label="Kroky gradientního sestupu na parabole"></svg><p class="say" id="lrs" aria-live="polite"></p></div>
-<h3>Ukázka 2: GD, SGD a mini-batch při stejné práci</h3>
+<h3 id="ukazka-2">Ukázka 2: GD, SGD a mini-batch při stejné práci</h3>
 <p>Prokládám přímku stem bodů. Mapa ukazuje ztrátu pro sklon přímky w a posun b, křížek je nejlepší řešení. Všechny tři metody mají stejné η = 0,2 a <b>stejný počet zpracovaných příkladů</b>.</p>
 <ol><li>Táhni posuvník pomalu doprava. GD se dlouho nehne, protože na jeden krok potřebuje všech 100 příkladů.</li><li>Na konci porovnej: GD je pořád daleko, SGD je u cíle, ale poskakuje, mini-batch je tam a v klidu.</li></ol>
 <div class="card"><div class="ctl"><label>Zpracované příklady <input type="range" id="gs" min="0" max="500" step="10" value="120"><b id="gsv"></b></label><button id="gm">Jiné zamíchání</button></div><svg id="gd" viewBox="0 0 520 340" role="img" aria-label="Cesty tří metod na vrstevnicích ztráty"></svg><div class="key"><span><i style="border-color:var(--ink)"></i>GD (všech 100)</span><span><i style="border-color:var(--bias)"></i>SGD (po 1)</span><span><i style="border-color:var(--var)"></i>mini-batch (po 10)</span></div><div class="nums three"><div style="--c:var(--ink)"><b id="g100"></b><span>ztráta GD</span></div><div style="--c:var(--bias)"><b id="g1"></b><span>ztráta SGD</span></div><div style="--c:var(--var)"><b id="g10"></b><span>ztráta mini-batch</span></div></div><p class="small" id="gopt"></p></div>
-<h3>Ukázka 3: závod optimalizátorů</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/playground-optimizers-on-the-beale-function" target="_blank" rel="noopener">L7/31</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/learning-algorithms-examples-a-saddle-point" target="_blank" rel="noopener">L7/28</a></p>
+<h3 id="ukazka-3">Ukázka 3: závod optimalizátorů</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/playground-optimizers-on-the-beale-function" target="_blank" rel="noopener">L7/31</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/learning-algorithms-examples-a-saddle-point" target="_blank" rel="noopener">L7/28</a></p>
 <p>Všichni startují ze stejného místa (bílé kolečko) a cesty se počítají podle skutečných vzorců. Klepnutím do mapy start přesuneš.</p>
 <ol><li><b>Úzké údolí</b>, Přehrát: SGD jde cik cak, momentum dělá širší oblouky, ale podél postupuje rychleji. Pak dej „Krok ×“ na 1,6: SGD vyletí, ostatní vydrží.</li>
 <li><b>Sedlo</b>, Přehrát: SGD zůstane sedět na hřebeni, ostatní odejdou.</li>
@@ -136,16 +136,16 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <div class="ctl"><button id="opl">Přehrát</button><label>Kroky <input type="range" id="ops" min="0" max="1" step="0.005" value="1"><b id="opsv"></b></label><label>Krok × <input type="range" id="ope" min="-1" max="1" step="0.1" value="0"><b id="opev"></b></label></div>
 <div class="ctl" id="opm"></div>
 <div class="scroll"><table id="opt"></table></div><p class="say" id="opsay" aria-live="polite"></p></div>
-<h3>Ukázka 4: jak malé ε při numerickém gradientu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/numerical-gradient-perturb-and-evaluate" target="_blank" rel="noopener">L7/16</a></p>
+<h3 id="ukazka-4">Ukázka 4: jak malé ε při numerickém gradientu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/numerical-gradient-perturb-and-evaluate" target="_blank" rel="noopener">L7/16</a></p>
 <p>Selský rozum říká: čím menší posun, tím přesnější. Zkus to. Táhni doprava a sleduj chybu.</p>
 <div class="card"><div class="ctl"><label>ε = 10 na <input type="range" id="ep" min="0" max="15" step="1" value="5"><b id="epv"></b></label></div><svg id="nu" viewBox="0 0 520 290" role="img" aria-label="Chyba numerického gradientu podle epsilon v logaritmickém měřítku"></svg><div class="key"><span><i style="border-color:var(--var)"></i>měřím tam i zpátky</span><span><i style="border-color:var(--bias)"></i>měřím jen dopředu</span></div><p class="say" id="nus" aria-live="polite"></p></div>
 
-<h2>4 · Vzorce po kouscích</h2>
-<h3>Krok 1: gradientní sestup</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/learning-algorithms-vanilla-gd" target="_blank" rel="noopener">L7/21</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/learning-algorithms-mini-batch-gradient-descent" target="_blank" rel="noopener">L7/22</a></p>
+<h2 id="cast-4">4 · Vzorce po kouscích</h2>
+<h3 id="krok-1">Krok 1: gradientní sestup</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/learning-algorithms-vanilla-gd" target="_blank" rel="noopener">L7/21</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/learning-algorithms-mini-batch-gradient-descent" target="_blank" rel="noopener">L7/22</a></p>
 <div class="f">θ<sup>(t+1)</sup> = θ<sup>(t)</sup> − η ∇<sub>θ</sub> 𝓛</div>
 <p>„Nové váhy = staré váhy mínus délka kroku krát sklon.“ Číslo (t) nahoře je jen pořadí kroku, ne mocnina. Tři varianty se liší <b>jen tím, z čeho se 𝓛 počítá</b>:</p>
 <div class="scroll"><table><tr><th>Varianta</th><th>Z čeho je gradient</th><th>Co znamená t</th></tr><tr><td>GD</td><td><span class="fr"><span>1</span><span>n</span></span> Σ přes všech n příkladů</td><td>epocha</td></tr><tr><td>SGD</td><td>jediný příklad i</td><td>příklad</td></tr><tr><td>mini-batch</td><td><span class="fr"><span>1</span><span>b</span></span> Σ přes skupinku B<sub>t</sub> o b příkladech</td><td>skupinka</td></tr></table></div>
-<h3>Krok 2: tři cesty k jednomu gradientu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/three-routes-to-the-same-gradient" target="_blank" rel="noopener">L7/19</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/analytical-gradient-derive-then-evaluate" target="_blank" rel="noopener">L7/15</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/numerical-gradient-perturb-and-evaluate" target="_blank" rel="noopener">L7/16</a></p>
+<h3 id="krok-2">Krok 2: tři cesty k jednomu gradientu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/three-routes-to-the-same-gradient" target="_blank" rel="noopener">L7/19</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/analytical-gradient-derive-then-evaluate" target="_blank" rel="noopener">L7/15</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/numerical-gradient-perturb-and-evaluate" target="_blank" rel="noopener">L7/16</a></p>
 <p>Sportovec, x = (1, 2), w = (0,5, 0,25), y = 1. Součet z = 0,5·1 + 0,25·2 = 1, výstup σ(1) = 0,7311, ztráta ½(0,7311 − 1)² = 0,03616.</p>
 <p><b>Analyticky.</b></p>
 <div class="f"><span class="fr"><span>∂𝓛</span><span>∂w<sub>i</sub></span></span> = [σ(z) − y] · σ′(z) · x<sub>i</sub></div>
@@ -154,18 +154,18 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <div class="f"><span class="fr"><span>∂𝓛</span><span>∂w<sub>i</sub></span></span> ≈ <span class="fr"><span>𝓛(w + ε e<sub>i</sub>) − 𝓛(w − ε e<sub>i</sub>)</span><span>2ε</span></span></div>
 <p>e<sub>i</sub> znamená „pohni jen váhou číslo i“. ε („epsilon“) je malý posun. Pro ε = 10<sup>−5</sup> vyjde na pět míst totéž. Velké ε měří moc daleko od místa, kde stojím. Moc malé odečítá dvě skoro stejná čísla a zbude jen zaokrouhlovací chyba. Rozumné je 10<sup>−6</sup> až 10<sup>−5</sup> v přesnosti float64.</p>
 <p><b>Autograd.</b> Totéž číslo jako součin sklonů na cestě grafem: 1 · (−0,2689) · 1 · 0,1966 · x<sub>i</sub>. Když do uzlu vede víc cest, jejich příspěvky se <b>sečtou</b>.</p>
-<h3>Krok 3: momentum</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/momentum-nag-adagrad-and-rmsprop" target="_blank" rel="noopener">L7/24</a></p>
+<h3 id="krok-3">Krok 3: momentum</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/momentum-nag-adagrad-and-rmsprop" target="_blank" rel="noopener">L7/24</a></p>
 <div class="f">u<sup>(t+1)</sup> = γ u<sup>(t)</sup> + η g<sup>(t)</sup>, &nbsp; θ<sup>(t+1)</sup> = θ<sup>(t)</sup> − u<sup>(t+1)</sup></div>
 <p>g je dnešní gradient, <b>u je rychlost</b>, γ („gama“) = 0,9 říká, kolik rychlosti zůstane do dalšího kroku. Pro jednoduchost η = 1:</p>
 <div class="scroll"><table><tr><th>Sklon</th><th class="num">1. krok</th><th class="num">2. krok</th><th class="num">3. krok</th><th class="num">ustálí se na</th></tr>
 <tr><td>pořád 1 (podél údolí)</td><td class="num">1</td><td class="num">0,9 + 1 = 1,9</td><td class="num">1,71 + 1 = 2,71</td><td class="num"><b>10</b></td></tr>
 <tr><td>střídavě +1, −1 (napříč)</td><td class="num">1</td><td class="num">0,9 − 1 = −0,1</td><td class="num">−0,09 + 1 = 0,91</td><td class="num"><b>±0,53</b></td></tr></table></div>
 <p>Stejný směr dostane až <b>10krát</b> větší krok (1/(1 − 0,9)), kmitání se zmenší asi na polovinu. NAG má stejné dva řádky, jen gradient počítá v místě θ − γu.</p>
-<h3>Krok 4: AdaGrad a RMSprop</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/momentum-nag-adagrad-and-rmsprop" target="_blank" rel="noopener">L7/24</a></p>
+<h3 id="krok-4">Krok 4: AdaGrad a RMSprop</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/momentum-nag-adagrad-and-rmsprop" target="_blank" rel="noopener">L7/24</a></p>
 <div class="f">AdaGrad: s<sup>(t+1)</sup> = s<sup>(t)</sup> + g²<br>RMSprop: s<sup>(t+1)</sup> = ρ s<sup>(t)</sup> + (1 − ρ) g²<br>obě: θ<sup>(t+1)</sup> = θ<sup>(t)</sup> − <span class="fr"><span>η</span><span>√s<sup>(t+1)</sup> + ϵ</span></span> ⊙ g</div>
 <p>s si drží, jak velké sklony v tom směru bývají. ρ („ró“) = 0,9. ϵ = 10<sup>−8</sup> jen brání dělení nulou. Čtverec, odmocnina i ⊙ se počítají <b>pro každou váhu zvlášť</b>.</p>
 <p><b>Příklad:</b> jeden směr má trvale sklon 100, druhý 0,01. Obyčejný sestup s η = 0,01 udělá kroky 1 a 0,0001. RMSprop dělí odmocninou z průměru čtverců, tedy 100 a 0,01, a oba kroky jsou <b>0,01</b>. Odmocnina je tam proto, aby se g² vrátilo na stejné měřítko jako g.</p>
-<h3>Krok 5: Adam</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/learning-algorithms-adam" target="_blank" rel="noopener">L7/25</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/learning-algorithms-adam-why-the-bias-correction" target="_blank" rel="noopener">L7/26</a></p>
+<h3 id="krok-5">Krok 5: Adam</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/learning-algorithms-adam" target="_blank" rel="noopener">L7/25</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/learning-algorithms-adam-why-the-bias-correction" target="_blank" rel="noopener">L7/26</a></p>
 <p>Klikni na každý kus. Nejdřív si zkus říct, co znamená.</p>
 <div class="card"><div class="eq" id="eq"><button data-k="m" style="--c:var(--var)">m = β<sub>1</sub>m + (1 − β<sub>1</sub>) g<small>směr</small></button><button data-k="v" style="--c:var(--noise)">v = β<sub>2</sub>v + (1 − β<sub>2</sub>) g²<small>velikost</small></button><button data-k="h" style="--c:var(--focus)"><span class="hat">m</span> = <span class="fr"><span>m</span><span>1 − β<sub>1</sub><sup>t+1</sup></span></span>, <span class="hat">v</span> = <span class="fr"><span>v</span><span>1 − β<sub>2</sub><sup>t+1</sup></span></span><small>oprava rozjezdu</small></button><button data-k="k" style="--c:var(--bias)">θ = θ − <span class="fr"><span>η</span><span>√<span class="hat">v</span> + ϵ</span></span> ⊙ <span class="hat">m</span><small>krok</small></button></div><p class="say" id="eqsay" aria-live="polite"></p></div>
 <p class="small">Výchozí hodnoty: β<sub>1</sub> = 0,9, β<sub>2</sub> = 0,999, ϵ = 10<sup>−8</sup>, obvyklé η = 10<sup>−3</sup>. V praxi se ladí jen η.</p>
@@ -178,7 +178,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <p>Obecně je neopravený krok <span class="fr"><span>1 − β<sub>1</sub><sup>t+1</sup></span><span>√(1 − β<sub>2</sub><sup>t+1</sup>)</span></span> krát větší: 3,2krát na začátku, 6,5krát kolem desátého kroku a ještě po tisíci krocích 1,3krát.</p>
 <p class="small">Tenhle „bias“ znamená „vychýlení odhadu k nule“. Není to bias neuronu z B4 ani bias z B1.</p>
 
-<h2>5 · Jak to vypadá v praxi</h2>
+<h2 id="cast-5">5 · Jak to vypadá v praxi</h2>
 <h3>Proč PyTorch a jak přibližně vypadá jeden trénovací krok</h3>
 <p>PyTorch je knihovna, která za tebe udělá tři věci:</p>
 <ul><li><b>Autograd.</b> Napíšeš jen dopředný průchod, gradienty dopočítá sama.</li><li><b>Hotové díly.</b> Vrstvy, ztráty a optimalizátory nemusíš programovat.</li><li><b>Grafická karta.</b> Vrstva je násobení matic a to GPU umí hromadně a rychle.</li></ul>
@@ -192,13 +192,13 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <h3>Zkus poznat z křivky ztráty</h3>
 <div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="m">Moc malé η</button><button data-a="v">Moc velké η</button><button data-a="s">Sedlo nebo plošina</button><button data-a="z">Chybí zmenšování η</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
 
-<h2>6 · Tři obrázky na papír</h2>
+<h2 id="cast-6">6 · Tři obrázky na papír</h2>
 <p>Klikej „Další tah“, kresli zároveň s tím a říkej větu pod obrázkem nahlas.</p>
 <div class="ctl" id="tabs"><button data-d="0">A · Graf výpočtu</button><button data-d="1">B · Úzké údolí</button><button data-d="2">C · Ztráta a learning rate</button></div>
 <div class="card"><svg id="draw" viewBox="0 0 520 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
 <div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
 
-<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<h2 id="cast-7">7 · Jak to říct u zkoušky (asi 5 minut)</h2>
 <p>Neuč se věty nazpaměť. Přečti si je, zavři stránku a řekni to po svém.</p>
 <ol class="oral">
 <li><b>O co jde.</b><p class="say2">Trénování je hledání vah s nejmenší ztrátou. Spočítám gradient a udělám krok proti němu. Zbývají dvě otázky: jak gradient spočítat a jak s ním udělat krok.</p></li>
@@ -210,11 +210,11 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <li><b>Bias correction.</b><p class="say2">Oba průměry v Adamu začínají na nule. Průměr čtverců je vychýlený víc, takže by první krok byl asi 3,2krát větší, než má být. Proto se dělí jedna minus beta na t plus první.</p></li>
 <li><b>Praxe.</b><p class="say2">V PyTorchi napíšu dopředný průchod, zavolám backward a optimizer step. Obvyklý začátek je Adam s learning rate 10 na minus třetí a jeho postupné zmenšování.</p></li></ol>
 
-<h2>8 · Na co se můžou doptat</h2>
+<h2 id="cast-8">8 · Na co se můžou doptat</h2>
 <p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
 <div id="cards"></div>
 
-<h2>9 · Kde se dá uklouznout</h2>
+<h2 id="cast-9">9 · Kde se dá uklouznout</h2>
 <ul><li><b>Bez bias correction je první krok moc velký, ne moc malý.</b> Oba průměry jsou sice vychýlené k nule, ale jmenovatel mnohem víc.</li>
 <li><b>„SGD“ dnes většinou znamená mini-batch.</b> Ve Slides je SGD přesně po jednom příkladu.</li>
 <li><b>GD nemusí skončit v globálním minimu.</b> To platí jen pro konvexní ztrátu (jediná mísa) a rozumné η. Jinak skončí tam, kde je sklon nula, obvykle v lokálním minimu.</li>
@@ -243,8 +243,10 @@ const onpick=(id,f,k='k')=>$(id).addEventListener('click',e=>{const b=e.target.c
 function drawer(DR){let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;pick('tabs',di,'d')}
  $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};onpick('tabs',d=>{di=+d;ds=1;dr()},'d');dr()}
 /* --- otazky --- */
+/* z „část 4, krok 2“ udělá odkazy na nadpisy podle id */
+function odk(s){let d='';return s.replace(/<[^>]*>|(?:(část|krok|ukázk|obráz)[a-zěšřžýáíéůú]*\s+)?(?<![\wÀ-ž])(\d+(?:\.\d+)?|[A-E])(?![\wÀ-ž])|[a-zA-ZÀ-ž„]+/g,(m,w,n)=>{if(!n){if(!/^(a|až|<.*)$/.test(m))d='';return m}if(w)d=w;const id={část:'cast-',krok:'krok-',ukázk:'ukazka-'}[d];const e=id&&document.getElementById(id+n.replace('.','-'));return e?`<a href="#${e.id}">${m}</a>`:m})}
 function cards(KEY,C){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}const H=['Umím','Váhám','Nevím'];
- $('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${H.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ $('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${odk(c[2])}</p><div class="rate" data-i="${i}">${H.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
  function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=H.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
  $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
 /* --- spolecna mala sit: 2 vstupy, Pohodar + Sportovec, Vedouci --- */

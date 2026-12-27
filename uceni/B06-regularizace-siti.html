@@ -43,7 +43,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <p class="lead">Velká síť si umí trénovací data zapamatovat nazpaměť. Regularizace je pět způsobů, jak jí to překazit, aby se místo toho něco naučila.</p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html" target="_blank" rel="noopener">L7 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L7/L7-cs-138d898aad.html" target="_blank" rel="noopener">L7 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L7/L7-talk-cs-ab14bc77b2.m4a" target="_blank" rel="noopener">L7 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Jak to číst: části 1–3 popořadě, v klidu, skoro bez vzorců. Vzorce přijdou v části 4. Navazuje na B1 (overfitting) a na partu z B4.</p>
 
-<h2>1 · Příběh: parta se učí nazpaměť</h2>
+<h2 id="cast-1">1 · Příběh: parta se učí nazpaměť</h2>
 <p>Parta z B4 má sešit se 40 minulými výlety. U každého je zapsané počasí, délka a jestli se povedl. Mezitím se rozrostla a má spoustu členů. A začala podvádět: místo obecného pravidla („delší výlety se většinou povedly, kratší ne“) si pamatuje <b>jednotlivé výlety</b>. „Tenhle s počasím 1,3 a délkou 17 km se nepovedl.“</p>
 <p>Jenže některé výlety se pokazily náhodou, třeba kvůli prasklé pneumatice. O dalším výletu to neříká nic.</p>
 <div class="card"><svg id="p1" viewBox="0 0 520 306" role="img" aria-label="Dvě mapy rozhodnutí: vlevo členité ostrůvky kolem jednotlivých bodů, vpravo hladká hranice"></svg><div class="key"><span class="fw">● povedlo se</span><span class="bw">● nepovedlo se</span><span>barva plochy = co by síť předpověděla · svisle délka trasy</span></div></div>
@@ -58,7 +58,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <tr><td>Přestat biflovat, když se přestane zlepšovat odhad nových výletů.</td><td><b>early stopping</b></td></tr></table></div>
 <p class="small">Kde příběh přestává platit: batch normalization vznikla kvůli rychlejšímu učení. Proti přeučení pomáhá jen mírně a mimochodem.</p>
 
-<h2>2 · Pojmy po jednom</h2>
+<h2 id="cast-2">2 · Pojmy po jednom</h2>
 <h3>L2 (weight decay): pokuta za křik</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/regularization-l1-and-l2-weight-decay" target="_blank" rel="noopener">L7/37</a></p>
 <p><b>Váha</b> říká, jak moc neuron na vstup reaguje. Aby se hranice mohla prudce zkroutit kolem jednoho bodu, musí síť na malou změnu vstupu reagovat prudce, a na to potřebuje <b>velké váhy</b>. Malé váhy znamenají hladkou, klidnou funkci.</p>
 <p><b>L2 regularizace</b> = <b>ke ztrátě přičtu součet druhých mocnin všech vah krát λ.</b> Síť teď chce dvě věci zároveň: trefovat data a mít malé váhy. λ („lambda“) určuje, jak přísná je pokuta.</p>
@@ -107,8 +107,8 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <details class="ask"><summary>Zkus si: trénovací chyba 25 %, validační 26 %. Pomůže větší λ?</summary><p>Ne, uškodí. Síť nezvládá ani trénovací data, to je bias. Regularizaci je potřeba naopak ubrat nebo síť zvětšit.</p></details>
 <details class="ask"><summary>Zkus si: zapomněl jsem při předpovědi vypnout dropout. Co se stane?</summary><p>Pro stejný vstup vyjde pokaždé něco jiného, protože se náhodně vypínají neurony. A výsledky jsou v průměru horší.</p></details>
 
-<h2>3 · Teď si to vyzkoušej</h2>
-<h3>Ukázka 1: zastav přeučení</h3>
+<h2 id="cast-3">3 · Teď si to vyzkoušej</h2>
+<h3 id="ukazka-1">Ukázka 1: zastav přeučení</h3>
 <p>V prohlížeči se doopravdy trénuje síť 2–20–20–1 na 40 výletech. Validačních je 400. Osy jsou počasí a délka, přepočítané tak, že 0 je střed.</p>
 <ol><li>Nech všechno vypnuté. Trénovací ztráta jde k nule, validační po chvíli <b>roste</b>. Mapa je členitá.</li>
 <li>Posuň <b>λ</b> na 0,01. Mapa se vyhladí a validační ztráta zůstane dole.</li>
@@ -120,19 +120,19 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <svg id="cu" viewBox="0 0 520 270" role="img" aria-label="Trénovací a validační ztráta podle epochy"></svg>
 <div class="nums"><div style="--c:var(--var)"><b id="nt"></b><span>trénovací ztráta</span></div><div style="--c:var(--bias)"><b id="nv"></b><span>validační ztráta</span></div><div style="--c:var(--bias)"><b id="na"></b><span>správně na nových</span></div><div style="--c:var(--focus)"><b id="nw"></b><span>součet w²</span></div></div>
 <p class="say" id="dems" aria-live="polite"></p></div>
-<h3>Ukázka 2: L1 proti L2</h3>
+<h3 id="ukazka-2">Ukázka 2: L1 proti L2</h3>
 <p>Dvě váhy. Křížek je místo, kde je nejmenší ztráta na datech. Regularizace táhne řešení k nule. Zvětšuj λ a sleduj, <b>kdy se L1 dotkne vodorovné osy</b>. Tam je w<sub>2</sub> přesně nula. (Při malém λ jsou kružnice i kosočtverec větší než výřez.)</p>
 <div class="card"><div class="ctl"><label>λ <input type="range" id="l12" min="0" max="3" step="0.02" value="0.5"><b id="l12v"></b></label></div><svg id="ll" viewBox="0 0 520 300" role="img" aria-label="Vrstevnice ztráty s kružnicí L2 a kosočtvercem L1"></svg><p class="say" id="lls" aria-live="polite"></p></div>
-<h3>Ukázka 3: dropout a dělení p</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/playground-dropout-masks-and-the-division-by-p" target="_blank" rel="noopener">L7/45</a></p>
+<h3 id="ukazka-3">Ukázka 3: dropout a dělení p</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/playground-dropout-masks-and-the-division-by-p" target="_blank" rel="noopener">L7/45</a></p>
 <p>Pět skrytých neuronů, každý má výstup 1. Další vrstva vidí jejich součet. Klepnutím na neuron ho vypneš nebo zapneš.</p>
 <ol><li>Začínáš příkladem ze Slides: maska (1, 0, 0, 1, 1). Tři přítomní pošlou každý 2, součet je 6.</li><li>Dej <b>+1000 porad</b>. Průměr se usadí kolem 5, přesně jako když přijdou všichni.</li><li>Vypni <b>dělení p</b>. Průměr spadne na 2,5 a při předpovědi by další vrstva dostala dvojnásobek toho, na co je zvyklá.</li></ol>
 <div class="card"><svg id="dp" viewBox="0 0 520 330" role="img" aria-label="Pět neuronů a rozdělení součtu přes mnoho masek"></svg><div class="ctl"><button id="d1">Nová maska</button><button id="dk">+1000 porad</button><button id="dd" class="on">Dělit p</button><button id="dr0">Od začátku</button></div><div class="ctl"><label>p (kdo přijde) <input type="range" id="dpp" min="0.2" max="1" step="0.1" value="0.5"><b id="dppv"></b></label></div><p class="say" id="dps" aria-live="polite"></p></div>
-<h3>Ukázka 4: batch normalization</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/playground-batch-normalization-of-one-feature" target="_blank" rel="noopener">L7/50</a></p>
+<h3 id="ukazka-4">Ukázka 4: batch normalization</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/playground-batch-normalization-of-one-feature" target="_blank" rel="noopener">L7/50</a></p>
 <ol><li>Změň γ a β. Prostřední řádek se nehne, mění se jen spodní.</li><li>Dej γ = 2, β = 1 a posuň <b>první</b> výlet z 2 na 0. Sleduj <b>čtvrtý</b>: jeho vstup je pořád 8, ale výstup se změní z 3,68 na 3,37. Závisí na ostatních ve skupince.</li><li>Přepni na <b>Předpověď</b>. Čtvrtý se vrátí na 3,68 a na ostatních už nezávisí.</li></ol>
 <div class="card"><div class="ctl" id="bx"></div><div class="ctl"><label>γ <input type="range" id="bg" min="-1" max="4" step="0.25" value="2"><b id="bgv"></b></label><label>β <input type="range" id="bb" min="-3" max="3" step="0.25" value="1"><b id="bbv"></b></label></div><div class="ctl" id="bm"><button data-k="t" class="on">Trénink</button><button data-k="p">Předpověď (uložené μ = 5, σ² = 5)</button></div><svg id="bn" viewBox="0 0 520 260" role="img" aria-label="Hodnoty před normalizací, po ní a po roztažení a posunu"></svg><p class="say" id="bns" aria-live="polite"></p></div>
 
-<h2>4 · Vzorce po kouscích</h2>
-<h3>Krok 1: L2 a L1</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/regularization-l1-and-l2-weight-decay" target="_blank" rel="noopener">L7/37</a></p>
+<h2 id="cast-4">4 · Vzorce po kouscích</h2>
+<h3 id="krok-1">Krok 1: L2 a L1</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/regularization-l1-and-l2-weight-decay" target="_blank" rel="noopener">L7/37</a></p>
 <div class="f">W<sup>(t+1)</sup> = W<sup>(t)</sup> − η ∇<sub>W</sub>( 𝓛 + λ ‖W<sup>(t)</sup>‖<sub>F</sub>² ), &nbsp; ‖W‖<sub>F</sub>² = Σ<sub>j,i</sub> w<sub>ji</sub>²</div>
 <p>‖W‖<sub>F</sub>² čti „Frobeniova norma na druhou“. Znamená jen: <b>všechny váhy umocni a sečti.</b> Zbytek je obyčejný krok z B5.</p>
 <p>Derivace w² je 2w, takže pro jednu váhu s gradientem dat g:</p>
@@ -143,14 +143,14 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <p><b>Geometricky.</b> Všechna místa se stejnou pokutou tvoří u L2 <b>kružnici</b>, u L1 <b>kosočtverec</b>. Řešení je tam, kde se jich dotkne vrstevnice ztráty. Kosočtverec má <b>rohy na osách</b>, takže se dotyk často trefí do rohu, a tam je jedna váha nula.</p>
 <p>Je to totéž co ridge (L2) a LASSO (L1) u lineární regrese (A8), jen pro všechny váhy sítě. Biasy se obvykle neregularizují.</p>
 
-<h3>Krok 2: dropout</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/regularization-dropout-forward-pass" target="_blank" rel="noopener">L7/40</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/regularization-dropout-prediction-testing-phase" target="_blank" rel="noopener">L7/44</a></p>
+<h3 id="krok-2">Krok 2: dropout</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/regularization-dropout-forward-pass" target="_blank" rel="noopener">L7/40</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/regularization-dropout-prediction-testing-phase" target="_blank" rel="noopener">L7/44</a></p>
 <div class="f">trénink: <span class="til">h</span><sub>j</sub> = <span class="fr"><span>m<sub>j</sub> · h<sub>j</sub></span><span>p</span></span>, &nbsp; m<sub>j</sub> = 1 s pravděpodobností p, jinak 0<br>předpověď: <span class="til">h</span><sub>j</sub> = h<sub>j</sub></div>
 <p>m je <b>maska</b>, hod mincí pro každý neuron. Průměrně vyjde m rovno p, takže p · h / p = <b>h</b>. Dělí se vždy tím p, které má vrstva, <b>ze které výstup jde</b> (p<sub>0</sub> u vstupu, p<sub>1</sub> u skryté vrstvy). Průměr sedí s předpovědí, proto se při ní nemusí nic přepočítávat. (Starší verze při tréninku nedělila a při předpovědi musela <b>násobit</b> p.)</p>
 <p><b>Příklad ze Slides:</b> výstupy (1, 1, 1, 1, 1), p = 0,5, maska (1, 0, 0, 1, 1). Po dělení (2, 0, 0, 2, 2), součet 6. Jiná maska dá 4 nebo 8. Průměr přes všech 2<sup>5</sup> = 32 masek je přesně <b>5</b>.</p>
 <p><b>Zpětný průchod:</b> vypnutý neuron nemá výstup, a tak nedostane ani gradient. Stačí vynásobit stejnou maskou. Mění se jen váhy mezi přítomnými.</p>
 <p><b>Kolik je podsítí:</b> každý neuron, který jde vypnout, je buď zapnutý, nebo vypnutý, tedy <b>2<sup>M</sup></b>. V síti 3–5–2 je M = 3 + 5 = 8, tedy 256 podsítí za cenu parametrů jedné. S p = 0,9 na vstupu a 0,5 ve skryté vrstvě je průměrně aktivních 3 · 0,9 + 5 · 0,5 + 2 = <b>7,2</b> neuronu z deseti.</p>
 
-<h3>Krok 3: batch normalization v sedmi krocích</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/regularization-batch-normalization-continued" target="_blank" rel="noopener">L7/48</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/regularization-batch-normalization-by-hand" target="_blank" rel="noopener">L7/49</a></p>
+<h3 id="krok-3">Krok 3: batch normalization v sedmi krocích</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/regularization-batch-normalization-continued" target="_blank" rel="noopener">L7/48</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/regularization-batch-normalization-by-hand" target="_blank" rel="noopener">L7/49</a></p>
 <p>Všechno platí pro <b>jeden neuron</b> j (jednu veličinu). i je číslo výletu ve skupince B, b je velikost skupinky.</p>
 <div class="f"><b>1.</b> μ<sub>B</sub> = <span class="fr"><span>1</span><span>b</span></span> Σ<sub>i</sub> x<sup>(i)</sup>, &nbsp; σ²<sub>B</sub> = <span class="fr"><span>1</span><span>b</span></span> Σ<sub>i</sub> (x<sup>(i)</sup> − μ<sub>B</sub>)²<br>
 <span class="small">a uložit do klouzavého průměru: μ<sub>D</sub> = ρ μ<sub>D</sub> + (1 − ρ) μ<sub>B</sub>, stejně tak σ²<sub>D</sub></span>
@@ -170,10 +170,10 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <p>Pro x = 8: 0,894 · 8 − 3,472 = <b>3,68</b>, totéž co předtím. Tahle dvě čísla se dají rovnou započítat do vah předchozí vrstvy, takže BN při předpovědi <b>nestojí skoro nic</b>.</p>
 <details><summary>Zkus si z kvízu ve Slides: normalizuj (1, 3, 5, 7)</summary><p>Průměr 4, odchylky −3, −1, 1, 3, rozptyl zase 5. Vyjde stejná čtveřice (−1,342; −0,447; 0,447; 1,342). Posun všech hodnot o stejné číslo normalizace smaže.</p><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/recap-quiz-iii-regularization-and-hyperparameters" target="_blank" rel="noopener">L7/58</a></p></details>
 
-<h3>Krok 4: early stopping</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/regularization-early-stopping-and-model-size" target="_blank" rel="noopener">L7/52</a></p>
+<h3 id="krok-4">Krok 4: early stopping</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L7.html#/regularization-early-stopping-and-model-size" target="_blank" rel="noopener">L7/52</a></p>
 <p>Tady vzorec není, jen pravidlo. V příkladu ze Slides byla nejlepší validační úspěšnost 0,843 v epoše 6. S trpělivostí 10 se učení zastaví v epoše 16 a vezmou se váhy z epochy 6. Bez zastavení by úspěšnost klesla na 0,767.</p>
 
-<h2>5 · Jak to použiješ v praxi</h2>
+<h2 id="cast-5">5 · Jak to použiješ v praxi</h2>
 <div class="scroll"><table><tr><th>Metoda</th><th>Co ladím</th><th>Trénink × předpověď</th><th>Vliv na bias a varianci</th></tr>
 <tr><td><b>L2</b></td><td>λ, typicky 10<sup>−5</sup> až 10<sup>−2</sup></td><td>jen v tréninku, v krocích</td><td>variance klesá, při velkém λ roste bias</td></tr>
 <tr><td><b>L1</b></td><td>λ</td><td>jen v tréninku</td><td>totéž, navíc nuly</td></tr>
@@ -191,13 +191,13 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <h3>Zkus poznat, co udělat</h3>
 <div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="p">Přidat regularizaci</button><button data-a="u">Ubrat regularizaci</button><button data-a="e">Zastavit dřív</button><button data-a="m">Přepnout na eval</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
 
-<h2>6 · Čtyři obrázky na papír</h2>
+<h2 id="cast-6">6 · Čtyři obrázky na papír</h2>
 <p>Klikej „Další tah“, kresli zároveň s tím a říkej větu pod obrázkem nahlas.</p>
 <div class="ctl" id="tabs"><button data-d="0">A · Early stopping</button><button data-d="1">B · L1 a L2</button><button data-d="2">C · Dropout</button><button data-d="3">D · Batch norm</button></div>
 <div class="card"><svg id="draw" viewBox="0 0 520 340" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
 <div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
 
-<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<h2 id="cast-7">7 · Jak to říct u zkoušky (asi 5 minut)</h2>
 <p>Neuč se věty nazpaměť. Přečti si je, zavři stránku a řekni to po svém.</p>
 <ol class="oral">
 <li><b>Proč regularizace.</b> Nakreslím obrázek A.<p class="say2">Síť má tolik parametrů, že si trénovací data zapamatuje. Trénovací chyba klesá, validační začne růst. To je overfitting, tedy vysoká variance. Regularizace varianci snižuje a trochu zvyšuje bias.</p></li>
@@ -208,11 +208,11 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font:1
 <li><b>Early stopping a velikost.</b><p class="say2">Sleduji validační chybu. Když se několik kontrol nezlepší, skončím a vrátím se k nejlepším vahám. Pomůže i menší síť.</p></li>
 <li><b>Na co pozor.</b><p class="say2">Přepnout síť do režimu předpovědi, mít dost velký batch pro BN a nekombinovat bezmyšlenkovitě BN s dropoutem. Moc regularizace vede k underfittingu.</p></li></ol>
 
-<h2>8 · Na co se můžou doptat</h2>
+<h2 id="cast-8">8 · Na co se můžou doptat</h2>
 <p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
 <div id="cards"></div>
 
-<h2>9 · Kde se dá uklouznout</h2>
+<h2 id="cast-9">9 · Kde se dá uklouznout</h2>
 <ul><li><b>p je pravděpodobnost, že neuron zůstane.</b> Tak to mají Slides. V PyTorchi je v <code>nn.Dropout(p)</code> naopak pravděpodobnost <b>vypnutí</b>, tedy 1 − p.</li>
 <li><b>Dropout se při předpovědi nepoužívá.</b> Zapomenout to říct je podle poznámek typická chyba.</li>
 <li><b>„L2 = weight decay“</b> (snímek 37) platí přesně jen pro obyčejné SGD. S Adamem ne, viz AdamW.</li>
@@ -242,8 +242,10 @@ const onpick=(id,f,k='k')=>$(id).addEventListener('click',e=>{const b=e.target.c
 function drawer(DR){let di=0,ds=1;function dr(){const a=DR[di];$('draw').innerHTML=a.slice(0,ds).map(s=>`<g>${s[0]}</g>`).join('');$('dsay').textContent=a[ds-1][1];$('dcount').textContent=`tah ${ds} z ${a.length}`;$('prev').disabled=ds<2;$('next').disabled=ds>=a.length;pick('tabs',di,'d')}
  $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di].length;dr()};onpick('tabs',d=>{di=+d;ds=1;dr()},'d');dr()}
 /* --- otazky --- */
+/* z „část 4, krok 2“ udělá odkazy na nadpisy podle id */
+function odk(s){let d='';return s.replace(/<[^>]*>|(?:(část|krok|ukázk|obráz)[a-zěšřžýáíéůú]*\s+)?(?<![\wÀ-ž])(\d+(?:\.\d+)?|[A-E])(?![\wÀ-ž])|[a-zA-ZÀ-ž„]+/g,(m,w,n)=>{if(!n){if(!/^(a|až|<.*)$/.test(m))d='';return m}if(w)d=w;const id={část:'cast-',krok:'krok-',ukázk:'ukazka-'}[d];const e=id&&document.getElementById(id+n.replace('.','-'));return e?`<a href="#${e.id}">${m}</a>`:m})}
 function cards(KEY,C){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}const H=['Umím','Váhám','Nevím'];
- $('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${H.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ $('cards').innerHTML=C.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${odk(c[2])}</p><div class="rate" data-i="${i}">${H.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
  function rate(){document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=H.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${C.length})`}
  $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}rate()}};rate()}
 /* --- spolecna mala sit: 2 vstupy, Pohodar + Sportovec, Vedouci --- */

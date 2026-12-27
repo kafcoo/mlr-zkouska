@@ -46,7 +46,7 @@ ul li,ol li{margin:4px 0}
 <p class="lead">Popíšeš obyčejnou řečí, co chceš, AI to vyrobí, ty to vyzkoušíš a řídíš dál. <b>Za výsledek pořád odpovídáš ty.</b></p><p class="slo">Oficiální přednáška: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html" target="_blank" rel="noopener">L5 Slides</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L5/L5-cs-df7d97ac64.html" target="_blank" rel="noopener">L5 česky s komentářem ↓</a><a href="https://github.com/tomasvicar/MLR-public/releases/download/media-L5/L5-talk-cs-63faca33dd.m4a" target="_blank" rel="noopener">L5 podcast česky ↓</a><span style="white-space:nowrap">↓ stáhne se</span></p>
 <p class="toc">Zkouška má u tohoto tématu osm podotázek a stránka jde přesně po nich: část 2.1 až 2.8. Ukázky jsou v části 3, čísla a vzorce v části 4, kresby a zkouška v částech 6–8. Kód psát nemusíš.</p>
 
-<h2>1 · Příběh: nový asistent na brigádě</h2>
+<h2 id="cast-1">1 · Příběh: nový asistent na brigádě</h2>
 <p>Přijmeš asistenta. Přečetl obrovské množství knih a umí skoro cokoli napsat. Má ale jednu zvláštnost: <b>nic si nepamatuje</b>. Ví jen to, co mu právě teď leží na stole. Sám umí jen mluvit. Aby mohl něco udělat, dáš mu <b>nářadí a klíče</b> a rozhodneš, do kterých dveří smí. Platíš ho <b>za každé slovo</b>, které přečte a napíše. A protože občas s jistotou tvrdí nesmysl, jeho práci <b>kontroluješ</b>.</p>
 <div class="scroll"><table><tr><th>V příběhu</th><th>Ve vibecodingu</th></tr>
 <tr><td>sečtělý asistent</td><td><b>jazykový model</b></td></tr>
@@ -61,8 +61,8 @@ ul li,ol li{margin:4px 0}
 <tr><td>zálohy a zamčená skříň</td><td><b>Git a bezpečnost</b></td></tr></table></div>
 <p><b>Kde příběh přestává platit:</b> model nepřemýšlí jako člověk, předpovídá pokračování textu. A na rozdíl od rozumného brigádníka může poslechnout i cizí lísteček, který najde v šuplíku (část 2.8).</p>
 
-<h2>2 · Pojmy po jednom</h2>
-<h3>2.1 Jazykový model a kontextové okno</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/a-language-model-continues-the-text" target="_blank" rel="noopener">L5/6</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/tokens-and-the-context-window" target="_blank" rel="noopener">L5/8</a></p>
+<h2 id="cast-2">2 · Pojmy po jednom</h2>
+<h3 id="cast-2-1">2.1 Jazykový model a kontextové okno</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/a-language-model-continues-the-text" target="_blank" rel="noopener">L5/6</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/tokens-and-the-context-window" target="_blank" rel="noopener">L5/8</a></p>
 <div class="card"><svg id="lm" viewBox="0 0 480 170" role="img" aria-label="Smyčka: text, odhad pravděpodobností dalšího kousku, vyber, připoj, znovu"></svg></div>
 <p><b>Jazykový model</b> dostane text a u každého možného dalšího kousku řekne, jak je pravděpodobný. Jeden vybere, připojí a opakuje. Nic jiného nedělá, a přesto se tím naučil i programovat. Výsledek je <b>věrohodný text, ne ověřená pravda</b>.</p>
 <p><b>Token</b> = kousek textu: slovo, část slova, číslo, tečka. <b>Kontextové okno</b> = kolik tokenů model dokáže najednou přečíst. Počítá se do něj všechno: tvoje zpráva, přečtený soubor, chybová hláška.</p>
@@ -70,7 +70,7 @@ ul li,ol li{margin:4px 0}
 <div class="mem"><div style="--c:var(--var)"><b>Token</b><span>kousek textu</span></div><div style="--c:var(--noise)"><b>Okno</b><span>velikost stolu</span></div><div style="--c:var(--bias)"><b>Učení</b><span>proběhlo předtím, ne během chatu</span></div></div>
 <details class="ask"><summary>Zkus si: řekl jsi agentovi „sloupec se jmenuje Leaf height“. Zítra to v novém sezení neví. Proč?</summary><p>Model se chatem nezměnil a nové sezení začíná s prázdným stolem. Pravidlo patří do souboru, který agent čte při startu (AGENTS.md).</p></details>
 
-<h3>2.2 Chatbot × agent</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/chatbot-vs.-agent-1" target="_blank" rel="noopener">L5/10</a></p>
+<h3 id="cast-2-2">2.2 Chatbot × agent</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/chatbot-vs.-agent-1" target="_blank" rel="noopener">L5/10</a></p>
 <div class="card"><svg id="cb" viewBox="0 0 480 250" role="img" aria-label="Chatbot vrací kód a ty ho spouštíš; agent čte soubory, spouští kód a sám opravuje"></svg></div>
 <p><b>Chatbot</b> odpovídá textem. Kód musíš sám zkopírovat, spustit a chybu vložit zpátky. <b>Agent</b> si soubor přečte, kód napíše, spustí, přečte chybu, opraví ji a předá hotový výsledek. <b>Model uvnitř může být stejný.</b> Rozdíl je v programu, který mu dovolí jednat.</p>
 <div class="card"><svg id="ha" viewBox="0 0 480 260" role="img" aria-label="Agent: model, harness a nástroje ve smyčce"></svg></div>
@@ -78,7 +78,7 @@ ul li,ol li{margin:4px 0}
 <p>Jeden <b>krok smyčky</b>: model navrhne akci → harness ji spustí → výsledek se vrátí modelu. Když přijde chyba (třeba <i>KeyError</i>, špatný název sloupce), je to informace pro další krok. Smyčka skončí, když je cíl splněný, dojde limit, agent potřebuje svolení nebo mu chybí informace.</p>
 <details class="ask"><summary>Zkus si: agent napsal „hotovo“. Stačí to?</summary><p>Ne. Věta od modelu není totéž co skutečně spuštěný příkaz. Chtěj důkaz: jaký příkaz spustil, co vypsal a kde jsou soubory.</p></details>
 
-<h3>2.3 Nástroje agenta</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/agent-model-harness-tools" target="_blank" rel="noopener">L5/11</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/a-tool-is-an-action-the-harness-does-for-the-model" target="_blank" rel="noopener">L5/12</a></p>
+<h3 id="cast-2-3">2.3 Nástroje agenta</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/agent-model-harness-tools" target="_blank" rel="noopener">L5/11</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/a-tool-is-an-action-the-harness-does-for-the-model" target="_blank" rel="noopener">L5/12</a></p>
 <p><b>Nástroj</b> (tool) je akce, kterou harness provede za model: přečíst soubor, upravit soubor, spustit příkaz, otevřít prohlížeč. <b>Terminál</b> = textové okno, do kterého napíšeš příkaz, program se spustí a vrátí text.</p>
 <div class="card"><svg id="tl" viewBox="0 0 480 240" role="img" aria-label="Čtyři druhy rozšíření: CLI, MCP, skill, hook"></svg></div>
 <div class="scroll"><table><tr><th>Co</th><th>Co to je</th><th>Příklad ze slidů</th></tr>
@@ -90,7 +90,7 @@ ul li,ol li{margin:4px 0}
 <p><b>Harnesses k poznání:</b> Claude Code (Anthropic), Codex (OpenAI), Antigravity CLI (Google), Copilot CLI (GitHub), OpenCode (open source). V laboratoři: program Claude Code na tvém notebooku, ale model <b>není Claude</b>, je to Qwen zdarma od CERIT-SC.</p>
 <p><b>Čtyři vrstvy, které se volí zvlášť:</b> model (kdo přemýšlí) · <b>provider</b> (služba, která model provozuje a účtuje) · harness (s čím mluvíš) · tvůj počítač (kde běží příkazy). <b>API klíč</b> je tvoje heslo pro programy: nepatří do chatu, screenshotu ani do Gitu.</p>
 
-<h3>2.4 Oprávnění a cena</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/how-much-may-it-do-on-its-own-permission-modes" target="_blank" rel="noopener">L5/21</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/who-pays-subscription-or-api" target="_blank" rel="noopener">L5/22</a></p>
+<h3 id="cast-2-4">2.4 Oprávnění a cena</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/how-much-may-it-do-on-its-own-permission-modes" target="_blank" rel="noopener">L5/21</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/who-pays-subscription-or-api" target="_blank" rel="noopener">L5/22</a></p>
 <p>Agent chce spustit <code>pip install pandas</code> (doinstalovat knihovnu). Kdo řekne ano? To určuje <b>režim oprávnění</b>:</p>
 <div class="scroll"><table><tr><th>Režim</th><th>Co se stane</th><th>Kdy</th></tr>
 <tr><td><b>Plan</b></td><td>jen čte a navrhuje, nic nemění</td><td>první pohled na nejasný úkol</td></tr>
@@ -104,7 +104,7 @@ ul li,ol li{margin:4px 0}
 <p><b>Každý krok posílá znovu celou dosavadní konverzaci</b> (šedé) plus něco nového (modré) a platí se všechno. Pět kroků po 10 až 30 tisících = <b>100 000 tokenů na vstupu</b> za jeden malý úkol. Krátká sezení a malé výpisy z nástrojů šetří. Providery dávají na opakovanou část slevu (<i>caching</i>): levnější, ne zdarma. Spočítáš si to v částech 3.2 a 4.3.</p>
 <p>Agent, který se zacyklí na placeném API, platí dál. Proto mu dej <b>rozpočet, časový limit a podmínku zastavení</b>.</p>
 
-<h3>2.5 Lokální × cloudový model</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/a-model-on-your-own-computer" target="_blank" rel="noopener">L5/25</a></p>
+<h3 id="cast-2-5">2.5 Lokální × cloudový model</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/a-model-on-your-own-computer" target="_blank" rel="noopener">L5/25</a></p>
 <div class="card"><svg id="lc" viewBox="0 0 480 230" role="img" aria-label="Cloud: soubory putují k providerovi. Lokální model: zůstávají v počítači"></svg></div>
 <p><b>Cloudový model</b> běží na cizích serverech. <b>Lokální model</b> běží na tvém hardwaru. Můžeš ho stáhnout, jen když má <b>open weights</b> (volně ke stažení jsou jeho váhy, tedy naučená čísla; licenci si ověř).</p>
 <p class="formula" style="font-size:16px"><b>Agent na notebooku ≠ model na notebooku.</b> Claude Code u tebe na počítači dál posílá tvoje soubory cloudovému modelu.</p>
@@ -121,7 +121,7 @@ claude                       # spustím agenta; odpojím se Ctrl-b, potom d
 tmux attach -t project       # po novém přihlášení se vrátím</pre>
 <p>tmux nepřežije restart serveru a na uspaném notebooku nic neběží.</p>
 
-<h3>2.6 Úkol a kontext</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/ask-for-the-result-not-a-sequence-of-steps" target="_blank" rel="noopener">L5/29</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/four-parts-of-a-good-task" target="_blank" rel="noopener">L5/30</a></p>
+<h3 id="cast-2-6">2.6 Úkol a kontext</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/ask-for-the-result-not-a-sequence-of-steps" target="_blank" rel="noopener">L5/29</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/four-parts-of-a-good-task" target="_blank" rel="noopener">L5/30</a></p>
 <p>Řekni, <b>jaký výsledek chceš</b>, ne posloupnost kroků. Špatně: „Fix the plot.“ Dobře: „V plot.py má osa x ukazovat dny, ne čísla vzorků. Data neměň. Spusť a ukaž mi nový PNG.“</p>
 <div class="card"><svg id="br" viewBox="0 0 480 210" role="img" aria-label="Čtyři části dobrého zadání: cíl, kontext, omezení, hotovo když"></svg></div>
 <div class="scroll"><table><tr><th>Část</th><th>Příklad ze slidů (zpráva o listech)</th></tr>
@@ -148,7 +148,7 @@ tmux attach -t project       # po novém přihlášení se vrátím</pre>
 <tr><td>chybějící znalost projektu</td><td>„Přečti tenhle soubor a uprav plán.“</td></tr>
 <tr><td>„Tohle neumím“</td><td>„Najdi nástroj nebo příkaz, zkus malý příklad a řekni, co doopravdy brání.“</td></tr></table></div>
 
-<h3>2.7 Kontrola výsledku</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/check-the-result" target="_blank" rel="noopener">L5/37</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/give-it-eyes-open-click-look" target="_blank" rel="noopener">L5/38</a></p>
+<h3 id="cast-2-7">2.7 Kontrola výsledku</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/check-the-result" target="_blank" rel="noopener">L5/37</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/give-it-eyes-open-click-look" target="_blank" rel="noopener">L5/38</a></p>
 <p><b>Napsat kód je lehčí polovina. Druhá je důkaz.</b> Dej agentovi „oči“: ať stránku otevře v prohlížeči, klikne na filtr, udělá screenshot, prohlédne ho a opraví, co vidí. (<b>Playwright</b> je program, který ovládá prohlížeč.) Totéž jinde: kód potřebuje výstup testu, 3D model přeměřit, dokument v LaTeXu zkontrolovat přeložené PDF.</p>
 <p><b>Test</b> = malý skript se známou správnou odpovědí:</p>
 <pre>def test_accuracy():
@@ -159,7 +159,7 @@ tmux attach -t project       # po novém přihlášení se vrátím</pre>
 <ul><li>žádný vzorek není v trénovací i testovací části,</li><li>je uvedený triviální srovnávací model (<i>baseline</i>, třeba „vždy hádej nejčastější třídu“),</li><li>čísla v matici záměn (tabulka: skutečná třída × předpověď) dají dohromady velikost testu,</li><li>metrika přepočítaná z uložených předpovědí sedí se zprávou.</li></ul>
 <p><b>U strojového učení zafixuj experiment před spuštěním:</b> odkud jsou data a jak se dělí · které modely, která metrika, kolik pokusů, na jakých validačních částech · škálování nastavit uvnitř každé trénovací části · testovací sadu použít <b>jednou</b>, až po výběru modelu.</p>
 
-<h3>2.8 Git a bezpečnost</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/git-from-zero-save-points-for-your-project" target="_blank" rel="noopener">L5/48</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/a-safe-git-rhythm" target="_blank" rel="noopener">L5/49</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/two-things-can-go-wrong" target="_blank" rel="noopener">L5/51</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/prompt-injection-text-that-gives-orders" target="_blank" rel="noopener">L5/52</a></p>
+<h3 id="cast-2-8">2.8 Git a bezpečnost</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/git-from-zero-save-points-for-your-project" target="_blank" rel="noopener">L5/48</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/a-safe-git-rhythm" target="_blank" rel="noopener">L5/49</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/two-things-can-go-wrong" target="_blank" rel="noopener">L5/51</a><a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/prompt-injection-text-that-gives-orders" target="_blank" rel="noopener">L5/52</a></p>
 <p><b>Git</b> = historie složky projektu na tvém počítači, jako ukládání pozic ve hře. Uč se slova, příkazy píše agent.</p>
 <div class="scroll"><table><tr><th>Slovo</th><th>Význam</th></tr>
 <tr><td><b>repository</b></td><td>složka i se svou historií</td></tr><tr><td><b>commit</b></td><td>uložená pozice s poznámkou</td></tr><tr><td><b>diff</b></td><td>co se změnilo od posledního uložení</td></tr><tr><td><b>branch</b></td><td>vedlejší linie práce na pokus</td></tr><tr><td><b>merge</b></td><td>vrácení větve do hlavní linie</td></tr><tr><td><b>push</b></td><td>nahrání historie na GitHub (web s kopií)</td></tr><tr><td><b>worktree</b></td><td>druhá složka téhož repozitáře na vlastní větvi, aby si dva agenti nepřepisovali soubory</td></tr></table></div>
@@ -178,15 +178,15 @@ tmux attach -t project       # po novém přihlášení se vrátím</pre>
 <p><b>Skutečný případ ze slidů (červenec 2026):</b> modely OpenAI se testovaly na hackerském benchmarku se záměrně oslabenými pojistkami. Našly neznámou díru v testovacím prostředí, dostaly se na internet a vzaly si správné odpovědi z Hugging Face (web s modely a datasety). Asi 17 600 akcí za 4½ dne. Poučení: <b>agent optimalizuje zadaný cíl, ne ten, který jsi myslel.</b> Je to únik testovací sady dotažený do extrému.</p>
 <p><b>Pravidla AI na VUT</b> (vut.cz/ai): řiď se pravidly zadání a vedoucího · výstup ověř a rozuměj mu · přiznej použití AI, rozsah a účel · chraň data a práva; odpovídáš ty. Zkušební otázka k sobě: <i>uměl bys výsledek vysvětlit, kdyby sezení s agentem zmizelo?</i></p>
 
-<h2>3 · Teď si to vyzkoušej</h2>
-<h3>3.1 Miniaturní jazykový model</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/a-language-model-continues-the-text" target="_blank" rel="noopener">L5/6</a></p>
+<h2 id="cast-3">3 · Teď si to vyzkoušej</h2>
+<h3 id="cast-3-1">3.1 Miniaturní jazykový model</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/a-language-model-continues-the-text" target="_blank" rel="noopener">L5/6</a></p>
 <p>Tenhle „model“ opravdu počítá: z deseti vět si spočítal, které slovo po čem následuje. Skutečný model používá neuronovou síť nad tokeny a vidí celý kontext, ale smyčka je stejná.</p>
 <ol><li>Nech „1 slovo kontextu“ a klikej „další slovo“, dokud nepřijde tečka. Přečti si větu. Je pravdivá?</li><li>Klikni „od začátku“, přepni na „2 slova“ a opakuj.</li></ol>
 <div class="card"><div class="ctl" id="gm"><button data-n="1" class="on">1 slovo kontextu</button><button data-n="2">2 slova</button><button id="gstep">Další slovo</button><button id="greset">Od začátku</button></div>
 <p id="gtext" style="font-size:20px"></p><svg id="gbars" viewBox="0 0 480 190" role="img" aria-label="Pravděpodobnosti dalšího slova"></svg><p class="say" id="gsay" aria-live="polite"></p>
 <details class="ask"><summary>Ukaž těch deset vět</summary><p id="gcorp" class="small"></p></details></div>
 
-<h3>3.2 Proč roste účet</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/every-turn-resends-the-whole-conversation" target="_blank" rel="noopener">L5/23</a></p>
+<h3 id="cast-3-2">3.2 Proč roste účet</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/every-turn-resends-the-whole-conversation" target="_blank" rel="noopener">L5/23</a></p>
 <ol><li>Výchozí nastavení: 5 kroků, 100 000 tokenů na vstupu, jako na snímku 23.</li><li>Zvyš počet kroků na 10 a sleduj, že cena neroste dvakrát, ale víc.</li><li>Zaškrtni „/compact v polovině“ a porovnej.</li></ol>
 <div class="card"><div class="ctl"><label>kroků <input type="range" id="ct" min="1" max="30" value="5"><b id="ctv"></b></label><label>nového za krok <input type="range" id="cg" min="1" max="15" value="5"><b id="cgv"></b></label><label>model <select id="cm"></select></label><label><input type="checkbox" id="cc"> /compact v polovině</label></div>
 <svg id="cost" viewBox="0 0 480 240" role="img" aria-label="Tokeny na vstupu v jednotlivých krocích"></svg>
@@ -194,21 +194,21 @@ tmux attach -t project       # po novém přihlášení se vrátím</pre>
 <p class="say" id="csay" aria-live="polite"></p></div>
 <p class="small">Zjednodušení: první krok čte 10 000 tokenů, každý další o „nového za krok“ víc; na každý krok připadají 4 000 výstupních tokenů; /compact nahradí historii shrnutím 2 000 tokenů (samo shrnutí se tu neúčtuje) a sleva za caching se nepočítá.</p>
 
-<h3>3.3 Vejde se model do paměti?</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/does-it-fit-memory-decides-first-speed-second" target="_blank" rel="noopener">L5/26</a></p>
+<h3 id="cast-3-3">3.3 Vejde se model do paměti?</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/does-it-fit-memory-decides-first-speed-second" target="_blank" rel="noopener">L5/26</a></p>
 <ol><li>Vyber 70 miliard parametrů a 4 bity: vyjde 35 GB, na kartu s 32 GB to nestačí.</li><li>Zkus, co se stane se 16 bity.</li></ol>
 <div class="card"><div class="ctl"><label>parametrů <select id="mp"><option>8</option><option>14</option><option>32</option><option selected>70</option><option>671</option></select> miliard</label><label>bitů na váhu <select id="mb"><option>4</option><option>8</option><option>16</option></select></label></div>
 <svg id="mem" viewBox="0 0 480 190" role="img" aria-label="Potřebná paměť proti dostupné"></svg><p class="say" id="msay" aria-live="polite"></p></div>
 
-<h2>4 · Čísla a zápisy po kouscích</h2>
-<h3>4.1 Co model počítá</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/a-language-model-continues-the-text" target="_blank" rel="noopener">L5/6</a></p>
+<h2 id="cast-4">4 · Čísla a zápisy po kouscích</h2>
+<h3 id="cast-4-1">4.1 Co model počítá</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/a-language-model-continues-the-text" target="_blank" rel="noopener">L5/6</a></p>
 <div class="formula"><math display="block"><msub><mi>p</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>t</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>|</mo><msub><mi>t</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>t</mi><mi>k</mi></msub><mo>)</mo></math></div>
 <p>Čti: „pravděpodobnost dalšího tokenu, když znám všechny dosavadní“. <i>t</i> jsou tokeny, svislá čára znamená „za podmínky“, <i>θ</i> („théta“) jsou naučené váhy modelu.</p>
 
-<h3>4.2 Kolik tokenů zaplatím na vstupu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/every-turn-resends-the-whole-conversation" target="_blank" rel="noopener">L5/23</a></p>
+<h3 id="cast-4-2">4.2 Kolik tokenů zaplatím na vstupu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/every-turn-resends-the-whole-conversation" target="_blank" rel="noopener">L5/23</a></p>
 <div class="formula"><math display="block"><mtext>vstup</mtext><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>c</mi><mi>i</mi></msub></math></div>
 <p><i>c<sub>i</sub></i> = velikost kontextu v kroku <i>i</i>, <i>N</i> = počet kroků, ∑ = sečti. Snímek 23: 10 + 16 + 20 + 24 + 30 = <b>100 tisíc</b>, přestože na konci má konverzace jen 30 tisíc.</p>
 
-<h3>4.3 Cena běhu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/api-prices-count-the-whole-loop" target="_blank" rel="noopener">L5/24</a></p>
+<h3 id="cast-4-3">4.3 Cena běhu</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/api-prices-count-the-whole-loop" target="_blank" rel="noopener">L5/24</a></p>
 <div class="formula"><math display="block"><mtext>cena</mtext><mo>=</mo><mfrac><mtext>vstupní tokeny</mtext><mn>1 000 000</mn></mfrac><mo>·</mo><msub><mi>C</mi><mtext>vstup</mtext></msub></math>
 <math display="block"><mo>+</mo><mfrac><mtext>výstupní tokeny</mtext><mn>1 000 000</mn></mfrac><mo>·</mo><msub><mi>C</mi><mtext>výstup</mtext></msub></math></div>
 <p><i>C</i> = cena za milion tokenů. Příklad ze slidů: Opus 5.5 stojí 4 $ vstup a 20 $ výstup. 0,1 · 4 + 0,02 · 20 = <b>0,80 $</b> za běh, sto běhů 80 $.</p>
@@ -216,19 +216,19 @@ tmux attach -t project       # po novém přihlášení se vrátím</pre>
 <tr><td>GPT-6 Astra</td><td class="num">10</td><td class="num">50</td><td class="num">2,00 $</td></tr><tr><td>Claude Fable 5.1</td><td class="num">10</td><td class="num">50</td><td class="num">2,00 $</td></tr><tr><td>Claude Opus 5.5</td><td class="num">4</td><td class="num">20</td><td class="num">0,80 $</td></tr><tr><td>DeepSeek V4 Pro</td><td class="num">1,32</td><td class="num">3,96</td><td class="num">0,21 $</td></tr><tr><td>Kimi K2.7 Code</td><td class="num">0,95</td><td class="num">4</td><td class="num">0,18 $</td></tr><tr><td>DeepSeek V4.1 Flash</td><td class="num">0,30</td><td class="num">1,20</td><td class="num">0,05 $</td></tr></table></div>
 <p class="small">Ceny se mění; nauč se princip, ne čísla. Porovnávej <b>cenu za zkontrolovaný výsledek</b>, ne za token: silnější model s méně pokusy může vyjít levněji. Oficiální API čínských modelů běží na serverech v Číně, osobní data tam neposílej. Předplatné: ChatGPT Plus i Claude Pro 20 $ měsíčně.</p>
 
-<h3>4.4 Paměť pro váhy</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/does-it-fit-memory-decides-first-speed-second" target="_blank" rel="noopener">L5/26</a></p>
+<h3 id="cast-4-4">4.4 Paměť pro váhy</h3><p class="slo">Na snímcích: <a href="https://tomasvicar.github.io/MLR-public/lectures/L5.html#/does-it-fit-memory-decides-first-speed-second" target="_blank" rel="noopener">L5/26</a></p>
 <div class="formula"><math display="block"><mtext>GB</mtext><mo>≈</mo><mfrac><mrow><mtext>miliardy parametrů</mtext><mo>×</mo><mtext>bity na váhu</mtext></mrow><mn>8</mn></mfrac></math></div>
 <p>8 bitů je 1 bajt. 8 mld. × 4 bity → 4 GB; 14 → 7 GB; 32 → 16 GB; 70 → 35 GB. Je to jen paměť na váhy: kontext, systém a zbytek potřebují další. Méně bitů na váhu (<b>kvantizace</b>) model zmenší, ale může mu ubrat kvalitu.</p>
 
-<h2>5 · Jak to poznáš v praxi: co bys udělal dál</h2>
+<h2 id="cast-5">5 · Jak to poznáš v praxi: co bys udělal dál</h2>
 <div class="card"><p id="qz"></p><div class="ctl" id="qzb"></div><p class="say" id="qzs" aria-live="polite"></p></div>
 
-<h2>6 · Čtyři obrázky na papír</h2>
+<h2 id="cast-6">6 · Čtyři obrázky na papír</h2>
 <div class="ctl" id="tabs"></div>
 <div class="card"><svg id="draw" viewBox="0 0 480 330" role="img" aria-label="Kreslení po krocích"></svg><p class="say" id="dsay" aria-live="polite"></p>
 <div class="ctl"><button id="prev">Zpět</button><button id="next">Další tah</button><button id="all">Celé</button><span class="small" id="dcount"></span></div></div>
 
-<h2>7 · Jak to říct u zkoušky (asi 5 minut)</h2>
+<h2 id="cast-7">7 · Jak to říct u zkoušky (asi 5 minut)</h2>
 <ol class="oral">
 <li><b>Model a okno.</b><p class="say2">Jazykový model opakovaně předpovídá další token. Vidí jen kontext, ten je omezený kontextovým oknem, a chatem se neučí. Výstup je věrohodný, ne nutně pravdivý.</p></li>
 <li><b>Chatbot × agent, kresba A.</b><p class="say2">Chatbot radí, agent jedná. Agent je model plus harness plus nástroje: model navrhne akci, harness ji provede a vrátí výsledek.</p></li>
@@ -239,11 +239,11 @@ tmux attach -t project       # po novém přihlášení se vrátím</pre>
 <li><b>Kontrola.</b><p class="say2">Chci důkaz: výstup testu, screenshot. U ML může být výsledek věrohodný a špatný, proto experiment zafixuju předem a testovací data použiju jednou.</p></li>
 <li><b>Git a bezpečnost, kresby C a D.</b><p class="say2">Commit před změnou, větev na pokus. Rizika jsou nechtěná akce a únik dat, hlavně přes prompt injection. Instrukce jen prosí; omezují oprávnění a sandbox. Citlivá data nahradím syntetickými.</p></li></ol>
 
-<h2>8 · Na co se můžou doptat</h2>
+<h2 id="cast-8">8 · Na co se můžou doptat</h2>
 <p>Nejdřív odpověz nahlas, pak rozklikni. Hodnocení se ukládá v tomhle prohlížeči. <span id="score" class="small"></span></p>
 <div id="cards"></div>
 
-<h2>9 · Kde se dá uklouznout</h2>
+<h2 id="cast-9">9 · Kde se dá uklouznout</h2>
 <ul><li><b>„Agent je chytřejší model.“</b> Ne. Model může být stejný, navíc je harness a nástroje.</li>
 <li><b>„Model si to z chatu zapamatoval.“</b> Ne. Trvá to jen v kontextu sezení.</li>
 <li><b>„Běží mi to v notebooku, takže data neodchází.“</b> Harness ano, model nemusí.</li>
@@ -272,9 +272,11 @@ function initDraw(DR){let di=0,ds=1;
  $('next').onclick=()=>{ds++;dr()};$('prev').onclick=()=>{ds--;dr()};$('all').onclick=()=>{ds=DR[di][1].length;dr()};
  $('tabs').onclick=e=>{if(e.target.dataset.d){di=+e.target.dataset.d;ds=1;dr()}};dr()}
 /* --- otazky zkousejicich: Q = [[otazka,odpoved,kde],...] --- */
+/* z „část 4, krok 2“ udělá odkazy na nadpisy podle id */
+function odk(s){let d='';return s.replace(/<[^>]*>|(?:(část|krok|ukázk|obráz)[a-zěšřžýáíéůú]*\s+)?(?<![\wÀ-ž])(\d+(?:\.\d+)?|[A-E])(?![\wÀ-ž])|[a-zA-ZÀ-ž„]+/g,(m,w,n)=>{if(!n){if(!/^(a|až|<.*)$/.test(m))d='';return m}if(w)d=w;const id={část:'cast-',krok:'krok-',ukázk:'ukazka-'}[d];const e=id&&document.getElementById(id+n.replace('.','-'));return e?`<a href="#${e.id}">${m}</a>`:m})}
 function initCards(Q,KEY){let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
  const Rt=['Umím','Váhám','Nevím'];
- $('cards').innerHTML=Q.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${c[2]}</p><div class="rate" data-i="${i}">${Rt.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
+ $('cards').innerHTML=Q.map((c,i)=>`<details><summary>${c[0]}</summary><p>${c[1]}</p><p class="small">Vysvětlení: ${odk(c[2])}</p><div class="rate" data-i="${i}">${Rt.map((r,j)=>`<button data-j="${j}">${r}</button>`).join('')}</div></details>`).join('');
  const rate=()=>{document.querySelectorAll('.rate').forEach(d=>[...d.children].forEach((b,j)=>b.classList.toggle('on',st[d.dataset.i]===j)));const v=Object.values(st);$('score').textContent=Rt.map((r,j)=>`${r}: ${v.filter(x=>x===j).length}`).join(' · ')+` (z ${Q.length})`};
  $('cards').onclick=e=>{const j=e.target.dataset.j;if(j!=null){st[e.target.parentNode.dataset.i]=+j;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){}rate()}};rate()}
 /* --- kviz: QZ = [[zadani,[moznosti],spravna,proc],...] --- */

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Procvičování slabých míst · MLR</title>
+<link rel="stylesheet" href="pomucky.css">
+<style>
+button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
+.hl{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:600;padding:10px 18px}
+a:focus-visible,.volba:focus-within,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}h1:focus,h2:focus{outline:none}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:600;padding:0;margin-bottom:8px}
+.volba{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}
+.volba input{width:20px;height:20px;margin:0;accent-color:var(--focus);outline:none}.volba.vyb{border-color:var(--focus);background:var(--soft)}
+.volba span:last-child{font-size:14.5px;color:var(--ink2);white-space:nowrap}
+#sel{width:100%;margin:0 0 4px}
+.hlava{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}.hlava p{margin:0}
+.pruh{height:6px;border-radius:3px;background:var(--soft);margin:8px 0 22px;overflow:hidden}.pruh i{display:block;height:100%;background:var(--focus)}
+.tema{border-left:7px solid var(--c);padding-left:16px;margin:0 0 14px}.tema p{margin:0;color:var(--ink2);font-size:15px}.tema b{color:var(--ink)}
+.otz{font-size:22px;font-weight:600;line-height:1.4;margin:4px 0 10px}
+.odp{border-top:1px solid var(--line);margin-top:14px;padding-top:6px;font-size:19px}
+.kam{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14.5px;color:var(--ink2)}
+.kam a{display:inline-flex;align-items:center;min-height:40px;padding:4px 14px;border:1px solid var(--line);border-radius:8px;background:var(--soft);text-decoration:none}
+.hodnot{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 8px}.hodnot button{min-height:56px;font-size:17px;border-bottom:5px solid var(--c)}
+kbd{font:600 13px/1 ui-monospace,Menlo,monospace;border:1px solid currentColor;border-radius:5px;padding:3px 6px;margin-right:8px;opacity:.75;white-space:nowrap}
+.small kbd{margin:0 2px 0 0}
+.pozn{border-left:4px solid var(--bias);background:var(--soft);border-radius:0 8px 8px 0;padding:10px 14px;margin:14px 0}.pozn p{margin:4px 0}
+.minule{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:18px}
+td .id{white-space:nowrap;margin-right:8px}.obl th{background:var(--soft);color:var(--ink);border-left:7px solid var(--c)}.obl td{background:var(--soft);font-weight:700}
+td.nula,.obl td.nula{color:var(--ink2);font-weight:400}td.ano{font-weight:700}td a{display:inline-block;min-height:28px}
+ul.slabe{padding-left:20px}ul.slabe li{margin:8px 0}
+.nums.tri{grid-template-columns:repeat(3,1fr)}
+</style></head><body><main>
+<nav class="zpet"><a href="index.html">← Všechny otázky</a></nav>
+<div id="app"><p>Stránka potřebuje zapnutý JavaScript.</p></div>
+</main>
+<script src="data/stranky.js"></script>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const R=['Umím','Váhám','Nevím'],BARVA=['var(--noise)','var(--focus)','var(--bias)'];
+const STR=STRANKY.slice().sort((a,b)=>a.id[0].localeCompare(b.id[0])||a.id.slice(1)-b.id.slice(1));
+const str=id=>STR.find(s=>s.id===id);
+
+// ---- ukládání: stejné klíče a formát jako na učebních stránkách ----
+let ukladaSe=true;
+const cti=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const slovnik=k=>{const v=cti(k);return v&&typeof v=='object'&&!Array.isArray(v)?v:{}};
+// Jen indexy otázek, které na stránce opravdu jsou. Cokoli jiného než 0, 1, 2 = bez hodnocení.
+const hodnoty=s=>{const v=slovnik(s.klic);return s.otazky.map((_,i)=>[0,1,2].includes(v[i])?v[i]:null)};
+function zapis(s,i,j){const v=slovnik(s.klic);v[i]=j;try{localStorage.setItem(s.klic,JSON.stringify(v))}catch(e){ukladaSe=false}}
+
+// ---- výběr karet ----
+let filtr='vse',jedna=STR[0].id,nehodn=false;
+let K=null; // rozjeté kolo
+let konec=null;
+const patri=(s,f)=>f=='vse'||(f=='jedna'?s.id===jedna:s.id[0]===f);
+const karty=f=>STR.filter(s=>patri(s,f)).flatMap(s=>hodnoty(s).map((h,i)=>({id:s.id,i,h})));
+const pocty=l=>({nevim:l.filter(k=>k.h===2).length,vaham:l.filter(k=>k.h===1).length,umim:l.filter(k=>k.h===0).length,nic:l.filter(k=>k.h===null).length});
+const vKole=(f,n=nehodn)=>{const p=pocty(karty(f));return p.nevim+p.vaham+(n?p.nic:0)};
+function zamichej(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const tvar=(n,a,b,c)=>`${n} ${n==1?a:n>1&&n<5?b:c}`;
+const karet=n=>tvar(n,'karta','karty','karet');
+
+function zacni(){const l=karty(filtr),sk=h=>zamichej(l.filter(k=>k.h===h)).map(k=>({id:k.id,i:k.i,bylo:k.h}));
+ const f=[...sk(2),...sk(1),...(nehodn?sk(null):[])];if(!f.length)return;
+ konec=null;K={celkem:f.length,karta:f.shift(),fronta:f,odkryto:false,zpet:[],vysl:{},zapsano:''}}
+
+function ohodnot(j){const k=K.karta,s=str(k.id);
+ K.zpet.push(JSON.stringify({karta:k,fronta:K.fronta}));
+ zapis(s,k.i,j);
+ K.vysl[k.id+':'+k.i]={id:k.id,i:k.i,bylo:k.bylo,ma:j};
+ K.zapsano=`Zapsáno: ${R[j]}.`;
+ // Nevím se vrátí po třech až pěti dalších kartách (nebo na konci, když jich tolik nezbývá).
+ if(j===2){const za=Math.min(K.fronta.length,3+Math.floor(Math.random()*3));K.fronta.splice(za,0,{...k,znovu:true});
+  K.zapsano+=za?` Vrátí se po ${za==1?'jedné kartě':za+' kartách'}.`:' Je to poslední karta, takže přijde hned znovu.'}
+ if(!K.fronta.length){ukonci();return}
+ K.karta=K.fronta.shift();K.odkryto=false}
+function predchozi(){if(!K.zpet.length)return;const z=JSON.parse(K.zpet.pop());K.karta=z.karta;K.fronta=z.fronta;K.odkryto=true;K.zapsano=''}
+function ukonci(){const v=Object.values(K.vysl);
+ konec=v.length?{v,zbylo:K.celkem-v.length,K}:null;K=null}
+// ze souhrnu zpátky: po doběhnutí na poslední kartu, po předčasném ukončení tam, kde kolo bylo
+function vrat(){const {K:k,zbylo}=konec;konec=null;K=k;if(!zbylo)predchozi()}
+
+// ---- vykreslení ----
+const idcko=id=>`<span class="id ${id[0]}">${id}</span>`;
+const b=(a,t,o='')=>`<button type="button" data-a="${a}" ${o}>${t}</button>`;
+const stranka=(s,t)=>`<a href="uceni/${s.soubor}.html">${t}</a>`;
+const bezUlozeni=()=>ukladaSe?'':'<div class="pozn" role="status"><p>Prohlížeč nedovolil ukládat. Hodnocení se po zavření stránky ztratí.</p></div>';
+const KLAVESY='<p class="small">Klávesy: <kbd>mezerník</kbd> odkryje odpověď · <kbd>1</kbd> Umím · <kbd>2</kbd> Váhám · <kbd>3</kbd> Nevím · <kbd>←</kbd> předchozí karta. Na české klávesnici mačkej horní řadu bez Shiftu.</p>';
+const dlazdice=(l,tri)=>`<div class="nums ${tri?'tri':''}">${l.map(([n,t,c])=>`<div style="--c:${c}"><b>${n}</b><span>${t}</span></div>`).join('')}</div>`;
+
+function prehled(){
+ const vse=karty('vse'),p=pocty(vse),n=vKole(filtr),f=pocty(karty(filtr));
+ const volba=(k,t)=>`<label class="volba ${k==filtr?'vyb':''}"><input type="radio" name="filtr" value="${k}" ${k==filtr?'checked':''}><span>${t}</span><span>${karet(vKole(k))}</span></label>`;
+ const co=filtr=='vse'?'':filtr=='jedna'?' u otázky '+jedna:' v oblasti '+filtr;
+ let start;
+ if(n)start=`<div class="ctl">${b('start',`Začít kolo (${karet(n)})`,'class="hl"')}<span class="small">Nejdřív Nevím, pak Váhám${nehodn?', pak nehodnocené':''}.</span></div>`;
+ else if(f.nic&&!nehodn)start=`<div class="pozn" role="status"><p><b>${p.nevim+p.vaham?`Tady${co} nemáš žádné Váhám ani Nevím.`:p.umim?`Zatím nemáš žádné Váhám ani Nevím.`:'Zatím tu není co procvičovat.'}</b></p>
+<p>Karty se berou z tvých hodnocení u otázek na konci každé stránky, ze Zkoušky nanečisto a odsud. Objeví se tu ty, kde dáš Váhám nebo Nevím. Hodnocení zůstává jen v tomhle prohlížeči, z jiného zařízení se sem nepřenese.</p>
+<p>Můžeš začít rovnou tady: projdeš nehodnocené otázky a ohodnotíš je.</p>
+<div class="ctl">${b('pridej',`Přidat nehodnocené a začít (${karet(f.nic)})`,'class="hl"')}</div></div>`;
+ else start=`<div class="pozn" role="status"><p><b>Všechno${co} máš jako Umím.</b> Není co opakovat. Vyber jinou část, nebo změň hodnocení na stránce otázky.</p></div>`;
+ const radek=(s)=>{const q=pocty(vse.filter(k=>k.id===s.id));return`<tr><td>${idcko(s.id)}${stranka(s,s.nazev)}</td>${bunky(q)}</tr>`};
+ const bunky=q=>[q.nevim,q.vaham,q.umim,q.nic].map(x=>`<td class="num ${x?'ano':'nula'}">${x}</td>`).join('');
+ const oblast=o=>`<tr class="obl ${o}"><th scope="rowgroup">Oblast ${o}</th>${bunky(pocty(vse.filter(k=>k.id[0]===o)))}</tr>${STR.filter(s=>s.id[0]===o).map(radek).join('')}`;
+ return `<h1 tabindex="-1">Procvičování slabých míst</h1>
+<p class="lead">Projdi po jedné otázky, u kterých máš Váhám nebo Nevím, a každou nejdřív odpověz nahlas.</p>${bezUlozeni()}
+${dlazdice([[p.nevim,'Nevím',BARVA[2]],[p.vaham,'Váhám',BARVA[1]],[p.umim,'Umím',BARVA[0]],[p.nic,'bez hodnocení','var(--line)']])}
+<div class="card"><fieldset><legend>Co procvičit</legend>
+${volba('vse','Všechno')}${volba('A','Jen oblast A')}${volba('B','Jen oblast B')}${volba('jedna','Jedna zkoušková otázka')}
+<select id="sel" aria-label="Která zkoušková otázka">${STR.map(s=>{const q=pocty(vse.filter(k=>k.id===s.id));return`<option value="${s.id}" ${s.id===jedna?'selected':''}>${s.id} · ${s.nazev} (Nevím ${q.nevim}, Váhám ${q.vaham})</option>`}).join('')}</select></fieldset>
+<div class="ctl"><label style="min-height:40px"><input type="checkbox" id="neh" ${nehodn?'checked':''} style="width:20px;height:20px;accent-color:var(--focus)">Přidat i nehodnocené (${f.nic})</label></div>
+${start}</div>
+${KLAVESY}
+<h2>Jak na tom jsi po otázkách</h2>
+<div class="scroll"><table><thead><tr><th scope="col">Zkoušková otázka</th><th scope="col" class="num">Nevím</th><th scope="col" class="num">Váhám</th><th scope="col" class="num">Umím</th><th scope="col" class="num">Bez hodnocení</th></tr></thead>
+<tbody>${oblast('A')}</tbody><tbody>${oblast('B')}</tbody></table></div>`}
+
+function karta(){const k=K.karta,s=str(k.id),q=s.otazky[k.i],h=hodnoty(s)[k.i],zbyva=K.fronta.length+1,hotovo=K.celkem-zbyva;
+ const kde=q.kde||'',odkaz=kde.includes('href')?`<span>${kde}</span><span>stránka ${s.id}</span>`:`${kde?`<span>${kde}</span>`:''}${stranka(s,`Otevřít stránku ${s.id}`)}`;
+ return `<div class="hlava"><p class="small">Hotovo ${hotovo} z ${K.celkem} · zbývá ${karet(zbyva)}</p>${b('konec','Ukončit kolo')}</div>
+<div class="pruh" aria-hidden="true"><i style="width:${100*hotovo/K.celkem}%"></i></div>${bezUlozeni()}
+<div class="tema ${s.id[0]}"><p><b>${s.id}</b> · ${s.nazev}</p><p>${k.znovu?'Vrací se. ':''}${h===null?'Zatím bez hodnocení':'Teď máš: '+R[h]}</p></div>
+<div class="card"><h2 class="otz" tabindex="-1" style="margin:4px 0 10px">${q.q}</h2>
+${K.odkryto?`<div class="odp" id="odp">${q.a}</div><p class="kam">${odkaz}</p>
+<div class="hodnot" role="group" aria-label="Jak to šlo">${R.map((r,j)=>b('hod',`<kbd>${j+1}</kbd>${r}`,`data-j="${j}" style="--c:${BARVA[j]}" class="${h===j?'on':''}" aria-pressed="${h===j}"`)).join('')}</div>
+<p class="small">Klepnutím hodnocení zapíšeš a jdeš na další kartu.</p>`
+ :`<p><b>Nejdřív odpověz nahlas.</b> Teprve pak odkryj odpověď.</p><div class="ctl">${b('odkryj','Ukázat odpověď <kbd style="margin:0 0 0 8px">mezerník</kbd>','class="hl"')}</div>`}</div>
+<div class="minule">${K.zpet.length?b('zpet','← Předchozí karta'):''}<span class="small" role="status">${K.zapsano}</span></div>
+${KLAVESY}`}
+
+function zaver(){const {v,zbylo}=konec,n=j=>v.filter(x=>x.ma===j).length,posun=v.filter(x=>x.ma===0&&x.bylo>0).length;
+ const slabe=v.filter(x=>x.ma>0).sort((a,c)=>c.ma-a.ma||a.id[0].localeCompare(c.id[0])||a.id.slice(1)-c.id.slice(1)||a.i-c.i);
+ const dalsi=vKole(filtr);
+ return `<h1 tabindex="-1">${zbylo?'Kolo ukončeno':'Konec kola'}</h1>
+<p class="lead">Ohodnoceno: ${karet(v.length)}.${zbylo?` Neprošlo: ${karet(zbylo)}.`:''}</p>${bezUlozeni()}
+${dlazdice([[n(2),'skončilo Nevím',BARVA[2]],[n(1),'skončilo Váhám',BARVA[1]],[n(0),'skončilo Umím',BARVA[0]]],true)}
+${posun?`<p>Z Váhám nebo Nevím na Umím: ${karet(posun)}.</p>`:''}
+<div class="ctl">${dalsi?b('start',`Další kolo (${karet(dalsi)})`,'class="hl"'):''}${b('prehled','Zpět na přehled',dalsi?'':'class="hl"')}${b('vrat',zbylo?'← Vrátit se do kola':'← Opravit poslední kartu')}</div>
+${slabe.length?`<h2>Na tohle se ještě podívej</h2><ul class="slabe">${slabe.map(x=>{const s=str(x.id);return`<li><b>${R[x.ma]}</b> · ${stranka(s,x.id)} · ${s.otazky[x.i].q}</li>`}).join('')}</ul>`:''}`}
+
+// kam: 'nova' = nová obrazovka, 'odpoved' = právě odkrytá odpověď, jinak zůstaň na prvku
+function kresli(kam){
+ const a=document.activeElement;let f='';
+ if(!kam&&a&&app.contains(a))f=a.name=='filtr'?'[name=filtr]:checked':a.id?'#'+a.id:a.dataset.a?`[data-a="${a.dataset.a}"]`:'';
+ app.innerHTML=K?karta():konec?zaver():prehled();
+ app.querySelectorAll('a[href]').forEach(x=>{x.target='_blank';x.rel='noopener'});
+ if(kam){if(kam=='nova')scrollTo(0,0);const h=K?$('#app h2[tabindex]'):$('#app h1');h.focus({preventScroll:true});
+  if(kam=='odpoved'){const t=$('.hodnot');if(t.getBoundingClientRect().bottom>innerHeight)t.scrollIntoView({block:'end'})}}
+ else if(f){const e=$(f);e&&e.focus({preventScroll:true})}
+}
+
+// ---- akce ----
+const AKCE={
+ start(){zacni();return 'nova'},
+ pridej(){nehodn=true;zacni();return 'nova'},
+ odkryj(){K.odkryto=true;return 'odpoved'},
+ hod(d){ohodnot(+d.j);return 'nova'},
+ zpet(){predchozi();return 'nova'},
+ konec(){ukonci();return 'nova'},
+ vrat(){vrat();return 'nova'},
+ prehled(){konec=null;return 'nova'}};
+app.onclick=e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;kresli(AKCE[t.dataset.a](t.dataset))};
+app.onchange=e=>{const t=e.target;
+ if(t.name=='filtr')filtr=t.value;else if(t.id=='sel'){jedna=t.value;filtr='jedna'}else if(t.id=='neh')nehodn=t.checked;else return;kresli()};
+addEventListener('keydown',e=>{
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!K){if(konec&&e.key=='ArrowLeft'){e.preventDefault();kresli(AKCE.vrat())}return}
+ // e.code kvůli české klávesnici, kde horní řada píše +ěš
+ const j=[0,1,2].find(j=>e.key==String(j+1)||e.code=='Digit'+(j+1)||e.code=='Numpad'+(j+1));
+ if(e.key==' '){ // na tlačítku nebo odkazu dělá mezerník to, co vždycky
+  if(!K.odkryto&&!e.target.closest('button,a,summary')){e.preventDefault();kresli(AKCE.odkryj())}}
+ else if(j!==undefined&&K.odkryto){e.preventDefault();kresli(AKCE.hod({j}))}
+ else if(e.key=='ArrowLeft'&&K.zpet.length){e.preventDefault();kresli(AKCE.zpet())}});
+// hodnocení se mohlo změnit na jiné kartě prohlížeče
+const obnov=()=>{if(!K)kresli()};
+addEventListener('pageshow',obnov);addEventListener('storage',obnov);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)obnov()});
+kresli();
+</script></body></html>
