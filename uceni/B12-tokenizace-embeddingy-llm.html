@@ -73,7 +73,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 
 <h3>Embedding: místo na nástěnce</h3>
 <p>Token má číslo, třeba koruna = 1 a banka = 2. Neznamená to, že jsou si podobné. Kdybych místo čísla dal vektor samých nul s jedinou jedničkou (<b>one-hot</b>), bude každé slovo od každého <b>stejně daleko</b>. Pes by byl kočce stejně vzdálený jako knihovně.</p>
-<p>Proto dostane každý token pár set čísel, kterým říkáme <b>embedding</b>. Je to jeho místo na nástěnce.</p>
+<p>Proto dostane každý token stovky až tisíce čísel, kterým říkáme <b>embedding</b>. Je to jeho místo na nástěnce.</p>
 <div class="card fig"><svg id="p3" viewBox="0 0 460 220" role="img" aria-label="Vlevo one-hot, kde je vše stejně daleko, vpravo embedding se shluky"></svg></div>
 <p><b>Embedding = převod tokenu na vektor tak, aby podobné tokeny ležely blízko sebe.</b> V počítači je to obyčejná tabulka, řádek na token.</p>
 
@@ -159,6 +159,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <tr><td>−log p</td><td>„minus logaritmus“</td><td>pokuta: jistá trefa 0, malá sázka velká pokuta</td></tr></table></div>
 <p>Příklad: text „Koruna <b>stromu roste .</b>“ Model sázel na správné tokeny 0,20, pak 0,56 a 0,90.</p>
 <p>Pokuty: −ln 0,20 = 1,61; −ln 0,56 = 0,58; −ln 0,90 = 0,11. Průměr je 2,30 / 3 = <b>0,77</b>. Učení ho zmenšuje. Je to obyčejná cross-entropy, jen třídami jsou všechny tokeny slovníku.</p>
+<p>Odkud se ty pravděpodobnosti vezmou: poslední vektor sítě <b>r</b> projde lineární vrstvou a softmaxem, ŷ = softmax(<b>r</b>W + <b>b</b>). Matice W má rozměr d × |𝒱|, u původního transformeru 512 × 37 000, tedy zase 18,9 milionu vah. Proto se často použije tatáž tabulka jako pro embedding.</p>
 <p class="small"><b>Kolik to stojí:</b> přibližně 6 × parametry × tokeny operací (2 na průchod tam, 4 zpátky). Llama 3.1 405B: 6 · 405 · 10⁹ · 15,6 · 10¹² = 3,8 · 10²⁵.</p>
 
 <h3>Teplota a top-p</h3>
@@ -199,7 +200,8 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <h3>Když mi model nestačí</h3>
 <ul><li><b>Chybí mu znalost?</b> Vyhledávání (<b>RAG</b>, retrieval-augmented generation): dokumenty rozdělím, každému kousku spočítám embedding, najdu nejbližší k otázce a vložím je do kontextu.</li>
 <li><b>Vadí mi chování nebo formát?</b> Doučení (fine-tuning), úsporně přes <b>LoRA</b>: původní matici W zmrazím a učím jen malý přídavek BA. U matice 512 × 512 s hodností 8 je to 8 · (512 + 512) = 8 192 vah místo 262 144, tedy 3,1 %.</li>
-<li><b>Chci menší model?</b> <b>Destilace</b>: malý žák se učí napodobovat odpovědi velkého učitele.</li></ul>
+<li><b>Chci menší model?</b> <b>Destilace</b>: malý žák se učí napodobovat odpovědi velkého učitele, nebo rovnou celé jeho rozdělení pravděpodobností při vyšší teplotě. Z něj pozná i to, které špatné tokeny byly „skoro správně“. Rozdíl obou rozdělení měří KL divergence (0 = stejné).</li>
+<li><b>Má něco udělat, ne jen napsat?</b> <b>Volání nástrojů</b>: model se z ukázek a odměn naučil napsat příkaz v pevném formátu. Program okolo ho spustí a výsledek mu vrátí do kontextu.</li></ul>
 <h3>Co pomáhá proti halucinacím</h3>
 <p>Odměňovat „nevím“, vyhledávat s odkazem na zdroj, automaticky kontrolovat, co jde, a výsledek si ověřit. Pozor i na <b>podlézavost</b> (sycophancy): lidem se líbí souhlas, takže učení z preferencí model tlačí k přitakávání.</p>
 <h3>Zkus určit fázi</h3>

@@ -66,7 +66,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 
 <h3>Klasifikace a regrese: malá hlava na konci</h3>
 <p>Malá mapa se rozvine do řady čísel a za ní je <b>plně propojená vrstva</b> (FC, každý vstup je spojený s každým výstupem). Vyjde pár čísel. Podle otázky s nimi naložíš dvěma způsoby:</p>
-<ul><li><b>Klasifikace:</b> jedno číslo pro každou třídu. <b>Softmax</b> z nich udělá pravděpodobnosti, které dají dohromady 1. Třeba pes 81 %, kočka 12 %, králík 7 %.</li>
+<ul><li><b>Klasifikace:</b> jedno číslo pro každou třídu. <b>Softmax</b> z nich udělá pravděpodobnosti, které dají dohromady 1. Třeba pes 81 %, králík 12 %, kočka 7 %. Když může platit víc tříd najednou nebo je otázka jen ano/ne, použije se místo něj <b>sigmoid</b>, pro každý výstup zvlášť.</li>
 <li><b>Regrese:</b> číslo se nechá, jak je, <b>bez aktivace</b>. Váha 23,4 kg se nesmí ořezat do rozsahu 0 až 1.</li></ul>
 <p><b>Klasifikace vybírá ze seznamu, regrese odhaduje množství.</b> Páteř je doslova stejná, liší se jen aktivace na konci a loss (chyba, kterou se síť učí zmenšovat).</p>
 
@@ -128,7 +128,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <div class="card f"><p>ℒ = − Σ<sub>c</sub> ω<sub>c</sub> · y<sub>c</sub> · log ŷ<sub>c</sub></p></div>
 <div class="scroll"><table><tr><th>Značka</th><th>Přečti jako</th><th>V příběhu</th></tr>
 <tr><td>ŷ<sub>c</sub></td><td>„ypsilon se stříškou“</td><td>pravděpodobnost, kterou síť dala třídě c</td></tr>
-<tr><td>y<sub>c</sub></td><td>„ypsilon cé“</td><td>1 u správné třídy, 0 u ostatních (one-hot)</td></tr>
+<tr><td>y<sub>c</sub></td><td>„ypsilon cé“</td><td>1 u správné třídy, 0 u ostatních (<b>one-hot</b>). Jediné číslo třídy se hodí jen tam, kde má pořadí smysl (známky 1–4), jinak by síť myslela, že třída 3 leží mezi 2 a 4.</td></tr>
 <tr><td>ω<sub>c</sub></td><td>„omega cé“</td><td>váha: jak moc bolí chyba v téhle třídě</td></tr>
 <tr><td>Σ<sub>c</sub></td><td>„součet přes třídy“</td><td>díky nulám zbude jen správná třída</td></tr></table></div>
 <p>Stříška nad písmenem znamená <b>odhad sítě</b>. Bez vah: −log 0,121 = <b>2,12</b>. Když jsou králíci vzácní, dám jim váhu ω = 5 a chyba naroste na <b>10,58</b>. Síť si na ně začne dávat pozor. Tomu se říká <b>vážená cross-entropy</b>.</p>
@@ -153,6 +153,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <h3>U-Net: proč z 572 vyjde 388</h3>
 <p>Původní U-Net nepřidává okraje (konvoluce <b>valid</b>, bez paddingu). Stačí tři pravidla:</p>
 <ul><li>konvoluce 3 × 3 ubere <b>2</b> pixely (na každé straně jeden), na patře jsou dvě, tedy −4,</li><li>pooling <b>vydělí dvěma</b>,</li><li>up-konvoluce 2 × 2 <b>vynásobí dvěma</b>: (N − 1)·2 + 2 = 2N.</li></ul>
+<details><summary>Obecně: velikost po konvoluci a po transponované konvoluci</summary><p>Konvoluce: (H − F + 2P) / S + 1. Transponovaná konvoluce (bez paddingu): (H − 1) · S + F.</p><p>H je velikost vstupu, F velikost filtru, S krok (stride), P přidaný okraj (padding). Kontrola na U-Netu: konvoluce 3 × 3 bez okraje dá (572 − 3 + 0) / 1 + 1 = 570. S okrajem P = 1 zůstane 572. Up-konvoluce 2 × 2 s krokem 2 dá z 28 číslo 27 · 2 + 2 = 56. Decoder vrátí původní velikost, když ke každému zmenšení na polovinu patří jedno zdvojnásobení.</p></details>
 <div class="card"><div class="ctl"><label>Vstup <input type="number" id="un" value="572" min="100" max="1024"></label><button id="uv" class="on">bez okrajů (2015)</button><button id="up">s paddingem</button></div>
 <div class="scroll"><table class="mx" id="ut"></table></div><p class="say" id="usay" aria-live="polite"></p></div>
 <p>Zkus <b>500 s paddingem</b>: 125 se nedá rozpůlit, patra na sebe nesednou a přilepení spadne. Proto se vstup volí jako násobek 16 (čtyři poolingy, 2⁴).</p>
@@ -169,26 +170,29 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 
 <h3>Kolik čísel dává YOLO</h3>
 <div class="card f"><p>S × S × (5B + C) = 7 × 7 × (5·2 + 20) = 7 × 7 × 30 = 1 470</p></div>
-<p>S je počet políček na stranu mřížky (7), B počet rámečků na políčko (2), C počet tříd (20). Pětka je pět čísel na rámeček: střed x a y, šířka w, výška h a jistota. Celkem 7 · 7 · 2 = 98 rámečků, proto je potřeba NMS. Slabina: dva objekty se středem ve stejném políčku si konkurují.</p>
+<p>S je počet políček na stranu mřížky (7), B počet rámečků na políčko (2), C počet tříd (20). Pětka je pět čísel na rámeček: střed x a y, šířka w, výška h a jistota (pravděpodobnost, že tam objekt je, krát IoU se skutečným rámečkem). Celkem 7 · 7 · 2 = 98 rámečků, proto je potřeba NMS. Slabina: dva objekty se středem ve stejném políčku si konkurují.</p>
 <h3>Kolik návrhů zkouší Faster R-CNN</h3>
 <p>Na každé místo malé mapy položí 9 vzorových rámečků, <b>kotev</b> (anchors): 3 velikosti × 3 poměry stran. Síť k nim odhaduje jen posun a změnu velikosti. Fotka 600 × 800 zmenšená 16krát dá mapu 38 × 50, tedy 38 · 50 · 9 = <b>17 100</b> kotev. Po NMS zbude asi 2 000 návrhů.</p>
 
 <h2>5 · Jak se rozhodneš v praxi</h2>
 <p>Tuhle tabulku uměj vyprávět. Je to celá otázka na jednom místě. Jdi po řádku: co chci → jaký je konec sítě → jakou chybu učím → čím měřím.</p>
-<div class="scroll"><table><tr><th>Úloha</th><th>Výstup</th><th>Poslední vrstva</th><th>Loss</th><th>Metrika</th></tr>
-<tr><td><b>klasifikace</b></td><td>C pravděpodobností</td><td>FC + softmax</td><td>(vážená) cross-entropy</td><td>accuracy, F1, AUC</td></tr>
-<tr><td><b>regrese</b></td><td>m čísel</td><td>FC bez aktivace</td><td>L1, L2</td><td>MAE, MSE</td></tr>
-<tr><td><b>image-to-image</b></td><td>obrázek</td><td>konvoluce bez aktivace</td><td>L1, L2 na pixel</td><td>chyba proti referenci</td></tr>
+<div class="scroll"><table><tr><th>Úloha</th><th>Výstup</th><th>Poslední vrstva</th><th>Loss</th><th>Metrika<br><span style="font-weight:400">(sloupec navíc)</span></th></tr>
+<tr><td><b>klasifikace</b></td><td>C pravděpodobností</td><td>FC + softmax</td><td>(vážená) cross-entropy</td><td>accuracy, F1, AUC <b>+</b></td></tr>
+<tr><td><b>regrese</b></td><td>m čísel</td><td>FC bez aktivace</td><td>L1, L2</td><td>MAE, MSE <b>+</b></td></tr>
+<tr><td><b>image-to-image</b></td><td>obrázek</td><td>konvoluce bez aktivace</td><td>L1, L2 na pixel</td><td>MAE, MSE, PSNR, SSIM <b>+</b></td></tr>
 <tr><td><b>segmentace</b></td><td>W × H × C</td><td>konvoluce 1 × 1 s C filtry + softmax přes třídy</td><td>cross-entropy + Dice</td><td>Dice, IoU</td></tr>
 <tr><td><b>detekce</b></td><td>rámečky, třídy, skóre</td><td>hlava pro rámeček + hlava pro třídu</td><td>cross-entropy + regrese rámečku</td><td>mAP</td></tr></table></div>
-<p class="small">Vstup je u všech pěti obrázek. <b>mAP</b> (mean average precision): měním práh skóre a sleduju, kolik nálezů je správných (precision) a kolik objektů jsem našel (recall). Plocha pod touhle křivkou, zprůměrovaná přes třídy, je mAP. Správný nález = IoU se skutečným rámečkem aspoň 0,5.</p>
+<div class="ask"><p><b>+ = navíc, není v přednášce</b> jako metrika téhle úlohy. Souhrnná tabulka přednášky 10 sloupec s metrikou vůbec nemá. Dice, IoU a mAP přednáška vysvětluje jinde, accuracy má jen v grafu srovnání encoderů a MAE s MSE jen v poznámce k lossu.</p><ul><li><b>Accuracy, F1, AUC, MAE, MSE</b> znáš z otázky A3. MAE a MSE jsou L1 a L2 zprůměrované přes vzorky.</li><li><b>PSNR</b> (peak signal-to-noise ratio) je MSE přepočítaná na decibely, vyšší je lepší. <b>SSIM</b> (structural similarity) porovnává jas, kontrast a strukturu v malých okénkách, 1 znamená totožné obrázky. Oboje potřebuje čistý referenční obrázek. Ke zkoušce stačí vědět, že existují.</li></ul></div>
+<p class="small">Vstup je u všech pěti obrázek. <b>mAP</b> (mean average precision): měním práh skóre a sleduju, kolik nálezů je správných (precision) a kolik objektů jsem našel (recall). Plocha pod touhle křivkou, zprůměrovaná přes třídy, je mAP. Správný nález = IoU se skutečným rámečkem aspoň 0,5 (sada COCO průměruje přes prahy 0,5 až 0,95).</p>
 <h3>Uvnitř Faster R-CNN</h3>
 <ol><li>Páteř spočítá mapu příznaků <b>jednou</b> pro celou fotku.</li><li><b>RPN</b> (region proposal network) z ní navrhne rámečky a každému dá <b>objectness</b>: jak moc tam vůbec něco je. Ještě neříká co.</li><li><b>RoI pooling</b> z každého návrhu, ať je jakkoli velký, udělá mřížku 7 × 7: rozdělí ho na 7 × 7 dílků a z každého vezme maximum. FC vrstva totiž potřebuje pevný počet vstupů.</li><li>Hlava řekne třídu a rámeček doladí.</li></ol>
 <p>Proč „Faster“: původní <b>R-CNN</b> pouštěla síť zvlášť na každý návrh (47 s na fotku). <b>Fast R-CNN</b> počítá mapu jednou. <b>Faster R-CNN</b> navíc bere z téže mapy i návrhy (0,2 s). <b>YOLO</b> návrhy úplně vynechá a běží v reálném čase. Dříve byly dvoukrokové detektory přesnější, dnes je jednokrokové dohnaly.</p>
+<p class="small">Další jména ze Slides: <b>SSD</b> je taky jednokrokový. <b>RetinaNet</b> (2017) přinesl <b>focal loss</b>: snadné pozadí v chybě skoro nepočítá, takže nepřehluší vzácné objekty. Právě tím jednokrokové detektory dohnaly přesnost. Novější YOLO (od v8) odhaduje rámeček přímo, bez kotev. <b>DETR</b> je transformer, který vrátí rovnou sadu rámečků, bez kotev i bez NMS.</p>
 <h3>Když máš málo dat</h3>
 <ul><li><b>Transfer learning:</b> vezmu páteř naučenou na milionech běžných fotek, vyměním hlavu a doladím. Funguje to, protože hrany vypadají všude stejně. Čím méně mám dat, tím víc vrstev <b>zmrazím</b> (jejich váhy se nemění).</li>
 <li><b>Augmentace:</b> obrázky otáčím, zesvětluju, ořezávám. Smím jen to, co by mohlo vzniknout doopravdy a nezmění správnou odpověď. Zrcadlit rentgen hrudníku nesmím, srdce by bylo vpravo. U segmentace musím stejně otočit i masku.</li>
-<li><b>nnU-Net:</b> U-Net, který si nastavení (velikost výřezu, počet pater, předzpracování) odvodí z dat. Ukazuje, že často nerozhoduje architektura, ale správné nastavení.</li></ul>
+<li><b>nnU-Net:</b> U-Net, který si nastavení (velikost výřezu, počet pater, předzpracování) odvodí z dat. Ukazuje, že často nerozhoduje architektura, ale správné nastavení.</li>
+<li><b>Nejdřív se podívej, jestli model už neexistuje.</b> TotalSegmentator (postavený na nnU-Netu) umí v CT přes 100 struktur. SAM a MedSAM vyznačí to, na co ukážeš bodem nebo rámečkem.</li></ul>
 <p class="small">V přednášce jsou i <b>rekurentní sítě (RNN, LSTM)</b> pro signály a text: čtou vstup krok po kroku a nesou si paměť. V seznamu témat výslovně nejsou. Stačí vědět, že u dlouhých sekvencí zapomínají (gradient se ztrácí) a nejdou počítat paralelně, a proto je nahradil transformer (otázka B11).</p>
 <h3>Zkus poznat úlohu</h3>
 <div class="card"><p id="qz"></p><div class="ctl" id="qzb"><button data-a="k">Klasifikace</button><button data-a="r">Regrese</button><button data-a="i">Image-to-image</button><button data-a="s">Segmentace</button><button data-a="d">Detekce</button><button id="qzn">Další případ</button></div><p class="say" id="qzs" aria-live="polite"></p></div>
@@ -221,7 +225,7 @@ canvas{display:block;width:100%;height:auto;max-width:520px;margin:0 auto;border
 <li><b>Transponovaná konvoluce není opak konvoluce.</b> Vrátí jen velikost, ne původní hodnoty. Název „dekonvoluce“ je špatně.</li>
 <li><b>Hodně parametrů neznamená hodně výpočtu.</b> VGG-16 má 138 milionů vah, z toho 74 % v jediné plně propojené vrstvě, ale 99 % výpočtů dělají konvoluce. U-Net má 31 milionů, 46 % v hrdle.</li>
 <li><b>IoU je dvakrát.</b> Jednou pro pixely masky, jednou pro rámečky. Vzorec je stejný.</li></ul>
-<p class="small">Zdroj: MLR 2026/27, přednáška 10 (Slides). Ze Slides jsou čísla u softmaxu (třídy jsem pojmenoval), velikosti U-Netu, IoU rámečků, NMS, kotvy a YOLO. Vlastní jsou příběh s fotkou, mřížka 6 × 5, příklad na L1 a L2 a metriky u klasifikace a image-to-image v tabulce (v souhrnné tabulce přednášky metriky nejsou).</p>
+<p class="small">Zdroj: MLR 2026/27, přednáška 10 (Slides). Ze Slides jsou čísla u softmaxu (třídy jsem pojmenoval), velikosti U-Netu, IoU rámečků, NMS, kotvy a YOLO. Vlastní jsou příběh s fotkou, mřížka 6 × 5, příklad na L1 a L2 a metriky označené + v tabulce v části 5.</p>
 
 </main>
 <script>
@@ -242,7 +246,7 @@ return`<g transform="translate(${x} ${y}) scale(${k})">${g}${dog(a?'var(--bias)'
 $('p1').innerHTML=(()=>{let h=scene(160,8,1)+T(230,128,'stejná fotka','middle','b');const Y=170;
  h+=A(200,136,80,Y-6,'--ink2')+A(260,136,380,Y-6,'--ink2')+A(230,136,230,Y-6,'--ink2');
  h+=BX(10,Y,130,76,'pes|(z 10 druhů)','--var','b')+T(75,Y+98,'klasifikace')+BX(165,Y,130,76,'23,4 kg','--var','b')+T(230,Y+98,'regrese')+scene(327,Y-6,.88)+T(388,Y+98,'image-to-image');
- h+=scene(70,300,.92,'mask')+T(134,410,'segmentace')+scene(262,300,.92)+R(262+8,300+31,74,52,'--bias','none')+R(262+90,300+31,36,52,'--focus','none')+T(284,326,'pes','start','s b')+T(354,326,'kočka','start','s b')+T(326,410,'detekce');return h})();
+ h+=scene(70,300,.92,'mask')+T(134,410,'segmentace')+scene(262,300,.92)+R(262+8,300+31,74,52,'--bias','none')+R(262+90,300+31,36,52,'--focus','none')+T(284,326,'pes','start','s b')+T(389,326,'kočka','end','s b')+T(326,410,'detekce');return h})();
 const slab=(x,h,w,c)=>`<rect x="${x}" y="${100-h/2}" width="${w}" height="${h}" fill="var(${c})" opacity=".3" stroke="var(${c})" stroke-width="2"/>`;
 $('p2').innerHTML=scene(4,72,.52)+[[88,120,5],[108,92,9],[132,66,14],[162,44,20],[198,28,26],[240,16,32]].map(([x,h,w])=>slab(x,h,w,'--var')).join('')+T(94,30,'224','middle','s')+T(256,82,'7 × 7','middle','s')+T(170,186,'páteř (encoder)','middle','b')+A(278,100,318,56)+A(278,100,318,146)+BX(322,28,132,56,'softmax|pes 81 %','--bias')+BX(322,118,132,56,'bez aktivace|23,4 kg','--noise')+T(388,20,'hlava 1','middle','s')+T(388,194,'hlava 2','middle','s');
 $('p3').innerHTML=scene(2,68,.56,'noise')+[[92,120,6],[112,84,12],[138,52,20]].map(([x,h,w])=>slab(x,h,w,'--var')).join('')+slab(172,30,34,'--focus')+[[220,52,20],[252,84,12],[276,120,6]].map(([x,h,w])=>slab(x,h,w,'--bias')).join('')+A(290,96,312,96)+scene(318,58,.98)+T(124,180,'encoder','middle','b')+T(189,70,'hrdlo','middle','s')+T(252,180,'decoder','middle','b')+T(388,180,'čistá fotka','middle','s')+T(42,142,'zrnitá','middle','s');
@@ -297,8 +301,8 @@ const DR=[[
 [T(20,196,'YOLO (jeden krok)','start','b')+R(20,212,98,98)+[1,2,3,4,5,6].map(i=>L(20+14*i,212,20+14*i,310,'--ink2','opacity=".5"')+L(20,212+14*i,118,212+14*i,'--ink2','opacity=".5"')).join('')+R(62,254,14,14,'--bias','--bias'),'YOLO: fotku rozdělím mřížkou 7 × 7. Zodpovídá políčko, ve kterém leží střed objektu.'],
 [A(122,261,150,261)+BX(154,234,180,54,'2 × (x, y, w, h, c)|+ 20 tříd = 30 čísel','--bias')+A(336,261,362,261)+BX(366,238,84,46,'NMS','--noise'),'Každé políčko dá dva rámečky po pěti číslech a 20 pravděpodobností tříd. 7 × 7 × 30 čísel, 98 rámečků, pak NMS.']],
 [
-[`<circle cx="175" cy="135" r="85" fill="none" stroke="var(--var)" stroke-width="3"/>`+T(120,40,'pravda','middle','b'),'Jeden ovál je pravda: skutečný objekt.'],
-[`<circle cx="275" cy="135" r="85" fill="none" stroke="var(--bias)" stroke-width="3"/>`+T(330,40,'síť','middle','b'),'Druhý ovál je to, co vybarvila síť.'],
+[`<circle cx="175" cy="135" r="85" fill="none" stroke="var(--var)" stroke-width="3"/>`+T(120,40,'pravda','middle','b'),'Jeden kruh je pravda: skutečný objekt.'],
+[`<circle cx="275" cy="135" r="85" fill="none" stroke="var(--bias)" stroke-width="3"/>`+T(330,40,'síť','middle','b'),'Druhý kruh je to, co vybarvila síť.'],
 [T(225,140,'TP','middle','b')+T(130,140,'FN','middle','b')+T(320,140,'FP','middle','b'),'Průnik je TP. Jen pravda je FN, zapomenuté. Jen síť je FP, navíc.'],
 [T(230,262,'IoU = TP / (TP + FP + FN)','middle','b'),'IoU: průnik děleno sjednocení. Stejně se počítá u dvou rámečků.'],
 [T(230,290,'Dice = 2 TP / (2 TP + FP + FN)','middle','b'),'Dice: průnik počítám dvakrát. Je to totéž co F1. Nikdy není menší než IoU.'],
