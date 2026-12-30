@@ -23,7 +23,7 @@ Statický web bez buildu. `index.html` je rozcestník, `uceni/<ID>-<nazev>.html`
 - Česky, krátké věty, tykání. Anglický termín vysvětlit. Žádný pojem nepoužít dřív, než je vysvětlený.
 - Značení a definice podle přednášek, stejné na všech stránkách. Rozpor nebo zjednodušení v přednášce na stránce pojmenovat.
 - Vlastní příklady a simulace na konci stránky přiznat. Co není ověřené, netvrdit.
-- Jeden soubor na stránku (jediná výjimka je sdílený `uceni/postup.js`, panel s postupem), bez externích zdrojů, světlý i tmavý motiv, vzorce v MathML nebo HTML, barvy a CSS podle vzoru.
+- Jeden soubor na stránku (výjimky jsou jen sdílené `uceni/postup.js`, panel s postupem, a `uceni/znacky.js`, značky u nadpisů), bez externích zdrojů, světlý i tmavý motiv, vzorce v MathML nebo HTML, barvy a CSS podle vzoru.
 - Hodnocení se ukládá do `localStorage` pod klíčem `mlr-<písmeno><dvě číslice>` jako `{index otázky: 0|1|2}` (Umím, Váhám, Nevím). Rozcestník ho čte, formát neměnit.
 
 ## Pomocné stránky a nástroje
@@ -32,6 +32,10 @@ Statický web bez buildu. `index.html` je rozcestník, `uceni/<ID>-<nazev>.html`
 - Odkazy na snímky („Na snímcích: L7/6“) vkládá `nastroje/prokliky.py` podle `nastroje/prokliky.json`. Ručně je do stránek nepiš, skript by je smazal.
 - Horní a dolní navigaci stránek vkládá `python3 nastroje/navigace.py` podle `DNY` a `PREDEM` v `index.html`.
 - Panel vlevo („Část 3 z 9“) dělá `uceni/postup.js` i se svým stylem. Staví se sám z nadpisů v `<main>`: `h2` ve tvaru „číslo · název“ je část, `h3` pod ní podkapitola. Nic neukládá. Stránky ho připojují jedním řádkem, který vkládá `nastroje/navigace.py`.
+- Značky **?** (není mi to jasné) a **!** (chci se k tomu vrátit) u každého `h2` a `h3` v `<main>` dělá `uceni/znacky.js`. Stránky ho připojují řádkem před `postup.js`, který taky vkládá `nastroje/navigace.py`. Stejný soubor používá panel (stejné značky, kopírování promptu), `slabiny.html` (přehled) a `prenos.html`.
+  - Data jsou v `localStorage` pod `mlr-x-znacky`, tvar popisuje hlavička souboru. Formát neměnit, jen rozšiřovat. Nadpis se hledá podle textu, pak podle vlastního `id`. Když nadpis přejmenuješ, nech mu `id`, jinak značka spadne jen na svou část.
+  - Odkaz na `h3` bez `id` má tvar `#n-<část>--<podkapitola>` (texty bez háčků) a rozumí mu `postup.js`. Texty `h3` proto na jedné stránce neopakuj.
+  - Tlačítka jsou v prvku `.zn` hned za nadpisem, ne v nadpisu, aby se nedostala do názvů. `vytahni-data.mjs` prvky `.zn` vynechává.
 - `data/tahaky.js`, `data/vzorce.js`, `data/kresleni.js`, `data/slovnicek.js` a `data/opakovani.js` jsou psané ručně podle učebních stránek a přednášek. Když změníš tvrzení, vzorec, název kresby nebo `id` nadpisu na stránce, uprav je taky.
 - `mlr-skripta.pdf` je hotový výstup z LaTeXu a zdroje v repu nejsou. Když změníš tvrzení nebo vzorec na stránce, napiš do zprávy commitu, že PDF je potřeba srovnat.
 - Vlastní data pomocných stránek jsou v `localStorage` pod `mlr-x-…`.

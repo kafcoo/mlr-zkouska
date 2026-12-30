@@ -27,11 +27,18 @@ td .id{white-space:nowrap;margin-right:8px}.obl th{background:var(--soft);color:
 td.nula,.obl td.nula{color:var(--ink2);font-weight:400}td.ano{font-weight:700}td a{display:inline-block;min-height:28px}
 ul.slabe{padding-left:20px}ul.slabe li{margin:8px 0}
 .nums.tri{grid-template-columns:repeat(3,1fr)}
+#znacky{margin:22px 0 34px}#znacky h2{margin-top:0}#znacky h3{margin:0}
+.zp-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:22px}
+.zp{list-style:none;margin:8px 0 0;padding:0}
+.zp li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.zp .zn-i{margin-top:7px}.zp a{display:block;min-height:40px;padding:6px 0;line-height:1.45;overflow-wrap:break-word}.zp a small{display:block;font-size:14px;color:var(--ink2)}
+.zp p{margin:0 0 4px;overflow-wrap:break-word}.zp .small{margin-top:2px}
 </style></head><body><main>
 <nav class="zpet"><a href="index.html">← Všechny otázky</a></nav>
 <div id="app"><p>Stránka potřebuje zapnutý JavaScript.</p></div>
 </main>
 <script src="data/stranky.js"></script>
+<script src="uceni/znacky.js"></script>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 const R=['Umím','Váhám','Nevím'],BARVA=['var(--noise)','var(--focus)','var(--bias)'];
@@ -102,6 +109,8 @@ function prehled(){
  const oblast=o=>`<tr class="obl ${o}"><th scope="rowgroup">Oblast ${o}</th>${bunky(pocty(vse.filter(k=>k.id[0]===o)))}</tr>${STR.filter(s=>s.id[0]===o).map(radek).join('')}`;
  return `<h1 tabindex="-1">Procvičování slabých míst</h1>
 <p class="lead">Projdi po jedné otázky, u kterých máš Váhám nebo Nevím, a každou nejdřív odpověz nahlas.</p>${bezUlozeni()}
+<section id="znacky" aria-labelledby="zn-h" tabindex="-1"></section>
+<h2 style="margin-top:0">Otázky podle hodnocení</h2>
 ${dlazdice([[p.nevim,'Nevím',BARVA[2]],[p.vaham,'Váhám',BARVA[1]],[p.umim,'Umím',BARVA[0]],[p.nic,'bez hodnocení','var(--line)']])}
 <div class="card"><fieldset><legend>Co procvičit</legend>
 ${volba('vse','Všechno')}${volba('A','Jen oblast A')}${volba('B','Jen oblast B')}${volba('jedna','Jedna zkoušková otázka')}
@@ -136,12 +145,47 @@ ${posun?`<p>Z Váhám nebo Nevím na Umím: ${karet(posun)}.</p>`:''}
 <div class="ctl">${dalsi?b('start',`Další kolo (${karet(dalsi)})`,'class="hl"'):''}${b('prehled','Zpět na přehled',dalsi?'':'class="hl"')}${b('vrat',zbylo?'← Vrátit se do kola':'← Opravit poslední kartu')}</div>
 ${slabe.length?`<h2>Na tohle se ještě podívej</h2><ul class="slabe">${slabe.map(x=>{const s=str(x.id);return`<li><b>${R[x.ma]}</b> · ${stranka(s,x.id)} · ${s.otazky[x.i].q}</li>`}).join('')}</ul>`:''}`}
 
+// ---- značky ? a ! z učebních stránek (uceni/znacky.js) ----
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const NADPISY=new Map(); // soubor → nadpisy stránky, aby odkaz seděl i po její úpravě
+let zrusene=null;
+const skupiny=()=>{const d=ZNACKY.platne(ZNACKY.nacti());return[...new Set(Object.values(d).map(m=>m.tema))].sort().map(tema=>{
+ const s=STR.find(s=>s.klic==='mlr-'+tema)||{id:tema[0]+ +tema.slice(1),soubor:'',nazev:'neznámé téma'};
+ return{tema,id:s.id,nazev:s.nazev,soubor:s.soubor,polozky:ZNACKY.polozky(tema,NADPISY.get(s.soubor))}})};
+async function nactiNadpisy(){if(location.protocol=='file:')return; // bez serveru stačí uložené údaje
+ const l=skupiny().map(g=>g.soubor).filter(f=>f&&!NADPISY.has(f));if(!l.length)return;
+ await Promise.all(l.map(async f=>{try{const o=await fetch(`uceni/${f}.html`);if(o.ok)NADPISY.set(f,ZNACKY.nadpisy(new DOMParser().parseFromString(await o.text(),'text/html')))}catch(e){}}));
+ kresliZnacky()}
+function kresliZnacky(){const e=$('#znacky');if(!e)return;
+ const G=skupiny(),n=G.reduce((s,g)=>s+g.polozky.length,0),a=document.activeElement,f=e.contains(a)&&a.dataset.z?`[data-z="${a.dataset.z}"]`:'';
+ const zpet=zrusene?`<div class="pozn" role="status"><p>Značka zrušená: ${esc(zrusene.nazev)}</p><button type="button" data-z="vrat">Vrátit</button></div>`:'';
+ const polozka=(g,p,i)=>{const m=p.m,url=g.soubor?`uceni/${esc(g.soubor)}.html${p.kotva?'#'+esc(p.kotva):''}`:'',nazev=p.pod||ZNACKY.nazevCasti(p.cast);
+  const text=`${p.pod?`<small>${esc(ZNACKY.nazevCasti(p.cast))}</small>`:''}${esc(nazev)}`;
+  return`<li><span class="zn-i ${m.typ=='?'?'zn-q':'zn-v'}" role="img" aria-label="${ZNACKY.TYPY[m.typ]}" title="${ZNACKY.TYPY[m.typ]}">${m.typ}</span>
+<div>${url?`<a href="${url}">${text}</a>`:`<p>${text}</p>`}${m.pozn.trim()?`<p>„${esc(m.pozn.trim())}“</p>`:''}${p.chybi?`<p class="small">Tenhle nadpis už na stránce není, odkaz vede na ${p.chybi=='cast'?'jeho část':'začátek stránky'}.</p>`:''}</div>
+<button type="button" data-z="${g.tema}-${i}" aria-label="Zrušit značku: ${esc(nazev)}">Zrušit</button></li>`};
+ e.innerHTML=`<h2 id="zn-h">Označená místa${n?` (${n})`:''}</h2>${ZNACKY.ukladaSe()?'':'<div class="pozn"><p>Prohlížeč nedovolil ukládat. Změny značek se po zavření stránky ztratí.</p></div>'}${zpet}`+(n?`
+<p><b>?</b> není mi to jasné · <b>!</b> chci se k tomu vrátit. Zkopíruj je a vlož do libovolného chatu s AI, text už obsahuje i zadání.</p>
+<div class="ctl"><button type="button" class="hl" data-z="vse">Zkopírovat vše jako prompt</button></div>`+G.map(g=>`<div class="zp-h"><h3><span class="id ${g.id[0]}">${esc(g.id)}</span> ${esc(g.nazev)}</h3>${G.length>1?`<button type="button" data-z="${g.tema}" aria-label="Zkopírovat jako prompt jen ${esc(g.id)}">Zkopírovat jen ${esc(g.id)}</button>`:''}</div>
+<ul class="zp">${g.polozky.map((p,i)=>polozka(g,p,i)).join('')}</ul>`).join('')
+ :`<p>Zatím žádné. Na učební stránce ťukni u nadpisu na <b>?</b> (není mi to jasné) nebo <b>!</b> (chci se k tomu vrátit). Tady se všechno sejde a půjde to jedním tlačítkem zkopírovat jako prompt pro AI.</p>`);
+ if(f)$('#znacky '+f)?.focus({preventScroll:true})}
+app.addEventListener('click',e=>{const t=e.target.closest('[data-z]');if(!t)return;const z=t.dataset.z,G=skupiny();
+ if(z=='vse')ZNACKY.kopiruj(ZNACKY.prompt(G),t);
+ else if(z=='vrat'){const d={...ZNACKY.nacti()};for(const[k,m]of Object.entries(zrusene.znacky))if(!d[k])d[k]=m;zrusene=null;ZNACKY.uloz(d);$('#znacky').focus({preventScroll:true})}
+ else{const[tema,i]=z.split('-'),g=G.find(g=>g.tema==tema);if(!g)return;
+  if(i==null){ZNACKY.kopiruj(ZNACKY.prompt([g]),t);return}
+  const p=g.polozky[i];if(!p)return;const d={...ZNACKY.nacti()},pryc={};for(const k of p.klice){pryc[k]=d[k];delete d[k]}
+  zrusene={nazev:`${g.id} · ${p.pod||ZNACKY.nazevCasti(p.cast)}`,znacky:pryc};ZNACKY.uloz(d);$('[data-z=vrat]')?.focus({preventScroll:true})}});
+document.addEventListener('znacky',kresliZnacky);
+
 // kam: 'nova' = nová obrazovka, 'odpoved' = právě odkrytá odpověď, jinak zůstaň na prvku
 function kresli(kam){
  const a=document.activeElement;let f='';
  if(!kam&&a&&app.contains(a))f=a.name=='filtr'?'[name=filtr]:checked':a.id?'#'+a.id:a.dataset.a?`[data-a="${a.dataset.a}"]`:'';
  app.innerHTML=K?karta():konec?zaver():prehled();
  app.querySelectorAll('a[href]').forEach(x=>{x.target='_blank';x.rel='noopener'});
+ kresliZnacky();nactiNadpisy();
  if(kam){if(kam=='nova')scrollTo(0,0);const h=K?$('#app h2[tabindex]'):$('#app h1');h.focus({preventScroll:true});
   if(kam=='odpoved'){const t=$('.hodnot');if(t.getBoundingClientRect().bottom>innerHeight)t.scrollIntoView({block:'end'})}}
  else if(f){const e=$(f);e&&e.focus({preventScroll:true})}
@@ -174,4 +218,5 @@ const obnov=()=>{if(!K)kresli()};
 addEventListener('pageshow',obnov);addEventListener('storage',obnov);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)obnov()});
 kresli();
+if(location.hash=='#znacky')$('#znacky').scrollIntoView();
 </script></body></html>
