@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vloží do stránek v uceni/ horní řádek (zpět, co se hodí předem) a dolní navigaci (předchozí, další, procvičování) a připojí značky znacky.js a panel postup.js.
+"""Vloží do stránek v uceni/ horní řádek (zpět, co se hodí předem) a dolní navigaci (předchozí, další, procvičování) a připojí stav z plánu plan.js, značky znacky.js a panel postup.js.
 Pořadí a návaznosti bere z index.html (DNY a PREDEM). Dá se pouštět opakovaně."""
 import json, os, re
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -11,6 +11,7 @@ STYL = ('<style data-nav>.nv{font-size:15px;display:flex;flex-wrap:wrap;align-it
         '.nd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:52px}.nd a{color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:60px}'
         '.nd a:hover{background:var(--soft)}.nd small{display:block;color:var(--ink2);font-size:13.5px}.nd .r{text-align:right;grid-column:2}@media print{.nv,.nd{display:none}}</style>')
 ZNACKY = '<script src="znacky.js" defer></script>'
+PLAN = '<script src="../plan.js" defer></script>'
 PANEL = '<script src="postup.js" defer></script>'
 for k, (i, f, n) in enumerate(OT):
     p = f'{R}/uceni/{f}.html'; t = open(p, encoding='utf8').read()
@@ -33,6 +34,8 @@ for k, (i, f, n) in enumerate(OT):
     if PANEL not in t: t, n = re.subn(r'(<title>.*?</title>\n)', lambda m: m[1] + PANEL + '\n', t, count=1); assert n == 1, f
     # značky u nadpisů (uceni/znacky.js), musí se načíst před panelem
     if ZNACKY not in t: t = t.replace(PANEL, ZNACKY + '\n' + PANEL, 1)
+    # stav z plánu učení v adrese (plan.js), musí ji uklidit dřív, než ji čtou ostatní
+    if PLAN not in t: t = t.replace(ZNACKY, PLAN + '\n' + ZNACKY, 1)
     t = t.replace('<main>', '<main>' + hore, 1).replace('</main>', cv + dole + '</main>', 1)
     open(p, 'w', encoding='utf8').write(t)
 print(len(OT), 'stránek')

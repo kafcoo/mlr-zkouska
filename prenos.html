@@ -27,7 +27,7 @@
 <script src="uceni/znacky.js"></script>
 <script>
 const ZN=ZNACKY.KLIC,ZALCAS='mlr-z-zaloha-cas',znacek=d=>Object.keys(ZNACKY.platne(d[ZN])).length;
-const $=i=>document.getElementById(i),ZAL='mlr-z-zaloha',VYN=/^mlr-(z-|x-.*rozdelan)/;
+const $=i=>document.getElementById(i),ZAL='mlr-z-zaloha',VYN=/^mlr-(z-|x-.*rozdelan|x-plan$)/;
 const nacti=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const klice=()=>Object.keys(localStorage).filter(k=>/^mlr-[ABx][\w-]*$/.test(k)&&!VYN.test(k)).sort();
 const hodn=v=>v&&typeof v=='object'&&!Array.isArray(v)&&Object.values(v).every(x=>[0,1,2].includes(x));

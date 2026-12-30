@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A7 · Redukce příznaků: PCA, LDA, t-SNE, UMAP</title>
+<script src="../plan.js" defer></script>
 <script src="znacky.js" defer></script>
 <script src="postup.js" defer></script>
 <style>
@@ -313,7 +314,7 @@ ul li,ol li{margin:4px 0}
 <li><b>„t-SNE neumí nové body“</b> platí pro standardní verzi ve scikit-learn, ne pro každou implementaci.</li>
 <li><b>Barvy štítků na mapě</b> PCA/t-SNE/UMAP nejsou součást učení, přidávají se až potom.</li></ul>
 <p class="small">Zdroj: MLR 2026/27, přednáška 3 (Slides): ruční příklad PCA, čísla pro Iris, vzorce a příklad kernel trick. Příběh s rybou, všechny interaktivní ukázky (i t-SNE, počítané zjednodušenou vlastní implementací) a ruční příklad LDA jsou vlastní.</p>
-<nav class="nv" style="margin-top:44px" aria-label="Procvičování"><span>Procvičit A7:</span><a href="../opakovani.html#A7">otázky od přednášejících</a><a href="../tahaky.html#A7">tahák na jednu stranu</a><a href="../vzorce.html#A7">vzorce</a><a href="../kresleni.html#A7">kreslení zpaměti</a></nav><nav class="nd" style="margin-top:14px" aria-label="Předchozí a další otázka"><a href="B01-bias-variance.html"><small>← Předchozí</small>B1 · Bias–variance tradeoff</a><a class="r" href="A06-vyber-priznaku.html"><small>Další →</small>A6 · Výběr příznaků</a></nav></main>
+<nav class="nv" style="margin-top:44px" aria-label="Procvičování"><span>Procvičit A7:</span><a href="../opakovani.html#A7">otázky od přednášejících</a><a href="../tahaky.html#A7">tahák na jednu stranu</a><a href="../vzorce.html#A7">vzorce</a><a href="../kresleni.html#A7">kreslení zpaměti</a></nav><nav class="nd" style="margin-top:14px" aria-label="Předchozí a další otázka"><a href="A06-vyber-priznaku.html"><small>← Předchozí</small>A6 · Výběr příznaků</a><a class="r" href="A08-linearni-regrese.html"><small>Další →</small>A8 · Lineární regrese</a></nav></main>
 <script>
 const $=s=>document.getElementById(s),cz=(v,d=2)=>{const s=v.toFixed(d);return(/^-0(\.0+)?$/.test(s)?s.slice(1):s).replace('-','−').replace('.',',')};
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A1 · Základy ML, vzdálenosti, k-NN, k-means</title>
+<script src="../plan.js" defer></script>
 <script src="znacky.js" defer></script>
 <script src="postup.js" defer></script>
 <style>
@@ -299,7 +300,7 @@ pre{background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;font-s
 <li><b>k-means konverguje</b> neznamená, že najde nejlepší rozdělení.</li>
 <li><b>Výška v dendrogramu:</b> tady je to přímo vzdálenost spojení. V bioinformatice se u UPGMA někdy kreslí polovina.</li></ul>
 <p class="small">Zdroj: MLR 2026/27, přednáška 1 (Slides), snímky 10–26 a 49–75. Příběh s ovocem, obrázky s ovocem, data v ukázkách k-NN a k-means a příklad vah 150/160/170 g jsou vlastní. Číselné příklady vzdáleností, skalárního součinu, matic, vlastních čísel, řetězového pravidla, k-NN, k-means a UPGMA jsou ze Slides.</p>
-<nav class="nv" style="margin-top:44px" aria-label="Procvičování"><span>Procvičit A1:</span><a href="../opakovani.html#A1">otázky od přednášejících</a><a href="../tahaky.html#A1">tahák na jednu stranu</a><a href="../vzorce.html#A1">vzorce</a><a href="../kresleni.html#A1">kreslení zpaměti</a></nav><nav class="nd" style="margin-top:14px" aria-label="Předchozí a další otázka"><a class="r" href="A02-optimalizace.html"><small>Další →</small>A2 · Optimalizace</a></nav></main>
+<nav class="nv" style="margin-top:44px" aria-label="Procvičování"><span>Procvičit A1:</span><a href="../opakovani.html#A1">otázky od přednášejících</a><a href="../tahaky.html#A1">tahák na jednu stranu</a><a href="../vzorce.html#A1">vzorce</a><a href="../kresleni.html#A1">kreslení zpaměti</a></nav><nav class="nd" style="margin-top:14px" aria-label="Předchozí a další otázka"><a class="r" href="A04-validace-predzpracovani.html"><small>Další →</small>A4 · Validace a předzpracování</a></nav></main>
 <script>
 const $=s=>document.getElementById(s),cz=(v,d=2)=>v.toFixed(d).replace('.',',').replace('-','−');
 const L=(x1,y1,x2,y2,c='--ink',o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(${c})" stroke-width="2" ${o}/>`;

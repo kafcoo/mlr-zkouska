@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>B1 · Bias–variance tradeoff</title>
+<script src="../plan.js" defer></script>
 <script src="znacky.js" defer></script>
 <script src="postup.js" defer></script>
 <style>
@@ -211,7 +212,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <li><b>„Mezera mezi křivkami je přesně variance“</b> stojí přímo na snímku 9 v rámečku a v poznámkách ke snímku 8. Ber to jako zjednodušení: mezera je rozdíl testovací a trénovací chyby, na varianci ukazuje, ale obecně se jí nerovná.</li>
 <li><b>Tento přesný rozklad platí pro kvadratickou chybu.</b> Pro klasifikační chybu existuje podobný, ale méně čistý.</li></ul>
 <p class="small">Zdroj: MLR 2026/27, přednáška 6 (Slides). Příběh s teplotou, simulace a číselný příklad jsou vlastní, v přednášce nejsou.</p>
-<nav class="nv" style="margin-top:44px" aria-label="Procvičování"><span>Procvičit B1:</span><a href="../opakovani.html#B1">otázky od přednášejících</a><a href="../tahaky.html#B1">tahák na jednu stranu</a><a href="../vzorce.html#B1">vzorce</a><a href="../kresleni.html#B1">kreslení zpaměti</a></nav><nav class="nd" style="margin-top:14px" aria-label="Předchozí a další otázka"><a href="A04-validace-predzpracovani.html"><small>← Předchozí</small>A4 · Validace a předzpracování</a><a class="r" href="A07-redukce-priznaku.html"><small>Další →</small>A7 · Redukce příznaků: PCA, LDA, t-SNE, UMAP</a></nav></main>
+<nav class="nv" style="margin-top:44px" aria-label="Procvičování"><span>Procvičit B1:</span><a href="../opakovani.html#B1">otázky od přednášejících</a><a href="../tahaky.html#B1">tahák na jednu stranu</a><a href="../vzorce.html#B1">vzorce</a><a href="../kresleni.html#B1">kreslení zpaměti</a></nav><nav class="nd" style="margin-top:14px" aria-label="Předchozí a další otázka"><a href="A03-metriky-roc-nevyvazene-tridy.html"><small>← Předchozí</small>A3 · Metriky, ROC/AUC, nevyvážené třídy</a><a class="r" href="A05-hyperparametry-leakage-dimenzionalita.html"><small>Další →</small>A5 · Hyperparametry, data leakage, prokletí dimenzionality</a></nav></main>
 <script>
 /* z „část 4, krok 2“ udělá odkazy na nadpisy podle id */
 function odk(s){let d='';return s.replace(/<[^>]*>|(?:(část|krok|ukázk|obráz)[a-zěšřžýáíéůú]*\s+)?(?<![\wÀ-ž])(\d+(?:\.\d+)?|[A-E])(?![\wÀ-ž])|[a-zA-ZÀ-ž„]+/g,(m,w,n)=>{if(!n){if(!/^(a|až|<.*)$/.test(m))d='';return m}if(w)d=w;const id={část:'cast-',krok:'krok-',ukázk:'ukazka-'}[d];const e=id&&document.getElementById(id+n.replace('.','-'));return e?`<a href="#${e.id}">${m}</a>`:m})}
