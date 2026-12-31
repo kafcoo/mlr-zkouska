@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Vloží do stránek v uceni/ horní řádek (zpět, co se hodí předem) a dolní navigaci (předchozí, další, procvičování) a připojí stav z plánu plan.js, značky znacky.js a panel postup.js.
+Do všech stránek včetně kořene vloží odkazy na ikony a manifest (verzi bere ze souborů v ikony/).
 Pořadí a návaznosti bere z index.html (DNY a PREDEM). Dá se pouštět opakovaně."""
-import json, os, re
+import glob, json, os, re
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ix = open(R + '/index.html', encoding='utf8').read()
 PREDEM = json.loads(re.search(r'const PREDEM=(\{.*?\});', ix)[1])
@@ -37,5 +38,15 @@ for k, (i, f, n) in enumerate(OT):
     # stav z plánu učení v adrese (plan.js), musí ji uklidit dřív, než ji čtou ostatní
     if PLAN not in t: t = t.replace(ZNACKY, PLAN + '\n' + ZNACKY, 1)
     t = t.replace('<main>', '<main>' + hore, 1).replace('</main>', cv + dole + '</main>', 1)
+    open(p, 'w', encoding='utf8').write(t)
+# ikony a manifest (vyrábí je nastroje/ikony.mjs)
+IK = os.path.basename(glob.glob(R + '/ikony/ikona-*.svg')[0])[:-4]
+for p in sorted(glob.glob(R + '/*.html') + glob.glob(R + '/uceni/*.html')):
+    k = '../' if os.path.dirname(p) == R + '/uceni' else ''
+    t = open(p, encoding='utf8').read()
+    radek = (f'<link data-ikona rel="icon" href="{k}ikony/{IK}-192.png" sizes="192x192" type="image/png"><link data-ikona rel="icon" href="{k}ikony/{IK}.svg" sizes="any" type="image/svg+xml">'
+             f'<link data-ikona rel="apple-touch-icon" href="{k}ikony/{IK}-apple.png"><link data-ikona rel="manifest" href="{k}manifest.webmanifest">\n')
+    t = re.sub(r'(?:<link data-ikona [^>]*>)+\n', '', t)
+    t, n = re.subn(r'<title>', lambda m: radek + m[0], t, count=1); assert n == 1, p
     open(p, 'w', encoding='utf8').write(t)
 print(len(OT), 'stránek')

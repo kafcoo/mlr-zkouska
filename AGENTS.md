@@ -38,6 +38,7 @@ Statický web bez buildu. `index.html` je rozcestník, `uceni/<ID>-<nazev>.html`
   - Data jsou v `localStorage` pod `mlr-x-znacky`, tvar popisuje hlavička souboru. Formát neměnit, jen rozšiřovat. Nadpis se hledá podle textu, pak podle vlastního `id`. Když nadpis přejmenuješ, nech mu `id`, jinak značka spadne jen na svou část.
   - Odkaz na `h3` bez `id` má tvar `#n-<část>--<podkapitola>` (texty bez háčků) a rozumí mu `postup.js`. Texty `h3` proto na jedné stránce neopakuj.
   - Tlačítka jsou v prvku `.zn` hned za nadpisem, ne v nadpisu, aby se nedostala do názvů. `vytahni-data.mjs` prvky `.zn` vynechává.
+- Ikonu webu a `manifest.webmanifest` vyrábí `node nastroje/ikony.mjs`, odkazy do hlaviček všech stránek vkládá `nastroje/navigace.py`. Po změně ikony zvyš v `ikony.mjs` `VERZE`. Jméno manifestu, `start_url`, `scope` a `display` neměnit, web už je přidaný na plochu tabletu.
 - `data/tahaky.js`, `data/vzorce.js`, `data/kresleni.js`, `data/slovnicek.js` a `data/opakovani.js` jsou psané ručně podle učebních stránek a přednášek. Když změníš tvrzení, vzorec, název kresby nebo `id` nadpisu na stránce, uprav je taky.
 - `mlr-skripta.pdf` je hotový výstup z LaTeXu a zdroje v repu nejsou. Když změníš tvrzení nebo vzorec na stránce, napiš do zprávy commitu, že PDF je potřeba srovnat.
 - Vlastní data pomocných stránek jsou v `localStorage` pod `mlr-x-…`.
